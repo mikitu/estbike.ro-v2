@@ -1,3 +1,4 @@
+import { Adventure365 } from "../components/adventure-365";
 import { AdventurePicks } from "../components/adventure-picks";
 import { AdventureHub } from "../components/editorial";
 import { AdventureUniverses, Hero } from "../components/hero";
@@ -12,6 +13,7 @@ export default function Home() {
       <AdventureUniverses />
       <EquipmentCategories />
       <AdventurePicks />
+      <Adventure365 />
       <AdventureHub />
       <RideTogether />
       <PlatformFeatures />

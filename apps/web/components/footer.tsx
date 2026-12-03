@@ -9,7 +9,7 @@ export function Footer() {
       <div className="footer-inner">
         <div className="footer-brand">
           <Brand />
-          <p>Două roți. Zero limite.</p>
+          <p>Orice teren. Orice anotimp.<br />Zero limite.</p>
         </div>
         {footerGroups.map((group) => (
           <div className="footer-group" key={group.name}>

@@ -18,10 +18,10 @@ export function Brand() {
   );
 }
 
-export function Photo({ file, sizes, preload = false, className = "" }: {
-  file: string; sizes: string; preload?: boolean; className?: string;
+export function Photo({ file, sizes, preload = false, className = "", alt = "" }: {
+  file: string; sizes: string; preload?: boolean; className?: string; alt?: string;
 }) {
-  return <Image className={"photo " + className} src={asset(file)} alt="" fill sizes={sizes} quality={85} preload={preload} />;
+  return <Image className={"photo " + className} src={asset(file)} alt={alt} fill sizes={sizes} quality={85} preload={preload} />;
 }
 
 export function ArrowLink({ href, children, className = "" }: {

@@ -2,21 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { asset, discover, features } from "../lib/home";
-import { ArrowLink, Photo } from "./visuals";
+import { ExperienceBanner } from "./experience-banner";
 
 export function RideTogether() {
   return (
-    <section className="community" id="comunitate" aria-labelledby="community-title">
-      <Photo file="community/ride-together.webp" sizes="(max-width: 640px) max(690px, 100vw), 100vw" />
-      <div className="shell community-inner">
-        <div>
-          <p className="eyebrow">Ride Together</p>
-          <h2 id="community-title">Comunitate,<br />evenimente, ture</h2>
-          <p>Hai cu noi la următoarea aventură!</p>
-        </div>
-        <ArrowLink href={discover("evenimente")} className="button button-outline"><CalendarDays size={18} /> <span>Vezi calendarul de evenimente</span></ArrowLink>
-      </div>
-    </section>
+    <ExperienceBanner actionIcon={<CalendarDays size={18} aria-hidden="true" />} content={{
+      eyebrow: "Ride Together",
+      heading: ["Comunitate,", "evenimente, ture"],
+      description: ["Hai cu noi la următoarea aventură!"],
+      image: "community/ride-together.webp",
+      imageAlt: "",
+      action: { label: "Vezi calendarul de evenimente", href: "/evenimente" },
+    }} />
   );
 }
 

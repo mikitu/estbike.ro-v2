@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef, useState } from "react";
-import { discover, priceInLei, products } from "../lib/home";
+import { useId, useRef, useState } from "react";
+import { priceInLei, productImage, type Product } from "../lib/home";
+import { productHref } from "../lib/shop/types";
 import { Photo } from "./visuals";
 
-export function ProductCarousel() {
+export function ProductCarousel({ items, trackId = "product-track" }: { items: readonly Product[]; trackId?: string | null }) {
+  const uniqueId = useId();
+  const controlId = trackId ?? uniqueId;
   const track = useRef<HTMLUListElement>(null);
   const [offset, setOffset] = useState(0);
   const [firstProduct, setFirstProduct] = useState(0);
-  const visibleProducts = [...products.slice(firstProduct), ...products.slice(0, firstProduct)];
+  const visibleProducts = [...items.slice(firstProduct), ...items.slice(0, firstProduct)];
 
   function move(direction: number) {
     const list = track.current;
-    if (!list) return;
+    if (!list || items.length < 2) return;
     const cardWidth = list.firstElementChild?.getBoundingClientRect().width ?? 0;
     const step = cardWidth + Number.parseFloat(getComputedStyle(list).columnGap);
     const max = list.scrollWidth - list.clientWidth;
     if (max <= 2) {
-      setFirstProduct((first) => (first + direction + products.length) % products.length);
+      setFirstProduct((first) => (first + direction + items.length) % items.length);
       return;
     }
     const next = direction > 0 && list.scrollLeft >= max - 2 ? 0 : list.scrollLeft + step * direction;
@@ -28,13 +31,13 @@ export function ProductCarousel() {
 
   return (
     <div className="product-carousel">
-      <button className="carousel-control prev" type="button" aria-label="Produsele anterioare" aria-controls="product-track" hidden={offset < 4 && firstProduct === 0} onClick={() => move(-1)}><ChevronLeft size={17} /></button>
-      <ul className="product-track" id="product-track" ref={track} onScroll={(event) => setOffset(event.currentTarget.scrollLeft)}>
+      <button className="carousel-control prev" type="button" aria-label="Produsele anterioare" aria-controls={controlId} hidden={offset < 4 && firstProduct === 0} onClick={() => move(-1)}><ChevronLeft size={17} /></button>
+      <ul className="product-track" id={controlId} ref={track} onScroll={(event) => setOffset(event.currentTarget.scrollLeft)}>
         {visibleProducts.map((product) => (
           <li key={product.slug}>
-            <Link className="product-card" href={discover(product.slug)}>
+            <Link className="product-card" href={productHref(product.slug)}>
               <span className="product-photo">
-                <Photo file={"products/" + product.slug + "-hd.webp"} sizes="(max-width: 850px) 150px, 14vw" />
+                <Photo file={productImage(product)} sizes="(max-width: 850px) 150px, 14vw" />
               </span>
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="product-name">{product.name}</span>
@@ -48,7 +51,7 @@ export function ProductCarousel() {
           </li>
         ))}
       </ul>
-      <button className="carousel-control next" type="button" aria-label="Următoarele produse" aria-controls="product-track" onClick={() => move(1)}><ChevronRight size={17} /></button>
+      <button className="carousel-control next" type="button" aria-label="Următoarele produse" aria-controls={controlId} onClick={() => move(1)}><ChevronRight size={17} /></button>
     </div>
   );
 }

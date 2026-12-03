@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EventRows, fullEventDate } from "../../components/hub/discovery";
+import { ArrowLink } from "../../components/visuals";
+import { demoEvents } from "../../lib/editorial/discovery";
+import { editorialHref, hubPath } from "../../lib/editorial/links";
+import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
+import "../adventure-hub/hub.css";
+
+export const metadata: Metadata = {
+  title: "Ride Together — Calendar demonstrativ",
+  description: "Previzualizarea evenimentelor Ride Together.",
+  robots: { index: false, follow: false },
+};
+
+export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const { universe } = editorialQuery(params);
+  const selected = demoEvents.find(item => item.slug === params.previzualizare);
+  const events = demoEvents.filter(item => !universe || item.universes.includes(universe) || item.universes.length === 0);
+  return <main className="shell detail hub-page hub-event-page" id="continut">
+    <Link className="detail-back" href={editorialHref(hubPath, { universe })}>← Adventure Hub</Link>
+    <p className="eyebrow">Ride Together · În pregătire</p>
+    <h1>{selected?.title ?? "Calendar de evenimente"}</h1>
+    <p>Previzualizare fictivă. Calendarul și înscrierile sunt în pregătire.</p>
+    {selected ? <>
+      <p><time dateTime={selected.date}>{fullEventDate.format(new Date(selected.date))}</time> · {selected.location} · Dată demonstrativă</p>
+      <p>{selected.description}</p>
+      <ArrowLink href={editorialHref("/evenimente", { universe })}>Înapoi la calendar</ArrowLink>
+    </> : <EventRows events={events} />}
+  </main>;
+}

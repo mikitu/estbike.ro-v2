@@ -1,0 +1,159 @@
+"use client";
+
+import { Check, Heart, RotateCcw, ShieldCheck, ShoppingCart, Truck, BadgeCheck } from "lucide-react";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { availabilityLabels, formatMoney, type ShopProduct } from "../../lib/shop/types";
+import { Photo } from "../visuals";
+import { QuantitySelector } from "./basket-common";
+import { CatalogueRating } from "./catalogue-product-card";
+import { ProductGallery } from "./product-gallery";
+import { useShop } from "./shop-provider";
+
+export function ProductDetail({ product, brand }: { product: ShopProduct; brand: string }) {
+  const [size, setSize] = useState("");
+  const [colour, setColour] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [error, setError] = useState("");
+  const guide = useRef<HTMLDialogElement>(null);
+  const { addProduct, isFavorite, toggleFavorite } = useShop();
+  const variant = product.variants.find((item) => item.size === size && item.colour === colour);
+  const availability = variant?.availability ?? product.availability;
+  const maximum = variant?.stockQuantity ?? (product.variants.length ? 1 : product.stockQuantity);
+  const currentPrice = variant?.price ?? product.price;
+  const original = product.originalPrice ? product.originalPrice + currentPrice - product.price : undefined;
+  const variantImage = product.variantImages[colour];
+  const images = variantImage && variantImage !== product.primaryImage
+    ? [{ src: variantImage, alt: product.imageAltText + ", " + colour }]
+    : product.galleryImages;
+  const favorite = isFavorite(product.id);
+  const badge = product.isNew ? "NOU" : product.discountPercentage ? "−" + product.discountPercentage + "%" : product.isBestseller ? "BESTSELLER" : "";
+
+  return (
+    <>
+      <div className="shop-detail-buy">
+        <ProductGallery key={images[0].src} images={images} name={product.name} />
+        <section className="shop-detail-summary" aria-labelledby="detail-title">
+          <div className="shop-detail-brandline">
+            {badge && <span className="shop-detail-badge">{badge}</span>}
+            <span>{brand}</span>
+          </div>
+          <h1 id="detail-title">{product.name}</h1>
+          <p className="shop-detail-rating"><CatalogueRating rating={product.averageRating} reviews={product.reviewCount} /> <span>recenzii demo</span></p>
+          <div className="shop-detail-priceline">
+            <div>
+              {original && <del>{formatMoney(original)}</del>}
+              <strong>{formatMoney(currentPrice)}</strong>
+            </div>
+            <span className="shop-detail-availability" data-stock={availability}><i aria-hidden="true" />{availabilityLabels[availability]}</span>
+          </div>
+          <p className="shop-detail-demo">Date și imagini demonstrative</p>
+          <ul className="shop-detail-keyfacts">
+            {Object.entries(product.specifications).map(([label, value]) => <li key={label}><Check size={15} aria-hidden="true" /><span>{label + " · " + value}</span></li>)}
+          </ul>
+          <p className="shop-detail-sku">Cod produs <strong>{variant?.sku ?? product.sku}</strong></p>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (product.variants.length && !variant) {
+              setError("Alege mărimea și culoarea înainte de a adăuga produsul.");
+              return;
+            }
+            if (addProduct(product, variant, quantity)) setError("");
+          }}>
+            {product.sizes.length > 0 && <div className="shop-detail-size-row">
+              <div className="shop-detail-size-field">
+                <label htmlFor="shop-product-size">Mărime</label>
+                <select id="shop-product-size" value={size} onChange={(event) => {
+                  setSize(event.target.value);
+                  setQuantity(1);
+                  setError("");
+                }}>
+                  <option value="">Alege mărimea</option>
+                  {product.sizes.map((value) => <option key={value} value={value}
+                    disabled={!product.variants.some((item) => item.size === value && (!colour || item.colour === colour) && item.stockQuantity > 0)}>{value}</option>)}
+                </select>
+              </div>
+              <button className="shop-detail-guide" type="button" onClick={() => guide.current?.showModal()}>Ghid mărimi</button>
+            </div>}
+            {product.colours.length > 0 && <fieldset className="shop-detail-colours">
+              <legend>Culoare{colour && " · " + colour}</legend>
+              <div>{product.colours.map((value) => <button type="button" key={value} aria-label={value} aria-pressed={value === colour}
+                title={value} disabled={!product.variants.some((item) => item.colour === value && (!size || item.size === size) && item.stockQuantity > 0)}
+                onClick={() => { setColour(value); setQuantity(1); setError(""); }}>
+                {product.variantImages[value] ? <Photo file={product.variantImages[value]} sizes="56px" /> : value}
+              </button>)}</div>
+            </fieldset>}
+            <div className="shop-detail-actions">
+              <QuantitySelector quantity={quantity} maximum={Math.max(1, maximum)} onChange={setQuantity} />
+              <button type="submit" className="shop-detail-add" disabled={maximum < 1}><ShoppingCart aria-hidden="true" size={19} />Adaugă în coș</button>
+              <button type="button" className="shop-detail-wishlist" aria-pressed={favorite}
+                aria-label={favorite ? "Elimină din favorite" : "Adaugă la favorite"} onClick={() => toggleFavorite(product.id)}><Heart aria-hidden="true" size={20} /></button>
+            </div>
+            {error && <p role="alert" className="shop-detail-error">{error}</p>}
+          </form>
+          <dialog className="shop-detail-size-dialog" aria-labelledby="size-guide-title" ref={guide}>
+            <h2 id="size-guide-title">Ghid mărimi demonstrativ</h2>
+            <p>Mărimile din prototip sunt orientative. Pentru o alegere reală, urmează tabelul oficial al producătorului și probează echipamentul.</p>
+            <ul>{product.sizes.map((value) => <li key={value}>{value}</li>)}</ul>
+            <button type="button" onClick={() => guide.current?.close()}>Închide</button>
+          </dialog>
+        </section>
+      </div>
+      <ul className="shop-detail-benefits" aria-label="Servicii prezentate în prototip">
+        <li><Truck aria-hidden="true" />Livrare în România</li>
+        <li><RotateCcw aria-hidden="true" />Retur demonstrativ</li>
+        <li><ShieldCheck aria-hidden="true" />Plată simulată</li>
+        <li><BadgeCheck aria-hidden="true" />Suport specializat</li>
+      </ul>
+    </>
+  );
+}
+
+const tabs = ["Descriere", "Specificații", "Recenzii", "Întrebări"] as const;
+
+export function ProductInformation({ product }: { product: ShopProduct }) {
+  const [active, setActive] = useState(0);
+  const controls = useRef<(HTMLButtonElement | null)[]>([]);
+  return (
+    <section className="shop-detail-information" aria-label="Informații produs">
+      <div role="tablist" aria-label="Informații produs">
+        {tabs.map((tab, index) => (
+          <button type="button" key={tab} role="tab" ref={(node) => { controls.current[index] = node; }} id={"shop-tab-" + index}
+            aria-selected={index === active} aria-controls={"shop-panel-" + index} tabIndex={index === active ? 0 : -1}
+            onClick={() => setActive(index)}
+            onKeyDown={(event) => {
+              const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+              if (!direction && event.key !== "Home" && event.key !== "End") return;
+              event.preventDefault();
+              const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + direction + tabs.length) % tabs.length;
+              setActive(next);
+              controls.current[next]?.focus();
+            }}>
+            {tab}{index === 2 && " (" + product.reviewCount + ")"}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="shop-panel-0" aria-labelledby="shop-tab-0" tabIndex={0} hidden={active !== 0} className="shop-detail-description">
+        <p>{product.description}</p>
+        {product.slug === "airoh-commander-2" && <Photo file="hero/moto-hero.webp" sizes="570px" />}
+      </div>
+      <div role="tabpanel" id="shop-panel-1" aria-labelledby="shop-tab-1" tabIndex={0} hidden={active !== 1}>
+        <p>Toate specificațiile afișate sunt demonstrative.</p>
+        <dl>{Object.entries(product.specifications).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        <h3>Compatibilitate cu vehicule</h3>
+        {product.compatibility.length ? <ul>{product.compatibility.map((fit) => (
+          <li key={fit.model}>{fit.vehicleType + " " + fit.manufacturer + " " + fit.model + ", " + fit.year + " · Exemplu fictiv"}</li>
+        ))}</ul> : <p>Compatibilitate necunoscută. Verifică modelul și recomandările producătorului.</p>}
+        <Link href="/descopera/my-garage">My Garage · În pregătire</Link>
+      </div>
+      <div role="tabpanel" id="shop-panel-2" aria-labelledby="shop-tab-2" tabIndex={0} hidden={active !== 2}>
+        <p>Recenzii, autori și evaluări fictive.</p>
+        {product.reviews.map((review) => <article key={review.id}><h3>{review.title}</h3><p>{review.author} · {review.rating}/5</p><p>{review.text}</p></article>)}
+        {!product.reviews.length && <p>Acest produs demonstrativ nu are recenzii.</p>}
+      </div>
+      <div role="tabpanel" id="shop-panel-3" aria-labelledby="shop-tab-3" tabIndex={0} hidden={active !== 3}>
+        {product.questions.map((question) => <details key={question.id}><summary>{question.question}</summary><p>{question.answer}</p></details>)}
+      </div>
+    </section>
+  );
+}
