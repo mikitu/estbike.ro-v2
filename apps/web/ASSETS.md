@@ -40,6 +40,7 @@ Referința pentru această versiune este `layout-all-season.png`, 1024 × 1536 p
 | Fișier în `public/assets/` | Referința și indicațiile folosite pentru generare |
 | --- | --- |
 | `hero/aventura-orice-anotimp.webp` | Hero, y50–310. Patru peisaje separate oblic. Motociclist la x44%, SSV la x61%, snowmobil la x76%, jet ski la x91%. Valea întunecată din stânga oferă spațiu titlului. |
+| `hero/aventura-extensie-munte.webp`, `hero/aventura-extensie-apa.webp` | Extensii ImageGen ale marginilor fotografiei centrale, cu vale montană în stânga și apă la apus în dreapta. Se suprapun peste marginile fotografiei doar pe ecrane mai late decât bannerul. |
 | `universes/atv-ssv.webp` | Al treilea card din rândul universurilor, y345–496. SSV negru-portocaliu văzut din față, pe teren accidentat la lumină aurie. |
 | `universes/snow.webp` | Al patrulea card. Snowmobil negru-portocaliu în viraj spre stânga, în zăpadă alpină cu urme de pulbere. |
 | `universes/marine.webp` | Al cincilea card. Jet ski orientat spre stânga, cu rider în dreapta centrului, apus portocaliu și apă întunecată. |

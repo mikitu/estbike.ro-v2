@@ -15,7 +15,11 @@ const slides = [
 ] as const satisfies readonly [HeroSlide, ...HeroSlide[]];
 
 export function Hero() {
-  return <HeroCarousel slides={slides} indicatorCount={3} />;
+  return (
+    <div className="hero-band">
+      <HeroCarousel slides={slides} indicatorCount={3} />
+    </div>
+  );
 }
 
 export function AdventureUniverses() {

@@ -19,7 +19,7 @@ export function HeroCarousel({ slides, indicatorCount }: { slides: readonly [Her
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-visual">
-        <Photo key={slide.id} file={slide.image} sizes="(max-width: 640px) 700px, 100vw" preload={active === 0} />
+        <Photo key={slide.id} file={slide.image} sizes="(max-width: 640px) 700px, (max-width: 1825px) 100vw, 1825px" preload={active === 0} />
       </div>
       <div className="hero-shade" />
       <div className="shell hero-inner" aria-live={slides.length > 1 ? "polite" : undefined}>
