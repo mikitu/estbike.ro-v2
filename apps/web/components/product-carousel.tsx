@@ -34,7 +34,7 @@ export function ProductCarousel() {
           <li key={product.slug}>
             <Link className="product-card" href={discover(product.slug)}>
               <span className="product-photo">
-                <Photo file={"products/" + product.slug + ".webp"} sizes="(max-width: 850px) 150px, 14vw" />
+                <Photo file={"products/" + product.slug + "-hd.webp"} sizes="(max-width: 850px) 150px, 14vw" />
               </span>
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="product-name">{product.name}</span>

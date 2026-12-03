@@ -15,7 +15,7 @@ export function AdventureHub() {
         {articles.map((article) => (
           <article key={article.slug}>
             <Link className="editorial-card" href={discover(article.slug)}>
-              <Photo file={"editorial/" + article.slug + ".webp"} sizes="(max-width: 640px) 92vw, 31vw" />
+              <Photo file={"editorial/" + article.slug + ".webp"} sizes="(max-width: 640px) max(425px, 92vw), (max-width: 1024px) 325px, 32vw" />
               <div className="editorial-copy">
                 <span className="editorial-badge">{article.category}</span>
                 <h3>{article.title}</h3>

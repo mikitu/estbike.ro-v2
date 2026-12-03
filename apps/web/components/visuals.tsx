@@ -6,7 +6,14 @@ import { asset } from "../lib/home";
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Est Bike Adventure, prima pagină">
-      <Image src={asset("brand/est-bike-adventure.png")} alt="" width={170} height={40} unoptimized />
+      <Image
+        src={asset("brand/logo-estbike.png")}
+        alt=""
+        width={2172}
+        height={724}
+        sizes="(max-width: 640px) 145px, clamp(170px, 16.6vw, 319px)"
+        quality={85}
+      />
     </Link>
   );
 }
@@ -14,7 +21,7 @@ export function Brand() {
 export function Photo({ file, sizes, preload = false, className = "" }: {
   file: string; sizes: string; preload?: boolean; className?: string;
 }) {
-  return <Image className={"photo " + className} src={asset(file)} alt="" fill sizes={sizes} preload={preload} />;
+  return <Image className={"photo " + className} src={asset(file)} alt="" fill sizes={sizes} quality={85} preload={preload} />;
 }
 
 export function ArrowLink({ href, children, className = "" }: {

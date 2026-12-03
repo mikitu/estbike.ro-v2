@@ -13,7 +13,7 @@ export function EquipmentCategories() {
         {categories.map(({ slug, name, href }) => (
           <li key={slug}>
             <Link className="equipment-card" href={href}>
-              <span className="equipment-photo"><Photo file={"categories/" + slug + ".webp"} sizes="(max-width: 850px) 120px, 11vw" /></span>
+              <span className="equipment-photo"><Photo file={"categories/" + slug + "-hd.webp"} sizes="(max-width: 850px) 120px, 11vw" /></span>
               <span>{name}</span>
             </Link>
           </li>

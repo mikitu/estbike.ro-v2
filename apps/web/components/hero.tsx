@@ -4,7 +4,7 @@ import { discover, universes } from "../lib/home";
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <Photo file="hero/moto-apus.webp" sizes="(max-width: 640px) 1500px, 100vw" preload />
+      <Photo file="hero/moto-apus.webp" sizes="(max-width: 640px) 1500px, (max-width: 1024px) 1150px, 113vw" preload />
       <div className="hero-shade" />
       <div className="shell hero-inner">
         <p className="eyebrow">Est Bike Adventure</p>
@@ -25,7 +25,7 @@ export function AdventureUniverses() {
     <section className="universe-grid" aria-label="Alege-ți aventura">
       {universes.map((universe) => (
         <ArrowLink key={universe.slug} href={discover(universe.slug)} className={"universe-card universe-" + universe.slug}>
-          <Photo file={universe.image} sizes="(max-width: 640px) 96vw, 48vw" />
+          <Photo file={universe.image} sizes="(max-width: 640px) max(465px, 91vw), (max-width: 1024px) 490px, 48vw" />
           <span className="universe-copy">
             <span>Universul</span>
             <strong>{universe.name}</strong>

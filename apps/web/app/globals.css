@@ -42,7 +42,7 @@ h1, h2, h3, p { margin: 0; }
   min-height: calc(52 * var(--u));
   margin-inline: auto;
 }
-.brand { display: inline-block; flex: none; width: calc(170 * var(--u)); }
+.brand { display: inline-flex; flex: none; align-items: center; width: calc(170 * var(--u)); height: calc(40 * var(--u)); }
 .brand img { width: 100%; height: auto; }
 .main-nav, .header-actions { display: flex; align-items: center; }
 .main-nav { gap: calc(21 * var(--u)); }

@@ -7,7 +7,7 @@ import { ArrowLink, Photo } from "./visuals";
 export function RideTogether() {
   return (
     <section className="community" id="comunitate" aria-labelledby="community-title">
-      <Photo file="community/ride-together.webp" sizes="100vw" />
+      <Photo file="community/ride-together.webp" sizes="(max-width: 640px) max(690px, 100vw), 100vw" />
       <div className="shell community-inner">
         <div>
           <p className="eyebrow">Ride Together</p>

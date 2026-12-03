@@ -14,7 +14,7 @@ export function StoreLocations() {
         {stores.map((store) => (
           <article className="store-card" key={store.slug}>
             <div className="store-photo">
-              <Photo file={"stores/" + store.slug + ".webp"} sizes="(max-width: 640px) 48vw, 19vw" />
+              <Photo file={"stores/" + store.slug + "-hd.webp"} sizes="(max-width: 640px) 48vw, 19vw" />
               <span>Imagine conceptuală</span>
             </div>
             <div className="store-copy">
