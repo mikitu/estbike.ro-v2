@@ -1,0 +1,21 @@
+import { AdventurePicks } from "../components/adventure-picks";
+import { AdventureHub } from "../components/editorial";
+import { AdventureUniverses, Hero } from "../components/hero";
+import { EquipmentCategories } from "../components/equipment";
+import { PlatformFeatures, RideTogether } from "../components/community";
+import { StoreLocations } from "../components/stores";
+
+export default function Home() {
+  return (
+    <main id="continut">
+      <Hero />
+      <AdventureUniverses />
+      <EquipmentCategories />
+      <AdventurePicks />
+      <AdventureHub />
+      <RideTogether />
+      <PlatformFeatures />
+      <StoreLocations />
+    </main>
+  );
+}
