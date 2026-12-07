@@ -2,12 +2,4 @@
 .header-search-suggestions a { display: block; padding: 7px 2px; }
 .header-search-suggestions a:hover, .header-search-suggestions a:focus-visible { color: var(--orange); }
 
-.header-account { position: relative; gap: 2px; }
-.header-account .account-action { display: flex; align-items: center; gap: calc(4 * var(--u)); min-height: 38px; }
-.header-account > button { min-height: 38px; padding-inline: 2px; }
-.header-account > button svg { width: 11px; }
-.header-account .dropdown { right: 0; color: var(--paper); }
-@media (max-width: 640px) {
-  .header-actions > .header-account { display: none; }
-}
 .main-nav button[aria-current="location"] { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; }

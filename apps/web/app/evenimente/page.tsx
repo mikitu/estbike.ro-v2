@@ -1,3 +1,4 @@
+import { clubHref } from "../../lib/club/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EventRows, fullEventDate } from "../../components/hub/discovery";
@@ -28,5 +29,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
       <p>{selected.description}</p>
       <ArrowLink href={editorialHref("/evenimente", { universe })}>Înapoi la calendar</ArrowLink>
     </> : <EventRows events={events} />}
+    <ArrowLink href={editorialHref(clubHref(),{universe})}>Fă parte din comunitatea Adventure Club</ArrowLink>
   </main>;
 }

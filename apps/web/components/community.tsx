@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
+import { clubPath } from "../lib/club/navigation";
 import { asset, discover, features } from "../lib/home";
 import { kitHref } from "../lib/kit/config";
 import { garagePath } from "../lib/service/config";
@@ -25,7 +26,7 @@ export function PlatformFeatures() {
       <ul className="shell features-grid">
         {features.map((feature) => (
           <li key={feature.slug}>
-            <Link className="feature-card" href={feature.slug === "my-garage" ? garagePath : feature.slug === "build-your-kit" ? kitHref({ sursa: "homepage" }) : discover(feature.slug)}>
+            <Link className="feature-card" href={feature.slug === "my-garage" ? garagePath : feature.slug === "build-your-kit" ? kitHref({ sursa: "homepage" }) : feature.slug === "adventure-club" ? clubPath : discover(feature.slug)}>
               <Image src={asset("icons/" + feature.icon + ".svg")} alt="" width={40} height={40} unoptimized />
               <div><h2>{feature.name}</h2><p>{feature.summary}</p></div>
             </Link>

@@ -1,3 +1,5 @@
+import { clubPath } from "../../../lib/club/navigation";
+import { editorialQuery, type SearchParams } from "../../../lib/editorial/query";
 import { kitPath } from "../../../lib/kit/config";
 import { articlePath, editorialHref, journalPath, seasonPath } from "../../../lib/editorial/links";
 import { editorialRepository } from "../../../lib/repository-editorial";
@@ -178,8 +180,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return entry ? { title: entry.title, description: entry.text } : {};
 }
 
-export default async function DiscoverPage({ params }: PageProps) {
+export default async function DiscoverPage({ params, searchParams }: PageProps & {searchParams:SearchParams}) {
   const { slug } = await params;
+  if (slug === "adventure-club") permanentRedirect(editorialHref(clubPath, { universe:editorialQuery(await searchParams).universe }));
   if (slug === "evenimente") permanentRedirect("/evenimente");
   if (slug === "articole") permanentRedirect(journalPath);
   if (editorialRepository.get(slug)) permanentRedirect(articlePath(slug));

@@ -1,43 +1,59 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Bike, ChevronDown, Menu as MenuIcon, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { navigation, shopAccount, shopCart, shopSearch } from "../lib/home";
+import { navigation, shopCart, shopSearch } from "../lib/home";
 import { Brand } from "./visuals";
 import { savedKitsPath } from "../lib/kit/config";
 import { garagePath, servicePath } from "../lib/service/config";
 import { matchGlobalSearch, type SearchResult } from "../lib/search-match";
 import { useShop } from "./shop/shop-provider";
 import "./header-shop.css";
+import "./account/account-menu.css";
+
+const AccountMegaMenu=dynamic(()=>import("./account/account-mega-menu").then(module=>module.AccountMegaMenu));
 
 
 export function Header({ suggestions }: { suggestions: readonly SearchResult[] }) {
+  const pathname = usePathname();
+  return <HeaderContent key={pathname} pathname={pathname} suggestions={suggestions} />;
+}
+
+function HeaderContent({ suggestions, pathname }: { suggestions: readonly SearchResult[]; pathname:string }) {
   const [panel, setPanel] = useState<string | null>(null);
   const header = useRef<HTMLElement>(null);
   const [query, setQuery] = useState("");
   const { basketCount } = useShop();
   const matches = matchGlobalSearch(suggestions, query, 7);
-  const pathname = usePathname();
   const router = useRouter();
   const garageCurrent = pathname === garagePath ? "page" : pathname.startsWith(garagePath + "/") ? "location" : undefined;
 
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) setPanel(null);
+      const target=event.target;
+      if(!(target instanceof Element))return;
+      if(!header.current?.contains(target)||panel==="account"&&!target.closest(".header-account"))setPanel(null);
     };
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
-  }, []);
+  }, [panel]);
+
+  function closeAccount() {
+    setPanel(null);
+    const trigger=header.current?.querySelector<HTMLButtonElement>(window.matchMedia("(max-width: 640px)").matches?".mobile-toggle":".account-trigger");
+    requestAnimationFrame(() => trigger?.focus());
+  }
 
   function toggle(name: string) {
     setPanel((current) => current === name ? null : name);
   }
 
   return (
-    <header className="site-header" ref={header} key={pathname} onKeyDown={(event) => {
-      if (event.key === "Escape" && panel) {
+    <header className="site-header" ref={header} onKeyDown={(event) => {
+      if (event.key === "Escape" && panel && !(event.target instanceof Element && event.target.closest("dialog"))) {
         header.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"][aria-controls]')?.focus();
         setPanel(null);
       }
@@ -67,9 +83,10 @@ export function Header({ suggestions }: { suggestions: readonly SearchResult[] }
           <button aria-label="Caută în magazin" aria-controls="site-search" aria-expanded={panel === "search"} onClick={() => toggle("search")}><Search /></button>
           <Link className="garage-action" aria-label="My Garage" href={garagePath} aria-current={garageCurrent}><Bike /><span>My Garage</span></Link>
           <div className="header-account">
-            <a className="account-action" aria-label="Cont" href={shopAccount}><UserRound /><span>Cont</span></a>
-            <button type="button" aria-label="Opțiuni cont" aria-expanded={panel === "account"} aria-controls="account-menu" onClick={() => toggle("account")}><ChevronDown aria-hidden="true" /></button>
-            <ul className="dropdown" id="account-menu" hidden={panel !== "account"}><li><Link href={savedKitsPath}>Kit-urile mele</Link></li></ul>
+            <button type="button" className="account-trigger" aria-expanded={panel === "account"} aria-controls={panel === "account" ? "account-menu" : undefined} onClick={() => toggle("account")}>
+              <UserRound aria-hidden="true" /><span>Cont</span><ChevronDown className="account-chevron" aria-hidden="true" />
+            </button>
+            {panel === "account" && <AccountMegaMenu pathname={pathname} close={closeAccount} />}
           </div>
           <Link aria-label={"Coș de cumpărături, " + basketCount + " articole"} href={shopCart}><ShoppingCart /><span className="cart-count" aria-hidden="true">{basketCount}</span></Link>
           <button className="mobile-toggle" aria-controls="mobile-nav" aria-expanded={panel === "mobile"} aria-label={panel === "mobile" ? "Închide meniul" : "Deschide meniul"} onClick={() => toggle("mobile")}>
@@ -106,7 +123,7 @@ export function Header({ suggestions }: { suggestions: readonly SearchResult[] }
           <Link href="/favorite">Favorite</Link>
           <Link href={garagePath} aria-current={garageCurrent}>My Garage</Link>
           <Link href={savedKitsPath}>Kit-urile mele</Link>
-          <a href={shopAccount}>Cont</a>
+          <button className="mobile-account-trigger" type="button" aria-expanded={panel === "account"} aria-controls={panel === "account" ? "account-menu" : undefined} onClick={() => toggle("account")}><UserRound aria-hidden="true" />Cont</button>
         </nav>
       </div>
     </header>

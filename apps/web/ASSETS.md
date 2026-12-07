@@ -388,3 +388,15 @@ The canonical manufacturer experience is resolved through the shared vehicle rep
 - `hero/manufacturers-directory-hero.webp` is a standalone 2172 × 724 generated interpretation of the approved `manufacturers-layout.png` panorama, with the rider at the far right.
 - The consultation block reuses `hero/adventure-hub-hero.webp`. Manufacturer cards reuse the Suzuki wordmark and applicable photos from Vehicle Discovery, My Garage and the shared universe and discipline assets.
 - The directory uses the approved wordmark when available and falls back to plain brand names for the other manufacturers. Manufacturer-specific directory imagery can be assigned by universe. When a manufacturer has no suitable model photo for the current selection, the directory uses an illustrative photograph for the relevant vehicle category.
+
+### Account Mega Menu
+
+- `account/account-menu-hero.webp` and `account/account-menu-garage.webp` are lightweight derivatives of the existing manufacturer panorama and My Garage hero.
+- `account/account-menu-{shopping,club,settings}.webp` are independent photographic illustrations generated to match the approved account menu reference. All headings, controls, icons and transitions are rendered in the application.
+- The approved account mockup is stored in the design workspace as `menu-my-account.png`.
+
+### Adventure Club
+
+- `club/adventure-club-hero.webp` (2172 × 724) and `club/club-gift.webp` are independently generated photographs based on the approved `adventure-club-layout.png`. The campfire group and gift are illustrations for the prototype.
+- The benefit and reward cards, event previews, gallery, and closing panorama use existing equipment, universe, route, community, manufacturer and account imagery. The navigation screen comes from the Account Mega Menu assets. Icons and all interface elements are rendered separately.
+- Calendar cards use the shared Ride Together demonstrations and their configured dates, so their subjects and dates can differ from the design image. The gallery depicts illustrative activities, and the closing banner uses four community themes in place of unverified statistics.

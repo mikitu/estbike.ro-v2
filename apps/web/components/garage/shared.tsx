@@ -1,7 +1,9 @@
-import { Package as BoxIcon, Bell, Bike, CalendarDays, ClipboardList, FileText, Gift, Heart, LayoutDashboard, ShieldCheck, UserRound, Wrench, ChevronRight, ArrowRight, Plus } from "lucide-react";
-import { savedKitsPath } from "../../lib/kit/config";
+import { Bell, Bike, CalendarDays, ClipboardList, FileText, Gift, LayoutDashboard, ShieldCheck, UserRound, Wrench, ChevronRight, ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { shopAccount } from "../../lib/home";
+import { demoGarageProfile } from "../../lib/account-navigation";
+import { clubHref } from "../../lib/club/navigation";
+import { garageHref } from "../../lib/garage/navigation";
+import { AccountNavigationLinks } from "../account/account-links";
 import { stores } from "../../lib/business";
 import type { GarageAppointment, Reminder, ServiceRecord } from "../../lib/garage/data";
 import { appointmentStatuses, formatGarageDate, reminderStatus, serviceTitle, vehicleName } from "../../lib/garage/helpers";
@@ -13,7 +15,7 @@ import { vehiclePhoto, formatGarageNumber } from "../../lib/garage/helpers";
 export const garageBase = garagePath;
 export const garageAdd = garageBase + "/vehicule/adauga";
 export const vehicleUrl = (id: string) => garageBase + "/vehicule/" + encodeURIComponent(id);
-export const garageSection = (section: string, id?: string) => garageBase + "/" + section + (id ? "?vehicul=" + encodeURIComponent(id) : "");
+export const garageSection = garageHref;
 export const scheduleService = (vehicle?: SavedVehicle, category?: string) => serviceHref("programare", { garaj: vehicle?.id, vehicul: vehicle?.type, serviciu: category });
 export const garageNav = [
   ["", "My Garage", LayoutDashboard], ["vehicule", "Vehiculele mele", Bike], ["programari", "Programări service", CalendarDays],
@@ -24,15 +26,13 @@ export const garageNav = [
 function GarageLinks({ section, label }: { section: string; label: string }) {
   return <nav aria-label={label}>
     {garageNav.map(([slug, text, Icon]) => <Link key={slug} href={slug ? garageSection(slug) : garageBase} aria-current={slug === section ? "page" : undefined}><Icon aria-hidden="true" />{text}</Link>)}
-    <Link href="/favorite"><Heart aria-hidden="true" />Favorite</Link>
-    <Link href={savedKitsPath}><BoxIcon aria-hidden="true" />Kit-urile mele</Link>
-    <a href={shopAccount}><UserRound aria-hidden="true" />Setări cont</a>
+    <AccountNavigationLinks items={["orders","favorites","kits","club","settings"]} pathname={garageHref(section)} />
   </nav>;
 }
 
 export function GarageNav({ section = "" }: { section?: string }) {
   return <aside className="garage-sidebar garage-panel">
-    <div className="garage-profile"><span><UserRound aria-hidden="true" /></span><div><span className="garage-greeting">Salut, </span><strong>Andrei!</strong><Link href="/adventure-club">Membru Adventure Club</Link><small>Profil demonstrativ</small></div></div>
+    <div className="garage-profile"><span><UserRound aria-hidden="true" /></span><div><span className="garage-greeting">Salut, </span><strong>{demoGarageProfile.firstName}!</strong><Link href={clubHref()+"?sursa=my-garage"}>Adventure Club</Link><small>{demoGarageProfile.label}</small></div></div>
     <GarageLinks section={section} label="Navigație My Garage" />
     <details className="garage-mobile-menu"><summary>Navigație My Garage</summary><GarageLinks section={section} label="Secțiuni My Garage" /></details>
   </aside>;

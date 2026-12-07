@@ -1,3 +1,4 @@
+import { clubPath } from "./club/navigation";
 import { vehicleLink,vehicleNav,vehiclesPath } from "./vehicles/config";
 import { kitHref, savedKitsPath } from "./kit/config";
 import { businessContact } from "./business";
@@ -133,6 +134,7 @@ const companyLinks = [
   { name: "Contact", href: shop + "/contact/" },
 ];
 const adventureMap = { name: "Adventure Map", href: "/adventure-map" };
+const adventureClub = { name: "Adventure Club", href: clubPath };
 const community = { name: "Comunitate", href: "/#comunitate" };
 const events = { name: "Evenimente și ture", href: "/evenimente" };
 const hubLinks = [
@@ -142,6 +144,7 @@ const hubLinks = [
   adventureMap,
   { name: "Review-uri", href: articlePath("review-casca") },
   events,
+  adventureClub,
   community,
 ];
 
@@ -169,6 +172,7 @@ export const navigation: { name: string; landing?: string; links: MenuLink[] }[]
   ] },
   { name: "Explorează", links: [
     { name: "Adventure Hub", href: hubPath },
+    adventureClub,
     adventureMap,
     community,
     events,

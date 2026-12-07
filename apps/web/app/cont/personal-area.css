@@ -1,0 +1,26 @@
+.personal-area { display:grid; grid-template-columns:minmax(190px, 24%) minmax(0,1fr); gap:clamp(12px,2vw,28px); padding-block:clamp(18px,3vw,48px); min-height:52vh; align-items:start; }
+.personal-sidebar, .personal-panel { padding:clamp(12px,1.5vw,20px); border:1px solid #454e54; background:#111a20; border-radius:8px; }
+.personal-identity { display:flex; align-items:center; gap:8px; font:800 clamp(19px,1.7vw,25px)/1.1 var(--display); margin-bottom:12px; }
+.personal-identity svg, .personal-orders svg { width:20px; height:20px; color:var(--orange); flex:none; }
+.personal-sidebar nav section { display:grid; padding-block:6px; border-top:1px solid #454e54; }
+.personal-sidebar a { min-height:38px; display:grid; grid-template-columns:19px minmax(0,1fr); gap:1px 7px; align-items:center; border-radius:5px; padding:4px 6px; }
+.personal-sidebar a svg { width:17px; height:17px; grid-row:1 / span 2; }
+.personal-sidebar a small { grid-column:2; color:#c2cbd0; }
+.personal-sidebar a:is(:hover,[aria-current]) { background:#2b241c; color:var(--orange); }
+.personal-content { display:grid; align-content:start; gap:12px; }
+.personal-content h1, .personal-content h2 { font:italic 800 clamp(25px,3.2vw,48px)/1 var(--display); }
+.personal-content h2 { font-size:clamp(21px,2.4vw,31px); }
+.personal-panel p { margin:7px 0; }
+.personal-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:11px; }
+.personal-actions a { display:inline-flex; align-items:center; padding:6px 12px; min-height:40px; border:1px solid var(--orange); border-radius:5px; }
+.personal-actions a:first-child { color:#111519; background:var(--orange); font-weight:700; }
+.personal-orders { display:grid; gap:5px; margin-top:12px; }
+.personal-orders a { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:7px; padding:7px; border:1px solid #454e54; border-radius:5px; }
+.personal-orders a:hover { border-color:var(--orange); }
+.personal-orders strong, .personal-orders time { display:block; overflow-wrap:anywhere; }
+.personal-orders time { font-size:.85em; color:#bdc7ca; }
+@media(max-width:680px) {
+  .personal-area { grid-template-columns:minmax(0,1fr); }
+  .personal-content { order:-1; }
+  .personal-sidebar nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+}
