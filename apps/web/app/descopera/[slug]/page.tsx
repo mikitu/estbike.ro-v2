@@ -1,3 +1,4 @@
+import { kitPath } from "../../../lib/kit/config";
 import { articlePath, editorialHref, journalPath, seasonPath } from "../../../lib/editorial/links";
 import { editorialRepository } from "../../../lib/repository-editorial";
 import { productHref } from "../../../lib/shop/types";
@@ -186,6 +187,8 @@ export default async function DiscoverPage({ params }: PageProps) {
   if (season) permanentRedirect(seasonPath(season.slug));
   const journal = universeLandings.find(({ id }) => "articole-" + id === slug);
   if (journal) permanentRedirect(editorialHref(journalPath, { universe: journal.id }));
+  if (slug === "build-your-kit") permanentRedirect(kitPath);
+  if (slug === "my-garage") permanentRedirect("/my-garage");
   if (slug === "despre-noi") permanentRedirect("/despre-noi");
   const landing = universeLandings.find(({ id }) => id === slug);
   if (landing) permanentRedirect(universeHref(landing.id));

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { globalSearchResults } from "../../lib/search";
 import { CataloguePage } from "../../components/shop/catalogue-page";
 import type { CatalogueParams } from "../../lib/shop/catalogue-query";
 
@@ -8,5 +10,10 @@ export const metadata = {
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<CatalogueParams> }) {
-  return <CataloguePage params={await searchParams} route="/cautare" />;
+  const params = await searchParams;
+  const query = typeof params.q === "string" ? params.q.trim().slice(0,120) : "";
+  const discovery = query ? globalSearchResults(query) : [];
+  return <CataloguePage params={params} route="/cautare" discovery={discovery.length>0&&<section className="global-discovery">
+    <h2>Vehicule, mărci și alte rezultate</h2><ul>{discovery.map(item=><li key={item.href}><Link href={item.href}>{item.name}<small>{item.category}{"related" in item ? " · Accesoriu de verificat" : ""}</small></Link></li>)}</ul>
+  </section>} />;
 }

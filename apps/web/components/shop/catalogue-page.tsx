@@ -1,5 +1,9 @@
+import { evaluateCompatibility } from "../../lib/shop/compatibility";
+import { pickVehicleVariant } from "../../lib/vehicles/detail-data";
+import { vehicleRepository } from "../../lib/vehicles/data";
 import { BadgeCheck, ChevronLeft, ChevronRight, Headphones, RotateCcw, Search, ShieldCheck, Truck, X } from "lucide-react";
 import Link from "next/link";
+import { serviceParts, serviceHref } from "../../lib/service/config";
 import { universes } from "../../lib/adventure";
 import {
   catalogueHref, choiceKeys, orderCatalogue, productChoices, readCatalogueQuery, selectCatalogue, type CatalogueParams, type CatalogueQuery,
@@ -43,10 +47,13 @@ const heroTitles: Record<CatalogueRoute, string> = {
   "/echipamente": "Echipamente & accesorii",
   "/cautare": "Caută echipamentul",
   "/oferte": "Oferte & reduceri",
+  "/service/piese-consumabile": "Piese & Consumabile",
+  "/service/outlet": "Outlet piese",
 };
 
 const shopBreadcrumbs: Record<CatalogueRoute, string> = {
   "/echipamente": "Echipamente", "/cautare": "Căutare", "/oferte": "Oferte",
+  "/service/piese-consumabile": "Piese & Consumabile", "/service/outlet": "Outlet piese",
 };
 
 function ShoppingBenefits() {
@@ -130,16 +137,26 @@ function CataloguePagination({ query, route, totalPages }: { query: CatalogueQue
   </nav>;
 }
 
-export function CataloguePage({ params, route, category }: { params: CatalogueParams; route: CatalogueRoute; category?: string }) {
+export function CataloguePage({ params, route, category, discovery }: { params: CatalogueParams; route: CatalogueRoute; category?: string; discovery?: React.ReactNode }) {
   const query = readCatalogueQuery(params, category);
   const cleanQuery = readCatalogueQuery(query.search ? { q: query.search } : {});
-  const reset = catalogueHref(route, cleanQuery);
+  const reset = catalogueHref(route, {...cleanQuery,vehicleId:query.vehicleId,vehicleVariant:query.vehicleVariant});
+  const vehicle = query.vehicleId ? vehicleRepository.byId(query.vehicleId) : undefined;
   const contextCategory = query.choices.categorie.length === 1
     ? shopCategories.find(({ id }) => query.choices.categorie.includes(id)) : undefined;
   const universe = query.choices.univers.length === 1
     ? universes.find(({ slug }) => query.choices.univers.includes(slug)) : undefined;
-  const baseMatches = query.search ? catalogueRepository.search(query.search) : catalogueRepository.all();
-  const offeredProducts = route === "/oferte" ? baseMatches.filter(({ discountPercentage }) => discountPercentage > 0) : baseMatches;
+  const activeVariant=vehicle?pickVehicleVariant(vehicle.listing.variants,vehicle.listing.primaryVariantId,{id:query.vehicleVariant}):undefined;
+  const snapshot=vehicle&&activeVariant?{...vehicle.definition,year:activeVariant.year,version:activeVariant.version}:undefined;
+  const baseMatches = (query.search ? catalogueRepository.search(query.search) : catalogueRepository.all()).filter(item=>{
+    if(!query.vehicleId)return true;
+    if(!vehicle?.definition.accessoryIds.includes(item.slug)&&!vehicle?.definition.accessoryIds.includes(item.id))return false;
+    return !query.vehicleFit||evaluateCompatibility(snapshot,item.compatibility,true).status===query.vehicleFit;
+  });
+  const serviceCatalogue = route === "/service/piese-consumabile" || route === "/service/outlet";
+  const offersOnly = route === "/oferte" || route === "/service/outlet";
+  const scoped = serviceCatalogue ? baseMatches.filter(item => serviceParts.includes(item.categoryId)) : baseMatches;
+  const offeredProducts = offersOnly ? scoped.filter(({ discountPercentage }) => discountPercentage > 0) : scoped;
   const matches = orderCatalogue(selectCatalogue(offeredProducts, query), query.sort);
   const pageSize = query.view === "list" ? 12 : 8;
   const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
@@ -152,21 +169,22 @@ export function CataloguePage({ params, route, category }: { params: CataloguePa
   ] as const;
   const heading = route === "/cautare"
     ? query.search ? "Rezultate pentru „" + query.search + "”" : "Caută în catalog"
-    : contextCategory?.name ?? universe?.name ?? (route === "/oferte" ? "Produse la ofertă" : "Toate echipamentele");
+    : vehicle ? "Accesorii pentru "+vehicle.definition.manufacturer+" "+vehicle.definition.model : contextCategory?.name ?? universe?.name ?? (offersOnly ? "Produse la ofertă" : serviceCatalogue ? "Piese pentru întreținere și reparații" : "Toate echipamentele");
 
   return <main className="catalogue" id="continut">
     <section className="catalogue-hero" aria-labelledby="catalogue-title">
-      <Photo file={universe ? universeHeroes[universe.slug] : catalogueHeroImage} sizes="100vw" preload />
+      <Photo file={serviceCatalogue ? "hero/service-hero.webp" : universe ? universeHeroes[universe.slug] : catalogueHeroImage} sizes="100vw" preload />
       <div className="catalogue-shell catalogue-hero-copy">
         <h1 id="catalogue-title">{heroTitles[route]}</h1>
-        <p>Tot ce ai nevoie pentru aventură, pe uscat, zăpadă sau apă.</p>
+        <p>{serviceCatalogue ? "Selecție demonstrativă din catalogul EST BIKE." : "Tot ce ai nevoie pentru aventură, pe uscat, zăpadă sau apă."}</p>
         {universe && <p className="catalogue-hero-universe">Universul {universe.name}</p>}
       </div>
     </section>
-    <ShoppingBenefits />
+    {!serviceCatalogue && <ShoppingBenefits />}
     <div className="catalogue-shell">
       <nav className="catalogue-breadcrumbs" aria-label="Navigare contextuală">
         <Link href="/">Acasă</Link><ChevronRight aria-hidden="true" />
+        {serviceCatalogue && <><Link href="/service">Service</Link><ChevronRight aria-hidden="true" /></>}
         {contextCategory ? <><Link href={route}>{shopBreadcrumbs[route]}</Link><ChevronRight aria-hidden="true" /><span aria-current="page">{contextCategory.name}</span></>
           : <span aria-current="page">{shopBreadcrumbs[route]}</span>}
       </nav>
@@ -178,11 +196,15 @@ export function CataloguePage({ params, route, category }: { params: CataloguePa
               <h2 id="catalogue-results-title">{heading}</h2>
               <p>{matches.length} {matches.length === 1 ? "produs" : "produse"} <span>· Date demonstrative</span></p>
             </div>
+            {serviceCatalogue && <ArrowLink href={serviceHref("cerere-produs")}>Nu găsești piesa?</ArrowLink>}
             <CatalogueToolbar query={{ ...query, page }} route={route} />
           </div>
-          {route === "/cautare" && <form className="catalogue-search" action="/cautare">
+          {discovery}
+          {(route === "/cautare" || vehicle) && <form className="catalogue-search" action={route}>
+            {vehicle&&<><input type="hidden" name="definitie" value={vehicle.definition.id}/><input type="hidden" name="oem" value="1"/>{query.vehicleVariant&&<input type="hidden" name="varianta" value={query.vehicleVariant}/>}</>}
             <label htmlFor="catalogue-search">Caută în catalog</label>
             <input id="catalogue-search" name="q" type="search" maxLength={120} defaultValue={query.search} placeholder="Nume, brand, cod produs sau categorie" />
+            {vehicle&&<label>Compatibilitate<select name="potrivire" defaultValue={query.vehicleFit??""}><option value="">Toate</option><option value="verified">Verificată</option><option value="review">Necesită verificare</option><option value="incompatible">Incompatibil</option></select></label>}
             <button type="submit" className="catalogue-small-button"><Search aria-hidden="true" /> Caută</button>
           </form>}
           <CatalogueChips query={query} route={route} reset={reset} />

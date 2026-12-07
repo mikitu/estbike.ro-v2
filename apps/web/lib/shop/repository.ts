@@ -89,6 +89,7 @@ function availabilityOf(stock: number, preorder: boolean): Availability {
 }
 
 type ProductSeed = {
+  requiresFitCheck?: boolean;
   slug: string;
   name: string;
   brand: string;
@@ -101,17 +102,20 @@ type ProductSeed = {
   badge?: string;
   image?: string;
   featured?: boolean;
+  partType?: string;
+  stableId?: string;
+  descriptiveAttributes?: Record<string, string[]>;
 };
 
 function buildProduct(seed: ProductSeed): ShopProduct {
   const { slug, name, brand, universe, categoryId } = seed;
   const category = shopCategory(categoryId);
   if (!category) throw new Error("Categorie lipsă pentru " + slug);
-  const index = seededNumber(slug);
+  const index = seededNumber(seed.stableId ?? slug);
   const commander = slug === "airoh-commander-2";
   const profile = universeProfiles[universe];
   const brandId = brandSlug(brand);
-  const id = slug;
+  const id = seed.stableId ?? slug;
   const sku = [universe.toUpperCase(), brandId.slice(0, 4).toUpperCase(), index.toString(36).slice(0, 5).toUpperCase()].join("-");
   const price = seed.price * 100;
   const isFeatured = seed.featured ?? false;
@@ -145,7 +149,7 @@ function buildProduct(seed: ProductSeed): ShopProduct {
   const style = commander ? "Adventure" : profile.styles[index % profile.styles.length];
   const styleLabel = style.toLowerCase();
   const material = category.materials[index % category.materials.length];
-  const type = category.item;
+  const type = seed.partType ?? category.item;
   const description = commander
     ? "Cască adventure dual-sport, ilustrată pentru ture de touring și ieșiri pe drumuri neasfaltate. Modelul din prototip prezintă un cozoroc profilat, un câmp vizual amplu și un interior detașabil. Consultă documentația producătorului înainte de utilizare."
     : type + " din selecția demonstrativă pentru " + styleLabel + ". Configurația exemplifică finisajele gamei " + brand + " și opțiunile de echipare afișate. Verifică specificațiile și configurarea cu producătorul înainte de utilizare.";
@@ -171,7 +175,7 @@ function buildProduct(seed: ProductSeed): ShopProduct {
       Material: material,
       ...(commander ? { Vizieră: "Panoramică", Interior: "Detașabil", Ventilație: "Prize de aer frontale și posterioare" } : {}),
     },
-    attributes: { tip: [type], stil: [style] }, materials: [material], colours, sizes: [...sizes], variants,
+    attributes: { tip: [type], stil: [style], ...seed.descriptiveAttributes }, materials: [material], colours, sizes: [...sizes], variants,
     compatibility: category.fit && index % 3 !== 0 && !isFeatured ? [
       { vehicleType: vehicle.type, manufacturer: vehicle.make, model: vehicle.models[index % vehicle.models.length], year: 2020 + index % 6, platform: "Platformă " + (1 + index % 3), isFictional: true },
     ] : [],
@@ -192,7 +196,7 @@ function buildProduct(seed: ProductSeed): ShopProduct {
     }],
     relatedProductIds: [], complementaryProductIds: [], recommendedProductIds: [],
     createdAt: "2026-" + String(1 + index % 11).padStart(2, "0") + "-" + String(1 + index % 28).padStart(2, "0"),
-    updatedAt: catalogueVersion, publicationStatus: "prototype", isDemo: true,
+    updatedAt: catalogueVersion, publicationStatus: "prototype", isDemo: true, requiresFitCheck:seed.requiresFitCheck,
   };
 }
 
@@ -205,7 +209,25 @@ const featuredProducts = [
     ...product, universe: product.universes[0], categoryId: productCategoryBySlug[product.slug],
     brand: [...shopBrands].sort((a, b) => b.name.length - a.name.length).find(({ name }) => normalizeSearch(product.name).startsWith(normalizeSearch(name)))?.name ?? universeProfiles[product.universes[0]].brands[0],
     image: commerceImages[product.slug] ?? productImage(product), featured: true,
+    descriptiveAttributes: product.recommendation?.preferenceTags ? { sezon: [...product.recommendation.preferenceTags] } : undefined,
   })),
+];
+
+const partTypes = ["Filtru", "Ulei", "Plăcuțe de frână", "Disc de frână", "Produs de întreținere", "Spray de lanț", "Piesă de schimb", "Kit de întreținere"];
+const garageExamples: Record<number, Omit<ProductSeed, "categoryId" | "universe">> = {
+  0: { slug: "kn-kn-204", name: "Filtru ulei K&N KN-204", brand: "K&N", price: 69, rating: 4.6, reviews: 18, image: "products/garage-kn-filter.webp", partType: "Filtru", featured: true },
+  1: { slug: "motul-7100-10w-50", name: "Motul 7100 10W-50 — 4L", brand: "Motul", price: 279, rating: 4.9, reviews: 48, image: "products/garage-motul-7100.webp", partType: "Ulei", featured: true, badge: "−10%" },
+  2: { slug: "brembo-sinter", name: "Plăcuțe frână Brembo Sinter", brand: "Brembo", price: 249, rating: 4.7, reviews: 32, image: "products/garage-brembo-pads.webp", partType: "Plăcuțe de frână", featured: true },
+  7: { slug: "did-525-vx3", name: "Kit lanț DID 525 VX3", brand: "DID", price: 589, rating: 4.8, reviews: 26, image: "products/garage-did-chain.webp", partType: "Kit de întreținere", featured: true },
+};
+export const garageDemoProductSlugs = [garageExamples[1].slug, garageExamples[2].slug, garageExamples[7].slug, garageExamples[0].slug];
+
+const suzukiAccessoryExamples = [
+  {slug:"demo-set-cutii-laterale",name:"Set cutii laterale",partType:"Bagaje",image:"panniers",price:3995},
+  {slug:"demo-parbriz-touring",name:"Parbriz touring",partType:"Parbrize",image:"windscreen",price:745},
+  {slug:"demo-scut-motor",name:"Protecție motor",partType:"Protecții",image:"skidplate",price:1095},
+  {slug:"demo-crash-bars",name:"Protecții crash bar",partType:"Protecții",image:"crashbars",price:1295},
+  {slug:"demo-sa-confort",name:"Șa confort",partType:"Confort",image:"seat",price:1445},
 ];
 
 const allProducts = [...featuredProducts, ...universes.flatMap(({ slug: universe }) => {
@@ -218,15 +240,29 @@ const allProducts = [...featuredProducts, ...universes.flatMap(({ slug: universe
     const index = seededNumber(id);
     const brand = profile.brands[index % profile.brands.length];
     const price = category.range[0] + index % (category.range[1] - category.range[0]);
+    const example = universe === "moto" && category.id === "piese-consumabile" ? garageExamples[Math.floor(i / categories.length)] : undefined;
+    if (example) return buildProduct({ ...example, stableId: id, universe, categoryId: category.id });
+    if (universe === "moto" && category.id === "imbracaminte" && i < categories.length) return buildProduct({
+      slug: "moto-touring-trousers", stableId: id, name: "Pantaloni Moto Touring", brand: "EST BIKE Demo", universe,
+      categoryId: category.id, price: 799, image: "products/kit-moto-touring-trousers.webp", partType: "Pantaloni",
+      featured: true, reviews: 0, descriptiveAttributes: { strat: ["Protecție la vreme (demo)"] },
+    });
+    const accessory = universe === "moto" && category.id === "accesorii" ? suzukiAccessoryExamples[Math.floor(i / categories.length)] : undefined;
+    if (accessory) return buildProduct({
+      ...accessory, stableId:id, universe, categoryId:category.id, brand:"EST BIKE Demo", featured:true, reviews:0, requiresFitCheck:true,
+      image:"vehicles/suzuki-detail/"+accessory.image+".webp",
+    });
+    const partType = category.id === "piese-consumabile" ? partTypes[Math.floor(i / categories.length) % partTypes.length] : undefined;
     return buildProduct({
-      slug: id, name: category.item + " " + brand + " " + modelNames[index % modelNames.length] + " " + String(100 + i),
+      partType,
+      slug: id, name: (partType ?? category.item) + " " + brand + " " + modelNames[index % modelNames.length] + " " + String(100 + i),
       brand, universe, categoryId: category.id, price,
     });
   });
 })];
 
 const byId = new Map(allProducts.map((item) => [item.id, item]));
-const bySlug = new Map(allProducts.map((item) => [item.slug, item]));
+const bySlug = new Map(allProducts.flatMap((item) => [[item.slug, item], [item.id, item]] as const));
 
 for (const product of allProducts) {
   const universe = product.universeIds[0];

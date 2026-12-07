@@ -15,8 +15,12 @@ export type Compatibility = {
   model: string;
   year: number;
   platform?: string;
-  isFictional: true;
-};
+  version?: string;
+  requiredProductIds?: readonly string[];
+} & (
+  | { isFictional: true }
+  | { isFictional: false; verifiedAt: string; source: string; outcome?: "compatible" | "incompatible" }
+);
 
 export type ShopVariant = {
   id: string;
@@ -76,6 +80,7 @@ export type ShopProduct = {
   updatedAt: string;
   publicationStatus: "prototype";
   isDemo: true;
+  requiresFitCheck?: boolean;
 };
 
 export const formatMoney = (bani: number) =>

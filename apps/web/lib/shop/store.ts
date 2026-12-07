@@ -1,3 +1,4 @@
+import { requiresFitCheck } from "../service/config";
 import { stores } from "../home";
 import { catalogueRepository } from "./repository";
 import type { ShopProduct, ShopVariant } from "./types";
@@ -16,7 +17,7 @@ export const paymentOptions = [
 export type DeliveryId = (typeof deliveryOptions)[number]["id"];
 export type PaymentId = (typeof paymentOptions)[number]["id"];
 
-type BasketSelection = { productId: string; variantId?: string; quantity: number };
+export type BasketSelection = { productId: string; variantId?: string; quantity: number };
 export type BasketLine = {
   id: string;
   product: ShopProduct;
@@ -36,14 +37,14 @@ export type DemoOrder = {
 };
 export type CheckoutSelection = { delivery: DeliveryId; payment: PaymentId; pickupStore?: string };
 
-type ShopData = { selections: BasketSelection[]; favorites: string[]; orders: DemoOrder[] };
+type ShopData = { selections: BasketSelection[]; favorites: string[]; orders: DemoOrder[]; vehicleComparison: string[] };
 type ShopNotice = { message: string; showBasket?: boolean };
 type ShopSnapshot = ShopData & { ready: boolean; notice?: ShopNotice };
 
 // Only product/variant identifiers and order summaries are persisted. Contact and address
 // fields are held by the checkout form and discarded when the customer leaves it.
 const storageKey = "estbike.demo-shop.v1";
-const emptyData: ShopData = { selections: [], favorites: [], orders: [] };
+const emptyData: ShopData = { selections: [], favorites: [], orders: [], vehicleComparison: [] };
 const serverSnapshot: ShopSnapshot = { ...emptyData, ready: false };
 
 let snapshot = serverSnapshot;
@@ -68,6 +69,7 @@ function read(): ShopData | undefined {
       favorites: Array.isArray(stored?.favorites)
         ? [...new Set(stored.favorites.filter((id) => typeof id === "string"))]
         : [],
+      vehicleComparison: Array.isArray(stored?.vehicleComparison) ? [...new Set(stored.vehicleComparison.filter((id) => typeof id === "string"))].slice(0,3) : [],
       orders: Array.isArray(stored?.orders) ? stored.orders.filter(isStoredOrder) : [],
     };
   } catch {
@@ -117,12 +119,12 @@ export const getShopSnapshot = () => snapshot;
 export const getServerShopSnapshot = () => serverSnapshot;
 
 function currentData(): ShopData {
-  return { selections: snapshot.selections, favorites: snapshot.favorites, orders: snapshot.orders };
+  return { selections: snapshot.selections, favorites: snapshot.favorites, orders: snapshot.orders, vehicleComparison: snapshot.vehicleComparison };
 }
 
 function maxAvailable(product: ShopProduct, variant?: ShopVariant): number {
   const item = variant ?? product;
-  return item.availability === "unavailable" ? 0 : item.stockQuantity;
+  return requiresFitCheck(product) || item.availability === "unavailable" ? 0 : item.stockQuantity;
 }
 
 function lineIdentifier(productId: string, variantId?: string) {
@@ -174,6 +176,10 @@ export function dismissShopNotice() {
 
 export function addProduct(product: ShopProduct, variant?: ShopVariant, quantity = 1): boolean {
   const current = catalogueRepository.getById(product.id);
+  if (current && requiresFitCheck(current)) {
+    notifyShop("Solicită verificarea compatibilității înainte de a cumpăra această piesă.");
+    return false;
+  }
   const selected = current?.variants.find(({ id }) => id === variant?.id);
   if (!current || (current.variants.length > 0 && !selected)) {
     notifyShop("Alege o variantă disponibilă înainte de a adăuga produsul.");
@@ -195,6 +201,24 @@ export function addProduct(product: ShopProduct, variant?: ShopVariant, quantity
   save({ ...data, selections });
   notifyShop("„" + current.name + "” a fost adăugat în coș.", true);
   return true;
+}
+
+export function addBasketSelections(items: readonly BasketSelection[]): string | undefined {
+  if (!items.length) return "Nu sunt produse eligibile.";
+  const data = currentData();
+  const selections = new Map(data.selections.map(item => [lineIdentifier(item.productId, item.variantId), item]));
+  for (const item of items) {
+    const product = catalogueRepository.getById(item.productId);
+    const variant = product?.variants.find(candidate => candidate.id === item.variantId);
+    if (!product || (Boolean(item.variantId) !== Boolean(variant)) || (product.variants.length && !variant)) return "Un produs sau o variantă nu mai este disponibilă.";
+    if (requiresFitCheck(product)) return "Solicită verificarea compatibilității pentru „" + product.name + "”.";
+    const id = lineIdentifier(product.id, variant?.id);
+    const quantity = (selections.get(id)?.quantity ?? 0) + item.quantity;
+    if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || quantity > maxAvailable(product,variant)) return "Stoc insuficient pentru „" + product.name + "”. Coșul a rămas la selecția anterioară.";
+    selections.set(id,{ productId:product.id, variantId:variant?.id, quantity });
+  }
+  save({ ...data,selections:[...selections.values()] });
+  notifyShop("Kit-ul a fost adăugat în coș.",true);
 }
 
 export function setQuantity(lineId: string, quantity: number) {
@@ -257,4 +281,15 @@ export function createDemoOrder({ delivery, payment, pickupStore }: CheckoutSele
   save({ ...data, selections: [], orders: [...data.orders, order] });
   dismissShopNotice();
   return { order };
+}
+
+export function toggleVehicleComparison(id: string): boolean {
+  const data = currentData();
+  const selected = data.vehicleComparison.includes(id);
+  if (!selected && data.vehicleComparison.length >= 3) {
+    notifyShop("Poți compara cel mult trei vehicule. Elimină un model pentru a continua.");
+    return false;
+  }
+  save({ ...data, vehicleComparison: selected ? data.vehicleComparison.filter(item => item !== id) : [...data.vehicleComparison, id] });
+  return true;
 }

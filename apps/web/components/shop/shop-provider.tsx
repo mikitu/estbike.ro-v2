@@ -5,7 +5,7 @@ import { CheckCircle2, X } from "lucide-react";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
   addProduct, clearBasket, dismissShopNotice, getServerShopSnapshot, getShopSnapshot,
-  removeLine, resolveBasket, setQuantity, subscribe, toggleFavorite,
+  removeLine, resolveBasket, setQuantity, subscribe, toggleFavorite, toggleVehicleComparison,
 } from "../../lib/shop/store";
 import "./shop-basket.css";
 
@@ -20,6 +20,8 @@ export function useShop() {
     favorites: state.favorites,
     isFavorite: (id: string) => state.favorites.includes(id),
     toggleFavorite,
+    vehicleComparison: state.vehicleComparison,
+    toggleVehicleComparison,
     addProduct,
     setQuantity,
     removeLine,

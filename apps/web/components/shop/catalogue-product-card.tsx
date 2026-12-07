@@ -1,9 +1,10 @@
 "use client";
 
-import { Circle, Heart, ShoppingCart } from "lucide-react";
+import { Circle, Heart, ShieldCheck, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { availabilityLabels, formatMoney, productHref, type ShopProduct } from "../../lib/shop/types";
+import { serviceHref, requiresFitCheck } from "../../lib/service/config";
 import { Photo } from "../visuals";
 import { useShop } from "./shop-provider";
 import "./catalogue.css";
@@ -24,6 +25,7 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
   const badge = product.discountPercentage > 0 ? "−" + product.discountPercentage + "%" : product.isBestseller ? "BESTSELLER" : product.isNew ? "NOU" : null;
   const requiresVariant = product.variants.length > 1 || product.sizes.length > 0 || product.colours.length > 0;
   const available = product.stockQuantity > 0;
+  const specialist = requiresFitCheck(product);
   const cartLabel = requiresVariant ? "Alege varianta pentru " : "Adaugă în coș ";
   return (
     <article className="catalogue-card">
@@ -50,7 +52,9 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
         onClick={() => toggleFavorite(product.id)}
         disabled={!ready}
       ><Heart aria-hidden="true" fill={favorite ? "currentColor" : "none"} /></button>
-      {available && (requiresVariant ? (
+      {specialist ? (
+        <Link href={serviceHref("compatibilitate", { produs: product.slug })} className="catalogue-card-cart" aria-label={"Verifică compatibilitatea pentru " + product.name}><ShieldCheck aria-hidden="true" /></Link>
+      ) : available && (requiresVariant ? (
         <Link href={href} className="catalogue-card-cart" aria-label={cartLabel + product.name}><ShoppingCart aria-hidden="true" /></Link>
       ) : (
         <button

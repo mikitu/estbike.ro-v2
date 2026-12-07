@@ -9,6 +9,10 @@ import { universeHref, universes } from "../../../../lib/adventure";
 import { routeDetailSlug } from "../../../../lib/adventure-routes";
 import { articlePath, editorialHref, hubPath, journalPath } from "../../../../lib/editorial/links";
 import { editorialQuery, type SearchParams } from "../../../../lib/editorial/query";
+import { vehicleBrandPath,vehicleLink,vehicleModelPath } from "../../../../lib/vehicles/config";
+import { manufacturerContent } from "../../../../lib/vehicles/manufacturers";
+import { vehicleRepository } from "../../../../lib/vehicles/data";
+import { kitHref } from "../../../../lib/kit/config";
 import { asset, discover } from "../../../../lib/home";
 import { editorialRepository } from "../../../../lib/repository-editorial";
 import { catalogueRepository, toCarouselProduct } from "../../../../lib/shop/repository";
@@ -44,6 +48,8 @@ export default async function ArticlePage({ params, searchParams }: Props) {
     ? relevant.filter(item => item.categoryId === article.equipmentCategory)
     : relevant.filter(item => item.isFeatured);
   const equipment = (cited.length ? cited : recommended.slice(0, 4)).map(toCarouselProduct);
+  const relatedVehicle = article.vehicleDiscovery?.definitionId ? vehicleRepository.byId(article.vehicleDiscovery.definitionId) : undefined;
+  const relatedBrands=vehicleRepository.brands().filter(brand=>brand.id===relatedVehicle?.brand.id||manufacturerContent[brand.id]?.editorialSlugs?.includes(article.slug));
   const related = editorialRepository.related(article);
   const destinations = editorialRepository.destinations(universe.slug).filter(item => article.relatedDestinationSlugs.includes(item.slug));
 
@@ -76,6 +82,10 @@ export default async function ArticlePage({ params, searchParams }: Props) {
         </article>
         <aside className="hub-article-sidebar">
           <nav aria-label="Cuprins"><h2>Cuprins</h2><ul>{article.body.map(section => <li key={section.id}><a href={"#" + section.id}>{section.title}</a></li>)}</ul></nav>
+          {article.vehicleDiscovery && <ArrowLink href={vehicleLink({univers:article.vehicleDiscovery.universe,segment:article.vehicleDiscovery.segment,sursa:"adventure_hub"})}>Explorează modelele din ghid</ArrowLink>}
+          {relatedVehicle && <ArrowLink href={vehicleModelPath(relatedVehicle.brand.slug,relatedVehicle.definition.slug)}>Vezi {relatedVehicle.brand.name} {relatedVehicle.definition.model}</ArrowLink>}
+          {relatedBrands.map(brand=><ArrowLink key={brand.id} href={vehicleLink({univers:universe.slug,sursa:"adventure_hub"},vehicleBrandPath(brand.slug))}>Explorează marca {brand.name}</ArrowLink>)}
+          {article.kitConfiguration && <ArrowLink href={kitHref({ ...article.kitConfiguration, sursa: "adventure_hub" })}>Configurează echipamentul din ghid</ArrowLink>}
           <ArrowLink href={catalogUrl}>Echipamente {universe.shortName}</ArrowLink>
           <Link href={universeHref(universe.slug)}>Universul {universe.name}</Link>
         </aside>

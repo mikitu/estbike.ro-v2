@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { priceInLei, productImage, type Product } from "../lib/home";
 import { productHref } from "../lib/shop/types";
 import { Photo } from "./visuals";
 
-export function ProductCarousel({ items, trackId = "product-track" }: { items: readonly Product[]; trackId?: string | null }) {
+export function ProductCarousel({ items, trackId = "product-track", verification }: { items: readonly Product[]; trackId?: string | null; verification?: Readonly<Record<string, { href: string; label: string }>> }) {
   const uniqueId = useId();
   const controlId = trackId ?? uniqueId;
   const track = useRef<HTMLUListElement>(null);
@@ -34,7 +34,7 @@ export function ProductCarousel({ items, trackId = "product-track" }: { items: r
       <button className="carousel-control prev" type="button" aria-label="Produsele anterioare" aria-controls={controlId} hidden={offset < 4 && firstProduct === 0} onClick={() => move(-1)}><ChevronLeft size={17} /></button>
       <ul className="product-track" id={controlId} ref={track} onScroll={(event) => setOffset(event.currentTarget.scrollLeft)}>
         {visibleProducts.map((product) => (
-          <li key={product.slug}>
+          <li key={product.slug} className={verification?.[product.slug] ? "product-with-verification" : undefined}>
             <Link className="product-card" href={productHref(product.slug)}>
               <span className="product-photo">
                 <Photo file={productImage(product)} sizes="(max-width: 850px) 150px, 14vw" />
@@ -48,6 +48,7 @@ export function ProductCarousel({ items, trackId = "product-track" }: { items: r
               </span>
               <strong>{priceInLei(product.price)}</strong>
             </Link>
+            {verification?.[product.slug] && <Link className="product-verification" href={verification[product.slug].href} aria-label={verification[product.slug].label + " pentru " + product.name} title={verification[product.slug].label}><ShieldCheck aria-hidden="true" /></Link>}
           </li>
         ))}
       </ul>

@@ -39,12 +39,12 @@ export const universeProfiles = {
 } satisfies Record<UniverseId, { count: number; brands: string[]; styles: string[] }>;
 
 export const brandSlug = (brand: string) => normalizeSearch(brand).replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
-export const shopBrands = [...new Set(Object.values(universeProfiles).flatMap(({ brands }) => brands))]
+export const shopBrands = [...new Set([...Object.values(universeProfiles).flatMap(({ brands }) => brands), "Motul", "DID", "Brembo", "K&N", "EST BIKE Demo"])]
   .sort((a, b) => a.localeCompare(b, "ro")).map((name) => ({ id: brandSlug(name), name }));
 export const findBrand = (id: string) => shopBrands.find((brand) => brand.id === id)?.name ?? id;
 
 export const categoryImages: Partial<Record<UniverseId, Record<string, string>>> = {
-  moto: { casti: "products/airoh-commander-2.webp", imbracaminte: "products/revit-sand-4-h2o-hd.webp", incaltaminte: "products/sidi-adventure-2-hd.webp", bagaje: "products/kriega-r30-hd.webp" },
+  moto: { casti: "products/airoh-commander-2.webp", manusi: "products/kit-moto-adventure-glove.webp", imbracaminte: "products/revit-sand-4-h2o-hd.webp", incaltaminte: "products/sidi-adventure-2-hd.webp", bagaje: "products/kriega-r30-hd.webp" },
   velo: { casti: "categories/velo-casti.webp", imbracaminte: "products/castelli-endurance-jersey.webp", incaltaminte: "products/shimano-xc7.webp", manusi: "categories/velo-manusi.webp", ochelari: "categories/velo-ochelari.webp", rucsacuri: "products/evoc-trail-pro-16.webp", iluminare: "products/lezyne-pro-drive-1600.webp", accesorii: "products/garmin-edge-840.webp", "piese-consumabile": "categories/velo-piese.webp" },
   "atv-ssv": { casti: "categories/atv-casti.webp", ochelari: "categories/protectie-hd.webp", manusi: "categories/atv-manusi.webp", trolii: "products/warn-vrx-45.webp", bagaje: "products/givi-trekker-outback-58l.webp", iluminare: "products/rigid-sr-series-20.webp" },
   snow: { casti: "products/airoh-aviator-3-snow.webp", ochelari: "categories/snow-ochelari.webp", imbracaminte: "products/klim-ripsa-jacket.webp", incaltaminte: "products/fxr-x-cross-boa.webp", manusi: "categories/snow-manusi.webp", protectie: "categories/snow-protectie.webp", rucsacuri: "categories/snow-rucsacuri.webp", accesorii: "products/bca-tracker-4.webp", "piese-consumabile": "categories/snow-piese.webp" },

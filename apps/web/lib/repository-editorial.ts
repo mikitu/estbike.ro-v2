@@ -39,6 +39,14 @@ const notes: Record<string, string> = {
   "marine-romania-destinations": "Lacul, delta și litoralul au condiții diferite. Pentru o vizită reală confirmă din surse locale activitățile permise, starea apei și restricțiile sezoniere.",
 };
 const viewCounts: Record<string, number> = { "traseu-montan": 4210, "review-casca": 2145, "ghid-atv": 1980 };
+const kitConfigurations: Record<string, NonNullable<Article["kitConfiguration"]>> = {
+  "moto-echipament-touring": { univers: "moto", activitate: "adventure", sezon: "vara" },
+  "echipament-tura-trei-zile": { univers: "moto", activitate: "adventure", sezon: "vara" },
+  "ghid-mtb": { univers: "velo", activitate: "mtb", sezon: "primavara" },
+  "ghid-atv": { univers: "atv-ssv", activitate: "off-road", sezon: "toamna" },
+  "snow-equipment-guide": { univers: "snow", activitate: "trail", sezon: "iarna" },
+  "marine-jet-ski-selection-guide": { univers: "marine", activitate: "jet-ski", sezon: "vara" },
+};
 const equipmentCategories: Record<string, string> = {
   "review-casca": "casti",
   "moto-echipament-touring": "imbracaminte",
@@ -78,6 +86,14 @@ const library: Article[] = [...frontArticles, ...groups.flatMap(group => group.m
   author: "Redacția Adventure Hub",
   previewDate: new Date(Date.UTC(2026, 10, 22 - index)).toISOString().slice(0, 10),
   views: seed.views ?? 620 + index * 73 % 2300,
+  kitConfiguration: seed.kitConfiguration ?? kitConfigurations[seed.slug],
+  vehicleDiscovery: seed.vehicleDiscovery ?? ({
+    "moto-bmw-r1300gs": { universe:"moto",segment:"adventure" },"moto-echipament-touring": { universe:"moto",segment:"touring" },
+    "ghid-mtb": { universe:"velo",segment:"mtb" },"velo-trek-fuel-ex": { universe:"velo",segment:"mtb",definitionId:"demo-trek-fuel-ex-8" },
+    "atv-canam-maverick-review": { universe:"atv-ssv",segment:"utility",definitionId:"demo-can-am-maverick-trail" },
+    "snow-skidoo-summit-review": { universe:"snow",segment:"mountain",definitionId:"demo-ski-doo-summit" },
+    "marine-seadoo-gtx-review": { universe:"marine",segment:"recreational",definitionId:"demo-sea-doo-gtx" },
+  } as Record<string,Article["vehicleDiscovery"]>)[seed.slug],
   publicationStatus: "prototype",
   verification: "illustrative",
   relatedProductSlugs: products[seed.slug] ?? [],

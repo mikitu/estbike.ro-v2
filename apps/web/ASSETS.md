@@ -268,3 +268,123 @@ Referința este `adventure-hub.png`. Interfața reutilizează fotografia Shoei �
 | `editorial/journal-mountain-camping.webp` | Tabără ilustrativă cu cort portocaliu și lumină caldă la apus. |
 | `editorial/adventure-map-preview.webp` | Relief verde privit din aer. Linia și marcajele ilustrative sunt un SVG independent. |
 | `community/adventure-club-banner.webp` | Panoramă de apus cu silueta unui pilot în dreapta și culmi montane suprapuse. |
+
+## Service & Workshop
+
+Referința este `service.png`. Hero-ul și fotografia atelierului sunt ilustrații conceptuale independente. Tușa portocalie este reutilizată, iar pictogramele sunt SVG.
+
+| Fișier | Compoziție |
+| --- | --- |
+| `hero/service-hero.webp` | Mecanic în ținută neagră, lucrând la motorul unei motociclete adventure, cu atelier întunecat și accente portocalii. |
+| `services/service-maintenance.webp` | Ulei auriu turnat în motor, cadru apropiat. |
+| `services/service-brakes.webp` | Disc de frână perforat și etrier, detaliu lateral. |
+| `services/service-suspension.webp` | Arc portocaliu și ansamblu de suspensie, cadru apropiat. |
+| `services/service-diagnostics.webp` | Motor de motocicletă și componente mecanice, cadru apropiat. |
+| `services/service-upgrades.webp` | Evacuare metalică, fotografiată lateral. |
+| `services/service-seasonal.webp` | Anvelopă off-road, zăpadă și stropi de apă. |
+| `services/service-workshop.webp` | Imagine conceptuală a unui atelier cu motociclete, ATV, elevatoare și dulapuri de scule. |
+| `services/service-universes-banner.webp` | Motociclist cu bagaje la marginea unui platou, cu apus și munți în fundal. |
+| `services/service-experience-banner.webp` | Panoramă cu siluete montane și soare jos la orizont. |
+
+### My Garage
+
+| Asset | Proveniență și compoziție |
+| --- | --- |
+| `hero/my-garage-hero.webp` | ImageGen, motocicletă adventure cu valize spre dreapta, cască pe stânci, cort portocaliu și creste împădurite la apus. Cadru panoramic cu partea stângă întunecată. |
+| `garage/garage-ktm-890-adventure-r.webp` | ImageGen, motocicletă negru-portocalie în profil pe o creastă alpină. |
+| `garage/garage-trek-fuel-ex-8.webp` | ImageGen, MTB negru-portocaliu în profil pe o creastă alpină. |
+| `products/garage-motul-7100.webp`, `products/garage-brembo-pads.webp`, `products/garage-did-chain.webp`, `products/garage-kn-filter.webp` | ImageGen, patru imagini individuale cu fundal transparent pentru ulei, plăcuțe de frână, lanț și filtre. |
+| `hero/adventure-hub-hero.webp`, `brand/tuse-portocalii.svg` | Reutilizate pentru bannerul de încheiere și tușele portocalii. |
+
+Imaginile generate sunt ilustrații de prototip. Compoziția hero urmează macheta, cu o emblemă stilizată pe cort și cu poziționări ușor diferite ale elementelor din cadru.
+
+### Build Your Kit
+
+| Asset | Proveniență și compoziție |
+| --- | --- |
+| `hero/build-your-kit-hero.webp` | Generat cu ImageGen din macheta aprobată. Panoramă fotorealistă cu versanți întunecați în stânga, apus peste creste, motocicletă orientată spre stânga cu valize de aluminiu, cască, cizme și geantă spre dreapta. Fotografia nu include text de interfață. |
+| `products/kit-moto-touring-trousers.webp` | Generat cu ImageGen din referința de produs. Pantaloni touring negri, vedere frontală, întărituri la genunchi, accente portocalii și fundal transparent. |
+| `products/kit-moto-adventure-glove.webp` | ImageGen. Mănușă tehnică moto neagră cu cusături portocalii subtile, vedere la trei sferturi, izolată pe fundal transparent. Înlocuiește fotografia de categorie cu fundal întunecat în configurator. |
+| `disciplines/*.webp`, `universes/snow.webp` | Ilustrațiile configurărilor Premium, Balanced și Budget folosesc fotografii existente potrivite universului selectat. |
+| `hero/adventure-hub-hero.webp`, `brand/tuse-portocalii.svg` | Reutilizate în bannerul de consultanță și pentru tușa portocalie. |
+
+Restul fotografiilor provin din catalogul comun. Pantalonii introduși pentru categorie sunt un produs generic demonstrativ. Prețurile, mărcile sugerate de machetă și configurația de pe pagină pot diferi în funcție de selecție, stoc și buget.
+
+### Vehicle Discovery
+
+| Asset | Proveniență și compoziție |
+| --- | --- |
+| `hero/vehicle-discovery-hero.webp` | ImageGen, din macheta aprobată. Pilotul și motocicleta negru-portocalie sunt orientate spre stânga pe o creastă stâncoasă, în dreapta cadrului. Apus portocaliu peste culmi, cu partea stângă întunecată pentru textul HTML. |
+| `vehicles/honda-africa-twin-1100.webp`, `vehicles/suzuki-vstrom-800de.webp`, `vehicles/royal-enfield-himalayan-450.webp`, `vehicles/ktm-390-adventure.webp`, `vehicles/cfmoto-800mt-explore.webp` | Cinci fotografii independente ImageGen după cardurile din referință, vehiculul complet la trei sferturi spre stânga, peisaj alpin și roci în prim-plan. |
+| `vehicles/urban-scooter-demo.webp` | ImageGen. Scuter urban generic, grafit cu accent portocaliu, fotografiat la punct de belvedere. Imagine reprezentativă pentru tipul de vehicul. |
+| `garage/garage-ktm-890-adventure-r.webp`, `garage/garage-trek-fuel-ex-8.webp`, `disciplines/*.webp`, `universes/*.webp` | Fotografii existente pentru KTM 890, Trek și biblioteca reprezentativă a modelelor demonstrative din cele cinci universuri. |
+| `hero/adventure-hub-hero.webp`, `brand/tuse-portocalii.svg` | Reutilizate în bannerul de consultanță și ca accent grafic. |
+
+Fotografiile generate sunt ilustrații de prototip. Gamele suplimentare folosesc imagini reprezentative pe tipuri, iar mărcile sunt afișate ca text. Activele oficiale și cataloagele OEM pot fi atașate după aprobarea publicării.
+
+<details>
+<summary>Prompturile ImageGen pentru Build Your Kit și Vehicle Discovery</summary>
+
+**`hero/build-your-kit-hero.webp`**
+
+Photorealistic-natural wide cinematic WEB HERO photograph only. Recreate only the landscape and motorcycle photograph in the first visual band beneath navigation from attached approved layout. Exact layout: dark blue forested alpine slopes on left, orange sunset and mountain silhouettes just right of center, black-orange adventure touring motorcycle positioned across right half, facing left with natural front 3/4 proportions, silver aluminium rear and side cases. Freestanding black-orange full face helmet on rocky ledge at x54%, technical black touring boots standing in front of motorcycle at x75%, orange black luggage duffel at x92% at foreground. Composition all key gear within the central 60% vertical band for panoramic cropping. Black rocky foreground and quiet dark left 42% for HTML. Wide as possible, crisp, cinematic sunset. No interface, letters, captions, borders or buttons. Match the reference crop, lighting and arrangement.
+
+**`products/kit-moto-touring-trousers.webp`**
+
+Product-mockup photograph, one independent isolated product on truly transparent background. Front straight-on pair of black and dark charcoal adventure motorcycle touring trousers, one leg very slightly angled, with very small orange trim near pockets, reinforced black articulated knees and lower cuff, matte realistic heavy riding textile. Match the trousers in the center product card of the approved reference as closely as possible. Full length from waist to cuff, centered, generous safe margin for cropping. No mannequin/person, no background surface, no packaging, no text or labels. Catalogue quality edges and fine fabric texture.
+
+**`products/kit-moto-adventure-glove.webp`**
+
+Independent product photograph matching the black adventure motorcycle glove visible in the fourth light product card of the attached Build Your Kit design. One single black technical motorcycle glove with graphite padded armor and subtle orange seams, 3/4 angled close view, fingers pointing lower left, wrist upper right, realistic textile and leather, no official marks, no text. Completely transparent background with full glove silhouette, no dark rectangle or solid background. Center full product with safely cropped negative space, realistic studio soft light.
+
+**`hero/vehicle-discovery-hero.webp`**
+
+Photorealistic-natural WIDE cinematic web hero photograph only of the first photo in approved mockup. Dark alpine forested slopes at left 45% and large layered alpine peaks, warmly glowing orange sunset at x66%, dark blue depth, rugged rocks, black and vivid orange adventure motorcycle on right viewed from its left side facing left, rider seated on motorcycle facing left in orange and black jacket and helmet with backpack. Both wheels visible and natural motorcycle mechanical geometry and rider posture. Bike and rider from x65% to x95%, keep safely within vertical central band for panoramic crop. No text, UI, typography, borders, logos, badges or buttons. Preserve exact visual balance and sunset direction.
+
+**`vehicles/honda-africa-twin-1100.webp`**
+
+Card top row center reference Honda Africa Twin 1100 black and white and red tricolor upright ADV motorcycle facing left front-quarter close-to-side view. Recreate only the independent photorealistic vehicle photo in the referenced card. Clean panoramic 2.25:1 landscape with full parked motorcycle prominent x18–85%, two mechanically realistic wheels, blue rocky alpine ridges and valley under warm afternoon light, rocky grass foreground. Match camera height, colors, proportions. No rider, UI, letters, labels, added logos or badges. Entire vehicle in central vertical 70%.
+
+**`vehicles/suzuki-vstrom-800de.webp`**
+
+Card top row right reference Suzuki V-Strom 800DE yellow and black body with gold yellow wheel rims, rally front beak and windscreen, facing left front-quarter close-to-side view. Recreate only the independent photorealistic vehicle photo in the referenced card. Clean panoramic 2.25:1 landscape with full parked motorcycle prominent x18–85%, two mechanically realistic wheels, blue rocky alpine ridges and valley under warm afternoon light, rocky grass foreground. Match camera height, colors, proportions. No rider, UI, letters, labels, added logos or badges. Entire vehicle in central vertical 70%.
+
+**`vehicles/royal-enfield-himalayan-450.webp`**
+
+Card second row left reference Royal Enfield Himalayan 450 beige and black, simple round headlamp and black frame, facing left front-quarter close-to-side view. Recreate only the independent photorealistic vehicle photo in the referenced card. Clean panoramic 2.25:1 landscape with full parked motorcycle prominent x18–85%, two mechanically realistic wheels, blue rocky alpine ridges and valley under warm afternoon light, rocky grass foreground. Match camera height, colors, proportions. No rider, UI, letters, labels, added logos or badges. Entire vehicle in central vertical 70%.
+
+**`vehicles/ktm-390-adventure.webp`**
+
+Card second row center reference KTM 390 Adventure black and orange smaller compact ADV motorcycle, facing left front-quarter close-to-side view. Recreate only the independent photorealistic vehicle photo in the referenced card. Clean panoramic 2.25:1 landscape with full parked motorcycle prominent x18–85%, two mechanically realistic wheels, blue rocky alpine ridges and valley under warm afternoon light, rocky grass foreground. Match camera height, colors, proportions. No rider, UI, letters, labels, added logos or badges. Entire vehicle in central vertical 70%.
+
+**`vehicles/cfmoto-800mt-explore.webp`**
+
+Card second row right reference CFMOTO 800MT Explore slate grey and teal stripped black adventure touring motorcycle with top box, facing left front-quarter close-to-side view. Recreate only the independent photorealistic vehicle photo in the referenced card. Clean panoramic 2.25:1 landscape with full parked motorcycle prominent x18–85%, two mechanically realistic wheels, blue rocky alpine ridges and valley under warm afternoon light, rocky grass foreground. Match camera height, colors, proportions. No rider, UI, letters, labels, added logos or badges. Entire vehicle in central vertical 70%.
+
+**`vehicles/urban-scooter-demo.webp`**
+
+Realistic photographic scene for a demonstration vehicle listing: a generic urban maxi scooter with enclosed dark graphite and black scooter body, small two wheels, upright clear windscreen and a small muted orange accent, photographed stationary at a mountain overlook in clear late afternoon with blue alpine peaks behind. Camera near waist height, broad vehicle silhouette facing left in side/front 3/4 angle, no person, no manufacturer branding or text. Panoramic 2.2:1 product lifestyle image, accurate scooter wheelbase and mechanical geometry. This is a generic representative scooter asset.
+
+</details>
+
+### Vehicle Details — Suzuki V-Strom 800DE
+
+- `vehicles/suzuki-detail/suzuki-logo.png` este elementul grafic extras transparent din captura furnizată. Este o imagine separată, suprapusă parțial fotografiei și legată de pagina producătorului.
+- `vehicles/suzuki-detail/{main,front,dashboard,engine,wheel,action,black,white}.webp` conține fotografii independente ImageGen după macheta `vehicle-detail.png`. Setul include cadrul complet în peisajul montan la apus, farul, instrumentarul, motorul, roata față, cadrul în mișcare și variantele neagră și albă.
+- `vehicles/suzuki-detail/{panniers,windscreen,skidplate,crashbars,seat}.webp` sunt ilustrații ImageGen ale accesoriilor din referință, pe fundal neutru. Topcase-ul Givi și bannerul de consultanță folosesc materialele existente.
+- Imaginile de vehicule și accesorii sunt demonstrative. Galeria este pregătită pentru materialele oficiale aprobate și documentele publicabile ale producătorului.
+
+### Manufacturer Experience
+
+- `vehicles/manufacturers/suzuki-hero.webp` is a generated 2172 × 724 illustrative hero, regenerated from the Suzuki sunset trail composition in the approved manufacturer mockup.
+- `vehicles/manufacturers/suzuki-{vstrom-1050de,gsx-s1000gx,gsx-8s,sv650,hayabusa}.webp` are distinct generated 1774 × 887 prototype catalog photographs referenced to the approved mockup. The existing V-Strom 800DE catalog photograph is shared across Vehicle Discovery, Vehicle Details and Manufacturer Experience.
+- Suzuki reuses the established `vehicles/suzuki-detail/suzuki-logo.png` wordmark. `vehicles/manufacturers/suzuki-heritage.webp` is an independent generated rendering of the engine close-up from the mockup. The consultation banner reuses Vehicle Discovery artwork. Other makes use existing suitable model or universe artwork.
+- Production assets should use authorised manufacturer photography for each subject. Keep a standalone wide Suzuki hero with the yellow-and-blue V-Strom and helmeted black/orange rider on the right, dust on a rocky trail, warm mountain sunset, and subdued scenery on the left. Hero text, wordmark and controls are rendered separately.
+
+The canonical manufacturer experience is resolved through the shared vehicle repository and `vehicleBrandPath`. Future approved hostname aliases can resolve to the same brand slug and use that canonical route as their SEO target. This phase adds no host routing or deployment configuration.
+
+### Manufacturers Directory
+
+- `hero/manufacturers-directory-hero.webp` is a standalone 2172 × 724 generated interpretation of the approved `manufacturers-layout.png` panorama, with the rider at the far right.
+- The consultation block reuses `hero/adventure-hub-hero.webp`. Manufacturer cards reuse the Suzuki wordmark and applicable photos from Vehicle Discovery, My Garage and the shared universe and discipline assets.
+- The directory uses the approved wordmark when available and falls back to plain brand names for the other manufacturers. Manufacturer-specific directory imagery can be assigned by universe. When a manufacturer has no suitable model photo for the current selection, the directory uses an illustrative photograph for the relevant vehicle category.

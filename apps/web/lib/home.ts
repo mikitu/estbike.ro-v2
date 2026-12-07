@@ -1,3 +1,7 @@
+import { vehicleLink,vehicleNav,vehiclesPath } from "./vehicles/config";
+import { kitHref, savedKitsPath } from "./kit/config";
+import { businessContact } from "./business";
+import { serviceHref, servicePath, serviceSections } from "./service/config";
 import { articlePath, hubPath, journalPath, seasonPath } from "./editorial/links";
 import { universeHref, universes, type SeasonId, type UniverseId, type VehicleType } from "./adventure";
 import { marineActivities } from "./marine-activities";
@@ -120,10 +124,7 @@ export const features = [
   { slug: "adventure-club", icon: "club", name: "Adventure Club", summary: "Devino membru, adună puncte și bucură-te de beneficii exclusive." },
 ];
 
-export const stores = [
-  { slug: "constanta", name: "Constanța", address: "Str. Medeea nr. 1A, Constanța", map: "https://maps.app.goo.gl/jUXJJPKzWC17r7Y79" },
-  { slug: "campina", name: "Câmpina", address: "Str. Selimbar nr. 10, Brebu Mânăstirei", map: "https://maps.app.goo.gl/FxB1eg31NvkteFLC8" },
-];
+export { stores } from "./business";
 
 type MenuLink = { name: string; href: string };
 const companyLinks = [
@@ -149,13 +150,23 @@ export const navigation: { name: string; landing?: string; links: MenuLink[] }[]
     name: shortName,
     landing: universeHref(slug),
     links: [
-      { name: "Universul " + name, href: universeHref(slug) },
+      { name: slug==="moto"?"Explorează universul MOTO":"Universul " + name, href: universeHref(slug) },
+      ...vehicleNav[slug].map(([label,key,value])=>({ name:label,href:vehicleLink({univers:slug,[key]:value}) })),
+      { name: "Mărci", href: vehicleLink({ univers:slug },vehiclesPath+"/marci") },
+      ...(slug==="moto"?[
+        {name:"Echipamente",href:categoryHref(undefined,"moto")},{name:"Accesorii",href:categoryHref("accesorii","moto")},
+        {name:"Piese & Consumabile",href:serviceHref("piese-consumabile",{univers:"moto"})},{name:"Service",href:serviceHref("programare",{univers:"moto"})},
+      ]:[]),
       ...(slug === "marine"
-        ? marineActivities.map(({ name, slug }) => ({ name, href: discover(slug) }))
-        : disciplines.map((name) => ({ name, href: catalogueSearch(name.toLowerCase() === search.toLowerCase() ? search : search + " " + name) }))),
+        ? marineActivities.filter(item=>!vehicleNav.marine.some(([name])=>name.toLowerCase()===item.name.toLowerCase())).map(({ name, slug }) => ({ name, href: discover(slug) }))
+        : disciplines.filter(label=>!vehicleNav[slug].some(([name])=>name===label)).map((name) => ({ name, href: catalogueSearch(name.toLowerCase() === search.toLowerCase() ? search : search + " " + name) }))),
     ],
   })),
-  { name: "Echipamente", links: [{ name: "Toate echipamentele", href: categoryHref() }, ...categories] },
+  { name: "Echipamente", links: [{ name: "Toate echipamentele", href: categoryHref() }, { name: "Build Your Kit", href: kitHref({ sursa: "equipment_navigation" }) }, ...categories] },
+  { name: "Service", landing: servicePath, links: [
+    { name: "Service & Workshop", href: servicePath },
+    ...serviceSections.map(({ slug, title }) => ({ name: title, href: serviceHref(slug) })),
+  ] },
   { name: "Explorează", links: [
     { name: "Adventure Hub", href: hubPath },
     adventureMap,
@@ -170,11 +181,16 @@ export const footerGroups = [
   { name: "Shopping", links: [
     ...universes.map(({ shortName, slug }) => ({ name: shortName, href: universeHref(slug) })),
     { name: "Echipamente", href: categoryHref() },
+    { name: "Vehicule", href: vehiclesPath },
+    { name: "Mărci de vehicule", href: vehiclesPath+"/marci" },
+    { name: "Kit-urile mele", href: savedKitsPath },
     { name: "Oferte", href: offers },
   ] },
   { name: "Adventure Hub", links: hubLinks },
-  { name: "Despre noi", links: [{ name: "Est Bike Adventure SRL", href: companyLinks[0].href }, ...companyLinks.slice(1), { name: "0371 238 443", href: "tel:+40371238443" }] },
+  { name: "Despre noi", links: [{ name: "Est Bike Adventure SRL", href: companyLinks[0].href }, ...companyLinks.slice(1), { name: businessContact.phone, href: businessContact.tel }] },
   { name: "Utile", links: [
+    { name: "Service & Workshop", href: servicePath },
+    { name: "Programare service", href: serviceHref("programare") },
     { name: "Livrare", href: shop + "/livrare-si-plata" },
     { name: "Retur", href: shop + "/anulare-comanda-si-retur" },
     { name: "Garanție", href: shop + "/termenii-si-conditiile" },

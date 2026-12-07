@@ -4,6 +4,7 @@ import { AdventureHub } from "../components/editorial";
 import { AdventureUniverses, Hero } from "../components/hero";
 import { EquipmentCategories } from "../components/equipment";
 import { PlatformFeatures, RideTogether } from "../components/community";
+import { FeaturedVehicles } from "../components/vehicles/showroom";
 import { StoreLocations } from "../components/stores";
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
     <main id="continut">
       <Hero />
       <AdventureUniverses />
+      <FeaturedVehicles />
       <EquipmentCategories />
       <AdventurePicks />
       <Adventure365 />

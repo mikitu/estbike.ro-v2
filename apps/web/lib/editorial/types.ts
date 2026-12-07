@@ -1,3 +1,4 @@
+import type { KitSeason } from "../kit/config";
 import type { SeasonId, UniverseId } from "../adventure";
 
 export const editorialCategories = {
@@ -43,7 +44,9 @@ export interface Article extends PreviewArticle {
   verification: "illustrative";
   relatedProductSlugs: readonly string[];
   relatedDestinationSlugs: readonly string[];
+  vehicleDiscovery?: { universe: UniverseId; segment?: string; definitionId?: string };
   equipmentCategory?: string;
+  kitConfiguration?: { univers: UniverseId; activitate: string; sezon?: KitSeason };
 }
 
 export interface EditorialSeed extends Omit<PreviewArticle, "gpx"> {
@@ -54,5 +57,7 @@ export interface EditorialSeed extends Omit<PreviewArticle, "gpx"> {
   seasons?: readonly SeasonId[];
   views?: number;
   relatedDestinationSlugs?: readonly string[];
+  vehicleDiscovery?: { universe: UniverseId; segment?: string; definitionId?: string };
   equipmentCategory?: string;
+  kitConfiguration?: { univers: UniverseId; activitate: string; sezon?: KitSeason };
 }

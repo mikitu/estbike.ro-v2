@@ -1,5 +1,8 @@
 "use client";
 
+import { equipmentKitCategories, kitHref } from "../../lib/kit/config";
+import { garagePath, serviceHref, requiresFitCheck } from "../../lib/service/config";
+
 import { Check, Heart, RotateCcw, ShieldCheck, ShoppingCart, Truck, BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -27,6 +30,7 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
     ? [{ src: variantImage, alt: product.imageAltText + ", " + colour }]
     : product.galleryImages;
   const favorite = isFavorite(product.id);
+  const specialist = requiresFitCheck(product);
   const badge = product.isNew ? "NOU" : product.discountPercentage ? "−" + product.discountPercentage + "%" : product.isBestseller ? "BESTSELLER" : "";
 
   return (
@@ -84,13 +88,18 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
               </button>)}</div>
             </fieldset>}
             <div className="shop-detail-actions">
-              <QuantitySelector quantity={quantity} maximum={Math.max(1, maximum)} onChange={setQuantity} />
-              <button type="submit" className="shop-detail-add" disabled={maximum < 1}><ShoppingCart aria-hidden="true" size={19} />Adaugă în coș</button>
+              {specialist ? <Link className="shop-detail-add" href={serviceHref("compatibilitate", { produs: product.slug })}>Verifică compatibilitatea</Link> : <>
+                <QuantitySelector quantity={quantity} maximum={Math.max(1, maximum)} onChange={setQuantity} />
+                <button type="submit" className="shop-detail-add" disabled={maximum < 1}><ShoppingCart aria-hidden="true" size={19} />Adaugă în coș</button>
+              </>}
               <button type="button" className="shop-detail-wishlist" aria-pressed={favorite}
                 aria-label={favorite ? "Elimină din favorite" : "Adaugă la favorite"} onClick={() => toggleFavorite(product.id)}><Heart aria-hidden="true" size={20} /></button>
             </div>
             {error && <p role="alert" className="shop-detail-error">{error}</p>}
           </form>
+          {equipmentKitCategories.has(product.categoryId) && <p className="shop-detail-demo"><Link href={kitHref({ univers: product.universeIds[0], productId: product.id, variantId: variant?.id, sursa: "product_detail" })}>Completează-ți echipamentul</Link></p>}
+          {specialist && <p className="shop-detail-demo">Piesa necesită confirmarea unui specialist înainte de cumpărare.</p>}
+          <p className="shop-detail-demo"><Link href={serviceHref("cerere-produs", { produs: product.slug })}>Întreabă despre produs</Link></p>
           <dialog className="shop-detail-size-dialog" aria-labelledby="size-guide-title" ref={guide}>
             <h2 id="size-guide-title">Ghid mărimi demonstrativ</h2>
             <p>Mărimile din prototip sunt orientative. Pentru o alegere reală, urmează tabelul oficial al producătorului și probează echipamentul.</p>
@@ -142,9 +151,9 @@ export function ProductInformation({ product }: { product: ShopProduct }) {
         <dl>{Object.entries(product.specifications).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <h3>Compatibilitate cu vehicule</h3>
         {product.compatibility.length ? <ul>{product.compatibility.map((fit) => (
-          <li key={fit.model}>{fit.vehicleType + " " + fit.manufacturer + " " + fit.model + ", " + fit.year + " · Exemplu fictiv"}</li>
+          <li key={fit.model}>{fit.vehicleType + " " + fit.manufacturer + " " + fit.model + ", " + fit.year + (fit.isFictional ? " · Exemplu fictiv" : " · Verificat la " + fit.verifiedAt)}</li>
         ))}</ul> : <p>Compatibilitate necunoscută. Verifică modelul și recomandările producătorului.</p>}
-        <Link href="/descopera/my-garage">My Garage · În pregătire</Link>
+        <Link href={garagePath}>My Garage</Link> · <Link href={serviceHref("compatibilitate", { produs: product.slug })}>Solicită verificarea</Link>
       </div>
       <div role="tabpanel" id="shop-panel-2" aria-labelledby="shop-tab-2" tabIndex={0} hidden={active !== 2}>
         <p>Recenzii, autori și evaluări fictive.</p>

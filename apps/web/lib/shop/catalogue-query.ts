@@ -7,7 +7,7 @@ export const sortOptions = [
   ["populare", "Cele mai populare"], ["evaluare", "Cele mai bine evaluate"],
   ["reduceri", "Cele mai mari reduceri"],
 ] as const;
-export type CatalogueRoute = "/echipamente" | "/oferte" | "/cautare";
+export type CatalogueRoute = "/echipamente" | "/oferte" | "/cautare" | "/service/piese-consumabile" | "/service/outlet";
 export type CatalogueParams = Record<string, string | string[] | undefined>;
 export type CatalogueView = "grid" | "list";
 export type CatalogueSort = (typeof sortOptions)[number][0];
@@ -18,6 +18,9 @@ export const choiceKeys = [
 export type ChoiceKey = (typeof choiceKeys)[number];
 
 export interface CatalogueQuery {
+  vehicleId?: string;
+  vehicleVariant?: string;
+  vehicleFit?: "verified"|"review"|"incompatible";
   choices: Record<ChoiceKey, string[]>;
   search: string;
   min: number | null;
@@ -54,8 +57,12 @@ export function readCatalogueQuery(params: CatalogueParams, category?: string): 
   const lastPrice = numberParam(first(params, "pret-max"), 1_000_000);
   const rating = numberParam(first(params, "evaluare"), 5);
   const page = numberParam(first(params, "pagina"), 1_000_000);
+  const fit=first(params,"potrivire");
   return {
     choices,
+    vehicleId: first(params,"oem")==="1" ? first(params,"definitie").slice(0,128)||undefined : undefined,
+    vehicleVariant: first(params,"varianta").slice(0,128)||undefined,
+    vehicleFit: fit==="verified"||fit==="review"||fit==="incompatible"?fit:undefined,
     search: first(params, "q").slice(0, 120),
     min: firstPrice !== null && lastPrice !== null ? Math.min(firstPrice, lastPrice) : firstPrice,
     max: firstPrice !== null && lastPrice !== null ? Math.max(firstPrice, lastPrice) : lastPrice,
@@ -69,6 +76,7 @@ export function readCatalogueQuery(params: CatalogueParams, category?: string): 
 
 export function catalogueHref(route: CatalogueRoute, query: CatalogueQuery) {
   const params = new URLSearchParams();
+  if (query.vehicleId) { params.set("definitie",query.vehicleId); params.set("oem","1"); if(query.vehicleVariant)params.set("varianta",query.vehicleVariant); if(query.vehicleFit)params.set("potrivire",query.vehicleFit); }
   if (query.search) params.set("q", query.search);
   const singleCategory = route === "/echipamente" && query.choices.categorie.length === 1
     ? query.choices.categorie[0] : null;

@@ -8,7 +8,7 @@ import "./globals.css";
 import { Header } from "../components/header";
 import { Footer } from "../components/footer";
 import { ShopProvider } from "../components/shop/shop-provider";
-import { catalogueRepository, findBrand } from "../lib/shop/repository";
+import { globalSearchIndex } from "../lib/search";
 
 const description = "Moto, velo, ATV și SSV, snowmobile și aventuri pe apă. Pe asfalt, pe munte, pe zăpadă sau pe apă. Aventura începe aici.";
 
@@ -28,9 +28,7 @@ export const metadata: Metadata = {
   icons: { icon: "/assets/brand/munte.svg" },
 };
 
-const searchSuggestions = catalogueRepository.all().filter(({ isFeatured }) => isFeatured).map(({ slug, name, brandId, sku }) => ({
-  slug, name, brand: findBrand(brandId), sku,
-}));
+const searchSuggestions = globalSearchIndex;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
