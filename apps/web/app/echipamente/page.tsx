@@ -3,7 +3,7 @@ import type { CatalogueParams } from "../../lib/shop/catalogue-query";
 
 export const metadata = {
   title: "Echipamente & accesorii",
-  description: "Catalogul demonstrativ EST BIKE pentru Moto, Velo, ATV & SSV, Snow și Water & Marine.",
+  description: "Catalogul demonstrativ EST BIKE pentru Moto, Biciclete, ATV & SSV, Snow și Water & Marine.",
   alternates: { canonical: "/echipamente" },
   robots: { index: false, follow: false },
 };

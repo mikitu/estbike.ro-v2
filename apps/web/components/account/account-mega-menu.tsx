@@ -2,23 +2,15 @@
 
 import Link from "next/link";
 import { ArrowRight, UserRound } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { accountCurrent, accountFeatures, accountLinks, accountLogin, accountQuickLinks, accountRegistration, demoGarageProfile, trackAccount } from "../../lib/account-navigation";
 import { clubHref } from "../../lib/club/navigation";
 import { useClub } from "../../lib/club/store";
 import { garagePath } from "../../lib/service/config";
 import { ModalFrame } from "../modal-frame";
 import { AccountNavigationLinks } from "./account-links";
+import { useMediaQuery } from "../use-media-query";
 import { Photo } from "../visuals";
-
-const mobileQuery = "(max-width: 640px)";
-function subscribeViewport(listener:()=>void){
-  const media=window.matchMedia(mobileQuery);
-  media.addEventListener("change",listener);
-  return ()=>media.removeEventListener("change",listener);
-}
-const readMobile=()=>window.matchMedia(mobileQuery).matches;
-const readServer=()=>false;
 
 function AccountIntroduction({demo}:{demo:boolean}){
   return <div className="account-intro">
@@ -71,7 +63,7 @@ function AccountContent({pathname}:{pathname:string}){
 }
 
 export function AccountMegaMenu({pathname,close}:{pathname:string;close:()=>void}){
-  const mobile=useSyncExternalStore(subscribeViewport,readMobile,readServer);
+  const mobile=useMediaQuery("(max-width: 640px)");
   useEffect(()=>{
     trackAccount("open");
     return ()=>trackAccount("close");

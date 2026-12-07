@@ -27,6 +27,7 @@ export const vehicleLink=(params:Record<string,string|number|undefined>={},path=
   for(const [key,value] of Object.entries(params)) if(value!==undefined&&value!=="")query.set(key,String(value));
   return path+(query.size?"?"+query:"");
 };
+export const scootersPath = vehicleLink({ univers:"moto", tip:"scuter" });
 export const vehicleModelPath=(brand:string,model:string)=>vehiclesPath+"/"+brand+"/"+model;
 export const vehicleBrandPath=(brand:string)=>vehiclesPath+"/marca/"+brand;
 export function segmentsLabel(universe:UniverseId, id:string){return vehicleSegments[universe].find(([key])=>key===id)?.[1]??id;}

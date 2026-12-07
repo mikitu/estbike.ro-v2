@@ -3,7 +3,7 @@ import type { UniverseId } from "../adventure";
 import { clubHref } from "./navigation";
 
 export const valuePropositions=[
-  {Icon:UsersRound,title:"Comunitate autentică",description:"Pasionați de moto, velo, ATV, snow și marine."},
+  {Icon:UsersRound,title:"Comunitate autentică",description:"Pasionați de moto, ciclism, ATV, snow și marine."},
   {Icon:CalendarDays,title:"Evenimente și ture",description:"Descoperă experiențe și ture organizate."},
   {Icon:Trophy,title:"Puncte și recompense",description:"Fii activ, adună puncte și deblochează beneficii."},
   {Icon:Diamond,title:"Oferte exclusive",description:"Explorează exemple de beneficii dedicate membrilor."},

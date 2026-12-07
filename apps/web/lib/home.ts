@@ -1,8 +1,8 @@
 import { clubPath } from "./club/navigation";
 import { vehicleLink,vehicleNav,vehiclesPath } from "./vehicles/config";
-import { kitHref, savedKitsPath } from "./kit/config";
+import { savedKitsPath } from "./kit/config";
 import { businessContact } from "./business";
-import { serviceHref, servicePath, serviceSections } from "./service/config";
+import { serviceHref, servicePath } from "./service/config";
 import { articlePath, hubPath, journalPath, seasonPath } from "./editorial/links";
 import { universeHref, universes, type SeasonId, type UniverseId, type VehicleType } from "./adventure";
 import { marineActivities } from "./marine-activities";
@@ -127,16 +127,15 @@ export const features = [
 
 export { stores } from "./business";
 
-type MenuLink = { name: string; href: string };
-const companyLinks = [
+export const companyLinks = [
   { name: "Despre noi", href: "/despre-noi" },
   { name: "Magazine", href: "/#magazine" },
   { name: "Contact", href: shop + "/contact/" },
 ];
-const adventureMap = { name: "Adventure Map", href: "/adventure-map" };
-const adventureClub = { name: "Adventure Club", href: clubPath };
-const community = { name: "Comunitate", href: "/#comunitate" };
-const events = { name: "Evenimente și ture", href: "/evenimente" };
+export const adventureMap = { name: "Adventure Map", href: "/adventure-map" };
+export const adventureClub = { name: "Adventure Club", href: clubPath };
+export const community = { name: "Comunitate", href: "/#comunitate" };
+export const events = { name: "Evenimente și ture", href: "/evenimente" };
 const hubLinks = [
   { name: "Adventure Hub", href: hubPath },
   { name: "Adventure 365", href: seasonPath() },
@@ -148,12 +147,13 @@ const hubLinks = [
   community,
 ];
 
-export const navigation: { name: string; landing?: string; links: MenuLink[] }[] = [
-  ...universes.map(({ slug, name, shortName, disciplines, search }) => ({
+export const vehicleNavigation = universes.map(({ slug, name, shortName, disciplines, search, image }) => ({
+    slug,
+    image,
     name: shortName,
     landing: universeHref(slug),
     links: [
-      { name: slug==="moto"?"Explorează universul MOTO":"Universul " + name, href: universeHref(slug) },
+      { name: slug==="moto"?"Explorează universul MOTO":slug==="velo"?"Explorează universul bicicletelor":"Universul " + name, href: universeHref(slug) },
       ...vehicleNav[slug].map(([label,key,value])=>({ name:label,href:vehicleLink({univers:slug,[key]:value}) })),
       { name: "Mărci", href: vehicleLink({ univers:slug },vehiclesPath+"/marci") },
       ...(slug==="moto"?[
@@ -164,22 +164,7 @@ export const navigation: { name: string; landing?: string; links: MenuLink[] }[]
         ? marineActivities.filter(item=>!vehicleNav.marine.some(([name])=>name.toLowerCase()===item.name.toLowerCase())).map(({ name, slug }) => ({ name, href: discover(slug) }))
         : disciplines.filter(label=>!vehicleNav[slug].some(([name])=>name===label)).map((name) => ({ name, href: catalogueSearch(name.toLowerCase() === search.toLowerCase() ? search : search + " " + name) }))),
     ],
-  })),
-  { name: "Echipamente", links: [{ name: "Toate echipamentele", href: categoryHref() }, { name: "Build Your Kit", href: kitHref({ sursa: "equipment_navigation" }) }, ...categories] },
-  { name: "Service", landing: servicePath, links: [
-    { name: "Service & Workshop", href: servicePath },
-    ...serviceSections.map(({ slug, title }) => ({ name: title, href: serviceHref(slug) })),
-  ] },
-  { name: "Explorează", links: [
-    { name: "Adventure Hub", href: hubPath },
-    adventureClub,
-    adventureMap,
-    community,
-    events,
-    { name: "Favorite", href: "/favorite" },
-    ...companyLinks,
-  ] },
-];
+  }));
 
 export const footerGroups = [
   { name: "Shopping", links: [

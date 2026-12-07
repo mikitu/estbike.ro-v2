@@ -5,15 +5,17 @@ import dynamic from "next/dynamic";
 import { Bike, ChevronDown, Menu as MenuIcon, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { navigation, shopCart, shopSearch } from "../lib/home";
+import { shopCart, shopSearch } from "../lib/home";
+import { isMenuLocation, navigationMenus } from "../lib/navigation-menus";
 import { Brand } from "./visuals";
 import { savedKitsPath } from "../lib/kit/config";
-import { garagePath, servicePath } from "../lib/service/config";
+import { garagePath } from "../lib/service/config";
 import { matchGlobalSearch, type SearchResult } from "../lib/search-match";
 import { useShop } from "./shop/shop-provider";
 import "./header-shop.css";
 import "./account/account-menu.css";
 
+const NavigationMegaMenu = dynamic(() => import("./navigation-mega-menu").then(module => module.NavigationMegaMenu));
 const AccountMegaMenu=dynamic(()=>import("./account/account-mega-menu").then(module=>module.AccountMegaMenu));
 
 
@@ -29,22 +31,31 @@ function HeaderContent({ suggestions, pathname }: { suggestions: readonly Search
   const { basketCount } = useShop();
   const matches = matchGlobalSearch(suggestions, query, 7);
   const router = useRouter();
+  const activeMenu = navigationMenus.find(menu => menu.id === panel);
+  const activeMenuId = activeMenu?.id;
   const garageCurrent = pathname === garagePath ? "page" : pathname.startsWith(garagePath + "/") ? "location" : undefined;
 
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
       const target=event.target;
       if(!(target instanceof Element))return;
-      if(!header.current?.contains(target)||panel==="account"&&!target.closest(".header-account"))setPanel(null);
+      const outsideAccount=panel==="account"&&!target.closest(".header-account");
+      const outsideMenu = activeMenuId && !target.closest(`#${activeMenuId}, [data-nav-menu="${activeMenuId}"]`);
+      if (!header.current?.contains(target) || outsideAccount || outsideMenu) setPanel(null);
     };
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
-  }, [panel]);
+  }, [panel, activeMenuId]);
 
   function closeAccount() {
     setPanel(null);
     const trigger=header.current?.querySelector<HTMLButtonElement>(window.matchMedia("(max-width: 640px)").matches?".mobile-toggle":".account-trigger");
     requestAnimationFrame(() => trigger?.focus());
+  }
+
+  function closeMobileMenu(menuId: string) {
+    setPanel("mobile");
+    requestAnimationFrame(() => header.current?.querySelector<HTMLButtonElement>(`#mobile-nav [data-nav-menu="${menuId}"]`)?.focus());
   }
 
   function toggle(name: string) {
@@ -63,22 +74,17 @@ function HeaderContent({ suggestions, pathname }: { suggestions: readonly Search
       <div className="header-inner">
         <Brand />
         <nav className="main-nav" aria-label="Navigație principală">
-          {navigation.map((group, index) => (
-            <div className="nav-group" key={group.name}>
-              {group.landing && (
-                <Link className="nav-landing" href={group.landing} aria-current={pathname === group.landing ? "page" : group.landing === servicePath && pathname.startsWith(servicePath + "/") ? "location" : undefined}>
-                  {group.name}
-                </Link>
-              )}
-              <button type="button" aria-label={group.landing ? "Meniu " + group.name : undefined} aria-current={group.name === "Echipamente" && pathname.startsWith("/build-your-kit") ? "location" : undefined} aria-expanded={panel === group.name} aria-controls={"nav-" + index} onClick={() => toggle(group.name)}>
-                {!group.landing && group.name}<ChevronDown aria-hidden="true" size={12} />
+          {navigationMenus.map(menu => (
+            <div className="nav-group" key={menu.id}>
+              <button type="button" className="navigation-menu-trigger" data-nav-menu={menu.id}
+                aria-expanded={panel === menu.id} aria-controls={panel === menu.id ? menu.id : undefined}
+                aria-current={isMenuLocation(menu, pathname) ? "location" : undefined} onClick={() => toggle(menu.id)}>
+                {menu.name}<ChevronDown aria-hidden="true" size={12} />
               </button>
-              <ul className="dropdown" id={"nav-" + index} hidden={panel !== group.name}>
-                {group.links.map((link) => <li key={link.name}><Link href={link.href} aria-current={pathname === link.href ? "page" : undefined}>{link.name}</Link></li>)}
-              </ul>
             </div>
           ))}
         </nav>
+        {activeMenu && <NavigationMegaMenu key={activeMenu.id} menu={activeMenu} pathname={pathname} close={() => closeMobileMenu(activeMenu.id)} />}
         <div className="header-actions">
           <button aria-label="Caută în magazin" aria-controls="site-search" aria-expanded={panel === "search"} onClick={() => toggle("search")}><Search /></button>
           <Link className="garage-action" aria-label="My Garage" href={garagePath} aria-current={garageCurrent}><Bike /><span>My Garage</span></Link>
@@ -114,11 +120,12 @@ function HeaderContent({ suggestions, pathname }: { suggestions: readonly Search
           )}
         </div>
         <nav className="mobile-nav" id="mobile-nav" aria-label="Navigație mobilă" hidden={panel !== "mobile"}>
-          {navigation.map((group) => (
-            <details key={group.name} data-active={group.landing === servicePath && (pathname === servicePath || pathname.startsWith(servicePath + "/")) || undefined}>
-              <summary>{group.name}<ChevronDown size={16} /></summary>
-              <ul>{group.links.map((link) => <li key={link.name}><Link href={link.href} aria-current={pathname === link.href ? "page" : undefined}>{link.name}</Link></li>)}</ul>
-            </details>
+          {navigationMenus.map(menu => (
+            <button type="button" className="mobile-navigation-menu-trigger" data-nav-menu={menu.id} key={menu.id}
+              aria-expanded={panel === menu.id} aria-controls={panel === menu.id ? menu.id : undefined}
+              aria-current={isMenuLocation(menu, pathname) ? "location" : undefined} onClick={() => toggle(menu.id)}>
+              {menu.name}<ChevronDown aria-hidden="true" size={16} />
+            </button>
           ))}
           <Link href="/favorite">Favorite</Link>
           <Link href={garagePath} aria-current={garageCurrent}>My Garage</Link>

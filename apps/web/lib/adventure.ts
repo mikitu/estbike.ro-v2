@@ -24,13 +24,13 @@ export const universes = [
   },
   {
     slug: "velo",
-    name: "VELO",
-    shortName: "Velo",
+    name: "BICICLETE",
+    shortName: "Biciclete",
     disciplines: ["MTB", "Gravel", "E-Bike", "Urban"],
     image: "universes/velo.webp",
     summary: "Explorează biciclete și echipamente pentru poteci, gravel și naveta prin oraș.",
     search: "bicicleta",
-    eventActivity: "evenimente velo",
+    eventActivity: "evenimente de ciclism",
     vehicles: ["bicicletă"],
   },
   {
@@ -74,7 +74,7 @@ export const universeHref = (universe: UniverseId) => `/${universe}` as const;
 export type VehicleType = (typeof universes)[number]["vehicles"][number];
 
 export const adventureSeasons = [
-  { slug: "primavara", title: "Primăvară", label: "Moto & Velo", icon: "sprout", image: "seasons/primavara.webp", universes: ["moto", "velo"] },
+  { slug: "primavara", title: "Primăvară", label: "Moto & Biciclete", icon: "sprout", image: "seasons/primavara.webp", universes: ["moto", "velo"] },
   { slug: "vara", title: "Vară", label: "Water & Marine", icon: "sun", image: "seasons/vara.webp", universes: ["marine"] },
   { slug: "toamna", title: "Toamnă", label: "ATV & SSV", icon: "leaf", image: "seasons/toamna.webp", universes: ["atv-ssv"] },
   { slug: "iarna", title: "Iarnă", label: "Snow", icon: "snowflake", image: "seasons/iarna.webp", universes: ["snow"] },

@@ -14,9 +14,19 @@ import { CompareTray } from "./saved";
 import "./showroom.css";
 
 const icons={moto:Bike,velo:Bike,"atv-ssv":CarFront,snow:Snowflake,marine:Ship};
-const compactLabels={moto:"MOTO",velo:"VELO","atv-ssv":"ATV & SSV",snow:"SNOW",marine:"MARINE"};
+const compactLabels={moto:"MOTO",velo:"BICICLETE","atv-ssv":"ATV & SSV",snow:"SNOW",marine:"MARINE"};
 
-export function ShowroomHero(){
+function isScooterCatalogue(query:ReturnType<typeof parseVehicleQuery>){
+  return query.universe==="moto"&&query.types.length===1&&query.types[0]==="scuter";
+}
+
+export function ShowroomHero({scooters=false}:{scooters?:boolean}={}){
+  if(scooters)return <section className="vehicle-hero vehicle-hero-scooters">
+    <Photo file="vehicles/urban-scooter-demo.webp" alt="Imagine ilustrativă cu un scuter" sizes="(max-width: 680px) 700px, 100vw" preload />
+    <div className="vehicle-wrap"><p className="eyebrow">Showroom EST BIKE</p><h1>Scutere</h1>
+      <span className="vehicle-brush" aria-hidden="true" /><p>Explorează și compară modelele pentru oraș, navetă și ieșirile de weekend.</p></div>
+  </section>;
+
   return <section className="vehicle-hero">
     <Photo file="hero/vehicle-discovery-hero.webp" alt="Motociclist pe o creastă stâncoasă la apus" sizes="100vw" preload />
     <div className="vehicle-wrap"><p className="eyebrow">Vehicle Discovery</p><h1>Descoperă<br />vehiculul potrivit <em>pentru aventura ta.</em></h1>
@@ -35,7 +45,7 @@ export function FeaturedVehicles(){
 export function Showroom({params}:{params:VehicleSearchParams}){
   const query=parseVehicleQuery(params);
   const all=vehicleRepository.all();
-  return <main id="continut" className="vehicle-page"><ShowroomHero />
+  return <main id="continut" className="vehicle-page"><ShowroomHero scooters={isScooterCatalogue(query)} />
     <div className="vehicle-wrap">
       <nav className="vehicle-universes" aria-label="Universul vehiculului">
         {universes.map(({slug})=>{const Icon=icons[slug];return <UniverseSelectorLink key={slug} universe={slug} active={slug===query.universe}>
@@ -86,7 +96,7 @@ export function VehicleCatalogue({query,brand}:{query:ReturnType<typeof parseVeh
   return <div className="vehicle-columns">
         <VehicleFilters key={query.search} query={query} facets={facets} bounds={[floor,ceiling]} manufacturer={Boolean(brand)} />
         <section className="vehicle-results" aria-label="Modele disponibile">
-          <VehicleToolbar key={query.search} query={query} count={results.length} manufacturer={Boolean(brand)} label={brand?"Gama "+brand.name:"Vehicule "+compactLabels[query.universe]} technicalSort={["cilindree","putere"].filter(key=>entries.every(item=>typeof item.definition.specs[key]==="number"))} />
+          <VehicleToolbar key={query.search} query={query} count={results.length} manufacturer={Boolean(brand)} label={brand?"Gama "+brand.name:isScooterCatalogue(query)?"Scutere":"Vehicule "+compactLabels[query.universe]} technicalSort={["cilindree","putere"].filter(key=>entries.every(item=>typeof item.definition.specs[key]==="number"))} />
           <ActiveVehicleFilters query={query} facets={facets} />
           {results.length?<ul className="vehicle-grid" data-view={query.view}>{results.slice((page-1)*perPage,page*perPage).map(item=><li key={item.definition.id}><VehicleCard entry={item} showManufacturer={!brand} manufacturerScoped={Boolean(brand)} /></li>)}</ul>
             :<div className="vehicle-panel vehicle-empty"><h3>Niciun model pentru această selecție</h3><p>Schimbă filtrele sau caută după numele modelului.</p><Link className="vehicle-button outline" href={vehicleLink({univers:query.universe},path)}>Resetează filtrele</Link></div>}
@@ -95,7 +105,7 @@ export function VehicleCatalogue({query,brand}:{query:ReturnType<typeof parseVeh
             <p className="vehicle-note">Modele, specificații, stocuri, fotografii și curs valutar demonstrative.</p>
             {results.length>0&&pages>1&&<nav aria-label="Pagini vehicule">{page>1&&<Link href={paramsFor(page-1)} scroll={false}>Înapoi</Link>}<span>Pagina {page} din {pages}</span>
               {page<pages&&<Link href={paramsFor(page+1)} scroll={false}>Pagina următoare <ArrowRight aria-hidden="true" /></Link>}</nav>}
-            <div><Link href={vehicleLink({univers:query.universe},vehiclesPath+"/marci")}>Vezi mărcile</Link><Link href={vehiclesPath+"/favorite"}>Vehicule favorite</Link></div>
+            <div><Link href={vehicleLink({univers:query.universe,tip:isScooterCatalogue(query)?"scuter":undefined},vehiclesPath+"/marci")}>Vezi mărcile</Link><Link href={vehiclesPath+"/favorite"}>Vehicule favorite</Link></div>
           </div>
         </section>
       </div>;

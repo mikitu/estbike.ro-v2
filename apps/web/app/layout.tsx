@@ -10,7 +10,7 @@ import { Footer } from "../components/footer";
 import { ShopProvider } from "../components/shop/shop-provider";
 import { globalSearchIndex } from "../lib/search";
 
-const description = "Moto, velo, ATV și SSV, snowmobile și aventuri pe apă. Pe asfalt, pe munte, pe zăpadă sau pe apă. Aventura începe aici.";
+const description = "Moto, biciclete, ATV și SSV, snowmobile și aventuri pe apă. Pe asfalt, pe munte, pe zăpadă sau pe apă. Aventura începe aici.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://estbike.ro"),

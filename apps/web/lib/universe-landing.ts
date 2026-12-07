@@ -129,12 +129,13 @@ const veloEquipment = [
 
 export const veloLanding = {
   id: "velo",
-  title: "VELO",
+  title: "BICICLETE",
   seo: {
-    title: "VELO — Biciclete, echipamente și aventură",
-    description: "Descoperă universul VELO EST BIKE ADVENTURE: MTB, Road, Gravel, E-Bike și Urban, echipamente pentru cicliști, trasee, ghiduri și experiențe.",
+    title: "Biciclete, echipamente și aventură",
+    description: "Descoperă bicicletele EST BIKE ADVENTURE: MTB, Road, Gravel, E-Bike și Urban, echipamente pentru cicliști, trasee, ghiduri și experiențe.",
   },
   hero: {
+    eyebrow: "Universul bicicletelor",
     image: "hero/velo-hero.webp",
     imageAlt: "Ciclist în echipament negru și portocaliu coborând pe o potecă stâncoasă în munți",
     subtitle: "MTB. Road. Gravel. E-Bike. Urban.",
@@ -151,33 +152,33 @@ export const veloLanding = {
   equipment: {
     title: "Echipamente pentru cicliști",
     items: veloEquipment,
-    browse: { label: "Vezi toate categoriile VELO", href: categoryHref(undefined, "velo") },
+    browse: { label: "Vezi toate categoriile de ciclism", href: categoryHref(undefined, "velo") },
     directory: "Alege o categorie pentru a căuta echipament de ciclism în magazin.",
   },
   picks: {
-    eyebrow: "VELO Picks",
+    eyebrow: "Recomandări pentru biciclete",
     description: "Echipamente testate, alese pentru pasionații de ciclism.",
     items: veloProducts,
   },
   routes: {
-    title: "Trasee & Experiențe VELO",
+    title: "Trasee & experiențe cu bicicleta",
     description: "Selecție de destinații pentru ture pe bicicletă. Fotografiile generate și datele din fișe sunt ilustrative.",
     items: veloRoutes,
     browse: { label: "Explorează toate traseele", href: discover("trasee-velo") },
   },
   editorial: {
-    title: "Adventure Hub — VELO",
-    description: "Teste, ghiduri, trasee și povești din universul velo.",
+    title: "Adventure Hub — Biciclete",
+    description: "Teste, ghiduri, trasee și povești din lumea ciclismului.",
     items: veloArticles,
     browse: { label: "Explorează toate articolele", href: editorialHref(hubPath, { universe: "velo" }) },
   },
   experience: {
-    eyebrow: "VELO Experience",
+    eyebrow: "Experiențe pe bicicletă",
     heading: ["Pedalează", "spre noi aventuri"],
     description: ["Trasee. Echipament. Comunitate. Evenimente.", "Totul pentru pasionații de ciclism."],
     image: "community/velo-experience.webp",
     imageAlt: "Ciclist lângă bicicletă privind apusul de pe o creastă stâncoasă",
-    action: { label: "Intră în comunitatea VELO", href: "/#comunitate" },
+    action: { label: "Intră în comunitatea de ciclism", href: "/#comunitate" },
   },
 } satisfies UniverseLanding;
 

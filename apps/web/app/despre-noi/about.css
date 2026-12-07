@@ -73,7 +73,7 @@
   width: calc(39 * var(--u));
   height: calc(39 * var(--u));
   margin-bottom: calc(7 * var(--u));
-  color: var(--orange);
+  color: var(--primary-text);
   object-fit: contain;
 }
 .about-pillars li > .about-pillar-mountain { width: calc(58 * var(--u)); }
@@ -98,7 +98,7 @@
   overflow: hidden;
 }
 .about-gallery-card > .photo { object-position: inherit; }
-.about-gallery-card:hover { border-color: var(--orange); }
+.about-gallery-card:hover { border-color: var(--primary); }
 .about-gallery-card:focus-visible { outline-offset: -3px; }
 
 .about-values { padding-bottom: calc(30 * var(--u)); }
@@ -113,7 +113,7 @@
   padding: calc(11 * var(--u)) calc(12 * var(--u));
 }
 .about-values svg {
-  color: var(--orange);
+  color: var(--primary-text);
   flex: none;
   width: calc(36 * var(--u));
   height: calc(36 * var(--u));
@@ -141,7 +141,7 @@
   min-height: calc(43 * var(--u));
   min-width: calc(244 * var(--u));
   font-size: calc(15 * var(--u));
-  --button-border: var(--orange);
+  --button-border: var(--primary);
   --button-surface: #101214b0;
 }
 

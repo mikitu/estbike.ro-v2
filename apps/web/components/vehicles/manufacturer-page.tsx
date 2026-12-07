@@ -2,32 +2,56 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Cog, House, Mountain, Shield, Award } from "lucide-react";
 import { Fragment } from "react";
-import { universes } from "../../lib/adventure";
+import { universes, type UniverseId } from "../../lib/adventure";
 import { articlePath, editorialHref, journalPath } from "../../lib/editorial/links";
 import { kitHref } from "../../lib/kit/config";
 import { editorialRepository } from "../../lib/repository-editorial";
 import { serviceHref, servicePath } from "../../lib/service/config";
 import { vehicleBrandPath, vehicleLink, vehicleModelPath, vehiclesPath } from "../../lib/vehicles/config";
 import { vehicleRepository } from "../../lib/vehicles/data";
-import { manufacturerContent, manufacturerTab, manufacturerTabs, manufacturerUniverseImages } from "../../lib/vehicles/manufacturers";
-import { mainVariant, parseVehicleQuery, serializeVehicleQuery, type VehicleSearchParams } from "../../lib/vehicles/query";
-import type { VehicleBrand } from "../../lib/vehicles/types";
+import { manufacturerContent, manufacturerTab, manufacturerTabs, manufacturerUniverseImages, type ManufacturerTab } from "../../lib/vehicles/manufacturers";
+import { mainVariant, parseVehicleQuery, serializeVehicleQuery, type VehicleQuery, type VehicleSearchParams } from "../../lib/vehicles/query";
+import type { VehicleBrand, VehicleEntry } from "../../lib/vehicles/types";
 import { ArrowLink, Photo } from "../visuals";
 import { ManufacturerAccessories, ManufacturerDocuments } from "./manufacturer-library";
 import { ManufacturerEnquiry, ManufacturerGarage, ManufacturerNavigation } from "./manufacturer-navigation";
+import { ManufacturerUniverseSelector } from "./manufacturer-universe-selector";
 import { VehicleCatalogue } from "./showroom";
 import { ShowroomClosing } from "./showroom-closing";
 import "./manufacturer.css";
 
 const highlightIcons={heritage:Award,range:Mountain,equipment:Shield,technology:Cog};
 
+function switchCatalogueUniverse(query: VehicleQuery, universe: UniverseId, entries: readonly VehicleEntry[], brand: VehicleBrand) {
+  const requested = serializeVehicleQuery({
+    ...query,
+    universe,
+    page: 1,
+    search: "",
+    min: undefined,
+    max: undefined,
+    types: query.types.filter(type => entries.some(({ definition }) => definition.typeId === type)),
+    segments: query.segments.filter(segment => entries.some(({ definition }) => definition.segment === segment)),
+    statuses: query.statuses.filter(status => entries.some(({ listing }) => mainVariant(listing).availability === status)),
+    locations: query.locations.filter(location => entries.some(({ listing }) => mainVariant(listing).locationIds.includes(location))),
+  });
+  return parseVehicleQuery(Object.fromEntries(requested), brand);
+}
+
 export function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:VehicleSearchParams}){
   const active=manufacturerTab(params.tab);
   const savedFilters=typeof params.catalog==="string"?new URLSearchParams(params.catalog.slice(0,1200)):undefined;
   const catalogueParams=savedFilters?Object.fromEntries(savedFilters):params;
-  const query=parseVehicleQuery({...catalogueParams,univers:params.univers??catalogueParams.univers},brand);
+  const query=parseVehicleQuery({
+    ...catalogueParams,
+    an: active === "modele" || savedFilters ? catalogueParams.an : undefined,
+    univers:params.univers??catalogueParams.univers,
+  },brand);
   const path=vehicleBrandPath(brand.slug);
-  const entries=vehicleRepository.all().filter(item=>item.brand.id===brand.id&&item.definition.universe===query.universe);
+  const catalogue = vehicleRepository.all();
+  const brandEntries = catalogue.filter(item => item.brand.id === brand.id);
+  const entries = brandEntries.filter(item => item.definition.universe === query.universe);
+  const source = typeof params.sursa === "string" ? params.sursa : undefined;
   const content=manufacturerContent[brand.id];
   const featured=vehicleRepository.featured().find(item=>item.brand.id===brand.id&&item.definition.universe===query.universe);
   const preferred=entries.find(item=>item.definition.slug===content?.preferredModel)??featured??entries[0];
@@ -39,8 +63,42 @@ export function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:Vehic
   const highlights=content?.highlights??[{icon:"range",label:displayUniverse??"Vehicule"},{icon:"equipment",label:"Modele și variante"}] as const;
   const findArticles=(content?.editorialSlugs??[]).flatMap(slug=>{const article=editorialRepository.get(slug);return article?[article]:[];});
   const catalogueSearch=serializeVehicleQuery(query);
-  const tabLink=(id:string)=>id==="modele"?path+"?"+catalogueSearch:vehicleLink({univers:query.universe,tab:id,catalog:catalogueSearch.size>2?catalogueSearch.toString():undefined},path);
-  const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?`Modele ${brand.name} (${entries.length})`:id==="despre"?"Despre "+brand.name:label}));
+  const savedCatalogue = (search: URLSearchParams, selection: VehicleQuery) =>
+    search.size > 2 || selection.currency !== parseVehicleQuery({ univers: selection.universe }, brand).currency
+      ? search.toString()
+      : undefined;
+  const libraryCatalogue = savedCatalogue(catalogueSearch, query);
+  const tabLink = (id: ManufacturerTab, selection = query) => {
+    const search = selection === query ? new URLSearchParams(catalogueSearch) : serializeVehicleQuery(selection);
+    if (id === "modele") {
+      if (source) search.set("sursa", source);
+      return path + "?" + search;
+    }
+    return vehicleLink({
+      univers: selection.universe,
+      tab: id,
+      catalog: savedCatalogue(search, selection),
+      sursa: source,
+    }, path);
+  };
+  const currentSearch = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    for (const item of [value].flat()) {
+      if (item !== undefined) currentSearch.append(key, item);
+    }
+  }
+  const universeOptions = universes.flatMap(({ slug }) => {
+    const models = brandEntries.filter(item => item.definition.universe === slug);
+    if (!models.length) return [];
+    const representative = models.find(({ definition }) => catalogue.every(item =>
+      item.definition.image !== definition.image || item.brand.id === brand.id));
+    const href = slug === query.universe
+      ? path + (currentSearch.size ? "?" + currentSearch : "")
+      : tabLink(active, switchCatalogueUniverse(query, slug, models, brand));
+    return [{ universe: slug, count: models.length, href, representative }];
+  });
+  const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?`Modele (${entries.length})`:id==="despre"?"Despre "+brand.name:label}));
+  const technologies = content?.technologies?.filter(item => !item.universes || item.universes.includes(query.universe));
   const variant=preferred?mainVariant(preferred.listing):undefined;
   const service=preferred?serviceHref("programare",{definitie:preferred.definition.id,varianta:variant?.id,vehicul:preferred.definition.type}):servicePath;
   const equipment=kitHref({univers:query.universe,vehicleDefinitionId:preferred?.definition.id,vehicleVariantId:variant?.id,sursa:"manufacturer"});
@@ -72,10 +130,8 @@ export function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:Vehic
       </div>
     </section>
     <div className="vehicle-wrap manufacturer-main">
-      {brand.universeIds.length>1&&<nav className="manufacturer-universes" aria-label={"Universuri "+brand.name}>
-        {universes.filter(item=>brand.universeIds.includes(item.slug)).map(item=><Link key={item.slug} href={vehicleLink({univers:item.slug,tab:active==="modele"?undefined:active},path)} aria-current={item.slug===query.universe?"page":undefined}>{item.name}</Link>)}
-      </nav>}
-      <ManufacturerNavigation brand={brand} active={active} links={links} source={typeof params.sursa==="string"?params.sursa:undefined} />
+      <ManufacturerUniverseSelector brand={brand.name} brandId={brand.id} active={query.universe} options={universeOptions} />
+      <ManufacturerNavigation brand={brand} active={active} links={links} source={source} />
       {active==="accesorii"&&<ManufacturerGarage brand={brand} entries={entries} />}
       <div className="manufacturer-tab-content" id="manufacturer-informations" key={active}>
         {active==="modele"&&<VehicleCatalogue query={query} brand={brand} />}
@@ -94,12 +150,12 @@ export function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:Vehic
         </section>}
         {active==="tehnologii"&&<section className="manufacturer-library">
           <h2 className="vehicle-title">Tehnologii {brand.name}</h2>
-          {content?.technologies?.length?<ul className="manufacturer-information-grid">{content.technologies.map(item=><li className="vehicle-panel manufacturer-information" key={item.title}><Cog aria-hidden="true" /><h3>{item.title}</h3><p>{item.description}</p></li>)}</ul>:
+          {technologies?.length?<ul className="manufacturer-information-grid">{technologies.map(item=><li className="vehicle-panel manufacturer-information" key={item.title}><Cog aria-hidden="true" /><h3>{item.title}</h3><p>{item.description}</p></li>)}</ul>:
             <p className="vehicle-panel manufacturer-empty">Informațiile despre tehnologiile producătorului sunt în pregătire.</p>}
           {preferred&&<ArrowLink href={vehicleModelPath(brand.slug,preferred.definition.slug)}>Vezi fișa {preferred.definition.model}</ArrowLink>}
         </section>}
-        {active==="accesorii"&&<ManufacturerAccessories brand={brand} entries={entries} params={params} catalogue={catalogueSearch.size>2?catalogueSearch.toString():undefined} universe={query.universe} preferred={preferred} />}
-        {active==="documente"&&<ManufacturerDocuments brand={brand} entries={entries} params={params} catalogue={catalogueSearch.size>2?catalogueSearch.toString():undefined} universe={query.universe} />}
+        {active==="accesorii"&&<ManufacturerAccessories brand={brand} entries={entries} params={params} catalogue={libraryCatalogue} universe={query.universe} preferred={preferred} />}
+        {active==="documente"&&<ManufacturerDocuments brand={brand} entries={entries} params={params} catalogue={libraryCatalogue} universe={query.universe} />}
         {active==="service"&&<section className="manufacturer-information">
           <h2 className="vehicle-title">Service &amp; garanție {brand.name}</h2>
           <p>Pentru termenele de garanție, documentele și operațiunile de service, cere informații pentru modelul, anul și versiunea vehiculului.</p>

@@ -1,0 +1,131 @@
+.universe-manufacturers {
+  position: relative;
+  width: 96%;
+  max-width: 1843px;
+  margin: calc(-22 * var(--u)) auto clamp(13px, 1.4vw, 23px);
+  padding: clamp(12px, 1.25vw, 20px);
+  border: 1px solid #41494e;
+  border-radius: 8px;
+  background: #10191f;
+}
+
+.universe-manufacturers-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px clamp(10px, 1.4vw, 21px);
+  margin-bottom: clamp(10px, 1vw, 16px);
+}
+
+.universe-manufacturers-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: italic 800 clamp(27px, 2.5vw, 46px)/1 var(--display);
+  text-transform: uppercase;
+}
+
+.universe-manufacturers-header h2::before {
+  content: "";
+  width: .21em;
+  height: .78em;
+  margin-left: .12em;
+  transform: skewX(-20deg);
+  background: var(--primary);
+}
+
+.universe-manufacturers-header p {
+  color: #cbd4d8;
+  font-size: clamp(13px, 1.05vw, 18px);
+}
+
+.universe-manufacturers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(7px, .9vw, 14px);
+}
+
+.universe-manufacturers-grid > li {
+  min-width: 0;
+}
+
+.universe-manufacturers .directory-card,
+.universe-manufacturers-directory {
+  min-height: clamp(77px, 6.5vw, 120px);
+}
+
+.universe-manufacturers .directory-card-info h3 {
+  font-size: clamp(16px, 1.55vw, 27px);
+}
+
+.universe-manufacturers .directory-card-info h3 img {
+  width: min(100%, 114px);
+}
+
+.universe-manufacturers .directory-card-info {
+  font-size: clamp(12px, 1vw, 17px);
+}
+
+.universe-manufacturers-directory {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(7px, 1vw, 14px);
+  height: 100%;
+  padding: 8px clamp(10px, 1.3vw, 21px);
+  border: 1px solid var(--primary-text);
+  border-radius: 6px;
+  color: var(--paper);
+  background: var(--primary-surface);
+  font: 700 clamp(15px, 1.35vw, 23px)/1.12 var(--display);
+}
+
+.universe-manufacturers-directory svg {
+  width: 1.12em;
+  height: 1.12em;
+  color: var(--primary-text);
+}
+
+.universe-manufacturers-directory:is(:hover, :focus-visible) {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.universe-manufacturers + .universe-disciplines {
+  margin-top: 0;
+}
+
+@media (max-width: 880px) {
+  .universe-manufacturers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .universe-manufacturers {
+    margin-top: -19px;
+  }
+
+  .universe-manufacturers .directory-card-info h3 {
+    font-size: clamp(13px, 3.6vw, 19px);
+  }
+}
+
+@media (max-width: 350px) {
+  .universe-manufacturers-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+@media (min-width: 881px) {
+  .universe-manufacturers-grid > li:last-child:nth-child(4n + 3) {
+    grid-column: span 2;
+  }
+}
+
+@media (351px <= width <= 880px) {
+  .universe-manufacturers-grid > li:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}

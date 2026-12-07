@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { normalizeSearch } from "../../lib/shop/types";
 import { trackVehicle } from "../../lib/vehicles/analytics";
@@ -20,10 +20,21 @@ export function ManufacturerNavigation({brand, active, links, source}:{
   brand:VehicleBrand; active:ManufacturerTab; source?:string;
   links:readonly { id:ManufacturerTab; label:string; href:string }[];
 }){
+  const tabs = useRef<HTMLElement>(null);
   useEffect(()=>{trackVehicle("manufacturer-tab", {entry:brand.slug, tab:active});},[brand.slug,active]);
   useEffect(()=>{trackVehicle("manufacturer", {entry:brand.slug,source:normalizeSource(source)});},[brand.slug,source]);
 
-  return <nav className="manufacturer-tabs" aria-label={"Informații "+brand.name}>
+  useEffect(() => {
+    const navigation = tabs.current;
+    const current = navigation?.querySelector<HTMLAnchorElement>('[aria-current="page"]');
+    if (!navigation || !current) return;
+    const start = current.offsetLeft;
+    const end = start + current.offsetWidth;
+    if (start < navigation.scrollLeft) navigation.scrollLeft = start;
+    else if (end > navigation.scrollLeft + navigation.clientWidth) navigation.scrollLeft = end - navigation.clientWidth;
+  }, [active]);
+
+  return <nav ref={tabs} className="manufacturer-tabs" aria-label={"Informații "+brand.name}>
     {links.map(({id,label,href})=><Link key={id} href={href} aria-current={active===id?"page":undefined} scroll={false}>
       {label}
     </Link>)}

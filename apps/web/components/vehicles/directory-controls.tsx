@@ -58,7 +58,7 @@ export function DirectoryToolbar({query,count,source}:{query:DirectoryQuery;coun
   useEffect(()=>{trackVehicle("directory-view",{source:source&&["universe_navigation","universe_page","vehicle_discovery","footer"].includes(source)?source:undefined});},[source]);
   useEffect(()=>{if(!count)trackVehicle("directory-empty",{universe:query.universe,count});},[count,hasSearch,query.universe]);
   return <div className="directory-toolbar vehicle-toolbar">
-    <div><h2 className="vehicle-title">{universe?"Mărci "+directoryLabel(universe):"Toate mărcile"}</h2><span aria-live="polite">{count} {count===1?"producător disponibil":"producători disponibili"}</span></div>
+    <div><h2 className="vehicle-title">{universe?(universe.slug==="velo"?"Mărci de biciclete":"Mărci "+directoryLabel(universe)):"Toate mărcile"}</h2><span aria-live="polite">{count} {count===1?"producător disponibil":"producători disponibili"}</span></div>
     <div className="vehicle-toolbar-actions">
       <label>Sortează după <select aria-label="Sortează după" value={query.sort} onChange={event=>{
         const sort=directorySort.find(([id])=>id===event.target.value)?.[0]??"relevanta";
@@ -75,8 +75,8 @@ export function DirectoryToolbar({query,count,source}:{query:DirectoryQuery;coun
   </div>;
 }
 
-export function DirectoryBrandLink({href,slug,query,children}:{href:string;slug:string;query:DirectoryQuery;children:ReactNode}){
-  return <Link className="directory-card" href={href} onClick={()=>trackVehicle("directory-brand",{entry:slug,universe:query.universe})}>{children}</Link>;
+export function DirectoryBrandLink({href,slug,universe,source,children}:{href:string;slug:string;universe?:UniverseId;source:string;children:ReactNode}){
+  return <Link className="directory-card" href={href} onClick={()=>trackVehicle("directory-brand",{entry:slug,universe,source})}>{children}</Link>;
 }
 
 export function DirectoryConsultation({query}:{query:DirectoryQuery}){

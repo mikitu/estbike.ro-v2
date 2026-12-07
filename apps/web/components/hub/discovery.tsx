@@ -81,8 +81,8 @@ export function EditorialSearch({ query }: { query: EditorialQuery }) {
 function RouteIllustration() {
   return <svg className="hub-map-trace" viewBox="0 0 240 120" aria-hidden="true">
     <path d="M38 103 C-1 89 101 71 66 59 S81 22 137 33 S195 10 208 30 S222 66 172 73 S162 100 123 90 S96 119 38 103Z"
-      fill="none" stroke="#ff7900" strokeWidth="2.7" strokeDasharray="1 3" strokeLinecap="round" />
-    {[[61, 67], [119, 94], [171, 33]].map(([x,y]) => <g key={x} transform={"translate(" + x + " " + y + ")"}><path fill="#ff7900" d="M0 0s8-9 8-15a8 8 0 0 0-16 0C-8-9 0 0 0 0Z" /><circle cy="-15" r="3" fill="#20251c" /></g>)}
+      fill="none" stroke="var(--primary)" strokeWidth="2.7" strokeDasharray="1 3" strokeLinecap="round" />
+    {[[61, 67], [119, 94], [171, 33]].map(([x,y]) => <g key={x} transform={"translate(" + x + " " + y + ")"}><path fill="var(--primary)" d="M0 0s8-9 8-15a8 8 0 0 0-16 0C-8-9 0 0 0 0Z" /><circle cy="-15" r="3" fill="#20251c" /></g>)}
   </svg>;
 }
 

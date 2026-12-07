@@ -3,7 +3,7 @@ import { universeHref, universes, type UniverseId } from "./adventure";
 // Text editorial preliminar, de confirmat înainte de publicarea comercială.
 export const aboutContent = {
   title: "Despre noi — Pasiune pentru aventură | EST BIKE ADVENTURE",
-  description: "Descoperă povestea EST BIKE ADVENTURE, valorile noastre și cele cinci universuri de aventură: Moto, Velo, ATV & SSV, Snow și Water & Marine.",
+  description: "Descoperă povestea EST BIKE ADVENTURE, valorile noastre și cele cinci universuri de aventură: Moto, Biciclete, ATV & SSV, Snow și Water & Marine.",
   hero: {
     headline: ["EST BIKE", "ADVENTURE"],
     text: ["Mai mult decât un magazin online.", "O comunitate pentru pasionații de aventură."],
@@ -11,7 +11,7 @@ export const aboutContent = {
     imageAlt: "Portret de brand generat al lui Buster în echipament moto negru-portocaliu, așezat pe stânci, cu munții la apus în fundal",
   },
   pillars: [
-    { icon: "mountain", title: universes.length + " Universuri de aventură", lines: ["Moto, Velo, ATV & SSV,", "Snow și Marine"] },
+    { icon: "mountain", title: universes.length + " Universuri de aventură", lines: ["Moto, Biciclete, ATV & SSV,", "Snow și Marine"] },
     { icon: "package", title: "Echipamente și accesorii", lines: ["Branduri de top, produse", "selecționate"] },
     { icon: "users", title: "Comunitate activă", lines: ["Pasionați, experiențe", "și povești reale"] },
     { icon: "pin", title: "Trasee & destinații", lines: ["Idei, ghiduri și inspirație", "pentru următoarea aventură"] },

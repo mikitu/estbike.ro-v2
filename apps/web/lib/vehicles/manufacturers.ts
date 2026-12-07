@@ -19,7 +19,7 @@ type ManufacturerContent = {
   heritageImage?: string;
   highlights?: readonly { icon: HighlightIcon; label: string }[];
   heritage?: string;
-  technologies?: readonly { title: string; description: string }[];
+  technologies?: readonly { title: string; description: string; universes?: readonly UniverseId[] }[];
   editorialSlugs?: readonly string[];
   preferredModel?: string;
   directoryImages?: Partial<Record<UniverseId,{file:string;type?:string;illustrative?:boolean}>>;

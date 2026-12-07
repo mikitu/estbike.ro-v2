@@ -2,7 +2,7 @@
 .shop-detail-thumbnails { display: grid; gap: 9px; }
 .shop-detail-thumbnails button, .shop-detail-main-image, .shop-gallery-enlarged { position: relative; background: #f4f4f4; border: 1px solid #54575a; border-radius: 7px; overflow: hidden; }
 .shop-detail-thumbnails button { aspect-ratio: 1; width: 100%; }
-.shop-detail-thumbnails button[aria-pressed="true"] { border: 2px solid var(--orange); }
+.shop-detail-thumbnails button[aria-pressed="true"] { border: 2px solid var(--primary); }
 .shop-detail-thumbnails .photo, .shop-detail-main-image .photo, .shop-gallery-enlarged .photo { object-fit: contain; padding: 3%; }
 .shop-detail-main-image { min-width: 0; aspect-ratio: 1; }
 .shop-detail-main-image .photo { transform: scale(1.13); }

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Cog, Layers, Search, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, Cog, Layers, Search, ShieldCheck, Truck } from "lucide-react";
 import type { CSSProperties } from "react";
-import { DirectoryBrandLink, DirectoryConsultation, DirectoryFilters, DirectoryToolbar } from "../../../components/vehicles/directory-controls";
+import { DirectoryConsultation, DirectoryFilters, DirectoryToolbar } from "../../../components/vehicles/directory-controls";
 import { Photo } from "../../../components/visuals";
-import { universes } from "../../../lib/adventure";
-import { vehicleBrandPath, vehicleLink } from "../../../lib/vehicles/config";
+import { ManufacturerCard } from "../../../components/vehicles/manufacturer-card";
+import { vehicleLink } from "../../../lib/vehicles/config";
 import { directoryPath, readDirectoryQuery, type DirectoryQuery } from "../../../lib/vehicles/directory";
-import { directoryResults, type DirectoryCard } from "../../../lib/vehicles/directory-results";
+import { directoryResults } from "../../../lib/vehicles/directory-results";
 import type { VehicleSearchParams } from "../../../lib/vehicles/query";
 import "../../../components/vehicles/showroom.css";
 import "./directory.css";
@@ -40,25 +39,6 @@ function DirectoryHero({query}:{query:DirectoryQuery}){
       </div>
     </div>
   </section>;
-}
-
-function ManufacturerCard({item,query}:{item:DirectoryCard;query:DirectoryQuery}){
-  const {brand,count,image,representative}=item;
-  const labels=universes.filter(({slug})=>item.universes.includes(slug));
-  const context=labels.map(item=>item.name).join(" · ");
-  return <li>
-    <DirectoryBrandLink href={vehicleLink({univers:query.universe,tip:query.type,sursa:"manufacturer_directory"},vehicleBrandPath(brand.slug))} slug={brand.slug} query={query}>
-      <div className="directory-card-photo">
-        <Photo file={image} alt={representative?"Imagine ilustrativă pentru "+context:"Vehicul "+brand.name+" · imagine ilustrativă"} sizes="(max-width: 680px) 125px, (max-width: 940px) 150px, 12vw" />
-      </div>
-      <div className="directory-card-info">
-        <h3 data-long={brand.name.length>13||undefined}>{brand.logo?<Image src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} sizes="130px" />:brand.name}</h3>
-        <p>{count} {count===1?"model":"modele"}</p>
-        <p className="directory-context">{context}</p>
-      </div>
-      <span className="directory-card-action"><span>Explorează marca</span><ArrowRight aria-hidden="true" /></span>
-    </DirectoryBrandLink>
-  </li>;
 }
 
 function consultationSpan(count:number,columns:number){

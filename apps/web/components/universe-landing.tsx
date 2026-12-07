@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { UniverseLanding as Content } from "../lib/universe-landing";
 import { AdventurePicks } from "./adventure-picks";
 import { AdventureHub } from "./editorial";
@@ -47,10 +47,11 @@ export function UniverseDisciplineGrid({ id, disciplines, disciplineLabel = "Sti
   );
 }
 
-export function UniverseLanding({ content }: { content: Content }) {
+export function UniverseLanding({ content, beforeDisciplines }: { content: Content; beforeDisciplines?: ReactNode }) {
   return (
     <main id="continut" className="universe-landing" data-universe={content.id}>
       <UniverseHero id={content.id} title={content.title} hero={content.hero} />
+      {beforeDisciplines}
       <UniverseDisciplineGrid id={content.id} disciplines={content.disciplines} disciplineLabel={content.disciplineLabel} />
       <EquipmentCategories
         title={content.equipment.title}

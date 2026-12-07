@@ -1,5 +1,26 @@
 .header-search-suggestions { border-top: 1px solid #404448; margin-top: 6px; }
 .header-search-suggestions a { display: block; padding: 7px 2px; }
-.header-search-suggestions a:hover, .header-search-suggestions a:focus-visible { color: var(--orange); }
+.header-search-suggestions a:hover, .header-search-suggestions a:focus-visible { color: var(--primary-text); }
 
-.main-nav button[aria-current="location"] { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; }
+.main-nav button[aria-current="location"] { text-decoration: underline; text-decoration-color: var(--primary); text-underline-offset: 4px; }
+
+.navigation-menu-trigger[aria-expanded="true"] {
+  color: var(--primary-text);
+  border-radius: 5px;
+  outline: 1px solid var(--primary);
+  outline-offset: 5px;
+}
+
+.navigation-menu-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.mobile-navigation-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  width: 100%;
+  padding-inline: .85rem;
+  font-weight: 700;
+}
+
+.mobile-navigation-menu-trigger[aria-current="location"] { color: var(--primary-text); }

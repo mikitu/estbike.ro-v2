@@ -7,7 +7,7 @@ export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Est Bike Adventure, prima pagină">
       <Image
-        src={asset("brand/logo-estbike.png")}
+        src={asset("brand/logo-estbike-red.png")}
         alt=""
         width={2172}
         height={724}

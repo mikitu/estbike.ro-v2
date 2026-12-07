@@ -5,7 +5,7 @@ import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
 import "./club.css";
 
 const title="Adventure Club — Comunitate, experiențe și recompense";
-const description="Descoperă comunitatea EST BIKE ADVENTURE, experiențele și beneficiile ilustrative din universurile Moto, Velo, ATV & SSV, Snow și Marine.";
+const description="Descoperă comunitatea EST BIKE ADVENTURE, experiențele și beneficiile ilustrative din universurile Moto, Biciclete, ATV & SSV, Snow și Marine.";
 export const metadata:Metadata={
   title,description,alternates:{canonical:clubPath},robots:{index:false,follow:true},
   openGraph:{title,description,url:clubPath,locale:"ro_RO",images:[{url:"/assets/"+clubHeroImage}]},

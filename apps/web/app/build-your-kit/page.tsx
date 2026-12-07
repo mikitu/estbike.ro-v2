@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { KitBuilder } from "../../components/kit/builder";
 import { kitPath } from "../../lib/kit/config";
 
-const description="Configurează echipamentul potrivit pentru aventura ta, în funcție de activitate, sezon, buget și preferințe. Descoperă recomandări pentru Moto, Velo, ATV & SSV, Snow și Marine.";
+const description="Configurează echipamentul potrivit pentru aventura ta, în funcție de activitate, sezon, buget și preferințe. Descoperă recomandări pentru Moto, Biciclete, ATV & SSV, Snow și Marine.";
 type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 export async function generateMetadata({searchParams}:Props):Promise<Metadata> {
   const query=await searchParams;
