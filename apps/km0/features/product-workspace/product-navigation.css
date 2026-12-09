@@ -1,0 +1,80 @@
+.product-navigation {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  z-index: 5;
+  background: var(--paper);
+}
+.product-navigation :is(nav, a) { min-width: 0; }
+.product-navigation-primary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.pim .product-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.product-navigation-primary a {
+  justify-content: center;
+  padding: 8px 9px;
+  min-height: 48px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--line);
+  background: #fbfaf7;
+  line-height: 1.24;
+  font-size: .91rem;
+  font-weight: 650;
+}
+.product-navigation-primary a svg { flex: none; color: #704a35; }
+.pim .product-navigation-primary a[aria-current] {
+  border-color: #f0d4bd;
+  border-bottom-color: var(--accent);
+  background: #fbeade;
+  color: #773116;
+}
+.product-navigation a:hover { background: #f6eee6; }
+.product-navigation a:focus-visible { outline: 2px solid #a73a1a; outline-offset: -2px; }
+.product-navigation-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 1px 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pim .product-navigation-secondary a {
+  padding: 7px 10px;
+  border-bottom: 2px solid transparent;
+  font-size: .83rem;
+  color: var(--muted);
+}
+.pim .product-navigation-secondary a[aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 750;
+}
+.product-navigation-secondary small {
+  font-size: .7rem;
+  color: #524438;
+  background: #eee9e0;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+@media (min-width: 900px) and (min-height: 620px) {
+  .product-navigation { position: sticky; top: 0; padding-block: 5px 3px; }
+}
+@media (max-width: 825px) {
+  .product-navigation-primary { display: flex; flex-wrap: wrap; }
+  .product-navigation-primary a { flex: 1 1 13rem; justify-content: flex-start; }
+}
+@media (max-width: 550px) {
+  .product-navigation-primary a { flex-basis: 9rem; min-height: 43px; }
+  .product-navigation-primary svg { width: 17px; height: 17px; }
+  .product-navigation-primary .product-navigation-indicator { margin-left: auto; width: 12px; }
+  .product-navigation-secondary a { padding-inline: 7px; }
+}

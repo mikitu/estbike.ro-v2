@@ -102,7 +102,8 @@ export function productChoices(product: ShopProduct, key: ChoiceKey): readonly s
     case "brand": return [product.brandId];
     case "disponibilitate": return [product.availability];
     case "marime": return product.sizes;
-    case "culoare": return product.colours;
+    case "culoare":
+      return product.filterColours ?? [...new Set(product.colours.flatMap(option => option.split("/").map(value => value.trim()).filter(Boolean)))];
     case "tip": return product.attributes.tip ?? [];
     case "material": return product.materials;
     case "stil": return product.attributes.stil ?? [];
@@ -111,10 +112,18 @@ export function productChoices(product: ShopProduct, key: ChoiceKey): readonly s
   }
 }
 
+// Previously shared links can contain a complete colourway instead of a component.
+export function catalogueFacetValues(product: ShopProduct, key: ChoiceKey, selected: readonly string[]) {
+  const choices = productChoices(product, key);
+  if (key !== "culoare") return choices;
+  const legacy = product.colours.filter(label => label.includes("/") && selected.includes(label));
+  return [...new Set([...choices, ...legacy])];
+}
+
 export function selectCatalogue(items: readonly ShopProduct[], query: CatalogueQuery, except?: ChoiceKey) {
   return items.filter((product) => (
     choiceKeys.every((key) => key === except || !query.choices[key].length
-      || productChoices(product, key).some((value) => query.choices[key].includes(value)))
+      || catalogueFacetValues(product, key, query.choices[key]).some((value) => query.choices[key].includes(value)))
     && (query.min === null || product.price >= Math.round(query.min * 100))
     && (query.max === null || product.price <= Math.round(query.max * 100))
     && (query.rating === null || product.averageRating >= query.rating)

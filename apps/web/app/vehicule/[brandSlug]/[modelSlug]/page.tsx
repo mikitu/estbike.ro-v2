@@ -2,9 +2,21 @@ import { notFound } from "next/navigation";
 import { ModelDetails } from "../../../../components/vehicles/model";
 import { vehicleModelPath } from "../../../../lib/vehicles/config";
 import { vehicleRepository } from "../../../../lib/vehicles/data";
+import { sectionPayload, websitePage } from "../../../../lib/website-api";
+import type { VehicleBrand, VehicleDefinition, VehicleListing } from "../../../../lib/vehicles/types";
 type Props={params:Promise<{brandSlug:string;modelSlug:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export const generateStaticParams=()=>vehicleRepository.featured().map(item=>({brandSlug:item.brand.slug,modelSlug:item.definition.slug}));
-async function resolve({params}:Props){const {brandSlug,modelSlug}=await params;const entry=vehicleRepository.byPath(brandSlug,modelSlug);if(!entry)notFound();return entry;}
+async function resolve({params}:Props) {
+  const {brandSlug,modelSlug}=await params;
+  const remote=await websitePage(vehicleModelPath(brandSlug,modelSlug));
+  const definition=sectionPayload<VehicleDefinition>(remote,"detail");
+  const brand=sectionPayload<VehicleBrand>(remote,"manufacturer");
+  const listing=sectionPayload<{listing:VehicleListing}>(remote,"vehicle-listing")?.listing;
+  if(definition&&brand&&listing)return {brand,definition,listing};
+  const entry=vehicleRepository.byPath(brandSlug,modelSlug);
+  if(!entry)notFound();
+  return entry;
+}
 export async function generateMetadata(props:Props){const {brand,definition}=await resolve(props);return {title:brand.name+" "+definition.model+" — Specificații, accesorii și ofertă",description:definition.detail?.introduction??definition.description,alternates:{canonical:vehicleModelPath(brand.slug,definition.slug)},robots:{index:false,follow:false},openGraph:{images:["/assets/"+(definition.gallery[0]??definition.image)]}};}
 export default async function Page(props:Props){
   const [entry, query]=await Promise.all([resolve(props),props.searchParams]);

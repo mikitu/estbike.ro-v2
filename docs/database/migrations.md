@@ -1,0 +1,5 @@
+# PostgreSQL migrations
+
+Build the application and run `npm run migrate` against an existing dedicated PostgreSQL database. Development and test use `DATABASE_URL`. Production resolves the connection from AWS Secrets Manager. See [deployment](../architecture/deployment.md). The runner applies the SQL files in [apps/api/db](../../apps/api/db/) inside a transaction and takes a schema-scoped advisory lock. The test suite creates a disposable schema in a local PostgreSQL database. It checks the original PostgreSQL baseline migration and validates the preservation of receipt, detail and history through later migrations.
+
+The former MySQL DDL is archived in [mysql-archive](../../apps/api/db/mysql-archive/). The PostgreSQL runner applies only the top-level SQL files. Existing MySQL data requires a separate export, import and reconciliation. Preserve UUIDs, original timestamps, version history, idempotency keys and identity references in that transfer. Verify counts and constraints before accepting writes in a migrated environment.

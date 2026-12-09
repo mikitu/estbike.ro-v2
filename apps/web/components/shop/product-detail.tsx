@@ -36,7 +36,7 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
   return (
     <>
       <div className="shop-detail-buy">
-        <ProductGallery key={images[0].src} images={images} name={product.name} />
+        <ProductGallery key={images[0]?.src??"empty"} images={images} name={product.name} />
         <section className="shop-detail-summary" aria-labelledby="detail-title">
           <div className="shop-detail-brandline">
             {badge && <span className="shop-detail-badge">{badge}</span>}
@@ -144,7 +144,7 @@ export function ProductInformation({ product }: { product: ShopProduct }) {
       </div>
       <div role="tabpanel" id="shop-panel-0" aria-labelledby="shop-tab-0" tabIndex={0} hidden={active !== 0} className="shop-detail-description">
         <p>{product.description}</p>
-        {product.slug === "airoh-commander-2" && <Photo file="hero/moto-hero.webp" sizes="570px" />}
+        {product.descriptionBanner && <Photo file={product.descriptionBanner} sizes="570px" />}
       </div>
       <div role="tabpanel" id="shop-panel-1" aria-labelledby="shop-tab-1" tabIndex={0} hidden={active !== 1}>
         <p>Toate specificațiile afișate sunt demonstrative.</p>

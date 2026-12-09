@@ -5,6 +5,7 @@ import "@fontsource/roboto-condensed/400.css";
 import "@fontsource/roboto-condensed/600.css";
 import "@fontsource/roboto-condensed/700.css";
 import "./globals.css";
+import { DropdownSearch } from "./dropdown-search";
 import { Header } from "../components/header";
 import { Footer } from "../components/footer";
 import { ShopProvider } from "../components/shop/shop-provider";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ro">
       <body>
+        <DropdownSearch />
         <a className="skip-link" href="#continut">Sari la conținut</a>
         <ShopProvider>
           <Header suggestions={searchSuggestions} />

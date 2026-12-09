@@ -58,6 +58,7 @@ export type ShopProduct = {
   isBestseller: boolean;
   isFeatured: boolean;
   discountPercentage: number;
+  descriptionBanner?: string;
   primaryImage: string;
   galleryImages: ShopImage[];
   variantImages: Record<string, string>;
@@ -66,6 +67,7 @@ export type ShopProduct = {
   attributes: Record<string, string[]>;
   materials: string[];
   colours: string[];
+  filterColours?: string[];
   sizes: string[];
   variants: ShopVariant[];
   compatibility: Compatibility[];

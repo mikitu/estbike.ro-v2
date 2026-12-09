@@ -1,0 +1,346 @@
+.pim {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.pim h1 {
+  font-size: clamp(1.9rem, 3.2vw, 3.2rem);
+  line-height: 1.03;
+  letter-spacing: -0.055em;
+  max-width: 30ch;
+}
+.pim h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.031em;
+}
+.pim h3 {
+  font-size: 0.94rem;
+  margin: 1.2rem 0 0.4rem;
+}
+.pim p {
+  line-height: 1.52;
+  color: var(--muted);
+  font-size: 0.92rem;
+  white-space: pre-line;
+}
+.pim a {
+  color: inherit;
+}
+.pim .breadcrumbs {
+  margin: 0;
+}
+.pim-top,
+.pim header,
+.pim-line,
+.pim-tools,
+.pim-meta,
+.pim footer,
+.pim-switch,
+.pim-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.pim-top,
+.pim header,
+.pim-line {
+  justify-content: space-between;
+}
+.pim-top > a,
+.pim-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+.pim-top > a,
+.pim-meta {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.pim-meta code {
+  font-size: 0.8rem;
+}
+.pim :is(button, .pim-button) {
+  padding: 0.43rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.38rem;
+  background: #fff;
+  line-height: 1.25;
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--ink);
+  width: auto;
+}
+.pim button:hover,
+.pim .pim-button:hover {
+  border-color: #9b9b8e;
+}
+.pim button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pim .pim-primary {
+  background: var(--ink);
+  color: white;
+}
+.pim-meta > span + span {
+  border-left: 1px solid var(--line);
+  padding-left: 0.6rem;
+}
+.pim h2 small {
+  background: #e8e7df;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+}
+.pim small,
+.pim dt {
+  color: var(--muted);
+}
+.pim-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.55rem);
+}
+.pim-card > header {
+  margin-bottom: 1.1rem;
+}
+.pim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.pim label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.pim input:not([type="checkbox"]),
+.pim textarea,
+.pim select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.58rem;
+  border: 1px solid #bcbdaf;
+  border-radius: 0.35rem;
+  background: white;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.pim textarea {
+  resize: vertical;
+}
+.pim-wide {
+  grid-column: 1 / -1;
+}
+.pim .pim-check {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.65rem;
+}
+.pim fieldset {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+.pim-spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0.65rem;
+  align-items: end;
+  margin: 0.6rem 0;
+}
+.pim-icons {
+  gap: 0.25rem;
+}
+.pim-icons button {
+  padding: 0.38rem;
+  display: grid;
+  place-items: center;
+}
+.pim-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.pim table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.83rem;
+}
+.pim th,
+.pim td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.pim thead {
+  background: var(--paper);
+}
+.pim-switch {
+  margin-bottom: 0.8rem;
+}
+.pim-switch [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.pim details summary {
+  cursor: pointer;
+  font-size: 0.83rem;
+}
+.pim-menu {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 8rem;
+  padding: 0.6rem;
+}
+.pim-line,
+.pim-entry {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.pim dialog {
+  width: min(42rem, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 1.2rem;
+}
+.pim dialog::backdrop {
+  background: #16171075;
+}
+.pim dialog header,
+.pim dialog footer {
+  margin: 0.6rem 0;
+}
+.pim img {
+  max-width: 100%;
+}
+.pim .pim-tools {
+  justify-content: flex-end;
+}
+@media (max-width: 780px) {
+  .pim-spec {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pim-spec .pim-icons {
+    grid-column: 1/-1;
+  }
+  .pim-grid {
+    grid-template-columns: 1fr;
+  }
+  .pim-top {
+    align-items: start;
+  }
+  .pim h1 {
+    overflow-wrap: anywhere;
+  }
+}
+
+.pim-variant-photo img {
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+}
+
+.pim-attribute-field {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.pim-attribute-field input {
+  font-size: 0.86rem;
+}
+.pim-attribute-popover {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  min-width: min(14rem, 60vw);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.38rem;
+  box-shadow: 0 0.45rem 1.2rem #18191618;
+}
+.pim-attribute-popover ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+}
+.pim-attribute-popover li {
+  padding: 0.45rem 0.55rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pim-attribute-popover li:hover,
+.pim-attribute-popover [aria-selected="true"] {
+  border-radius: 0.25rem;
+  background: var(--paper);
+}
+.pim-attribute-popover p {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.79rem;
+}
+
+.pim-save-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid;
+  border-radius: 0.4rem;
+  background: #edf5ee;
+  border-color: #b9d6bf;
+  color: #205536;
+}
+.pim-save-feedback[data-kind="error"] {
+  background: #fcf0eb;
+  border-color: #e7baac;
+  color: #8c3022;
+}
+.pim-save-feedback svg {
+  flex: none;
+}
+.pim-save-feedback p {
+  color: inherit;
+  margin-top: 0.15rem;
+}
+
+.pim-product-title {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.pim-product-title > div:last-child {
+  min-width: 0;
+}
+.pim-product-title .pim-meta {
+  margin-top: 0.6rem;
+}
+.pim-product-thumbnail {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(4rem, 6vw, 5.4rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0.34rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.pim-product-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

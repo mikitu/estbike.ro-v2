@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { ProductDetail, ProductInformation } from "../../../components/shop/product-detail";
 import { RecentlyViewed, RelatedCarousel } from "../../../components/shop/product-recommendations";
 import { universeHref, universes } from "../../../lib/adventure";
-import { catalogueRepository, findBrand, shopCategory, toCarouselProduct } from "../../../lib/shop/repository";
+import { type RecommendedProduct, catalogueRepository, findBrand, shopCategory, toCarouselProduct } from "../../../lib/shop/repository";
 import { categoryHref, productHref, type ShopProduct } from "../../../lib/shop/types";
+import { sectionPayload, websitePage } from "../../../lib/website-api";
 import "./product.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,7 +16,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = catalogueRepository.getBySlug((await params).slug);
+  const { slug } = await params;
+  const product = sectionPayload<ShopProduct>(await websitePage(productHref(slug)), "detail")
+    ?? catalogueRepository.getBySlug(slug);
   if (!product) notFound();
   return {
     title: product.name + " · Produs demonstrativ",
@@ -30,17 +33,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function recommendationItems(ids: string[]) {
-  return ids.map(catalogueRepository.getById).filter((item): item is ShopProduct => Boolean(item)).map(toCarouselProduct);
+function recommendationItems(ids: string[], records?: RecommendedProduct[]) {
+  const byId = new Map(records?.map(item=>[item.id,item]));
+  return ids.map(id=>records?byId.get(id):catalogueRepository.getById(id)).filter((item): item is RecommendedProduct => Boolean(item)).map(toCarouselProduct);
 }
 
 export default async function ProductPage({ params }: Props) {
-  const product = catalogueRepository.getBySlug((await params).slug);
+  const { slug } = await params;
+  const remote = await websitePage(productHref(slug));
+  const imported = sectionPayload<ShopProduct>(remote, "detail");
+  const product = imported ?? catalogueRepository.getBySlug(slug);
   if (!product) notFound();
+  const recommended=sectionPayload<RecommendedProduct[]>(remote,"recommendation-products");
   const universe = universes.find(({ slug }) => slug === product.universeIds[0]);
   const category = shopCategory(product.categoryId);
   return (
-    <main className="shop-detail-page shell" id="continut">
+    <main className="shop-detail-page shell" id="continut" data-content-source={imported?"api":"fixture"}>
       <nav className="shop-detail-crumbs" aria-label="Navigare ierarhică">
         <ol>
           <li><Link href="/">Acasă</Link></li>
@@ -49,10 +57,10 @@ export default async function ProductPage({ params }: Props) {
           <li aria-current="page">{product.name}</li>
         </ol>
       </nav>
-      <ProductDetail product={product} brand={findBrand(product.brandId)} />
+      <ProductDetail product={product} brand={sectionPayload<{name:string}>(remote,"product-brand")?.name??findBrand(product.brandId)} />
       <ProductInformation product={product} />
-      <RelatedCarousel title="Produse similare" items={recommendationItems(product.relatedProductIds)} />
-      <RelatedCarousel title="Completează-ți echipamentul" items={recommendationItems(product.complementaryProductIds)} />
+      <RelatedCarousel title="Produse similare" items={recommendationItems(product.relatedProductIds,recommended)} />
+      <RelatedCarousel title="Completează-ți echipamentul" items={recommendationItems(product.complementaryProductIds,recommended)} />
       <RecentlyViewed current={toCarouselProduct(product)} />
     </main>
   );

@@ -1,0 +1,51 @@
+{
+  "name": "estbike-api",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "migrate": "node --env-file-if-exists=.env dist/migrate.js",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "generate:contracts": "npm run build && node scripts/generate-contracts.cjs",
+    "staff:dev": "node --env-file-if-exists=.env dist/dev-session.js",
+    "staff:admin": "node --env-file-if-exists=.env dist/staff-admin.js",
+    "typecheck:client": "tsc --noEmit --skipLibCheck --strict --target ES2022 --module Node16 ../../packages/api-client/index.ts ../../packages/api-client/server.ts",
+    "bootstrap:inventory": "node scripts/frontend-bootstrap/extract.cjs",
+    "bootstrap:seed": "node --env-file-if-exists=.env scripts/frontend-bootstrap/seed.cjs",
+    "bootstrap:verify": "node --env-file-if-exists=.env scripts/frontend-bootstrap/verify.cjs",
+    "bootstrap:pages": "node --env-file-if-exists=.env scripts/frontend-bootstrap/pages.cjs",
+    "bootstrap:verify-pages": "node --env-file-if-exists=.env scripts/frontend-bootstrap/verify-pages.cjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/client-secrets-manager": "^3.1186.0",
+    "@aws-sdk/s3-presigned-post": "^3.1186.0",
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "csv-parse": "^7.0.3",
+    "fast-xml-parser": "^5.12.1",
+    "nodemailer": "^10.6.5",
+    "pg": "^8.16.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.35.6",
+    "swagger-ui-dist": "^5.36.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.15.0",
+    "eslint": "^10.16.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

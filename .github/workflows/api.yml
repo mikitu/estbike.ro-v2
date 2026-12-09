@@ -1,0 +1,52 @@
+name: API validation
+
+on:
+  pull_request:
+    paths: ['apps/api/**', 'packages/**', '.github/workflows/api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: estbike
+          POSTGRES_PASSWORD: estbike_test_only
+          POSTGRES_DB: estbike_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd="pg_isready -h 127.0.0.1 -U estbike -d estbike_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      TEST_DATABASE_URL: postgresql://estbike:estbike_test_only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/estbike_test
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Verify the generated contract
+        run: |
+          npm run generate:contracts
+          git diff --exit-code -- ../../packages/contracts/api.d.ts
+      - name: Type-check the shared client
+        run: npm run typecheck:client

@@ -1,0 +1,418 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: EST BIKE backend for Vercel previews
+Parameters:
+  ImageTag:
+    Type: String
+    Default: ''
+    AllowedPattern: '[a-zA-Z0-9_.-]*'
+    Description: Tag already pushed to the EST BIKE ECR repository
+  PublicOrigins:
+    Type: String
+    Default: ''
+    Description: Comma-separated web origins for browser requests to the API
+  DesiredCount:
+    Type: Number
+    Default: 1
+    MinValue: 0
+    Description: Number of API tasks to run. Use zero when preparing a migration-only task definition.
+  ApiTaskRoleArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(|arn:[a-z0-9-]+:iam::[0-9]{12}:role/[a-zA-Z0-9+=,.@_/-]+)'
+    Description: Existing ECS task role ARN. Leave empty for CloudFormation to create the role.
+  Km0Origin:
+    Type: String
+    Default: ''
+    AllowedPattern: '(|https://[a-zA-Z0-9.-]+)'
+    Description: KM0 HTTPS origin. Leave empty to disable email login.
+  Km0AuthSecretArn:
+    Type: String
+    Default: 'arn:aws:secretsmanager:eu-north-1:000000000000:secret:KM0EmailDisabled'
+    Description: Secrets Manager ARN for bridgeKey, smtpUser and smtpPassword
+  Km0SmtpHost:
+    Type: String
+    Default: ''
+    Description: SMTP host for KM0 email, for example the regional SES endpoint
+  Km0SmtpFrom:
+    Type: String
+    Default: ''
+    Description: Verified sender address for KM0 email
+Rules:
+  Km0EmailSettings:
+    RuleCondition: !Not [!Equals [!Ref Km0Origin, '']]
+    Assertions:
+      - Assert: !And
+          - !Not [!Equals [!Ref Km0AuthSecretArn, 'arn:aws:secretsmanager:eu-north-1:000000000000:secret:KM0EmailDisabled']]
+          - !Not [!Equals [!Ref Km0SmtpHost, '']]
+          - !Not [!Equals [!Ref Km0SmtpFrom, '']]
+        AssertDescription: KM0 email login requires a Secrets Manager ARN, SMTP host and sender address
+Conditions:
+  HasImage: !Not [!Equals [!Ref ImageTag, '']]
+  CreateApiTaskRole: !Equals [!Ref ApiTaskRoleArn, '']
+  HasKm0Email: !Not [!Equals [!Ref Km0Origin, '']]
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.42.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: estbike
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: estbike-internet
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref Gateway
+  TaskSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.42.0.0/26
+      Tags:
+        - Key: Name
+          Value: estbike-api-public
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.42.0.64/26
+      Tags:
+        - Key: Name
+          Value: estbike-private-a
+  PrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.42.0.128/26
+      Tags:
+        - Key: Name
+          Value: estbike-private-b
+  TaskRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags:
+        - Key: Name
+          Value: estbike-api-public
+  TaskInternetRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref TaskRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  TaskSubnetRoute:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref TaskRouteTable
+      SubnetId: !Ref TaskSubnet
+  GatewaySecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: estbike-vpc-link
+      GroupDescription: HTTP API VPC link
+      VpcId: !Ref Vpc
+  TaskSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: estbike-api
+      GroupDescription: API task accepts requests only from the VPC link
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3002
+          ToPort: 3002
+          SourceSecurityGroupId: !Ref GatewaySecurityGroup
+  DatabaseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: estbike-db
+      GroupDescription: Database accepts connections only from the API task
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref TaskSecurityGroup
+  CacheSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: estbike-valkey
+      GroupDescription: Cache accepts connections only from the API task
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6380
+          SourceSecurityGroupId: !Ref TaskSecurityGroup
+  DatabaseSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupName: estbike-db-subnets
+      DBSubnetGroupDescription: EST BIKE database subnets
+      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+  PostgresDatabase:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      DBInstanceIdentifier: estbike
+      DBInstanceClass: db.t4g.micro
+      DBName: estbike
+      MasterUsername: estbike_admin
+      ManageMasterUserPassword: true
+      AllocatedStorage: '20'
+      StorageType: gp3
+      StorageEncrypted: true
+      BackupRetentionPeriod: 1
+      MultiAZ: false
+      PubliclyAccessible: false
+      DBSubnetGroupName: !Ref DatabaseSubnets
+      VPCSecurityGroups: [!Ref DatabaseSecurityGroup]
+  Cache:
+    Type: AWS::ElastiCache::ServerlessCache
+    Properties:
+      ServerlessCacheName: estbike-valkey
+      Engine: valkey
+      MajorEngineVersion: '8'
+      SecurityGroupIds: [!Ref CacheSecurityGroup]
+      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+  Repository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RepositoryName: estbike-api
+      ImageTagMutability: IMMUTABLE
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: estbike
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: /ecs/estbike-api
+      RetentionInDays: 7
+  Namespace:
+    Type: AWS::ServiceDiscovery::PrivateDnsNamespace
+    Properties:
+      Name: estbike.internal
+      Vpc: !Ref Vpc
+  DiscoveryService:
+    Type: AWS::ServiceDiscovery::Service
+    Properties:
+      Name: api
+      DnsConfig:
+        NamespaceId: !Ref Namespace
+        DnsRecords:
+          - Type: SRV
+            TTL: 30
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+  Link:
+    Type: AWS::ApiGatewayV2::VpcLink
+    Properties:
+      Name: estbike-api
+      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+      SecurityGroupIds: [!Ref GatewaySecurityGroup]
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: estbike-api
+      ProtocolType: HTTP
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: HTTP_PROXY
+      IntegrationMethod: ANY
+      IntegrationUri: !GetAtt DiscoveryService.Arn
+      ConnectionType: VPC_LINK
+      ConnectionId: !Ref Link
+      PayloadFormatVersion: '1.0'
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: '$default'
+      Target: !Sub 'integrations/${Integration}'
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: estbike-api-execution
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy'
+      Policies:
+        - PolicyName: ReadDatabaseSecret
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !GetAtt PostgresDatabase.MasterUserSecret.SecretArn
+  Km0EmailExecutionPolicy:
+    Type: AWS::IAM::Policy
+    Condition: HasKm0Email
+    Properties:
+      PolicyName: ReadKm0AuthenticationSecret
+      Roles: [!Ref ExecutionRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: secretsmanager:GetSecretValue
+            Resource: !Ref Km0AuthSecretArn
+  ApiTaskRole:
+    Type: AWS::IAM::Role
+    Condition: CreateApiTaskRole
+    Properties:
+      RoleName: estbike-api-task
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadDatabaseSecret
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !GetAtt PostgresDatabase.MasterUserSecret.SecretArn
+  Task:
+    Type: AWS::ECS::TaskDefinition
+    Condition: HasImage
+    Properties:
+      Family: estbike-api
+      RequiresCompatibilities: [FARGATE]
+      Cpu: '256'
+      Memory: '1024'
+      NetworkMode: awsvpc
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !If [CreateApiTaskRole, !GetAtt ApiTaskRole.Arn, !Ref ApiTaskRoleArn]
+      ContainerDefinitions:
+        - Name: api
+          Image: !Sub '${Repository.RepositoryUri}:${ImageTag}'
+          Essential: true
+          Environment:
+            - Name: NODE_ENV
+              Value: production
+            - Name: HOST
+              Value: 0.0.0.0
+            - Name: PORT
+              Value: '3002'
+            - Name: PUBLIC_ORIGINS
+              Value: !Ref PublicOrigins
+            - Name: DATABASE_SECRET_ID
+              Value: !GetAtt PostgresDatabase.MasterUserSecret.SecretArn
+            - Name: DATABASE_HOST
+              Value: !GetAtt PostgresDatabase.Endpoint.Address
+            - Name: DATABASE_NAME
+              Value: estbike
+            - Name: REDIS_URL
+              Value: !Sub 'rediss://${Cache.Endpoint.Address}:${Cache.Endpoint.Port}'
+            - Name: KM0_EMAIL_LOGIN_ENABLED
+              Value: !If [HasKm0Email, 'true', 'false']
+            - Name: KM0_ORIGIN
+              Value: !Ref Km0Origin
+            - Name: KM0_SMTP_HOST
+              Value: !Ref Km0SmtpHost
+            - Name: KM0_SMTP_PORT
+              Value: '587'
+            - Name: KM0_SMTP_FROM
+              Value: !Ref Km0SmtpFrom
+          Secrets: !If
+            - HasKm0Email
+            - - Name: KM0_AUTH_BRIDGE_SECRET
+                ValueFrom: !Sub '${Km0AuthSecretArn}:bridgeKey::'
+              - Name: KM0_SMTP_USER
+                ValueFrom: !Sub '${Km0AuthSecretArn}:smtpUser::'
+              - Name: KM0_SMTP_PASSWORD
+                ValueFrom: !Sub '${Km0AuthSecretArn}:smtpPassword::'
+            - !Ref 'AWS::NoValue'
+          PortMappings:
+            - ContainerPort: 3002
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: api
+          HealthCheck:
+            Command:
+              - CMD
+              - node
+              - -e
+              - 'fetch("http://127.0.0.1:3002/health/ready").then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+            StartPeriod: 90
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+  Service:
+    Type: AWS::ECS::Service
+    Condition: HasImage
+    DependsOn: [TaskInternetRoute, TaskSubnetRoute]
+    Properties:
+      Cluster: !Ref Cluster
+      ServiceName: estbike-api
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      TaskDefinition: !Ref Task
+      DeploymentConfiguration:
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          SecurityGroups: [!Ref TaskSecurityGroup]
+          Subnets: [!Ref TaskSubnet]
+      ServiceRegistries:
+        - RegistryArn: !GetAtt DiscoveryService.Arn
+          Port: 3002
+Outputs:
+  RepositoryUri:
+    Value: !GetAtt Repository.RepositoryUri
+  ApiEndpoint:
+    Value: !GetAtt HttpApi.ApiEndpoint
+  ClusterName:
+    Value: !Ref Cluster
+  ServiceName:
+    Condition: HasImage
+    Value: !GetAtt Service.Name

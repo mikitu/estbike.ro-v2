@@ -5,6 +5,7 @@ import { CategoryNavigation, EditorialSearch, HubHero, UniverseNavigation } from
 import { ArrowLink } from "../../../components/visuals";
 import { editorialHref, hubPath, journalPath } from "../../../lib/editorial/links";
 import { editorialQuery, type SearchParams } from "../../../lib/editorial/query";
+import { websiteListing } from "../../../lib/website-api";
 import { filterArticles } from "../../../lib/repository-editorial";
 
 export const metadata: Metadata = {
@@ -15,12 +16,16 @@ export const metadata: Metadata = {
 };
 
 export default async function JournalPage({ searchParams }: { searchParams: SearchParams }) {
-  const query = editorialQuery(await searchParams);
-  const articles = filterArticles(query);
+  const params = await searchParams;
+  const query = editorialQuery(params);
+  const remote = await websiteListing<{items: ReturnType<typeof filterArticles>; total: number; totalPages: number;
+    query: {page: number}}>(journalPath, params);
+  const articles = remote ? [] : filterArticles(query);
   const pageSize = 12;
-  const pages = Math.max(1, Math.ceil(articles.length / pageSize));
-  const page = Math.min(query.page ?? 1, pages);
-  return <main className="hub-page hub-listing" id="continut">
+  const total = remote?.total ?? articles.length;
+  const pages = remote?.totalPages ?? Math.max(1, Math.ceil(articles.length / pageSize));
+  const page = remote?.query.page ?? Math.min(query.page ?? 1, pages);
+  return <main className="hub-page hub-listing" id="continut" data-listing-source={remote?"api":"fixture"}>
     <HubHero compact title="Adventure Journal" description="Articole, review-uri, ghiduri și povești din lumea aventurii." />
     <div className="hub-shell">
       <nav className="hub-breadcrumbs" aria-label="Navigare contextuală"><Link href={hubPath}>Adventure Hub</Link><span aria-current="page">Articole</span></nav>
@@ -29,9 +34,9 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
       <EditorialSearch key={JSON.stringify(query)} query={query} />
       <section aria-labelledby="article-results">
         <h2 id="article-results" className="eyebrow">{query.search ? "Rezultate pentru „" + query.search + "”" : "Toate articolele"}</h2>
-        <p className="hub-result-count" role="status">{articles.length} {articles.length === 1 ? "articol" : "articole"} · Conținut demonstrativ</p>
-        {articles.length ? <div className="hub-article-grid">
-          {articles.slice((page - 1) * pageSize, page * pageSize).map(article => (
+        <p className="hub-result-count" role="status">{total} {total === 1 ? "articol" : "articole"} · Conținut demonstrativ</p>
+        {total ? <div className="hub-article-grid">
+          {(remote?.items ?? articles.slice((page - 1) * pageSize, page * pageSize)).map(article => (
             <EditorialCard key={article.slug} article={article} presentation="journal" query={{ universe: query.universe }} />
           ))}
         </div> : <div className="hub-empty"><p>Niciun articol nu corespunde filtrelor.</p><ArrowLink href={journalPath}>Șterge filtrele</ArrowLink></div>}

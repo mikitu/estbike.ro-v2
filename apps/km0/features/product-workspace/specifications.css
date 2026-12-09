@@ -1,0 +1,246 @@
+.spec-workspace {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.spec-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.spec-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 5.55rem;
+  padding: 0.78rem 0.95rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.spec-stat > div {
+  display: grid;
+  gap: 0.18rem;
+  min-width: 0;
+}
+.spec-stat strong {
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.spec-stat div > span {
+  font-weight: 680;
+  font-size: 0.85rem;
+}
+.spec-stat small {
+  font-size: 0.74rem;
+}
+.spec-icon {
+  display: grid;
+  place-items: center;
+  color: #8d3922;
+  background: #f8ece1;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 0.64rem;
+  flex: none;
+}
+.spec-pair {
+  display: grid;
+  gap: 0.85rem;
+}
+.spec-top {
+  grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+}
+.spec-bottom {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.pim .spec-workspace .pim-card {
+  padding: clamp(0.8rem, 1.45vw, 1.15rem);
+}
+.pim .spec-workspace .pim-card > header {
+  margin-bottom: 0.74rem;
+  align-items: flex-start;
+}
+.spec-workspace h2 + p {
+  margin-top: 0.26rem;
+}
+.pim .spec-workspace button.spec-action {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.3rem;
+  color: #873821;
+}
+.spec-workspace .data-table thead,
+.spec-table thead {
+  background: #eeede7;
+  text-transform: none;
+}
+.spec-workspace .data-table :is(td, th),
+.pim .spec-table :is(th, td) {
+  padding: 0.42rem 0.43rem;
+  vertical-align: middle;
+  font-size: 0.8rem;
+}
+.spec-workspace .table-card {
+  border: 0;
+  border-radius: 0;
+}
+.spec-workspace .table-card.message {
+  padding: 0.3rem 0;
+}
+.spec-workspace .spec-table th small {
+  display: block;
+  font-weight: 500;
+  margin-top: 0.18rem;
+  font-size: 0.69rem;
+}
+.spec-table td:nth-last-child(2) {
+  white-space: nowrap;
+}
+.spec-grip {
+  display: inline-flex;
+  cursor: grab;
+  color: var(--muted);
+}
+.pim .spec-workspace .spec-toggle {
+  display: inline-flex;
+  width: 2rem;
+  height: 1.12rem;
+  border: 0;
+  border-radius: 2rem;
+  background: #aaa99e;
+  padding: 0.13rem;
+  align-items: center;
+}
+.pim .spec-workspace .spec-toggle[data-on="true"] {
+  justify-content: flex-end;
+  background: #63835a;
+}
+.spec-toggle span {
+  width: 0.87rem;
+  height: 0.87rem;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #18191633;
+}
+.spec-row-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.2rem;
+}
+.pim .spec-row-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.24rem 0.3rem;
+}
+.spec-row-actions details summary {
+  display: grid;
+  place-items: center;
+  padding: 0.18rem 0.32rem;
+}
+.spec-inline-menu {
+  display: grid;
+  justify-items: stretch;
+  min-width: 6.3rem;
+  gap: 0.2rem;
+}
+.spec-preview-table {
+  border: 1px solid var(--line);
+  border-radius: 0.42rem;
+  margin-top: 0.65rem;
+  overflow: hidden;
+}
+.pim .spec-preview-table h3 {
+  padding: 0.58rem 0.7rem;
+  margin: 0;
+  background: #f2f0ea;
+  font-size: 0.89rem;
+}
+.spec-preview-table dl {
+  margin: 0;
+  padding: 0.15rem 0.65rem 0.4rem;
+}
+.spec-preview-table dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+  padding: 0.38rem 0;
+}
+.spec-preview-table dl div:last-child {
+  border: 0;
+}
+.pim .spec-preview-table dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.spec-preview-table dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.spec-preview-table > p {
+  padding: 0.65rem;
+}
+.spec-values,
+.spec-suggestions {
+  display: flex;
+  gap: 0.33rem;
+  flex-wrap: wrap;
+}
+.spec-included {
+  color: #42623b;
+  font-size: 0.77rem;
+  font-weight: 650;
+}
+.spec-included small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+.pim .spec-note {
+  font-size: 0.73rem;
+  margin-top: 0.45rem;
+}
+.spec-more {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+}
+.spec-confirm {
+  padding: 0.65rem;
+  background: var(--paper);
+  border-radius: 0.35rem;
+}
+.spec-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 1050px) {
+  .spec-top,
+  .spec-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .spec-summary {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.6rem), 1fr));
+  }
+}
+
+/* Suggestions stay in the drawer flow so they cannot cover the confirmation controls. */
+.sku-drawer .pim-attribute-popover {
+  position: static;
+  max-height: 10rem;
+  overflow-y: auto;
+  box-shadow: none;
+}
+.spec-value-input { display:grid; gap:.35rem; }

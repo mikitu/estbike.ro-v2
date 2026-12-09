@@ -1,0 +1,4 @@
+ALTER TABLE product_brands ADD COLUMN IF NOT EXISTS description text,
+  ADD COLUMN IF NOT EXISTS logo text, ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;
+ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS profile jsonb NOT NULL DEFAULT '{}'::jsonb,
+  ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;

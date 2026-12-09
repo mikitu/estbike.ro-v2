@@ -1,0 +1,4 @@
+sku,name,currency,amount_minor,supplier_quantity
+SUP-001,"Demo, protective sleeve",EUR,1299,5
+SUP-003,Demo bracket,EUR,2500,1
+SUP-004,Invalid currency,XYZ,200,1

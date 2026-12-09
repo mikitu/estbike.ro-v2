@@ -23,6 +23,8 @@ export function ProductGallery({ images, name, onImage, onFullscreen }: { images
     if (start !== null && Math.abs(start - end) > 42) move(start > end ? 1 : -1);
   }
 
+  if (!current) return <div className="shop-detail-gallery">Fotografii indisponibile</div>;
+
   return (
     <div className="shop-detail-gallery">
       <div className="shop-detail-thumbnails" role="group" aria-label="Fotografii de produs" onKeyDown={event => {

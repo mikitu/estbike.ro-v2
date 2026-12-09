@@ -1,0 +1,242 @@
+# Matricea capabilităților API KM0
+
+Am verificat Swagger la `http://127.0.0.1:3003/docs`, inițializarea UI și documentul `/openapi.json` (OpenAPI 3.1.0, API 1.0.0). Contractul disponibil a coincis cu exportul din buildul NestJS. Contractul inspectat inițial avea 64 de operațiuni, dintre care 43 sub `/v1/staff`.
+
+`Staff session` înseamnă un bearer de sesiune validat de NestJS și transmis de serverul KM0. `Legacy` folosește un bearer diferit, păstrat pentru compatibilitate. Toate operațiile mutante din tabel sunt `POST` sau `PATCH`. `limit` este 1–100, implicit 25, iar `offset` este zero-based. Listele de flux se ordonează implicit după creare și ID, descrescător. UI-ul nu oferă sortare sau căutare server-side unde contractul nu le expune. Filtrele rapoartelor folosesc intervalul de creare și un capăt superior exclusiv.
+
+| Domeniu | Metodă și endpoint | Acces | Permisiuni și scope | Cerere / filtre | Răspuns 2xx | KM0 | Stare |
+|---|---|---|---|---|---|---|---|
+| Identitate | `POST /v1/staff/session/email/start` | Cheie KM0 server | Conturi active cu rolul admin și email login activat | email | 202 generic | Solicită cod | Operațional local; SMTP configurabil |
+| Identitate | `POST /v1/staff/session/email/verify` | Cheie KM0 server | Cod valid, neconsumat și în limita de încercări | email, code | 200 sesiune revocabilă, 401 cod invalid | Verifică codul | Operațional |
+| Website | `GET /v1/public/website/pages` | Public | Doar dezvoltare | limit, offset | 200 pagină WebsitePage | Inventar backend | Available |
+| Website | `GET /v1/public/website/page` | Public | Doar dezvoltare | path și filtrele publice | 200 WebsitePageContent | Previzualizare în Website și CMS | Partially available |
+| Date demo | `GET /v1/public/demo-content` | Public | Doar dezvoltare | — | 200 items | În afara fluxului staff | Available |
+| Date demo | `GET /v1/public/demo-content/{collection}` | Public | Doar dezvoltare | collection; limit; offset | 200 pagină DemoRecord | În afara fluxului staff | Available |
+| Date demo | `GET /v1/public/demo-content/{collection}/{key}` | Public | Doar dezvoltare | collection; key URL-encoded | 200 DemoRecord | În afara fluxului staff | Available |
+| Date demo | `GET /v1/staff/demo-content` | Staff session | Doar dezvoltare, catalogue.bootstrap.read | — | 200 items | Utilitar backend, fără ecran KM0 | Available |
+| Date demo | `GET /v1/staff/demo-content/{collection}` | Staff session | Doar dezvoltare, catalogue.bootstrap.read | collection; limit; offset | 200 pagină DemoRecord | Utilitar backend, fără ecran KM0 | Available |
+| Date demo | `GET /v1/staff/demo-content/{collection}/{key}` | Staff session | Doar dezvoltare, catalogue.bootstrap.read | collection; key URL-encoded | 200 DemoRecord | Utilitar backend, fără ecran KM0 | Available |
+| Compatibilitate | `GET /v1/public/compatibility` | Public | — | vehicleVariantId, productVariantId | 200 verdict | În afara fluxului staff | Available |
+| Compatibilitate | `POST /v1/staff/compatibility` | Staff session | Requires compatibility.review. | vehicleVariantId, productVariantId, verdict, evidence | 201 Identifier | Compatibilitate | Partially available |
+| Compatibilitate produs | `GET /v1/staff/products/{id}/compatibility` | Staff session | compatibility.review | q, manufacturer, verdict, scope, year, archived, limit, offset | Clasificare, rezumat, total, reguli, mărci, ani și existența arhivelor | Registrul de compatibilitate din fișa produsului | Available |
+| Compatibilitate produs | `PATCH /v1/staff/products/{id}/compatibility` | Staff session | products.manage și compatibility.review | mode, expectedVersion, conditions?, source? | 200 versiune, 409 conflict | Fișa produsului | Available |
+| Compatibilitate produs | `POST /v1/staff/products/{id}/compatibility/rules` | Staff session | compatibility.review | vehicleVariantId, productVariantId, verdict, evidence, conditions?, expectedRuleId, archived? | 201 revizie, 409 conflict | Fișa produsului | Available |
+| Compatibilitate produs | `GET /v1/staff/products/{id}/compatibility/history` | Staff session | compatibility.review | vehicleVariantId, productVariantId?, limit, offset | 200 pagină de revizii pentru domeniul exact | Istoric și verificarea dublurilor înainte de confirmare | Available |
+| Furnizori | `POST /v1/staff/suppliers` | Staff session | Requires suppliers.manage. | code, name | 201 SupplierSource | Furnizori | Partially available |
+| Importuri | `POST /v1/staff/supplier-sources/{id}/imports` | Staff session | Requires imports.create. | id; csv | 201 ImportBatch | Importuri cataloage | Partially available |
+| Importuri | `GET /v1/staff/imports/{id}/rows` | Staff session | Requires imports.read and pricing.cost.read. | id; limit; offset | 200 items, limit, offset, hasMore | Importuri cataloage | Partially available |
+| Importuri | `POST /v1/staff/imports/{id}/review` | Staff session | Requires imports.review. | id | 201 ImportReview | Importuri cataloage | Partially available |
+| Prețuri | `POST /v1/staff/pricing/exchange-rates` | Staff session | Requires pricing.manage. | baseCurrency, quoteCurrency, rate, effectiveDate, source | 201 Identifier | Prețuri / Curs valutar | Partially available |
+| Prețuri | `POST /v1/staff/pricing/rules` | Staff session | Requires pricing.manage. | code, type (markup / gross_margin), basisPoints | 201 Identifier | Prețuri / Curs valutar | Partially available |
+| Prețuri | `GET /v1/staff/pricing/variants/{id}/history` | Staff session | Requires pricing.read. | id; limit; offset | 200 items, limit, offset, hasMore | Prețuri / Curs valutar | Partially available |
+| Prețuri | `POST /v1/staff/pricing/variants/{id}/history` | Staff session | Requires pricing.manage. | id; currency, amountMinor, compareAtMinor? | 201 Identifier | Prețuri / Curs valutar | Partially available |
+| Stoc | `GET /v1/staff/inventory/{locationId}/stock` | Staff session | Requires inventory.read and warehouse access. | locationId; limit; offset | 200 items, limit, offset, hasMore | Stocuri | Partially available |
+| Stoc | `POST /v1/staff/inventory/{locationId}/movements` | Staff session | Requires inventory.adjust and warehouse access. | locationId; variantId, delta, reason | 201 StockMovement | Stocuri | Partially available |
+| Vânzări | `POST /v1/public/sales/enquiries` | Public | — | Idempotency-Key; enquiryType, contact, context, message? | 201 Receipt | În afara fluxului staff | Available |
+| Atelier | `POST /v1/public/workshop/appointment-requests` | Public | — | Idempotency-Key; vehicle, vehicleId?, categoryId, description, notes?, preferredDate, workshopLocationId?, contact | 201 Receipt | În afara fluxului staff | Available |
+| Vânzări | `GET /v1/staff/sales/enquiries` | Staff session | Requires sales.enquiries.read. | limit; offset; status | 200 items, limit, offset, hasMore | Solicitări și lead-uri | Partially available |
+| Vânzări | `GET /v1/staff/sales/enquiries/{id}` | Staff session | Requires sales.enquiries.read. | id | 200 SalesDetail | Solicitări și lead-uri | Partially available |
+| Vânzări | `POST /v1/staff/sales/enquiries/{id}/assignment` | Staff session | Requires sales.enquiries.assign. | id; staffId, expectedVersion | 201 RequestDetail | Solicitări și lead-uri | Partially available |
+| Atelier | `GET /v1/staff/workshop/appointments` | Staff session | Requires workshop.appointments.read and locations.all. | limit; offset; status | 200 items, limit, offset, hasMore | Solicitări service / Programări | Partially available |
+| Atelier | `GET /v1/staff/workshop/appointments/{id}` | Staff session | Requires workshop.appointments.read and locations.all. | id | 200 RequestDetail | Solicitări service / Programări | Partially available |
+| Atelier | `POST /v1/staff/workshop/appointments/{id}/confirm` | Staff session | Requires workshop.appointments.manage and locations.all. | id; expectedVersion, note?, confirmedDate | 201 RequestDetail | Solicitări service / Programări | Partially available |
+| Raportare | `GET /v1/staff/dashboard` | Staff session | Requires reports.read, locations.all, sales.enquiries.read and workshop.appointments.read. A workshop location filter omits sales totals. | from; until; locationId | 200 newEnquiries?, pendingAppointments | Dashboard / Rapoarte | Partially available |
+| Producători | `GET /v1/public/manufacturers/{slug}` | Public | — | slug | 200 Manufacturer | În afara fluxului staff | Available |
+| Producători | `GET /v1/public/manufacturers/{slug}/vehicles` | Public | — | slug; limit; offset | 200 items, limit, offset, hasMore | În afara fluxului staff | Available |
+| Producători | `GET /v1/public/manufacturers` | Public | — | limit; offset | 200 items, limit, offset, hasMore | În afara fluxului staff | Available |
+| Vehicule | `GET /v1/public/vehicles` | Public | — | limit; offset | 200 items, limit, offset, hasMore | În afara fluxului staff | Available |
+| Vehicule | `GET /v1/public/vehicles/{id}` | Public | — | id | 200 VehicleDetail | În afara fluxului staff | Available |
+| Catalog | `GET /v1/public/categories` | Public | — | limit; offset | 200 items, limit, offset, hasMore | În afara fluxului staff | Available |
+| Catalog | `GET /v1/public/products` | Public | — | limit; offset | 200 items, limit, offset, hasMore | În afara fluxului staff | Available |
+| Catalog | `GET /v1/public/products/{id}` | Public | — | id | 200 ProductDetail | În afara fluxului staff | Available |
+| CRM | `GET /v1/staff/customers` | Staff session | Requires customers.read. | limit; offset | 200 items, limit, offset, hasMore | Clienți | Available |
+| CRM | `POST /v1/staff/customers` | Staff session | Requires customers.manage. | name, email?, phone? | 201 Customer | Clienți | Available |
+| CRM | `GET /v1/staff/customers/{id}` | Staff session | Requires customers.read. | id | 200 Customer | Clienți | Available |
+| Producători | `GET /v1/staff/manufacturers` | Staff session | Requires manufacturers.read. | limit; offset | 200 items, limit, offset, hasMore | Producători | Partially available |
+| Producători | `POST /v1/staff/manufacturers` | Staff session | Requires manufacturers.manage. | slug, name, description? | 201 Identifier | Producători | Partially available |
+| Producători | `POST /v1/staff/manufacturers/{id}/publish` | Staff session | Requires manufacturers.manage. | id | 201 Publication | Producători | Partially available |
+| Vehicule | `GET /v1/staff/vehicles` | Staff session | Requires vehicles.read. | limit; offset | 200 items, limit, offset, hasMore | Modele de vehicule | Partially available |
+| Vehicule | `POST /v1/staff/vehicles` | Staff session | Requires vehicles.manage. | manufacturerId, slug, model, universe | 201 Identifier | Modele de vehicule | Partially available |
+| Vehicule | `GET /v1/staff/vehicles/{id}` | Staff session | Requires vehicles.read. | id | 200 VehicleDetail | Modele de vehicule | Partially available |
+| Vehicule | `POST /v1/staff/vehicles/{id}/variants` | Staff session | Requires vehicles.manage. | id; code, label, modelYear, specifications, saleMode | 201 VariantIdentifier | Modele de vehicule | Partially available |
+| Vehicule | `POST /v1/staff/vehicles/{id}/publish` | Staff session | Requires vehicles.publish. | id | 201 Publication | Modele de vehicule | Partially available |
+| Catalog | `GET /v1/staff/categories` | Staff session | Requires products.read. | limit; offset | 200 items, limit, offset, hasMore | Catalog / Categorii | Partially available |
+| Catalog | `POST /v1/staff/categories` | Staff session | Requires products.manage. | slug, name, parentId? | 201 Identifier | Catalog / Categorii | Partially available |
+| Catalog | `GET /v1/staff/product-brands` | Staff session | products.read | limit; offset | 200 pagină ProductBrand | Mărci de produse și selector produs | Available |
+| Catalog | `POST /v1/staff/product-brands` | Staff session | products.manage | slug, name | 201 Identifier | Mărci de produse | Available |
+| Catalog | `PATCH /v1/staff/products/{id}/variants/{variantId}` | Staff session | products.manage | id; variantId; size, colour, expectedVersion | 200 ProductRevision | Opțiuni SKU | Available |
+| Catalog | `GET /v1/staff/products` | Staff session | Requires products.read. | q; categoryId; status; limit; offset | 200 items, limit, offset, hasMore | Catalog / Categorii | Partially available |
+| Catalog | `POST /v1/staff/products` | Staff session | Requires products.manage. | slug, name, categoryId, description?, brandId?, storefront? | 201 Identifier | Catalog / Categorii | Partially available |
+| Catalog | `GET /v1/staff/products/{id}` | Staff session | Requires products.read. | id | 200 ProductDetail | Catalog / Categorii | Partially available |
+| Catalog | `PATCH /v1/staff/products/{id}/colour-components` | Staff session | Requires products.manage. | expectedVersion, options[{name, components[]}] | 200 ProductRevision | Variante SKU · Culori pentru filtrare | Available |
+| Catalog | `PATCH /v1/staff/products/{id}` | Staff session | Requires products.manage. | id; name; slug; categoryId; description?; brandId?; storefront?; expectedVersion | 200 {id, version} | Editor produs | Available |
+| Catalog | `POST /v1/staff/products/{id}/variants` | Staff session | Requires products.manage. | id; sku, label, attributes | 201 Identifier | Catalog / Categorii | Partially available |
+| Catalog | `POST /v1/staff/products/{id}/publish` | Staff session | Requires products.publish. | id | 201 Publication | Catalog / Categorii | Partially available |
+| Catalog și stocuri | `GET /v1/staff/suppliers` | Staff session | suppliers.manage | q, limit, offset | 200 pagină SupplierDirectoryRow | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/supplier-sources` | Staff session | imports.create | q, limit, offset | 200 pagină CatalogueOption | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/imports` | Staff session | imports.read and pricing.cost.read | q, limit, offset | 200 pagină ImportListRow | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/pricing/exchange-rates` | Staff session | pricing.manage | q, limit, offset | 200 pagină ExchangeRateRow | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/pricing/rules` | Staff session | pricing.read | q, limit, offset | 200 pagină PricingRuleRow | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/compatibility` | Staff session | compatibility.review | q, limit, offset | 200 pagină CompatibilityRow | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/catalogue-options/skus` | Staff session | inventory.adjust or pricing.read or compatibility.review | q, limit, offset | 200 pagină CatalogueOption | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/catalogue-options/vehicle-variants` | Staff session | compatibility.review | q, limit, offset | 200 pagină CatalogueOption | Registre și selectoare | Available |
+| Catalog și stocuri | `GET /v1/staff/pricing/variants` | Staff session | pricing.read | q, limit, offset | 200 pagină SkuPriceRow | Registre și selectoare | Available |
+| Stocuri | `GET /v1/staff/inventory/{locationId}/movements` | Staff session | inventory.read și acces la depozit | locationId, q, limit, offset | 200 pagină MovementRow | Istoric mișcări | Available |
+| Catalog și stocuri | `PATCH /v1/staff/categories/{id}` | Staff session | products.manage | id, name, expectedName | 200 Identifier | Redenumire | Available |
+| Catalog și stocuri | `PATCH /v1/staff/product-brands/{id}` | Staff session | products.manage | id, name, expectedName | 200 Identifier | Redenumire | Available |
+| Catalog și stocuri | `PATCH /v1/staff/suppliers/{id}` | Staff session | suppliers.manage | id, name, expectedName | 200 Identifier | Redenumire | Available |
+| Identitate | `GET /v1/staff/me` | Staff session | — | — | 200 id, email, name, permissions | Acces și ieșire | Available |
+| Identitate | `POST /v1/staff/session/local-login` | Staff session | Dezvoltare locală | — | 200 expiresAt | Acces local de 24 de ore | Available |
+| Identitate | `POST /v1/staff/session/logout` | Staff session | — | — | 204 — | Acces și ieșire | Available |
+| Locații | `GET /v1/staff/locations` | Staff session | Requires locations.read. Results are scoped to assigned locations unless locations.all is granted. | — | 200 items, hasMore | Magazine și locații / Stocuri | Available |
+| Locații | `POST /v1/staff/locations` | Staff session | Requires locations.manage and locations.all. | slug, name, capabilities | 201 Location | Magazine și locații / Stocuri | Available |
+| Sănătate | `GET /health` | Public | — | — | 200 Health | În afara fluxului staff | Available |
+| Sănătate | `GET /health/live` | Public | — | — | 200 Health | În afara fluxului staff | Available |
+| Sănătate | `GET /health/ready` | Public | — | — | 200 Health | În afara fluxului staff | Available |
+| Solicitări legacy | `POST /v1/requests` | Public | Public intake for quotes and appointments. Appointment dates start today in Romania. Quotes require at least one contact channel. | Idempotency-Key; Submission | 201 Receipt | În afara fluxului staff | Available |
+| Solicitări legacy | `GET /v1/requests` | Legacy | — | kind; status; limit; offset | 200 RequestPage | Compatibilitate legacy, separat de KM0 | Available |
+| Solicitări legacy | `GET /v1/requests/{id}` | Legacy | — | id | 200 RequestDetail | Compatibilitate legacy, separat de KM0 | Available |
+| Solicitări legacy | `PATCH /v1/requests/{id}/status` | Legacy | Requires the current version. Only appointments accept confirmedDate. Null clears the date. | id; status, expectedVersion, note?, confirmedDate? | 200 RequestDetail | Compatibilitate legacy, separat de KM0 | Available |
+
+## Limite pe domenii
+
+- **Identitate** — Sesiuni emise prin CLI în dezvoltare. Producția nu acceptă aceste sesiuni.
+- **Locații** — Citire cu scope și creare. Lista este plafonată de API.
+- **Compatibilitate** — Evaluări și istoric staff cu dovadă și variante nominale.
+- **Furnizori** — Administrarea curentă creează furnizorul și sursa CSV. Director cu căutare și redenumire.
+- **Importuri** — Staging CSV, rânduri și revizuire. Căutare loturi și revizuire. Publicarea și rollback rămân în lucru.
+- **Prețuri** — Date exacte și istoric SKU. Registre pentru reguli și cursuri. Simularea prețului rămâne în lucru.
+- **Stoc** — Stoc fizic și ajustări pentru depozite permise. Istoric disponibil. Rezervările și transferurile rămân în lucru.
+- **Vânzări** — Cereri de ofertă și alocare. Lipsesc directorul operatorilor eligibili și pipeline-ul.
+- **Atelier** — Cereri și confirmări cu acces global la locații. Lipsesc agenda și lucrările.
+- **Raportare** — Interoghează cereri noi și programări în așteptare. Filtrarea pe locație omite totalul ofertelor.
+- **CRM** — Director, fișă de contact și creare. Lipsesc activitățile și vehiculele asociate.
+- **Producători** — Listă, creare și publicare. Fără fișă staff dedicată sau editare.
+- **Vehicule** — Model, variante și publicare. Fără administrare distinctă a listărilor și fișierelor.
+- **Catalog** — Director cu filtre server-side, editare versionată, categorii, variante și publicare. Atributele configurabile și operațiile bulk rămân în așteptare.
+
+## Reguli de integrare
+
+- Erorile NestJS pot conține `statusCode`, `message` și `error`. KM0 diferențiază accesul refuzat, validarea, indisponibilitatea și conflictul, cu referința de corelare când API-ul o oferă.
+- Ofertele și programările folosesc aceeași persistență a cererilor ca rutele legacy. Alocarea și confirmarea folosesc `expectedVersion`; la 409 operatorul revede versiunea reîncărcată și poate retrimite. Depunerile publice acceptă `Idempotency-Key`. Nu se aplică retry automat mutațiilor staff care nu promit idempotency.
+- **Blocked** — accesul staff de producție. **Backend required** — comenzile, CMS, Adventure, Garage, loialitate, audit și celelalte domenii din [registru](backend-gap-register.md). **Planned** — integrarea front-end pe măsură ce vor exista rutele și contractele necesare.
+
+## Actualizări pentru catalog și furnizori
+
+- `GET /v1/staff/product-attributes` acceptă filtru de categorie, căutare după valoare și paginare. Necesită `products.read`.
+- `GET /v1/staff/product-brands/{id}/logo` folosește aceeași permisiune. Crearea și editarea mărcii includ descriere și imagine.
+- Profilul furnizorului include cod fiscal, contacte, website și metoda de integrare. Loturile primite ca JSON au același proces de revizuire ca importurile CSV. Conectarea directă la API-ul extern al unui furnizor depinde de contractul acestuia.
+- Registrul de cursuri include publicațiile BNR din instanțele care au activat importul zilnic.
+
+## Editorul de produse
+
+| Contract | Permisiune | Consumator |
+|---|---|---|
+| GET /v1/staff/products/{id}/workspace | products.read | Prezentare, specificații, imagini, recomandări și recenzii demo. Blocul de prețuri include baza importată, valorile per SKU și monedă, diferențe și autorul ultimei înregistrări. Prețurile, soldurile, evaluările și istoricul au verificări suplimentare. |
+| PATCH /v1/staff/products/{id}/workspace | products.manage | Identitate, specificații cu ordine și vizibilitate, valori de filtrare, galerie, recomandări și metadate SEO. O singură secțiune per revizie. |
+| GET /v1/staff/products/{id}/attribute-choices | products.read | Sugestii paginate din registrul de atribute al produsului. |
+| GET /v1/staff/products/{id}/choices | products.read | Carduri de catalog cu ID canonic, imagine, preț și referință, disponibilitate, publicare și proiecție demo. Căutare, filtre și paginare în API. |
+| PATCH /v1/staff/products/{id}/colour-components | products.manage | Culori de filtrare pentru fiecare opțiune comercială. |
+| POST /v1/staff/products/{id}/uploads și /uploads/complete | products.manage | Upload S3 semnat, înlocuire opțională prin replaceSrc și confirmare după validarea octeților. |
+| GET /v1/staff/product-media/{id} | products.read | Imagine verificată în KM0. |
+| GET /v1/public/product-media/{id} | Vizibilitatea produsului și asocierea curentă | Livrare controlată din bucketul privat. |
+| POST /v1/staff/products/{id}/variants | products.manage | Creare SKU sau lot versionat de variante selectate. Codurile sunt introduse de operator. |
+| GET și POST /v1/staff/pricing/variants/{id}/history | pricing.read / pricing.manage | Istoric paginat și înregistrare individuală de preț cu verificarea opțională expectedPriceId. |
+| GET /v1/staff/products/{id}/workspace, câmpul inventory | inventory.read și locations.read | Sold fizic agregat, poziții pe SKU și locațiile autorizate. |
+| GET și POST /v1/staff/inventory/{locationId}/movements | inventory.read / inventory.adjust și acces la depozit | Istoric pe SKU și ajustare cu audit, motiv și verificarea ultimei mișcări. |
+
+Recenziile afișate de fișă provin din agregatul și exemplele demo ale produsului. Distribuția, moderarea, răspunsurile oficiale, exportul și achizițiile verificate necesită contracte dedicate. [Recenzii și întrebări](customer-feedback.md)
+
+| Contract publicare | Permisiune | Efect |
+|---|---|---|
+| GET /v1/staff/products/{id}/workspace, câmpurile seo și publication | products.read | Valori automate, personalizări, canonical, condiția SKU, stare și date. Istoricul cere products.manage. |
+| POST /v1/staff/products/{id}/publish | products.publish | Publică produsul cu cel puțin un SKU și înregistrează audit. |
+| POST /v1/staff/products/{id}/unpublish | products.publish | Retrage produsul din catalogul public canonic și păstrează relațiile. |
+
+Ambele operații de publicare acceptă expectedVersion. Metadatele, robots și includerea în sitemap necesită consumul configurației de către WEB. [Contract SEO și publicare](product-seo-publishing.md)
+
+Extrasul de audit în `GET /v1/staff/products/{id}/workspace` returnează până la 100 de rânduri cu `action`, `actor` și `at`, cu permisiunea suplimentară `products.manage`. Căutarea, filtrele, totalurile și paginarea din KM0 se aplică rândurilor returnate. [Istoric și audit](product-audit.md)
+
+Prezentarea generală combină răspunsurile existente de detaliu, workspace și clasificare de compatibilitate. [Matricea completă a fișei de produs](product-editor-capabilities.md)
+
+## Taxonomia catalogului
+
+| Contract | Permisiune | Utilizare în KM0 |
+|---|---|---|
+| `GET /v1/staff/categories` | `products.read` | Arbore după `parentId`, nume și identificator URL |
+| `POST /v1/staff/categories` | `products.manage` | Creare cu părinte opțional și identificator URL generat în API |
+| `PATCH /v1/staff/categories/{id}` | `products.manage` | Redenumire cu `expectedName`, 409 la conflict |
+| `GET /v1/staff/products?categoryId=…` | `products.read` | Produse atribuite direct, cu paginare |
+| `GET /v1/staff/product-attributes?categoryId=…` | `products.read` | Valori observate și numărul de produse pentru fiecare valoare |
+| `GET /v1/staff/products/{id}/attribute-choices` | `products.read` | Definiții reutilizabile de specificații pentru catalogul produsului de referință |
+
+## Mărci de produse
+
+| Contract | Permisiune | Utilizare în KM0 |
+|---|---|---|
+| `GET /v1/staff/product-brands` și `GET /v1/staff/product-brands/{id}/logo` | `products.read` | Profil, versiune și logo autorizat |
+| `POST /v1/staff/product-brands` | `products.manage` | Marcă nouă, descriere și logo opționale |
+| `PATCH /v1/staff/product-brands/{id}` | `products.manage` | Editare cu `expectedVersion` și `expectedName` |
+| `GET /v1/staff/products?brandId=…` | `products.read` | Portofoliu paginat și categorii derivate |
+| `GET /v1/staff/products/{id}/workspace` | `products.read` | Imaginea produselor afișate în portofoliu |
+
+## Centrul global de compatibilitate
+
+| Contract | Utilizare |
+|---|---|
+| `GET /v1/staff/products`, `GET /v1/staff/products/{id}` și `/workspace` | Navigator, SKU-uri și media autorizată cu `products.read` |
+| `GET/PATCH /v1/staff/products/{id}/compatibility`, `POST /rules`, `GET /history` | Registru comun de fișă și centru global, configurare, reguli și audit |
+| `GET /v1/staff/catalogue-options/vehicle-variants` | Selectare variantă canonică |
+| `GET /v1/public/compatibility` | Verdict efectiv pentru o pereche publică vehicul–SKU |
+| `GET /v1/staff/compatibility` | Istoricul reviziilor SKU, fără total de reguli active |
+
+## Supplier Hub
+
+| Contract | Permisiune | Utilizare |
+|---|---|---|
+| `GET/POST /v1/staff/suppliers`, `PATCH /v1/staff/suppliers/{id}` | `suppliers.manage` | Director, onboarding cu sursă inițială și profil cu versiune |
+| `GET /v1/staff/supplier-sources`, `POST /v1/staff/supplier-sources/{id}/imports` | `imports.create` | Sursă canonică, staging CSV sau JSON |
+| `GET /v1/staff/imports`, `GET /v1/staff/imports/{id}/rows` | `imports.read`, `pricing.cost.read` | Loturi, mostră și link către revizuire |
+| `POST /v1/staff/imports/{id}/review` | `imports.review` | Marcarea revizuirii în registrul global |
+
+## Centrul de stocuri și locații
+
+| Workspace | Contract folosit | Acces și dependențe | Stare |
+| --- | --- | --- | --- |
+| Stocuri | `GET /v1/staff/inventory/{locationId}/stock` cu `q`, `limit`, `offset`; `GET /v1/staff/products`, `GET /v1/staff/products/{id}` și `GET /v1/staff/products/{id}/workspace` pentru identificare exactă, media și solduri ale SKU-ului | `inventory.read`, `locations.read`, acces la depozit. Îmbogățirea cere `products.read`. | Parțial operațional. Sold fizic, căutare după nume/SKU, paginare și detalii SKU. Agregatele incomplete și alți identificatori cer backend. |
+| Locații | `GET /v1/staff/locations` și `POST /v1/staff/locations` | Listarea după `locations.read` și locațiile alocate. Crearea cere `locations.manage` și `locations.all` și produce audit. | Parțial operațional. Listare și creare. Editarea, arhivarea și maparea SmartBill cer backend. |
+| Mișcări de stoc | `GET /v1/staff/inventory/{locationId}/movements` cu `q`, `variantId`, `limit`, `offset`; `POST` pe aceeași rută cu `variantId`, `delta`, `reason`, `expectedMovementId` | Citire `inventory.read`. Ajustare `inventory.adjust` și acces la depozit. Selectarea din catalog folosește `GET /v1/staff/catalogue-options/skus`. | Operațional pentru ajustări locale auditate și istoric. Transfer, recepție și numărare fizică cer backend. |
+| Rezervări | Niciun contract autorizat de inventar | Politica de rezervare și de disponibilitate așteaptă decizie și contract API. | Backend necesar. |
+| Rapoarte | Situație fizică numai pentru un depozit, dacă lista nefiltrată este completă | Aceleași permisiuni ca pentru stoc. Valorizarea, distribuția globală, exportul și alertele configurabile cer contracte proprii. | Parțial operațional pentru situația fizică a depozitului. |
+| SmartBill și reconciliere | Fără adaptor sau job disponibil în contractul curent | Maparea EAN, a depozitului și a firmei depinde de proprietatea stabilită prin ADR-0011. | Blocat de decizia de autoritate și de backend. |
+
+[Fluxuri, integrarea WEB și identitatea variantei](inventory-management-centre.md)
+
+## Managerul catalogului de produse
+
+Prefixul rutelor este `/v1/staff/catalogue`. Descrieri complete, parametri și drepturi în [Contractele API](catalogue-api.md).
+
+| Spațiu | Operațiuni și contracte | Stare |
+| --- | --- | --- |
+| Produse | `GET /products`, `GET /summary`. Total și paginare offset, căutare GTIN/SKU/MPN, categorie și descendenți opționali, marcă, univers, furnizor autorizat, stoc fizic și publicare. Sortare globală. Crearea rămâne în `POST /v1/staff/products`. | Operațional în scopul documentat. |
+| Variante | `GET /variants`, `PATCH /variants/{id}/identity`, `POST /variants/{id}/suppliers`. Identificatori, prețuri și solduri autorizate. | Operațional. |
+| Completitudine | `GET /products?issue=…`, agregate în `GET /summary`, condiția SKU de publicare și legături către fișă. | Parțial operațional, fără scor global și cerințe obligatorii pe categorii. |
+| SmartBill | `GET /smartbill`, `POST /smartbill/variants/{id}/verify`, lista din `GET /variants`. | Citire și verificare disponibile cu configurare aprobată. Integrarea locală este neconfigurată. |
+| Operațiuni în masă | `POST /bulk-preview`, `POST /bulk`, `GET /bulk`. Selecție de până la 100 de părinți, confirmare verificată în API, audit și istoric. | Operațional pentru categorie, marcă, univers, publicare și retragere. |
+| Rapoarte, export și vizualizări | `GET /summary`, `POST /export`, `GET/POST /views`. CSV autorizat de pagină/selecție, configurație personală. | Operaționale în scopul descris. Rapoartele istorice, exportul tuturor rezultatelor și vizualizările de echipă sunt în așteptare. |
+
+## Promoții și campanii
+
+Prefixul rutelor este `/v1/staff/promotions`. Modulul cere `promotions.read` la intrare. Listele folosesc offset și `hasMore` fără total inventat.
+
+| Spațiu | Contracte și permisiuni | Stare |
+| --- | --- | --- |
+| Prezentare generală | `GET /campaigns`, filtrat după starea configurată. | Parțial operațional. Valorile exacte se afișează numai când rezultatele stării încap în pagina citită. |
+| Campanii | `GET/POST /campaigns`, `GET/PATCH /campaigns/{id}`, `PATCH /campaigns/{id}/state`. `promotions.manage` la scriere și granturi separate pentru aprobare, suspendare și arhivare. | Creare, editare și tranziții disponibile. Fără căutare globală și previzualizare de eligibilitate. |
+| Coduri de reducere | `GET/POST /campaigns/{id}/codes`, `PATCH /campaigns/{id}/codes/{codeId}`. `promotions.codes`, cu acces CRM sau parteneri pentru asociere. | Listare, generare și activare/dezactivare per campanie. Valoare completă la creare. |
+| Politici comerciale | `GET/POST /policies`, `PATCH /policies/{id}`. KM0 cere `promotions.policies` și `promotions.margin` pentru acces la proiecția cu marjă. | Disponibile pe marcă, produs și variantă. Fără previzualizare de conflicte sau documente. |
+| Simulator | `POST /simulate`, `promotions.simulate`; `customers.read` pentru selectarea unui client. | Disponibil pentru coș de test fără rezervare. Verdict global și eligibilitate pe linie. |
+| Performanță și parteneri | `GET /campaigns/{id}/report`, `GET/POST /partners`, `GET /partners/{id}/report`. `promotions.analytics` și `promotions.partners` pentru parteneri. | Agregate per campanie/partener. Fără export, serii temporale, raport pe cod sau comision. |
+| Istoric și audit | `GET /campaigns/{id}/history`, `promotions.audit`. | Consultare paginată per campanie. Auditul global și diferențele între revizii cer contracte suplimentare. |
+
+[Fluxuri și integrare WEB](promotions.md)

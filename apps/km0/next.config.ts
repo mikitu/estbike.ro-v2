@@ -1,0 +1,13 @@
+import { resolve } from "node:path";
+import type { NextConfig } from "next";
+
+const repository = resolve(__dirname, "../..");
+
+const config: NextConfig = {
+  turbopack: { root: repository },
+  outputFileTracingRoot: repository,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+};
+
+export default config;

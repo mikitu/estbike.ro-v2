@@ -168,6 +168,7 @@ function buildProduct(seed: ProductSeed): ShopProduct {
     shortDescription: commander ? "Cască adventure dual-sport pentru touring și off-road recreațional." : type + " pentru " + styleLabel + ", prezentat ca exemplu de configurare.",
     description,
     price, originalPrice, currency: "RON", vatRate: 21, stockQuantity, availability, isNew, isBestseller, isFeatured, discountPercentage,
+    descriptionBanner: commander ? "hero/moto-hero.webp" : undefined,
     primaryImage, galleryImages, variantImages, imageAltText,
     specifications: {
       Tip: type,
@@ -298,7 +299,9 @@ export const catalogueRepository = {
   }),
 };
 
-export function toCarouselProduct(product: ShopProduct): Product {
+export type RecommendedProduct = Pick<ShopProduct, "id" | "slug" | "name" | "price" | "averageRating" | "reviewCount" | "primaryImage" | "universeIds" | "isNew" | "isBestseller" | "discountPercentage">;
+
+export function toCarouselProduct(product: RecommendedProduct): Product {
   return {
     slug: product.slug, name: product.name, price: product.price / 100, rating: product.averageRating,
     reviews: product.reviewCount, image: product.primaryImage, universes: product.universeIds,

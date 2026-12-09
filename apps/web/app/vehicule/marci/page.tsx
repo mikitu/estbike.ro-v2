@@ -10,6 +10,7 @@ import { directoryPath, readDirectoryQuery, type DirectoryQuery } from "../../..
 import { directoryResults } from "../../../lib/vehicles/directory-results";
 import type { VehicleSearchParams } from "../../../lib/vehicles/query";
 import "../../../components/vehicles/showroom.css";
+import { websiteListing } from "../../../lib/website-api";
 import "./directory.css";
 
 const heroImage="hero/manufacturers-directory-hero.webp";
@@ -57,10 +58,12 @@ function ConsultationBanner({query,className}:{query:DirectoryQuery;className?:s
 
 export default async function Page({searchParams}:{searchParams:Promise<VehicleSearchParams>}){
   const params=await searchParams;
-  const query=readDirectoryQuery(params);
-  const {results,counts}=directoryResults(query);
+  const remote=await websiteListing<{query:DirectoryQuery;items:ReturnType<typeof directoryResults>["results"];
+    counts:ReturnType<typeof directoryResults>["counts"]}>(directoryPath,params);
+  const query=remote?.query??readDirectoryQuery(params);
+  const {results,counts}=remote?{results:remote.items,counts:remote.counts}:directoryResults(query);
   const spans={"--directory-span-wide":consultationSpan(results.length,5),"--directory-span-desktop":consultationSpan(results.length,4)} as CSSProperties;
-  return <main id="continut" className="vehicle-page directory-page">
+  return <main id="continut" className="vehicle-page directory-page" data-listing-source={remote?"api":"fixture"}>
     <DirectoryHero query={query} />
     <div className="directory-wrap directory-main">
       <DirectoryFilters key={[query.universe,query.type,query.search].join("|")} query={query} counts={counts} />

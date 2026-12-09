@@ -10,6 +10,7 @@ import { isServiceCategory, isServiceVehicle, todayInRomania, validPreferredDate
 import type { CatalogueParams } from "../../../lib/shop/catalogue-query";
 import { vehicleRepository } from "../../../lib/vehicles/data";
 import { catalogueRepository } from "../../../lib/shop/repository";
+import { websiteListing } from "../../../lib/website-api";
 import "../service.css";
 
 type Props = { params: Promise<{ section: string }>; searchParams: Promise<CatalogueParams> };
@@ -43,7 +44,8 @@ export default async function ServiceSectionPage({ params, searchParams }: Props
   const parts = entry.slug === "compatibilitate"
     ? catalogueRepository.all().filter(item => serviceParts.includes(item.categoryId) || item.slug === slug)
     : entry.slug === "cerere-produs" && selected ? [selected] : [];
-  const products: MatchProduct[] = parts.map(item => ({
+  const remote = await websiteListing<{items: MatchProduct[]}>("/service/" + entry.slug, query);
+  const products: MatchProduct[] = remote?.items ?? parts.map(item => ({
     id: item.id, slug: item.slug, name: item.name, sku: item.sku,
     universes: item.universeIds, specialist: requiresFitCheck(item), compatibility: item.compatibility,
   }));

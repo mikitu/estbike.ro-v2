@@ -1,0 +1,16 @@
+services:
+  media:
+    image: localstack/localstack:3.8@sha256:b279c01f4cfb8f985a482e4014cabc1e2697b9d7a6c8c8db2e40f4d9f93687c7
+    ports:
+      - "127.0.0.1:4567:4566"
+    environment:
+      SERVICES: s3
+      AWS_DEFAULT_REGION: eu-central-1
+    volumes:
+      - ./init-media.sh:/etc/localstack/init/ready.d/init-media.sh:ro
+  mail:
+    image: axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    profiles: ["mail"]
+    ports:
+      - "127.0.0.1:1026:1025"
+      - "127.0.0.1:8026:8025"

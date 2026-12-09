@@ -6,6 +6,7 @@ import { ArrowLink } from "../../components/visuals";
 import { demoEvents } from "../../lib/editorial/discovery";
 import { editorialHref, hubPath } from "../../lib/editorial/links";
 import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
+import { websiteListing } from "../../lib/website-api";
 import "../adventure-hub/hub.css";
 
 export const metadata: Metadata = {
@@ -17,8 +18,9 @@ export const metadata: Metadata = {
 export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const { universe } = editorialQuery(params);
-  const selected = demoEvents.find(item => item.slug === params.previzualizare);
-  const events = demoEvents.filter(item => !universe || item.universes.includes(universe) || item.universes.length === 0);
+  const remote = await websiteListing<{items: typeof demoEvents; selected: (typeof demoEvents)[number] | null}>("/evenimente", params);
+  const selected = remote ? remote.selected : demoEvents.find(item => item.slug === params.previzualizare);
+  const events = remote?.items ?? demoEvents.filter(item => !universe || item.universes.includes(universe) || item.universes.length === 0);
   return <main className="shell detail hub-page hub-event-page" id="continut">
     <Link className="detail-back" href={editorialHref(hubPath, { universe })}>← Adventure Hub</Link>
     <p className="eyebrow">Ride Together · În pregătire</p>

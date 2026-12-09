@@ -1,0 +1,67 @@
+.centre-intro { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.centre-intro .taxonomy-intro { margin: 0; }
+.centre-workspace { margin-top: 13px; }
+.centre-layout { gap: 14px; }
+.centre-products > header, .centre-vehicle > header { margin-bottom: 10px; }
+.centre-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.centre-filters .km0-search { grid-column: 1 / -1; }
+.centre-inline-products .centre-filters { display: flex; }
+.centre-inline-products .centre-filters select { flex: 1 1 8rem; width: auto; }
+.centre-inline-products .centre-product-list { max-height: min(19rem, 45vh); }
+.centre-vehicle { align-self: start; }
+.centre-vehicle-reference { color: var(--muted); font-size: .76rem; margin-top: 4px; }
+.centre-vehicle-reference summary { cursor: pointer; }
+#centre-result, #centre-product-options { scroll-margin-top: .75rem; }
+.centre-filters select, .centre-evaluation-form select {
+  min-height: 34px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff;
+  font: inherit; font-size: .83rem; width: 100%; min-width: 0; padding: 4px 6px;
+}
+.centre-product-list { margin-block: 9px; max-height: min(615px, 72vh); overflow-y: auto; }
+.centre-product-list ul { margin: 0; padding: 0; list-style: none; }
+.centre-product-list .taxonomy-tree-row > a { padding: 6px; }
+.centre-product-list .taxonomy-tree-row > a > .centre-thumb { flex: none; }
+.centre-product-caption { display: grid; gap: 3px; }
+.centre-product-caption small, .centre-code, .centre-vehicle-selected small { display: block; font-size: .76rem; color: var(--muted); font-weight: 450; }
+.centre-thumb {
+  display: grid; place-items: center; width: 42px; height: 37px; border-radius: 6px; overflow: hidden; flex: none;
+  color: var(--muted); background: #f8f7f4;
+}
+.centre-thumb[data-large] { width: 69px; height: 62px; border: 1px solid var(--line); background: #fff; }
+.centre-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.centre-classification { margin-top: 5px; }
+.centre-empty { justify-items: start; align-content: start; }
+.centre-empty p { color: var(--muted); margin: 0; }
+.centre-rules.pim { min-width: 0; }
+.centre-rules .fitment-kpis { gap: 8px; }
+.centre-rules .fitment-kpis > div { gap: 8px; padding: 9px; }
+.centre-rules .fitment-kpis .fitment-icon { width: 31px; height: 31px; flex-basis: 31px; }
+.centre-rules .fitment-register .data-table { min-width: 640px; }
+.centre-rules .fitment-filters select { flex-basis: 130px; }
+.centre-feedback { margin-top: 10px; }
+.centre-vehicle .catalogue-picker { display: grid; gap: 8px; }
+.centre-evaluation-form label { display: grid; gap: 5px; font-size: .83rem; font-weight: 650; min-width: 0; }
+.centre-vehicle-selected, .centre-evaluation-result {
+  display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: #f8f7f4; overflow-wrap: anywhere;
+}
+.centre-vehicle-selected svg, .centre-evaluation-result svg { flex: none; }
+.centre-evaluation-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.centre-evaluation-form label { flex: 1 1 220px; }
+.centre-vehicle-selected { margin-top: 0; align-items: center; }
+.centre-vehicle-selected div { min-width: 0; }
+.centre-evaluation-result p { margin: 3px 0 0; color: var(--muted); }
+.centre-evaluation-result .taxonomy-action { margin-top: 6px; }
+.centre-verdict { display: flex; align-items: start; gap: 8px; }
+.centre-evaluation-result .centre-evaluated-sku { display: none; }
+.centre-evaluation .value-list { margin: 0; }
+@media (min-width: 1001px) {
+  .centre-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2.06fr); }
+}
+@media (max-width: 1000px) {
+  .centre-products .centre-product-list { max-height: 275px; }
+}
+@media (max-width: 540px) {
+  .centre-filters { grid-template-columns: minmax(0, 1fr); }
+  .centre-rules .fitment-kpis { grid-template-columns: 1fr; }
+  .centre-evaluation-result .centre-evaluated-sku { display: block; margin-top: 7px; font-size: .82rem; }
+}

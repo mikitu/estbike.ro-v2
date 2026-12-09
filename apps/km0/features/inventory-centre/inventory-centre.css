@@ -1,0 +1,58 @@
+.panel-content:has(.inventory-centre) { padding-inline: clamp(1rem, 2vw, 2.25rem); }
+.inventory-centre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.inventory-centre > .breadcrumbs, .inventory-centre > .workspace-heading { margin-bottom: 0; }
+.stock-centre-summary > p { margin-bottom: .45rem; }
+.stock-centre-summary-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 9px;
+}
+.stock-centre-unavailable { color: var(--muted); font-size: .88rem; font-weight: 650; }
+.stock-centre-tabs { gap: 4px; }
+.stock-centre-tabs a { justify-content: center; flex: 1 1 auto; }
+.stock-centre-tabs svg { flex: none; }
+.stock-centre-board {
+  display: grid; grid-template-columns: minmax(10.5rem, .94fr) minmax(0, 3.5fr);
+  gap: 12px; align-items: start; min-width: 0;
+}
+.stock-centre-section { display: grid; gap: .65rem; padding: .8rem; }
+.stock-centre-section h2 { font-size: 1.07rem; letter-spacing: -.02em; }
+.stock-centre-filters { position: relative; }
+.stock-centre-filter-form, .stock-centre-field { display: grid; gap: .55rem; }
+.stock-centre-field { font-size: .82rem; font-weight: 650; gap: .25rem; min-width: 0; }
+.stock-centre-field select { min-height: 2.1rem; min-width: 0; color: var(--ink); }
+.stock-centre-table > .table-scroll { border: 0; border-radius: 0; margin-inline: -.8rem; width: calc(100% + 1.6rem); max-width: calc(100% + 1.6rem); contain: inline-size; }
+.stock-centre-table .data-table { min-width: 690px; font-size: .81rem; }
+.stock-centre-table .data-table[aria-label="Solduri fizice pe SKU"] :is(th, td):first-child { min-width: 12rem; }
+.stock-centre-table .data-table :is(th, td) { padding: .45rem .5rem; }
+.stock-centre-table .data-table[aria-label="Solduri fizice pe SKU"] :is(th, td):nth-child(n+4):nth-child(-n+6) { text-align: right; white-space: nowrap; }
+.stock-centre-table .data-table[aria-label="Registrul mișcărilor de stoc"] :is(th, td):nth-child(n+3):nth-child(-n+4) { text-align: right; white-space: nowrap; }
+.stock-centre-table-footer { min-width: 0; }
+.stock-centre-empty { padding: .45rem; color: var(--muted); }
+.stock-centre-row-name { display: flex; gap: .5rem; align-items: center; min-width: 0; }
+.stock-centre-row-name > div { min-width: 0; }
+.stock-centre-row-name a { color: var(--ink); text-decoration: none; font-weight: 700; overflow-wrap: anywhere; }
+.stock-centre-row-name a:hover { text-decoration: underline; }
+.stock-centre-row-name small, .stock-centre-alerts small { display: block; color: var(--muted); margin-top: 2px; }
+.stock-centre-image {
+  display: grid; place-items: center; flex: 0 0 37px; width: 37px; height: 35px;
+  border: 1px solid var(--line); border-radius: .34rem; background: #fff; color: var(--muted);
+}
+.stock-centre-image img { width: 100%; height: 100%; object-fit: contain; }
+.stock-centre-sku { display: block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stock-centre-quantity { font-weight: 750; font-variant-numeric: tabular-nums; }
+.inventory-quantity[data-zero] { color: var(--muted); }
+.stock-centre-row-actions { display: flex; gap: .25rem; }
+.stock-centre-row-actions .km0-icon-action { min-width: 1.8rem; min-height: 1.8rem; }
+.stock-centre-bottom { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 12px; align-items: start; }
+.stock-centre-bottom .value-list, .stock-centre-locations .value-list { margin: 0; }
+.stock-centre-alerts, .stock-centre-location-list { list-style: none; padding: 0; margin: 0; }
+.stock-centre-alerts li { display: flex; justify-content: space-between; align-items: center; gap: .45rem; padding: .45rem 0; border-block-end: 1px solid var(--line); font-size: .82rem; }
+.stock-centre-quick, .stock-centre-choose-variant { display: grid; justify-items: start; gap: .5rem; }
+.stock-centre-choose-variant .catalogue-picker { width: 100%; }
+@media (max-width: 1190px) {
+  .stock-centre-board { grid-template-columns: minmax(0, 1fr); }
+  .stock-centre-filter-form { display: flex; align-items: end; flex-wrap: wrap; }
+  .stock-centre-filter-form > .stock-centre-field { flex: 0 1 12rem; }
+}
+@media (max-width: 760px) {
+  .stock-centre-table .stock-centre-empty { position: sticky; left: 0; width: min(17rem, 75vw); }
+}

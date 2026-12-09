@@ -6,7 +6,7 @@ import Link from "next/link";
 import { serviceParts, serviceHref } from "../../lib/service/config";
 import { universes } from "../../lib/adventure";
 import {
-  catalogueHref, choiceKeys, orderCatalogue, productChoices, readCatalogueQuery, selectCatalogue, type CatalogueParams, type CatalogueQuery,
+  catalogueHref, choiceKeys, orderCatalogue, catalogueFacetValues, readCatalogueQuery, selectCatalogue, type CatalogueParams, type CatalogueQuery,
   type CatalogueRoute, type ChoiceKey,
 } from "../../lib/shop/catalogue-query";
 import { catalogueHeroImage, catalogueRepository, shopBrands, shopCategories } from "../../lib/shop/repository";
@@ -15,6 +15,7 @@ import { ArrowLink, Photo } from "../visuals";
 import { CatalogueFilters, type FacetGroup } from "./catalogue-filters";
 import { ProductGrid } from "./catalogue-product-card";
 import { CatalogueToolbar } from "./catalogue-toolbar";
+import { websiteListing } from "../../lib/website-api";
 import "./catalogue.css";
 
 const facetTitles: Record<ChoiceKey, string> = {
@@ -73,7 +74,7 @@ function buildFacets(products: readonly ShopProduct[], query: CatalogueQuery) {
   return choiceKeys.map((key): FacetGroup => {
     const counts = new Map<string, number>();
     for (const product of selectCatalogue(products, query, key)) {
-      for (const option of new Set(productChoices(product, key))) {
+      for (const option of new Set(catalogueFacetValues(product, key, query.choices[key]))) {
         counts.set(option, (counts.get(option) ?? 0) + 1);
       }
     }
@@ -137,8 +138,11 @@ function CataloguePagination({ query, route, totalPages }: { query: CatalogueQue
   </nav>;
 }
 
-export function CataloguePage({ params, route, category, discovery }: { params: CatalogueParams; route: CatalogueRoute; category?: string; discovery?: React.ReactNode }) {
-  const query = readCatalogueQuery(params, category);
+export async function CataloguePage({ params, route, category, discovery }: { params: CatalogueParams; route: CatalogueRoute; category?: string; discovery?: React.ReactNode }) {
+  const remote = await websiteListing<{
+    query: CatalogueQuery; items: ShopProduct[]; total: number; totalPages: number; bounds: [number, number]; groups: FacetGroup[];
+  }>(category ? route + "/" + category : route, params);
+  const query = remote?.query ?? readCatalogueQuery(params, category);
   const cleanQuery = readCatalogueQuery(query.search ? { q: query.search } : {});
   const reset = catalogueHref(route, {...cleanQuery,vehicleId:query.vehicleId,vehicleVariant:query.vehicleVariant});
   const vehicle = query.vehicleId ? vehicleRepository.byId(query.vehicleId) : undefined;
@@ -148,7 +152,7 @@ export function CataloguePage({ params, route, category, discovery }: { params: 
     ? universes.find(({ slug }) => query.choices.univers.includes(slug)) : undefined;
   const activeVariant=vehicle?pickVehicleVariant(vehicle.listing.variants,vehicle.listing.primaryVariantId,{id:query.vehicleVariant}):undefined;
   const snapshot=vehicle&&activeVariant?{...vehicle.definition,year:activeVariant.year,version:activeVariant.version}:undefined;
-  const baseMatches = (query.search ? catalogueRepository.search(query.search) : catalogueRepository.all()).filter(item=>{
+  const baseMatches = remote ? [] : (query.search ? catalogueRepository.search(query.search) : catalogueRepository.all()).filter(item=>{
     if(!query.vehicleId)return true;
     if(!vehicle?.definition.accessoryIds.includes(item.slug)&&!vehicle?.definition.accessoryIds.includes(item.id))return false;
     return !query.vehicleFit||evaluateCompatibility(snapshot,item.compatibility,true).status===query.vehicleFit;
@@ -159,11 +163,12 @@ export function CataloguePage({ params, route, category, discovery }: { params: 
   const offeredProducts = offersOnly ? scoped.filter(({ discountPercentage }) => discountPercentage > 0) : scoped;
   const matches = orderCatalogue(selectCatalogue(offeredProducts, query), query.sort);
   const pageSize = query.view === "list" ? 12 : 8;
-  const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const total = remote?.total ?? matches.length;
+  const totalPages = remote?.totalPages ?? Math.max(1, Math.ceil(matches.length / pageSize));
   const page = Math.min(query.page, totalPages);
-  const groups = buildFacets(offeredProducts, query);
+  const groups = remote?.groups ?? buildFacets(offeredProducts, query);
   const priceSamples = offeredProducts.length ? offeredProducts.map(({ price }) => price / 100) : [0, 6000];
-  const bounds = [
+  const bounds = remote?.bounds ?? [
     Math.floor(Math.min(...priceSamples, query.min ?? Infinity, query.max ?? Infinity)),
     Math.ceil(Math.max(...priceSamples, query.min ?? 0, query.max ?? 0)),
   ] as const;
@@ -171,7 +176,7 @@ export function CataloguePage({ params, route, category, discovery }: { params: 
     ? query.search ? "Rezultate pentru „" + query.search + "”" : "Caută în catalog"
     : vehicle ? "Accesorii pentru "+vehicle.definition.manufacturer+" "+vehicle.definition.model : contextCategory?.name ?? universe?.name ?? (offersOnly ? "Produse la ofertă" : serviceCatalogue ? "Piese pentru întreținere și reparații" : "Toate echipamentele");
 
-  return <main className="catalogue" id="continut">
+  return <main className="catalogue" id="continut" data-listing-source={remote?"api":"fixture"}>
     <section className="catalogue-hero" aria-labelledby="catalogue-title">
       <Photo file={serviceCatalogue ? "hero/service-hero.webp" : universe ? universeHeroes[universe.slug] : catalogueHeroImage} sizes="100vw" preload />
       <div className="catalogue-shell catalogue-hero-copy">
@@ -194,7 +199,7 @@ export function CataloguePage({ params, route, category, discovery }: { params: 
           <div className="catalogue-results-top">
             <div className="catalogue-results-heading">
               <h2 id="catalogue-results-title">{heading}</h2>
-              <p>{matches.length} {matches.length === 1 ? "produs" : "produse"} <span>· Date demonstrative</span></p>
+              <p>{total} {total === 1 ? "produs" : "produse"} <span>· Date demonstrative</span></p>
             </div>
             {serviceCatalogue && <ArrowLink href={serviceHref("cerere-produs")}>Nu găsești piesa?</ArrowLink>}
             <CatalogueToolbar query={{ ...query, page }} route={route} />
@@ -208,8 +213,8 @@ export function CataloguePage({ params, route, category, discovery }: { params: 
             <button type="submit" className="catalogue-small-button"><Search aria-hidden="true" /> Caută</button>
           </form>}
           <CatalogueChips query={query} route={route} reset={reset} />
-          {matches.length > 0 ? <>
-            <ProductGrid products={matches.slice((page - 1) * pageSize, page * pageSize)} view={query.view} />
+          {total > 0 ? <>
+            <ProductGrid products={remote?.items ?? matches.slice((page - 1) * pageSize, page * pageSize)} view={query.view} />
             <CataloguePagination query={{ ...query, page }} route={route} totalPages={totalPages} />
           </> : <div className="catalogue-empty">
             <Search aria-hidden="true" /><h3>Niciun produs găsit</h3>
