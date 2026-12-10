@@ -114,14 +114,14 @@ export async function VehicleCatalogue({query:initialQuery,brand,supplied}:{quer
         <section className="vehicle-results" aria-label="Modele disponibile">
           <VehicleToolbar key={query.search} query={query} count={total} manufacturer={Boolean(brand)} label={brand?"Gama "+brand.name:isScooterCatalogue(query)?"Scutere":"Vehicule "+compactLabels[query.universe]} technicalSort={remote?.technicalSort??["cilindree","putere"].filter(key=>entries.every(item=>typeof item.definition.specs[key]==="number"))} />
           <ActiveVehicleFilters query={query} facets={facets} />
-          {total?<ul className="vehicle-grid" data-view={query.view}>{(remote?.items??results.slice((page-1)*perPage,page*perPage)).map(item=><li key={item.definition.id}><VehicleCard entry={item} showManufacturer={!brand} manufacturerScoped={Boolean(brand)} /></li>)}</ul>
+          {total?<ul className="vehicle-grid" data-view={query.view}>{(remote?.items??results.slice((page-1)*perPage,page*perPage)).map(item=><li key={item.definition.id}><VehicleCard entry={item} showManufacturer={!brand} manufacturerScoped={Boolean(brand)} query={{...query,page}} /></li>)}</ul>
             :<div className="vehicle-panel vehicle-empty"><h3>Niciun model pentru această selecție</h3><p>Schimbă filtrele sau caută după numele modelului.</p><Link className="vehicle-button outline" href={vehicleLink({univers:query.universe},path)}>Resetează filtrele</Link></div>}
           <CompareTray hideEmpty={Boolean(brand)} />
           <div className="vehicle-results-footer">
             <p className="vehicle-note">Modele, specificații, stocuri, fotografii și curs valutar demonstrative.</p>
             {total>0&&pages>1&&<nav aria-label="Pagini vehicule">{page>1&&<Link href={paramsFor(page-1)} scroll={false}>Înapoi</Link>}<span>Pagina {page} din {pages}</span>
               {page<pages&&<Link href={paramsFor(page+1)} scroll={false}>Pagina următoare <ArrowRight aria-hidden="true" /></Link>}</nav>}
-            <div><Link href={vehicleLink({univers:query.universe,tip:isScooterCatalogue(query)?"scuter":undefined},vehiclesPath+"/marci")}>Vezi mărcile</Link><Link href={vehiclesPath+"/favorite"}>Vehicule favorite</Link></div>
+            <div><Link href={vehicleLink({univers:query.universe,moneda:query.currency,tip:isScooterCatalogue(query)?"scuter":undefined},vehiclesPath+"/marci")}>Vezi mărcile</Link><Link href={vehiclesPath+"/favorite"}>Vehicule favorite</Link></div>
           </div>
         </section>
       </div>;
