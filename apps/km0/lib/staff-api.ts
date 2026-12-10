@@ -37,6 +37,16 @@ export function createKm0Api(baseUrl: string, token: string) {
   }
 
   return {
+    certificationFile(id: string) {
+      return fetch(baseUrl + "/v1/staff/workshop/certification-files/" + encodeURIComponent(id), {
+        headers: { authorization: "Bearer " + token }, cache: "no-store", redirect: "error",
+      });
+    },
+    showroomFile(id: string, download: boolean) {
+      return fetch(baseUrl + "/v1/staff/showroom-assets/" + encodeURIComponent(id) + (download ? "?download=1" : ""), {
+        headers: { authorization: "Bearer " + token }, cache: "no-store", redirect: "error",
+      });
+    },
     publishedFitment(query: ParametersOf<paths["/v1/public/compatibility"]["get"], "query">) {
       const search = new URLSearchParams(query);
       return send<Reply<paths["/v1/public/compatibility"]["get"]>>("/v1/public/compatibility?" + search, {}, { requestId: randomUUID() });

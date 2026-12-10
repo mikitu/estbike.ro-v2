@@ -1,3 +1,9 @@
+import * as technicalTeam from '../modules/workshop/team-contract';
+import * as serviceHistory from '../modules/workshop/history-contract';
+import * as workshopParts from '../modules/workshop/parts-contract';
+import * as jobs from '../modules/workshop/jobs-contract';
+import * as planning from '../modules/workshop/planning-contract';
+import * as showroom from '../modules/vehicles/showroom-contract';
 import {
   catalogueBulk, catalogueBulkExecute, catalogueBulkRun, catalogueChangedIdentity, catalogueExport, catalogueFiles,
   catalogueIdentity, catalogueJob, catalogueMetrics, cataloguePage, cataloguePreferenceResult, cataloguePreferenceWrite,
@@ -25,6 +31,21 @@ import { categoryInput, productBrandInput, productFilters, productInput, product
 import { assignment, salesIntake } from '../modules/sales/sales.module';
 import { confirmation, workshopIntake } from '../modules/workshop/workshop.module';
 
+import {
+  exchangeQuoteRow, exchangeQuoteWrite, integrationStatus, inventorySettings, inventorySettingsUpdate,
+  showroomReferenceCreate, showroomReferenceRow, showroomReferenceState,
+} from '../modules/staff-operations/references-and-config';
+import { comparisonRun, stockSnapshot } from '../modules/staff-operations/smartbill-comparison';
+import { assignDelegatedRole, createDelegatedRole, delegatedPolicy, editDelegatedRole, roleResult } from '../modules/staff-operations/delegated-roles';
+import { estimateCreate, estimateRow, estimateUpdate } from '../modules/staff-operations/estimates';
+import { orderRow, recordOrder, recordReturn, returnRow, salesSummary, updateOrder, updateReturn } from '../modules/staff-operations/sales-register';
+import { commercialOffer, offerCreate, offerUpdate } from '../modules/staff-operations/offers';
+import { newWorkshopOrder, workshopOrderUpdate, workshopOrderRow, workshopTeamUpdate, teamMember } from '../modules/staff-operations/workshop-orders';
+import { staffAuditRow, staffDirectoryEntry, staffNotification, staffRole, staffTask, taskCreate, taskPatch, updateStaffProfile } from '../modules/staff-operations/staff-operations.module';
+import { editListing, vehicleListing, workshopCalendarEntry, workshopCounts } from '../modules/staff-operations/operational-registers';
+import { appliedSupplierOffer, applyImport, importPlan, resolveImport } from '../modules/suppliers/import-application';
+import { costInput, marginView, taxInput } from '../modules/pricing/variant-margin';
+import { reserveStock, settleStock, stockReservation } from '../modules/inventory/reservations';
 import { csvInput, supplierInput } from '../modules/suppliers/suppliers.module';
 import { priceInput, rateInput, ruleInput } from '../modules/pricing/pricing.module';
 import { brandUpdate, supplierUpdate, supplierProfile } from '../modules/catalogue/directory-profiles';
@@ -58,7 +79,7 @@ const km0Bridge = [{ km0Bridge: [] }];
 const id = { name: 'id', in: 'path', required: true, schema: uuid };
 const error = response(ref('Error'), 'Request rejected');
 const requestType = { type: 'string', enum: ['appointment', 'vehicle-enquiry'] };
-const query = (name: string, value: Record<string, unknown>) => ({ name, in: 'query', schema: value });
+const query = (name: string, value: Record<string, unknown>, required?: boolean) => ({ name, in: 'query', schema: value, required });
 const statuses = schema(status);
 const version = { type: 'integer', minimum: 1 };
 const history = object({
@@ -103,6 +124,38 @@ const mutation = (operationId: string, item: string, permission: string, input?:
   operationId, security: session, description: 'Requires ' + permission + '.',
   ...(withId && { parameters: [id] }), ...(input && { requestBody: body(schema(input)) }),
   responses: { 201: response(ref(item), 'Mutation result'), 400: error, 401: error, 403: error, 404: error, 409: error },
+});
+const showroomWrite = (operation: string, grant: string, input: z.ZodType, target = true, patch = true) => {
+  const contract = mutation(operation, 'ShowroomRevision', grant, input, target);
+  return patch ? { ...contract, responses: { 200: response(ref('ShowroomRevision'), 'Updated resource'),
+    400: error, 401: error, 403: error, 404: error, 409: error } } : contract;
+};
+const showroomBase = [...searchParams,query('universe',schema(showroom.universe)),query('status',schema(showroom.publication)),
+  query('listings',{enum:['yes','no']})];
+const manufacturerSearch = [...showroomBase,query('relationship',schema(showroom.relationStatus)),query('models',{enum:['yes','no']})];
+const modelSearch = [...showroomBase,query('manufacturerId',uuid),query('discipline',string),query('generation',string),query('year',string),
+  query('scope',{enum:['all','operational','demo']}),query('sort',{enum:['name','manufacturer','updated','year']})];
+const configurationSearch = [...modelSearch,query('modelId',uuid)];
+const listingSearch = [...configurationSearch.filter(item=>item.name!=='status'),query('status',{enum:['draft','published','archived','suspended']}),
+  query('variantId',uuid),query('saleMode',schema(showroom.addModelListing.shape.saleMode)),query('locationId',uuid),
+  query('availability',{enum:['available','on_order','reserved','unavailable','unknown']}),query('currency',{enum:['RON','EUR']})];
+const showroomList = (operation: string, item: string, summary: string, permission: string, parameters: Array<ReturnType<typeof query> & {required?: boolean}> = showroomBase) => ({
+  ...list(operation,item,permission),parameters,responses:{
+    200:response({allOf:[pageOf(item),object({total:{type:'integer'},summary:ref(summary)})]},'Filtered catalogue and authoritative summary'),
+    400:error,401:error,403:error,
+  },
+});
+const showroomScopedList = (operation: string, item: string, permission: string) => ({
+  ...list(operation,item,permission),parameters:[id,...pageParams],
+});
+const assetParameters=[id,{ ...id,name:'assetId' }];
+const assetsRead = (operation: string, permission: string) => ({
+  ...showroomScopedList(operation,'ShowroomAsset',permission),parameters:[id,...pageParams,query('kind',schema(showroom.assetKind))],
+  responses:{200:response({allOf:[pageOf('ShowroomAsset'),object({storageConfigured:boolean})]},'Assets'),400:error,401:error,403:error},
+});
+const showroomBinary=(operationId: string,staff: boolean) => ({
+  operationId,parameters:[id,...(staff?[query('download',{enum:['1']})]:[])],...(staff&&{security:session}),
+  responses:{200:{description:'Image or PDF',content:{'application/octet-stream':{schema:{type:'string',format:'binary'}}}},401:error,403:error,404:error},
 });
 const promotionWrite = (operationId: string, grant: string, input: z.ZodType, output: string, options: {
   patch?: boolean; target?: boolean; description?: string; codeTarget?: boolean;
@@ -300,35 +353,66 @@ export const openapi = {
       post: mutation('stageSupplierCsv', 'ImportBatch', 'imports.create', csvInput, true),
     },
     '/v1/staff/supplier-sources': { get: searchable('supplierSources', 'CatalogueOption', 'imports.create') },
-    '/v1/staff/imports': { get: searchable('importDirectory', 'ImportListRow', 'imports.read and pricing.cost.read') },
+    '/v1/staff/imports': { get: { ...searchable('importDirectory', 'ImportListRow', 'imports.read and pricing.cost.read'),
+      parameters: [...searchParams, query('supplierId', uuid), query('sourceId', uuid)] } },
     '/v1/staff/catalogue-options/skus': { get: searchable('skuOptions', 'CatalogueOption', 'inventory.adjust or pricing.read or compatibility.review') },
     '/v1/staff/catalogue-options/vehicle-variants': { get: searchable('vehicleOptions', 'CatalogueOption', 'compatibility.review') },
     '/v1/staff/pricing/variants': { get: searchable('skuPrices', 'SkuPriceRow', 'pricing.read') },
     '/v1/staff/imports/{id}/rows': {
       get: { ...list('importRows', 'ImportRow', 'imports.read and pricing.cost.read'), parameters: [id, ...pageParams] },
     },
+    '/v1/staff/suppliers/{id}/offers': { get: { ...searchable('listAppliedSupplierOffers','AppliedSupplierOffer','suppliers.manage, imports.read and pricing.cost.read'),
+      parameters: [id,...searchParams] } },
+    '/v1/staff/imports/{id}/application': {
+      get: detail('readImportApplication','ImportApplication','imports.read and pricing.cost.read'),
+      patch: renameEntry('resolveImportRow','imports.review, imports.read, pricing.cost.read and suppliers.manage',resolveImport),
+      post: mutation('applySupplierImport','Identifier','imports.review, imports.read, pricing.cost.read and suppliers.manage',applyImport,true),
+    },
+    '/v1/staff/pricing/variants/{id}/commercial-basis': {
+      get: { ...detail('readVariantMargin','VariantMargin','pricing.read and pricing.cost.read'),
+        parameters: [id,{ ...query('currency',{ enum: ['RON','EUR'] }),required: true }] },
+    },
+    '/v1/staff/pricing/variants/{id}/costs': {
+      post: mutation('recordAcquisitionCost','Identifier','pricing.read, pricing.cost.read and pricing.manage',costInput,true),
+    },
+    '/v1/staff/pricing/variants/{id}/tax': {
+      post: mutation('recordVariantTax','Identifier','pricing.read, pricing.cost.read and pricing.manage',taxInput,true),
+    },
+    '/v1/staff/inventory/{locationId}/reservations': {
+      get: { ...list('listStockReservations','StockReservation','inventory.read and warehouse access'),
+        parameters: [locationId,...pageParams,query('status',{ enum: ['held','expired','released','consumed'] }),query('workshopOrderId',uuid)] },
+      post: { ...mutation('reservePhysicalStock','Identifier','inventory.adjust and warehouse access',reserveStock),parameters: [locationId] },
+    },
+    '/v1/staff/inventory/{locationId}/reservations/{id}': {
+      patch: { ...renameEntry('settleStockReservation','inventory.adjust and warehouse access',settleStock),parameters: [locationId,id] },
+    },
     '/v1/staff/imports/{id}/review': {
       post: mutation('reviewImport', 'ImportReview', 'imports.review', undefined, true),
     },
     '/v1/staff/pricing/exchange-rates': {
-      get: searchable('exchangeRates', 'ExchangeRateRow', 'pricing.manage'), post: mutation('recordExchangeRate', 'Identifier', 'pricing.manage', rateInput) },
+      get: { ...searchable('exchangeRates', 'ExchangeRateRow', 'pricing.manage'),
+        parameters: [...searchParams, query('source', { type: 'string', maxLength: 120 })] },
+      post: mutation('recordExchangeRate', 'Identifier', 'pricing.manage', rateInput) },
     '/v1/staff/pricing/rules': {
       get: searchable('pricingRules', 'PricingRuleRow', 'pricing.read'), post: mutation('recordPricingRule', 'Identifier', 'pricing.manage', ruleInput) },
     '/v1/staff/pricing/variants/{id}/history': {
-      get: { ...list('priceHistory', 'RecordedPrice', 'pricing.read'), parameters: [id, ...pageParams] },
+      get: { ...list('priceHistory', 'RecordedPrice', 'pricing.read'),
+        parameters: [id, ...pageParams, query('currency', { enum: ['EUR', 'RON'] })] },
       post: mutation('recordSkuPrice', 'Identifier', 'pricing.manage', priceInput, true),
     },
     '/v1/staff/inventory/{locationId}/stock': {
       get: { ...list('warehouseStock', 'StockRecord', 'inventory.read and warehouse access'), parameters: [locationId, ...searchParams] },
     },
     '/v1/staff/inventory/{locationId}/movements': {
-      get: { ...list('stockMovements', 'MovementRow', 'inventory.read and warehouse access'), parameters: [locationId, ...searchParams, query('variantId', uuid)] },
+      get: { ...list('stockMovements', 'MovementRow', 'inventory.read and warehouse access'), parameters: [locationId, ...searchParams, query('variantId', uuid), query('movementId', uuid)] },
       post: { ...mutation('adjustWarehouseStock', 'StockMovement', 'inventory.adjust and warehouse access', stockAdjustment),
         parameters: [locationId] },
     },
     '/v1/public/sales/enquiries': { post: intake('submitSalesEnquiry', salesIntake) },
     '/v1/public/workshop/appointment-requests': { post: intake('submitWorkshopRequest', workshopIntake) },
-    '/v1/staff/sales/enquiries': { get: workflowPage('listSalesEnquiries', 'sales.enquiries.read') },
+    '/v1/staff/sales/enquiries': { get: {...workflowPage('listSalesEnquiries', 'sales.enquiries.read'),parameters:[...pageParams,query('status',statuses),query('assignedTo',uuid)]} },
+    '/v1/staff/sales/enquiries/assignees': {get:{...searchable('salesEnquiryAssignees','CatalogueOption','sales.enquiries.read, and sales.enquiries.assign when scoped to an enquiry'),
+      parameters:[...searchParams,query('requestId',uuid)]}},
     '/v1/staff/sales/enquiries/{id}': { get: detail('salesEnquiry', 'SalesDetail', 'sales.enquiries.read') },
     '/v1/staff/sales/enquiries/{id}/assignment': {
       post: mutation('assignSalesEnquiry', 'RequestDetail', 'sales.enquiries.assign', assignment, true),
@@ -350,6 +434,129 @@ export const openapi = {
         responses: { 200: response(object({ newEnquiries: { type: 'integer' }, pendingAppointments: { type: 'integer' } },
           ['pendingAppointments']), 'Counts derived from operational requests'), 400: error, 401: error, 403: error, 404: error } },
     },
+    '/v1/staff/showroom-manager/manufacturers': {
+      get:showroomList('showroomManufacturers','ShowroomManufacturerRow','ShowroomManufacturerSummary','manufacturers.read',manufacturerSearch),
+      post:showroomWrite('showroomCreateManufacturer','manufacturers.manage',showroom.manufacturerCreate,false,false),
+    },
+    '/v1/staff/showroom-manager/manufacturers/{id}': {
+      get:detail('showroomGetManufacturer','ShowroomManufacturerDetail','manufacturers.read'),
+      patch:showroomWrite('showroomUpdateManufacturer','manufacturers.manage',showroom.manufacturerIdentity),
+    },
+    '/v1/staff/showroom-manager/manufacturers/{id}/lifecycle': { patch:showroomWrite('showroomStateManufacturer','manufacturers.manage',showroom.showroomLifecycle) },
+    '/v1/staff/showroom-manager/manufacturers/{id}/audit': { get:showroomScopedList('showroomAuditManufacturer','ShowroomAudit','staff.audit.read') },
+    '/v1/staff/showroom-manager/manufacturers/{id}/assets': {
+      get:assetsRead('showroomAssetsManufacturer','manufacturers.read'),
+      post:mutation('showroomAssetStartManufacturer','ShowroomAssetPresign','manufacturers.manage',showroom.mediaAuthorize,true),
+    },
+    '/v1/staff/showroom-manager/manufacturers/{id}/assets/complete': { post:showroomWrite('showroomAssetCompleteManufacturer','manufacturers.manage',showroom.mediaComplete,true,false) },
+    '/v1/staff/showroom-manager/manufacturers/{id}/assets/{assetId}': {
+      patch:{...showroomWrite('showroomAssetChangeManufacturer','manufacturers.manage',showroom.mediaChange),parameters:assetParameters},
+    },
+    '/v1/staff/showroom-manager/manufacturers/{id}/seo': { patch:showroomWrite('showroomSeoManufacturer','manufacturers.manage',showroom.showroomSeo) },
+    '/v1/staff/showroom-manager/models': {
+      get:showroomList('showroomModels','ShowroomModelRow','ShowroomModelSummary','vehicles.read',modelSearch),
+      post:showroomWrite('showroomCreateModel','vehicles.manage',showroom.modelCreate,false,false),
+    },
+    '/v1/staff/showroom-manager/models/{id}': {
+      get:detail('showroomGetModel','ShowroomModelDetail','vehicles.read'),
+      patch:showroomWrite('showroomUpdateModel','vehicles.manage',showroom.modelIdentity),
+    },
+    '/v1/staff/showroom-manager/models/{id}/lifecycle': { patch:showroomWrite('showroomStateModel','vehicles.manage',showroom.showroomLifecycle) },
+    '/v1/staff/showroom-manager/models/{id}/audit': { get:showroomScopedList('showroomAuditModel','ShowroomAudit','staff.audit.read') },
+    '/v1/staff/showroom-manager/models/{id}/assets': {
+      get:assetsRead('showroomAssetsModel','vehicles.read'),
+      post:mutation('showroomAssetStartModel','ShowroomAssetPresign','vehicles.manage',showroom.mediaAuthorize,true),
+    },
+    '/v1/staff/showroom-manager/models/{id}/assets/complete': { post:showroomWrite('showroomAssetCompleteModel','vehicles.manage',showroom.mediaComplete,true,false) },
+    '/v1/staff/showroom-manager/models/{id}/assets/{assetId}': {
+      patch:{...showroomWrite('showroomAssetChangeModel','vehicles.manage',showroom.mediaChange),parameters:assetParameters},
+    },
+    '/v1/staff/showroom-manager/models/{id}/seo': { patch:showroomWrite('showroomSeoModel','vehicles.manage',showroom.showroomSeo) },
+    '/v1/staff/showroom-manager/configurations': {
+      get:showroomList('showroomConfigurations','ShowroomConfigurationRow','ShowroomConfigurationsSummary','vehicles.read',configurationSearch),
+      post:showroomWrite('showroomCreateConfiguration','vehicles.manage',showroom.configurationCreate,false,false),
+    },
+    '/v1/staff/showroom-manager/configurations/{id}': {
+      get:detail('showroomGetConfiguration','ShowroomConfigurationDetail','vehicles.read'),
+      patch:showroomWrite('showroomUpdateConfiguration','vehicles.manage',showroom.vehicleConfiguration),
+    },
+    '/v1/staff/showroom-manager/configurations/{id}/lifecycle': { patch:showroomWrite('showroomStateConfiguration','vehicles.manage',showroom.showroomLifecycle) },
+    '/v1/staff/showroom-manager/configurations/{id}/audit': { get:showroomScopedList('showroomAuditConfiguration','ShowroomAudit','staff.audit.read') },
+    '/v1/staff/showroom-manager/configurations/{id}/assets': {
+      get:assetsRead('showroomAssetsConfiguration','vehicles.read'),
+      post:mutation('showroomAssetStartConfiguration','ShowroomAssetPresign','vehicles.manage',showroom.mediaAuthorize,true),
+    },
+    '/v1/staff/showroom-manager/configurations/{id}/assets/complete': { post:showroomWrite('showroomAssetCompleteConfiguration','vehicles.manage',showroom.mediaComplete,true,false) },
+    '/v1/staff/showroom-manager/configurations/{id}/assets/{assetId}': {
+      patch:{...showroomWrite('showroomAssetChangeConfiguration','vehicles.manage',showroom.mediaChange),parameters:assetParameters},
+    },
+    '/v1/staff/showroom-manager/listings': {
+      get:showroomList('showroomListings','ShowroomListingRow','ShowroomListingsSummary','vehicles.read',listingSearch),
+      post:showroomWrite('showroomCreateListing','vehicles.manage',showroom.listingCreate,false,false),
+    },
+    '/v1/staff/showroom-manager/listings/{id}': {
+      get:detail('showroomGetListing','ShowroomListingDetail','vehicles.read'),
+      patch:showroomWrite('showroomUpdateListing','vehicles.manage',showroom.listingUpdate),
+    },
+    '/v1/staff/showroom-manager/listings/{id}/lifecycle': { patch:showroomWrite('showroomStateListing','vehicles.manage',showroom.listingLifecycle) },
+    '/v1/staff/showroom-manager/listings/{id}/audit': { get:showroomScopedList('showroomAuditListing','ShowroomAudit','staff.audit.read') },
+    '/v1/staff/showroom-manager/manufacturers/{id}/relationship': { patch:showroomWrite('showroomRelationship','manufacturers.manage',showroom.relationshipInput) },
+    '/v1/staff/showroom-manager/manufacturers/{id}/locations': { patch:showroomWrite('showroomLocations','manufacturers.manage',showroom.dealershipLocation) },
+    '/v1/staff/showroom-manager/models/{id}/specifications': { patch:showroomWrite('showroomSpecifications','vehicles.manage',showroom.modelSpecifications) },
+    '/v1/staff/showroom-manager/models/{id}/generations': { post:showroomWrite('showroomGeneration','vehicles.manage',showroom.modelGeneration,true,false) },
+    '/v1/staff/showroom-manager/models/{id}/years': { post:showroomWrite('showroomYear','vehicles.manage',showroom.modelYear,true,false) },
+    '/v1/staff/showroom-manager/models/{id}/compatibility': { get:showroomScopedList('showroomCompatibility','ShowroomCompatibility','compatibility.review') },
+    '/v1/staff/showroom-manager/listings/{id}/quotations': { get:showroomScopedList('showroomQuotations','ShowroomQuotation','sales.enquiries.read') },
+    '/v1/staff/showroom-documents': {
+      get:showroomList('showroomDocuments','ShowroomDocument','ShowroomDocumentSummary','vehicles.read',[
+        ...searchParams,query('type',schema(showroom.documentTypes)),query('status',schema(showroom.docState)),
+        query('visibility',{enum:['public','internal']}),query('manufacturerId',uuid),query('modelId',uuid),query('variantId',uuid),
+        query('universe',schema(showroom.universe)),query('sort',{enum:['title','updated','type']}),
+      ]),
+      post:showroomWrite('showroomDocumentCreate','vehicles.manage',showroom.documentCreate,false,false),
+    },
+    '/v1/staff/showroom-documents/{id}': {
+      get:detail('showroomDocumentDetail','ShowroomDocument','vehicles.read'),
+      patch:showroomWrite('showroomDocumentUpdate','vehicles.manage',showroom.documentUpdate),
+    },
+    '/v1/staff/showroom-documents/{id}/associations': {
+      get:showroomScopedList('showroomDocumentAssociations','ShowroomDocumentAssociation','vehicles.read'),
+      patch:showroomWrite('showroomDocumentAssociate','vehicles.manage',showroom.documentAssociation),
+    },
+    '/v1/staff/showroom-documents/{id}/versions': {
+      get:showroomScopedList('showroomDocumentVersions','ShowroomDocument','vehicles.read'),
+    },
+    '/v1/staff/showroom-documents/{id}/audit': {
+      get:showroomScopedList('showroomDocumentAudit','ShowroomAudit','staff.audit.read'),
+    },
+    '/v1/staff/showroom-documents/{id}/lifecycle': { patch:showroomWrite('showroomDocumentLifecycle','vehicles.manage',showroom.documentLifecycle) },
+    '/v1/staff/showroom-documents/{id}/upload': { post:mutation('showroomDocumentUpload','ShowroomAssetPresign','vehicles.manage',showroom.documentUpload,true) },
+    '/v1/staff/showroom-documents/{id}/upload/complete': { post:showroomWrite('showroomDocumentComplete','vehicles.manage',showroom.mediaComplete,true,false) },
+    '/v1/staff/showroom-oem': {
+      get:showroomList('showroomOem','ShowroomOem','ShowroomOemSummary','vehicles.read and products.read',[
+        ...searchParams,query('status',schema(showroom.oemState)),query('universe',schema(showroom.universe)),
+        query('manufacturerId',uuid),query('modelId',uuid),query('variantId',uuid),query('productId',uuid),query('year',string),
+      ]),
+      post:showroomWrite('showroomOemCreate','vehicles.manage and products.manage',showroom.oemCreate,false,false),
+    },
+    '/v1/staff/showroom-oem/{id}': {
+      get:detail('showroomOemDetail','ShowroomOem','vehicles.read and products.read'),
+      patch:showroomWrite('showroomOemUpdate','vehicles.manage and products.manage',showroom.oemUpdate),
+    },
+    '/v1/staff/showroom-oem/{id}/lifecycle': { patch:showroomWrite('showroomOemLifecycle','vehicles.manage and products.manage',showroom.oemLifecycle) },
+    '/v1/staff/showroom-oem/{id}/audit': { get:showroomScopedList('showroomOemAudit','ShowroomAudit','staff.audit.read') },
+    '/v1/staff/showroom-imports/{kind}': {
+      get:{...list('showroomImports','ShowroomImportBatch','vehicles.manage'),parameters:[
+        {name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}},...pageParams]},
+      post:{...showroomWrite('showroomImportStage','vehicles.manage',showroom.referenceImport,false,false),
+        parameters:[{name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}}]},
+    },
+    '/v1/staff/showroom-imports/{kind}/{id}/apply': {
+      post:{...showroomWrite('showroomImportApply','vehicles.manage',showroom.referenceImportApply,true,false),
+        parameters:[{name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}},id]},
+    },
+    '/v1/staff/showroom-assets/{id}': { get:showroomBinary('showroomStaffAsset',true) },
+    '/v1/public/showroom-assets/{id}': { get:showroomBinary('showroomPublicAsset',false) },
     '/v1/public/manufacturers/{slug}': {
       get: { ...detail('publicManufacturer', 'Manufacturer'), parameters: [manufacturerSlug] },
     },
@@ -470,6 +677,224 @@ export const openapi = {
       post: { ...mutation('unpublishProduct', 'ProductPublication', 'products.publish', publicationInput, true),
         requestBody: { ...body(schema(publicationInput)), required: false } },
     },
+    '/v1/staff/sales/orders': {
+      get: { ...searchable('listCommercialOrders','OrderRow','sales.enquiries.read'),parameters:[...searchParams,query('customerId',uuid),query('orderId',uuid)] },
+      post:mutation('createCommercialOrder','Identifier','sales.enquiries.read and sales.enquiries.update',recordOrder),
+    },
+    '/v1/staff/sales/orders/{id}': { patch:renameEntry('changeCommercialOrder','sales.enquiries.read and sales.enquiries.update',updateOrder) },
+    '/v1/staff/sales/returns': {
+      get: { ...searchable('listCommercialReturns','ReturnRow','sales.enquiries.read'),parameters:[...searchParams,query('orderId',uuid)] },
+      post:mutation('createCommercialReturn','Identifier','sales.enquiries.read and sales.enquiries.update',recordReturn),
+    },
+    '/v1/staff/sales/returns/{id}': { patch:renameEntry('changeCommercialReturn','sales.enquiries.read and sales.enquiries.update',updateReturn) },
+    '/v1/staff/sales/performance': { get:{ ...list('readCommercialPerformance','SalesSummary','reports.read and sales.enquiries.read'),
+      parameters:[...pageParams,{ ...query('from',date),required:true },{ ...query('to',date),required:true }] } },
+    '/v1/staff/sales/offers': {
+      get: { ...searchable('listCommercialOffers','CommercialOffer','sales.enquiries.read'),parameters:[...searchParams,query('enquiryId',uuid)] },
+      post: mutation('createCommercialOffer','Identifier','sales.enquiries.read, sales.enquiries.update and vehicles.read',offerCreate),
+    },
+    '/v1/staff/sales/offers/{id}': { patch:renameEntry('updateCommercialOffer','sales.enquiries.read and sales.enquiries.update',offerUpdate) },
+    '/v1/staff/workshop/estimates': {
+      get: { ...list('listWorkshopEstimates','EstimateRow','workshop.appointments.read and locations.all'),
+        parameters:[...pageParams,query('orderId',uuid)] },
+      post: mutation('createWorkshopEstimate','Identifier','workshop.appointments.manage and locations.all',estimateCreate),
+    },
+    '/v1/staff/workshop/estimates/{id}': { patch:renameEntry('updateWorkshopEstimate','workshop.appointments.manage and locations.all',estimateUpdate) },
+    '/v1/staff/workshop/orders': {
+      get: { ...searchable('listWorkshopOrders','WorkshopOrderRow','workshop.appointments.read and locations.all'),
+        parameters:[...searchParams,query('orderId',uuid),query('status',{ enum:['open','in_progress','completed','cancelled'] })] },
+      post: mutation('createWorkshopOrder','Identifier','workshop.appointments.manage and locations.all',newWorkshopOrder),
+    },
+    '/v1/staff/workshop/orders/{id}': { patch:renameEntry('updateWorkshopOrder','workshop.appointments.manage and locations.all',workshopOrderUpdate) },
+    '/v1/staff/workshop/team': {
+      get: { ...list('listWorkshopTeam','TeamMember','workshop.appointments.read and locations.all'),parameters:[...pageParams,query('locationId',uuid)] },
+      post:mutation('updateWorkshopTeam','Identifier','workshop.appointments.manage and locations.all',workshopTeamUpdate),
+    },
+    '/v1/staff/showroom/references': {
+      get: { ...searchable('listShowroomReferences','ShowroomReference','vehicles.read, and products.read for OEM'),
+        parameters:[...searchParams,{ ...query('type',{ enum:['oem','documents'] }),required:true }] },
+      post:mutation('createShowroomReference','Identifier','vehicles.manage, and products.manage for OEM',showroomReferenceCreate),
+    },
+    '/v1/staff/showroom/references/{id}': { patch:renameEntry('changeShowroomReference','vehicles.manage, and products.manage for OEM',showroomReferenceState) },
+    '/v1/staff/inventory-settings': {
+      get: { ...detail('readInventorySettings','InventorySettings','inventory.read or staff.settings.manage'),parameters:[] },
+      patch: { ...catalogueWrite('updateInventorySettings',inventorySettingsUpdate,inventorySettings,true),parameters:[] },
+    },
+    '/v1/staff/pricing/commercial-exchange': {
+      get: { ...list('listCommercialExchange','ExchangeQuote','pricing.manage'),parameters:[...pageParams,query('side',{ enum:['buy_eur','sell_eur'] })] },
+      post:mutation('recordCommercialExchange','Identifier','pricing.manage',exchangeQuoteWrite),
+    },
+    '/v1/staff/integrations': { get: { ...detail('readIntegrationStatus','IntegrationStatus','staff.integrations.read'),parameters:[] } },
+    '/v1/staff/activity': { get: searchable('readPersonalActivity','StaffAuditRow','authenticated staff') },
+    '/v1/staff/audit': { get: searchable('readGlobalAudit','StaffAuditRow','staff.audit.read') },
+    '/v1/staff/tasks': {
+      get: { ...searchable('listStaffTasks','StaffTask','authenticated staff'),
+        parameters: [...searchParams,query('status',{ enum:['open','done','cancelled'] }),query('taskId',uuid)] },
+      post: mutation('createStaffTask','Identifier','authenticated staff or staff.tasks.assign',taskCreate),
+    },
+    '/v1/staff/tasks/{id}': { patch: renameEntry('updateStaffTask','task creator or assigned staff',taskPatch) },
+    '/v1/staff/notifications': { get: { ...list('listStaffNotifications','StaffNotification','authenticated staff'),
+      parameters: [...pageParams,query('unread',{ enum:['1'] })] } },
+    '/v1/staff/notifications/{id}': { patch: renameEntry('markStaffNotificationRead','notification recipient',z.strictObject({})) },
+    '/v1/staff/directory': { get: searchable('listStaffDirectory','StaffDirectoryEntry','staff.directory.read') },
+    '/v1/staff/directory/{id}': { patch: renameEntry('editStaffProfile','staff.directory.manage',updateStaffProfile) },
+    '/v1/staff/task-assignees': { get: searchable('listTaskAssignees','CatalogueOption','staff.tasks.assign') },
+    '/v1/staff/roles': {
+      get: searchable('listStaffRoles','StaffRole','staff.directory.read'),
+      post:mutation('createDelegatedRole','DelegatedRole','staff.directory.manage and administrator role',createDelegatedRole),
+    },
+    '/v1/staff/roles/{code}': { patch:{ ...catalogueWrite('editDelegatedRole',editDelegatedRole,roleResult,true),
+      parameters:[{ ...id,name:'code',schema:string }] } },
+    '/v1/staff/role-policy': { get: { ...detail('readDelegationPolicy','DelegationPolicy','staff.directory.manage and administrator role'),parameters:[] } },
+    '/v1/staff/directory/{id}/role': { patch:renameEntry('assignDelegatedRole','staff.directory.manage and administrator role',assignDelegatedRole) },
+    '/v1/staff/inventory/{locationId}/reconciliation': {
+      get: { ...list('listStockComparisons','StockComparison','staff.integrations.read, inventory.read and warehouse access'),
+        parameters:[locationId,...pageParams,query('runId',uuid)] },
+      post: { ...mutation('compareStockSnapshot','Identifier','staff.integrations.read, inventory.read and warehouse access',stockSnapshot),
+        parameters:[locationId] },
+    },
+    '/v1/staff/showroom/listings': { get: searchable('listShowroomListings','VehicleListing','vehicles.read') },
+    '/v1/staff/showroom/listings/{id}': { patch: renameEntry('editShowroomListing','vehicles.manage',editListing) },
+    '/v1/staff/workshop/parts': {
+      get:showroomList('workshopParts','WorkshopPart','WorkshopPartsSummary','workshop.appointments.read and inventory.read',[
+        ...searchParams,query('orderId',uuid),query('workshopId',uuid),query('shortage',{enum:['yes']})]),
+      post:showroomWrite('workshopPartRequirement','workshop.appointments.manage',workshopParts.requirement,false,false),
+    },
+    '/v1/staff/workshop/parts/warehouse': {post:showroomWrite('workshopPartsWarehouse','inventory.adjust',workshopParts.warehouseConfig,false,false)},
+    '/v1/staff/workshop/parts/{id}': {get:detail('workshopPartDetail','WorkshopPartDetail','workshop.appointments.read and inventory.read')},
+    '/v1/staff/workshop/parts/{id}/holds': {
+      post:showroomWrite('workshopPartHold','inventory.adjust',workshopParts.partHold,true,false),
+      patch:showroomWrite('workshopPartIssue','inventory.adjust',workshopParts.partIssue),
+    },
+    '/v1/staff/workshop/parts/{id}/issues/{issueId}': {
+      post:{...showroomWrite('workshopPartConsumeOrReturn','inventory.adjust',workshopParts.partUse,true,false),parameters:[id,{...id,name:'issueId'}]},
+    },
+    '/v1/staff/workshop/parts/{id}/procurement': {post:showroomWrite('workshopPartProcurement','workshop.appointments.manage',workshopParts.procurement,true,false)},
+    '/v1/staff/workshop/parts/{id}/procurement/{procurementId}': {
+      patch:{...showroomWrite('workshopPartProcurementState','workshop.appointments.manage',workshopParts.procurementClose),parameters:[id,{...id,name:'procurementId'}]},
+    },
+    '/v1/staff/workshop/service-history': {
+      get:showroomList('workshopServiceHistory','WorkshopHistory','WorkshopHistorySummary','workshop.appointments.read and locations.all',[
+        ...searchParams,query('locationId',uuid),query('from',date),query('to',date),query('category',string),query('subjectId',uuid),
+        query('sort',{enum:['recent','oldest']}),
+      ]),
+      post:showroomWrite('workshopServiceHistoryExternal','staff.audit.read and workshop.appointments.manage',serviceHistory.historyManual,false,false),
+    },
+    '/v1/staff/workshop/service-history/{id}': {get:detail('workshopServiceRecord','WorkshopHistoryDetail','workshop.appointments.read and locations.all')},
+    '/v1/staff/workshop/service-history/{id}/addenda': {
+      get:showroomScopedList('workshopServiceHistoryAddenda','WorkshopHistoryAddendum','workshop.appointments.read'),
+      post:showroomWrite('workshopServiceHistoryAddendum','workshop.appointments.manage',serviceHistory.historyAddendum,true,false),
+    },
+    '/v1/staff/workshop/jobs': {
+      get:showroomList('workshopJobs','WorkshopJob','WorkshopJobSummary','workshop.appointments.read and locations.all',[
+        ...searchParams,query('locationId',uuid),query('technicianId',uuid),query('stage',schema(jobs.jobStage)),
+        query('universe',schema(showroom.universe)),query('attention',{enum:['yes']}),
+      ]),
+    },
+    '/v1/staff/workshop/jobs/{id}': {
+      get:detail('workshopJobDetail','WorkshopJob','workshop.appointments.read and locations.all'),
+      patch:showroomWrite('workshopJobUpdate','workshop.appointments.manage',jobs.jobUpdate),
+    },
+    '/v1/staff/workshop/jobs/{id}/stage': {patch:showroomWrite('workshopJobStage','workshop.appointments.manage',jobs.jobMove)},
+    '/v1/staff/workshop/jobs/{id}/quality': {patch:showroomWrite('workshopJobQuality','workshop.appointments.manage',jobs.jobQuality)},
+    '/v1/staff/workshop/jobs/{id}/operations': {
+      get:showroomScopedList('workshopJobOperations','WorkshopJobOperation','workshop.appointments.read'),
+      post:showroomWrite('workshopJobOperationSave','workshop.appointments.manage',jobs.jobOperation,true,false),
+    },
+    '/v1/staff/workshop/jobs/{id}/time': {post:showroomWrite('workshopJobTime','workshop.appointments.manage',jobs.jobTime,true,false)},
+    '/v1/staff/workshop/jobs/{id}/audit': {get:showroomScopedList('workshopJobAudit','ShowroomAudit','staff.audit.read')},
+    '/v1/staff/workshop/quotations': {
+      get:showroomList('workshopQuotations','WorkshopQuotation','WorkshopQuotationSummary','workshop.appointments.read and locations.all',[
+        ...searchParams,query('orderId',uuid),query('locationId',uuid),query('status',{enum:['draft','issued','accepted','withdrawn','rejected']}),
+        query('currency',{enum:['RON','EUR']}),query('attention',{enum:['yes']}),
+      ]),
+      post:showroomWrite('workshopQuotationCreate','workshop.appointments.manage',jobs.quotationNew,false,false),
+    },
+    '/v1/staff/workshop/quotations/{id}': {
+      get:detail('workshopQuotationDetail','WorkshopQuotation','workshop.appointments.read and locations.all'),
+      patch:showroomWrite('workshopQuotationEdit','workshop.appointments.manage',jobs.quotationEdit),
+    },
+    '/v1/staff/workshop/quotations/{id}/lines': {
+      get:showroomScopedList('workshopQuotationLines','WorkshopQuotationLine','workshop.appointments.read'),
+      post:showroomWrite('workshopQuotationLine','workshop.appointments.manage',jobs.quotationLine,true,false),
+    },
+    '/v1/staff/workshop/quotations/{id}/lines/{lineId}': {
+      patch:{...showroomWrite('workshopQuotationRemoveLine','workshop.appointments.manage',jobs.quotationRemoveLine),
+        parameters:[id,{...id,name:'lineId'}]},
+    },
+    '/v1/staff/workshop/quotations/{id}/history': {get:showroomScopedList('workshopQuotationHistory','WorkshopQuotation','workshop.appointments.read')},
+    '/v1/staff/workshop/quotations/{id}/lifecycle': {patch:showroomWrite('workshopQuotationLifecycle','workshop.appointments.manage',jobs.quotationState)},
+    '/v1/staff/workshop/intake': {
+      get:showroomList('workshopIntake','ServiceIntakeRow','ServiceIntakeSummary','workshop.appointments.read and locations.all',[
+        ...searchParams,query('locationId',uuid),query('technicianId',uuid),query('state',schema(planning.intakeStates)),
+        query('source',schema(planning.serviceChannels)),query('priority',schema(planning.intakePriority)),
+        query('universe',schema(showroom.universe)),query('from',date),query('to',date),query('sort',{enum:['recent','oldest','follow_up']}),
+      ]),
+      post:showroomWrite('workshopManualIntake','workshop.appointments.manage and customers.read',planning.manualIntake,false,false),
+    },
+    '/v1/staff/workshop/intake/{id}': {
+      get:detail('workshopIntakeDetail','ServiceIntakeDetail','workshop.appointments.read and locations.all'),
+      patch:showroomWrite('workshopIntakeTriage','workshop.appointments.manage and locations.all',planning.triageInput),
+    },
+    '/v1/staff/workshop/intake/{id}/activity': {
+      get:showroomScopedList('workshopIntakeActivity','ServiceIntakeActivity','workshop.appointments.read and locations.all'),
+      post:showroomWrite('workshopIntakeAddActivity','workshop.appointments.manage and locations.all',planning.intakeActivity,true,false),
+    },
+    '/v1/staff/workshop/intake/{id}/lifecycle': {patch:showroomWrite('workshopIntakeLifecycle','workshop.appointments.manage and locations.all',planning.intakeTransition)},
+    '/v1/staff/workshop/technical-team': {
+      get:showroomList('workshopTechnicalTeam','WorkshopTechnicalMember','WorkshopTechnicalSummary','workshop.appointments.read and locations.all',[
+        query('q',{type:'string',maxLength:120}),query('locationId',uuid),query('role',{type:'string'}),query('universe',{type:'string'}),
+        query('competencyId',uuid),query('certification',{type:'string'}),query('active',{type:'string'}),query('availability',{type:'string'}),
+        query('assigned',{type:'string'}),query('sort',{type:'string'}),query('day',{type:'string',format:'date'}),
+      ]),
+    },
+    '/v1/staff/workshop/technical-team/options': {get:{...detail('workshopTechnicalOptions','WorkshopTechnicalOptions','workshop.appointments.read and locations.all'),parameters:[]}},
+    '/v1/staff/workshop/technical-team/member': {post:showroomWrite('workshopTechnicalProfile','workshop.appointments.manage and locations.all',technicalTeam.teamProfile,false,false)},
+    '/v1/staff/workshop/technical-team/member/{id}': {get:{...detail('workshopTechnicalMember','WorkshopTechnicalMember','workshop.appointments.read and locations.all'),
+      parameters:[id,query('locationId',uuid,true)]}},
+    '/v1/staff/workshop/technical-team/member/{id}/competency': {patch:showroomWrite('workshopTechnicalAssignCompetency','workshop.appointments.manage and locations.all',technicalTeam.competencyAssignment)},
+    '/v1/staff/workshop/technical-team/member/{id}/certifications': {post:showroomWrite('workshopTechnicalCertification','workshop.appointments.manage and locations.all',technicalTeam.certificationInput)},
+    '/v1/staff/workshop/technical-team/competencies': {post:showroomWrite('workshopTechnicalCreateCompetency','workshop.appointments.manage and locations.all',technicalTeam.competencyInput,false,false)},
+    '/v1/staff/workshop/technical-team/requirements': {post:showroomWrite('workshopTechnicalRequirement','workshop.appointments.manage and locations.all',technicalTeam.serviceCompetency,false,false)},
+    '/v1/staff/workshop/technical-team/certification-requirements': {post:showroomWrite('workshopTechnicalCertificationRequirement','workshop.appointments.manage and locations.all',technicalTeam.serviceCertification,false,false)},
+    '/v1/staff/workshop/technical-team/week': {get:{...detail('workshopTechnicalWeek','WorkshopTechnicalWeek','workshop.appointments.read and locations.all'),
+      parameters:[query('locationId',uuid,true),query('from',{type:'string',format:'date'},true)]}},
+    '/v1/staff/workshop/technical-team/workload': {get:{...detail('workshopTechnicalWorkload','WorkshopTechnicalWorkload','workshop.appointments.read and locations.all'),
+      parameters:[query('locationId',uuid,true),query('from',{type:'string',format:'date'},true)]}},
+    '/v1/staff/workshop/certification-files/{id}': {
+      post:mutation('workshopCertificationFileStart','ShowroomAssetPresign','workshop.appointments.manage and locations.all',technicalTeam.certificationFile,true),
+      get:{...detail('workshopCertificationFile','Identifier','workshop.appointments.manage and locations.all'),
+        responses:{200:{description:'Private certification evidence',content:{'application/pdf':{schema:{type:'string',format:'binary'}}}}}},
+    },
+    '/v1/staff/workshop/certification-files/{id}/complete': {post:showroomWrite('workshopCertificationFileComplete','workshop.appointments.manage and locations.all',technicalTeam.certificationFileComplete)},
+    '/v1/staff/workshop/planning': {
+      get:showroomList('workshopPlanning','WorkshopPlanningRow','WorkshopPlanningSummary','workshop.appointments.read and access to the workshop location',[
+        ...searchParams, {...query('from',date),required:true}, {...query('to',date),required:true},query('locationId',uuid),
+        query('technicianId',uuid),query('resourceId',uuid),query('status',statuses),
+        query('category',schema(planning.intakeCreate.shape.category)),query('sort',{enum:['asc','desc']}),
+        query('only',{enum:['appointments','unassigned']}),query('universe',schema(showroom.universe)),
+      ]),
+      post:showroomWrite('workshopPlanningCreate','workshop.appointments.manage and customers.read',planning.intakeCreate,false,false),
+    },
+    '/v1/staff/workshop/planning/options': {
+      get:{...detail('workshopPlanningOptions','WorkshopPlanningOptions','workshop.appointments.read and access to the workshop location'),parameters:[query('locationId',uuid),query('includeInactiveResources',{type:'string',enum:['yes']})]},
+    },
+    '/v1/staff/workshop/planning/capacity': {
+      get:{...detail('workshopPlanningCapacity','WorkshopPlanningCapacity','workshop.appointments.read and access to the workshop location'),
+        parameters:[{...query('locationId',uuid),required:true},{...query('day',date),required:true}]},
+    },
+    '/v1/staff/workshop/planning/{id}': {get:detail('workshopPlanningDetail','WorkshopPlanningDetail','workshop.appointments.read and access to the workshop location')},
+    '/v1/staff/workshop/planning/{id}/reception': {patch:showroomWrite('workshopPlanningReception','workshop.appointments.manage and locations.all',planning.receptionInput)},
+    '/v1/staff/workshop/planning/{id}/slot': {patch:showroomWrite('workshopPlanningSlot','workshop.appointments.manage and locations.all',planning.appointmentSlot)},
+    '/v1/staff/workshop/planning/{id}/cancel': {patch:showroomWrite('workshopPlanningCancel','workshop.appointments.manage and locations.all',planning.planCancel)},
+    '/v1/staff/workshop/planning/resources': {post:showroomWrite('workshopPlanningResource','workshop.appointments.manage and locations.all',planning.resourceInput,false,false)},
+    '/v1/staff/workshop/planning/hours': {post:showroomWrite('workshopPlanningHours','workshop.appointments.manage and locations.all',planning.hourInput,false,false)},
+    '/v1/staff/workshop/planning/blocks': {post:showroomWrite('workshopPlanningBlock','workshop.appointments.manage and locations.all',planning.blockInput,false,false)},
+    '/v1/staff/workshop/planning/blocks/{id}': {patch:{...showroomWrite('workshopPlanningUnblock','workshop.appointments.manage and locations.all',z.strictObject({})),requestBody:undefined}},
+    '/v1/staff/workshop/calendar': { get: { ...list('readWorkshopCalendar','WorkshopCalendarEntry','workshop.appointments.read and locations.all'),
+      parameters: [...pageParams,{ ...query('from',date),required:true },{ ...query('to',date),required:true }] } },
+    '/v1/staff/workshop/calendar/summary': { get: { ...list('readWorkshopSummary','WorkshopCounts','workshop.appointments.read, locations.all and reports.read'),
+      parameters: [...pageParams,{ ...query('from',date),required:true },{ ...query('to',date),required:true }] } },
     '/v1/staff/me': {
       get: { operationId: 'staffProfile', tags: ['Staff identity'], security: session,
         responses: { 200: response(object({ id: uuid, email: string, name: string,
@@ -544,6 +969,31 @@ export const openapi = {
     securitySchemes: { staffBearer: { type: 'http', scheme: 'bearer' }, staffSession: { type: 'http', scheme: 'bearer' },
       km0Bridge: { type: 'apiKey', in: 'header', name: 'X-KM0-Auth-Key' } },
     schemas: {
+      ShowroomDocument: schema(showroom.documentRow),
+      ShowroomDocumentSummary: schema(showroom.documentSummary),
+      ShowroomDocumentAssociation: schema(showroom.documentAssociationRow),
+      ShowroomOem: schema(showroom.oemRow),
+      ShowroomOemSummary: schema(showroom.oemSummary),
+      ShowroomImportBatch: schema(showroom.referenceImportBatch),
+      ShowroomRevision: object({id:uuid,revision:version}),
+      ShowroomManufacturerRow: schema(showroom.manufacturerRow),
+      ShowroomManufacturerDetail: schema(showroom.manufacturerDetail),
+      ShowroomManufacturerSummary: schema(showroom.manufacturerSummary),
+      ShowroomModelRow: schema(showroom.modelRow),
+      ShowroomModelDetail: schema(showroom.modelDetail),
+      ShowroomModelSummary: schema(showroom.modelSummary),
+      ShowroomConfigurationRow: schema(showroom.configurationEntry),
+      ShowroomConfigurationDetail: schema(showroom.configurationEntry),
+      ShowroomConfigurationsSummary: schema(showroom.configurationsSummary),
+      ShowroomListingRow: schema(showroom.listingEntry),
+      ShowroomListingDetail: schema(showroom.listingEntry),
+      ShowroomListingsSummary: schema(showroom.listingsSummary),
+      ShowroomAudit: schema(showroom.showroomAudit),
+      ShowroomCompatibility: schema(showroom.compatibilityRow),
+      ShowroomQuotation: schema(showroom.quotationRow),
+      ShowroomAsset: schema(showroom.mediaItem),
+      ShowroomAssetPresign: schema(showroom.mediaPresign),
+
       PromotionAuditEvent: schema(promotionAuditEvent),
       PromotionCampaign: schema(campaignResult),
       PromotionCode: schema(codeSummary),
@@ -552,8 +1002,8 @@ export const openapi = {
       PromotionPartner: schema(partnerResult),
       PromotionCart: schema(cartResult),
       PromotionReport: schema(campaignReport),
-      SalesDetail: { allOf: [ref('RequestDetail'), object({ assignedTo: nullableString, assignments: { type: 'array',
-        items: object({ previousStaffId: nullableString, staffId: uuid, changedBy: uuid, changedAt: timestamp, version }),
+      SalesDetail: { allOf: [ref('RequestDetail'), object({ assignedTo: nullableString, assignedToName: nullableString, assignments: { type: 'array',
+        items: object({ previousStaffId: nullableString, staffId: uuid, staffName:string, changedBy: uuid, changedAt: timestamp, version }),
       } })] },
       WebsitePage: object({
         path: string, template: string, kind: string, redirectTo: nullableString,
@@ -586,7 +1036,43 @@ export const openapi = {
         changeType: { enum: ['new', 'changed', 'unchanged', 'missing', 'invalid'] }, errorMessage: nullableString }),
       ImportReview: object({ id: uuid, status: { const: 'reviewed' } }),
       RecordedPrice: object({ id: uuid, currency: { enum: ['EUR', 'RON'] }, amountMinor: string, compareAtMinor: nullableString, recordedAt: timestamp, operator: string }),
-      StockRecord: object({ variantId: uuid, sku: string, product: string, physicalQuantity: { type: 'integer', minimum: 0 } }),
+      StockComparison: schema(comparisonRun), DelegationPolicy: schema(delegatedPolicy), DelegatedRole: schema(roleResult),
+      ShowroomReference: schema(showroomReferenceRow), InventorySettings: schema(inventorySettings),
+      IntegrationStatus: schema(integrationStatus), ExchangeQuote: schema(exchangeQuoteRow),
+      EstimateRow: schema(estimateRow), OrderRow: schema(orderRow), ReturnRow: schema(returnRow), SalesSummary: schema(salesSummary),
+      CommercialOffer: schema(commercialOffer), WorkshopOrderRow: schema(workshopOrderRow), TeamMember: schema(teamMember),
+      StaffAuditRow: schema(staffAuditRow), StaffTask: schema(staffTask), StaffNotification: schema(staffNotification),
+      StaffDirectoryEntry: schema(staffDirectoryEntry), StaffRole: schema(staffRole), VehicleListing: schema(vehicleListing),
+      WorkshopPart: schema(workshopParts.partRow),
+      WorkshopPartDetail: schema(workshopParts.partDetail),
+      WorkshopPartsSummary: schema(workshopParts.partSummary),
+      WorkshopHistory: schema(serviceHistory.historyRow),
+      WorkshopHistoryDetail: schema(serviceHistory.historyDetail),
+      WorkshopHistorySummary: schema(serviceHistory.historySummary),
+      WorkshopHistoryAddendum: schema(serviceHistory.historyAddendumRow),
+      WorkshopJob: schema(jobs.jobRow),
+      WorkshopJobSummary: schema(jobs.jobSummary),
+      WorkshopJobOperation: schema(jobs.jobOperationRow),
+      WorkshopQuotation: schema(jobs.quotationRow),
+      WorkshopQuotationSummary: schema(jobs.quotationSummary),
+      WorkshopQuotationLine: schema(jobs.quoteLineRow),
+      ServiceIntakeRow: schema(planning.intakeEntry),
+      ServiceIntakeDetail: schema(planning.intakeDetail),
+      ServiceIntakeSummary: schema(planning.intakeSummary),
+      ServiceIntakeActivity: schema(planning.intakeActivityRow),
+      WorkshopTechnicalMember: schema(technicalTeam.teamRow),
+      WorkshopTechnicalSummary: schema(technicalTeam.teamSummary),
+      WorkshopTechnicalOptions: schema(technicalTeam.teamOptions),
+      WorkshopTechnicalWeek: schema(technicalTeam.teamWeek),
+      WorkshopTechnicalWorkload: schema(technicalTeam.teamWorkload),
+      WorkshopPlanningRow: schema(planning.appointmentRow),
+      WorkshopPlanningDetail: schema(planning.appointmentDetail),
+      WorkshopPlanningSummary: schema(planning.calendarSummary),
+      WorkshopPlanningOptions: schema(planning.workshopOptions),
+      WorkshopPlanningCapacity: schema(planning.setupView),
+      WorkshopCalendarEntry: schema(workshopCalendarEntry), WorkshopCounts: schema(workshopCounts),
+      AppliedSupplierOffer: schema(appliedSupplierOffer), ImportApplication: schema(importPlan), VariantMargin: schema(marginView), StockReservation: schema(stockReservation),
+      StockRecord: object({ variantId: uuid, sku: string, product: string, physicalQuantity: { type: 'integer', minimum: 0 }, reservedQuantity: { type: 'integer', minimum: 0 }, availableQuantity: { type: 'integer', minimum: 0 } }),
       StockMovement: object({ id: uuid, physicalQuantity: { type: 'integer', minimum: 0 } }),
       Identifier: object({ id: uuid }),
       VariantIdentifier: object({ id: uuid, listingId: uuid }),

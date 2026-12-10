@@ -11,12 +11,13 @@ import { SearchInput } from "./search-input";
 
 const limit = 20;
 
-export function CataloguePicker({ kind, name, label, selected, context, optionsLink, required = true, labelName }: {
+export function CataloguePicker({ kind, name, label, selected, context, optionsLink, required = true, labelName, scope }: {
   kind: OptionKind; name: string; label: string; selected?: { id: string; label: string };
   context?: { termName: string; offsetName: string; term: string; offset: number };
   optionsLink?: { base: string; state: Record<string, string | undefined> };
   required?: boolean;
   labelName?: string;
+  scope?:string;
 }) {
   const [term, setTerm] = useState(context?.term ?? "");
   const [offset, setOffset] = useState(context?.offset ?? 0);
@@ -29,12 +30,12 @@ export function CataloguePicker({ kind, name, label, selected, context, optionsL
   useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
-      findOptions(kind, term.trim(), offset).then(page => {
+      findOptions(kind, term.trim(), offset,scope).then(page => {
         if (active) { setResult(page); setStatus("ready"); }
       }).catch(() => { if (active) setStatus("error"); });
     }, delay);
     return () => { active = false; clearTimeout(timer); };
-  }, [kind, term, offset, retry, delay]);
+  }, [kind, term, offset, retry, delay,scope]);
 
   function search(next: string, start: number, debounce = false) {
     setDelay(debounce ? catalogueSearchDelay : 0);
@@ -47,7 +48,7 @@ export function CataloguePicker({ kind, name, label, selected, context, optionsL
 
   const items = result?.items ?? [];
   const searchLabel = "Caută " + label.toLocaleLowerCase("ro");
-  const searchable = kind === "sku" || kind === "vehicle" || kind === "source" || kind === "product";
+  const searchable = kind === "salesAssignee" || kind === "sku" || kind === "vehicle" || kind === "source" || kind === "product" || kind === "listing" || kind === "staff" || kind === "manufacturer" || kind === "vehicleModel" || kind === "showroomDocument";
   return <div className="catalogue-picker" data-list={Boolean(optionsLink) || undefined}>
     {context && !optionsLink && <><input type="hidden" name={context.termName} value={term.trim()} />
       <input type="hidden" name={context.offsetName} value={offset} /></>}

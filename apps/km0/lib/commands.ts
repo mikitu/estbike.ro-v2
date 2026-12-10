@@ -184,6 +184,157 @@ async function perform(api: Km0Api, operation: Operation, target: string | undef
     case "reviewImport":
       await api.post("/v1/staff/imports/{id}/review", { params: { id: id() } });
       break;
+    case "estimateCreate":
+    case "estimateEdit": {
+      const values={ scope:required("scope"),currency:choice("currency",currencies),netMinor:hundredths("amount"),
+        vatBasisPoints:Number(hundredths("vat")),taxReference:required("taxReference") };
+      if (operation==="estimateCreate") await api.post("/v1/staff/workshop/estimates",{ body:{ ...values,orderId:id("orderId") } });
+      else await api.patch("/v1/staff/workshop/estimates/{id}",{ params:{ id:id() },body:{ ...values,type:"edit",expectedRevision:number("revision") } });
+      break;
+    }
+    case "estimateState": {
+      const type=choice("mode",["issue","accept","withdraw"]), expectedRevision=number("revision");
+      await api.patch("/v1/staff/workshop/estimates/{id}",{ params:{ id:id() },
+        body:type==="accept"?{ type,expectedRevision,reference:required("reference") }:{ type,expectedRevision } });
+      break;
+    }
+    case "workshopTeam":
+      await api.post("/v1/staff/workshop/team",{ body:{ locationId:id("locationId"),staffId:id("staffId"),
+        active:choice("active",["0","1"])==="1",expectedRevision:field("revision")==="nou"?null:number("revision") } });
+      break;
+    case "workshopOrderCreate":
+      await api.post("/v1/staff/workshop/orders",{ body:{ appointmentId:id("appointmentId"),locationId:id("locationId"),summary:required("summary") } });
+      break;
+    case "workshopOrderUpdate":
+      await api.patch("/v1/staff/workshop/orders/{id}",{ params:{ id:id() },body:{ expectedRevision:number("revision"),summary:required("summary"),
+        technicianId:field("technicianId")?id("technicianId"):null,status:choice("status",["open","in_progress","completed","cancelled"]) } });
+      break;
+    case "recordOrder":
+      await api.post("/v1/staff/sales/orders",{ body:{ offerId:id("offerId"),reference:required("reference"),
+        customerId:field("customerId")?id("customerId"):undefined } });
+      break;
+    case "changeOrder":
+      await api.patch("/v1/staff/sales/orders/{id}",{ params:{ id:id() },body:{
+        expectedRevision:number("revision"),status:choice("status",["fulfilled","cancelled"]),
+      } });
+      break;
+    case "recordReturn":
+      await api.post("/v1/staff/sales/returns",{ body:{ orderId:id("orderId"),reason:required("reason") } });
+      break;
+    case "changeReturn": {
+      const status=choice("status",["received","cancelled","closed"]);
+      const expectedRevision=number("revision");
+      await api.patch("/v1/staff/sales/returns/{id}",{ params:{ id:id() },
+        body:status==="closed"?{ status,expectedRevision,resolution:required("resolution") }:{ status,expectedRevision } });
+      break;
+    }
+    case "showroomReferenceCreate": {
+      const kind=choice("kind",["oem","manual","certificate","bulletin"]);
+      const values={ vehicleVariantId:id("vehicleVariantId"),title:required("title"),evidence:required("evidence") };
+      await api.post("/v1/staff/showroom/references",{ body:kind==="oem"
+        ?{ ...values,kind,productVariantId:id("productVariantId") }:{ ...values,kind,url:required("url") } });
+      return { route:kind==="oem"?"oem":"documente" };
+    }
+    case "showroomReferenceState":
+      await api.patch("/v1/staff/showroom/references/{id}",{ params:{ id:id() },body:{
+        expectedRevision:number("revision"),active:choice("active",["0","1"])==="1",
+      } });
+      return { route:choice("returnRoute",["oem","documente"]) };
+    case "reservationSettings":
+      await api.patch("/v1/staff/inventory-settings",{ body:{ durationMinutes:number("duration"),expectedRevision:number("revision") } });
+      break;
+    case "commercialRate":
+      await api.post("/v1/staff/pricing/commercial-exchange",{ body:{ side:choice("side",["buy_eur","sell_eur"]),
+        effectiveOn:required("effectiveOn"),evidence:required("evidence"),rate:required("rate").replace(",",".") } });
+      break;
+    case "offerCreate":
+    case "offerEdit": {
+      const values = { terms:required("terms"),currency:choice("currency",currencies),amountMinor:hundredths("amount"),validUntil:required("validUntil") };
+      if (operation==="offerCreate") await api.post("/v1/staff/sales/offers",{ body:{ ...values,enquiryId:id("enquiryId"),listingId:id("listingId") } });
+      else await api.patch("/v1/staff/sales/offers/{id}",{ params:{ id:id() },body:{ ...values,type:"edit",expectedRevision:number("revision") } });
+      break;
+    }
+    case "offerState": {
+      const type = choice("mode",["issue","accept","withdraw"]);
+      const expectedRevision = number("revision");
+      await api.patch("/v1/staff/sales/offers/{id}",{ params:{ id:id() },
+        body:type==="accept"?{ type,expectedRevision,reference:required("reference") }:{ type,expectedRevision } });
+      break;
+    }
+    case "taskCreate":
+      await api.post("/v1/staff/tasks",{ body:{ title:required("title"),detail:field("detail")??null,
+        dueOn:field("dueOn")??null,assigneeId:field("assigneeId")?id("assigneeId"):undefined } });
+      break;
+    case "taskEdit":
+      await api.patch("/v1/staff/tasks/{id}",{ params:{ id:id() },body:{ type:"edit",expectedRevision:number("revision"),
+        title:required("title"),detail:field("detail")??null,dueOn:field("dueOn")??null,assigneeId:id("assigneeId") } });
+      break;
+    case "taskState":
+      await api.patch("/v1/staff/tasks/{id}",{ params:{ id:id() },body:{ type:"state",expectedRevision:number("revision"),
+        status:choice("status",["open","done","cancelled"]) } });
+      break;
+    case "readNotification":
+      await api.patch("/v1/staff/notifications/{id}",{ params:{ id:id() },body:{} });
+      break;
+    case "roleCreate":
+    case "roleEdit": {
+      const code=required("code");
+      const permissions=form.getAll("permission").map(String);
+      if(operation==="roleCreate") await api.post("/v1/staff/roles",{ body:{ code,permissions } });
+      else await api.patch("/v1/staff/roles/{code}",{ params:{ code },body:{ permissions,expectedRevision:number("revision") } });
+      break;
+    }
+    case "roleAssign":
+      await api.patch("/v1/staff/directory/{id}/role",{ params:{ id:id() },body:{
+        code:required("code"),expectedRevision:number("revision"),enabled:choice("active",["0","1"])==="1",
+      } });
+      break;
+    case "stockComparison": {
+      const items=required("rows").split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+        const match=/^(\d{8,14})\s*,\s*(\d{1,10})$/.exec(line);
+        if (!match) throw new InvalidForm("Folosește câte un rând GTIN,cantitate, fără antet.");
+        return { gtin:match[1],quantity:Number(match[2]) };
+      });
+      const result=await api.post("/v1/staff/inventory/{locationId}/reconciliation",{ params:{ locationId:id() },body:{
+        capturedAt:required("capturedAt"),reference:required("reference"),externalWarehouse:required("externalWarehouse"),items,
+      } });
+      return { run:result.id };
+    }
+    case "staffProfile":
+      await api.patch("/v1/staff/directory/{id}",{ params:{ id:id() },body:{ name:required("name"),expectedRevision:number("revision") } });
+      break;
+    case "showroomListing":
+      await api.patch("/v1/staff/showroom/listings/{id}",{ params:{ id:id() },body:{ saleMode:choice("saleMode",saleModes),expectedRevision:number("revision") } });
+      break;
+    case "resolveImport":
+      await api.patch("/v1/staff/imports/{id}/application", { params: { id: id() }, body: {
+        expectedRevision: number("revision"), row: number("row"), variantId: field("decision") === "skip" ? null : id("variantId"), reason: required("reason"),
+      } });
+      break;
+    case "applyImport":
+      await api.post("/v1/staff/imports/{id}/application", { params: { id: id() }, body: { expectedRevision: number("revision") } });
+      break;
+    case "cost":
+    case "tax": {
+      const revision = { currency: choice("currency",currencies), reference: required("reference"),
+        expectedId: field("expectedId") === "nou" ? null : id("expectedId") };
+      if (operation === "cost") await api.post("/v1/staff/pricing/variants/{id}/costs", { params: { id: id() }, body: { ...revision, amountMinor: hundredths("amount") } });
+      else await api.post("/v1/staff/pricing/variants/{id}/tax", { params: { id: id() }, body: {
+        ...revision, vatBasisPoints: Number(hundredths("vat")), priceBasis: choice("priceBasis", ["net","gross"]),
+      } });
+      return { currency: revision.currency };
+    }
+    case "reserveStock":
+      await api.post("/v1/staff/inventory/{locationId}/reservations", { params: { locationId: id() }, body: {
+        id: id("requestId"), variantId: id("variantId"), quantity: number("quantity"),
+        durationMinutes: number("duration"), reference: required("reference"),
+        workshopOrderId:field("workshopOrderId")?id("workshopOrderId"):undefined,
+      } });
+      break;
+    case "settleStock":
+      await api.patch("/v1/staff/inventory/{locationId}/reservations/{id}", { params: { locationId: id(), id: id("reservationId") },
+        body: { action: choice("settlement",["release","consume"]) } });
+      break;
     case "exchange":
       await api.post("/v1/staff/pricing/exchange-rates", { body: {
         baseCurrency: choice("baseCurrency", currencies), quoteCurrency: choice("quoteCurrency", currencies),
@@ -195,9 +346,15 @@ async function perform(api: Km0Api, operation: Operation, target: string | undef
       await api.post("/v1/staff/pricing/rules", { body: { type, code: required("code"), basisPoints: field("percent") ? Number(hundredths("percent")) : number("basisPoints") } });
       break;
     }
-    case "price":
-      await api.post("/v1/staff/pricing/variants/{id}/history", { params: { id: id() }, body: { currency: choice("currency", currencies), amountMinor: field("amount") ? hundredths("amount") : required("amountMinor"), compareAtMinor: field("compareAt") ? hundredths("compareAt") : field("compareAtMinor") } });
-      break;
+    case "price": {
+      const currency = choice("currency", currencies);
+      const expectedPriceId = field("expectedPriceId") === "nou" ? null : id("expectedPriceId");
+      await api.post("/v1/staff/pricing/variants/{id}/history", { params: { id: id() }, body: {
+        currency, expectedPriceId, amountMinor: hundredths("amount"),
+        compareAtMinor: field("compareAt") ? hundredths("compareAt") : undefined,
+      } });
+      return { currency };
+    }
     case "stock":
       await api.post("/v1/staff/inventory/{locationId}/movements", { params: { locationId: id() }, body: { variantId: id("variantId"), delta: number("delta"), reason: required("reason") } });
       break;
@@ -242,6 +399,7 @@ export async function runCommand(operation: Operation, target: string | undefine
         revalidatePath("/operatiuni/[[...slug]]", "page");
         return { message: "Cererea a fost modificată între timp. Verifică versiunea actualizată și retrimite după ce ai revizuit datele." };
       }
+      if (error.status === 409 && operation === "price") return { message: "Prețul pentru această monedă s-a schimbat între timp. Reîncarcă formularul și verifică ultima înregistrare înainte de a salva." };
       if (error.status === 409 && operation === "renameSupplier") return { message: "Furnizorul a fost modificat între timp. Reîncarcă fișa și verifică datele înainte de a salva." };
       if (error.status === 409 && operation === "supplier") return { message: "Codul de furnizor este deja folosit. Alege un cod distinct." };
       if (error.status === 409 && operation === "renameBrand") return { message: "Marca a fost modificată între timp. Închide sertarul și reîncarcă pagina înainte de a încerca din nou." };
@@ -285,9 +443,16 @@ export async function runCommand(operation: Operation, target: string | undefine
     redirect("/operatiuni/furnizori?supplierId=" + supplier + pane + "&salvat=1");
   }
   const listRoutes: Partial<Record<Operation, string>> = {
-    compatibility: "compatibilitate",
+    compatibility: "compatibilitate",reservationSettings:"configurare",commercialRate:"curs-valutar?tab=comercial",estimateCreate:"devize",estimateEdit:"devize",estimateState:"devize",workshopTeam:"echipa",workshopOrderCreate:"ordine",workshopOrderUpdate:"ordine",
+    recordOrder:"comenzi",changeOrder:"comenzi",recordReturn:"retururi",changeReturn:"retururi",
+    offerCreate:"oferte",offerEdit:"oferte",offerState:"oferte",taskCreate:"sarcini",taskEdit:"sarcini",taskState:"sarcini",
+    readNotification:"notificari",staffProfile:"utilizatori",showroomListing:"listari",
+    roleCreate:"roluri",roleEdit:"roluri",roleAssign:"utilizatori",
     exchange: "curs-valutar", pricingRule: "preturi?tab=reguli",
   };
+  if (operation==="stockComparison") redirect("/operatiuni/integrari?view=reconciliere&location="+target+"&run="+references!.run);
+  if (operation==="showroomReferenceCreate"||operation==="showroomReferenceState")
+    redirect("/operatiuni/"+references!.route+"?salvat=1");
   const destination = listRoutes[operation];
   if (destination) redirect("/operatiuni/" + destination + (destination.includes("?") ? "&" : "?") + "salvat=1");
   if (operation === "stageImport" && reference(references?.Import)) {
@@ -298,12 +463,23 @@ export async function runCommand(operation: Operation, target: string | undefine
     }
     redirect("/operatiuni/importuri/" + references!.Import + "?salvat=1" + (supplier ? "&returnSupplier=" + supplier : ""));
   }
-  if (operation === "reviewImport") redirect("/operatiuni/importuri/" + target + "?salvat=1");
+  if (operation === "reviewImport" || operation === "resolveImport" || operation === "applyImport") {
+    const back = form.get("returnSupplier");
+    const supplier = typeof back === "string" ? reference(back) : undefined;
+    redirect("/operatiuni/importuri/" + target + "?salvat=1" + (supplier ? "&returnSupplier=" + supplier : ""));
+  }
   if (operation === "location" && reference(references?.location)) {
     redirect("/operatiuni/stocuri?view=locatii&location=" + references!.location + "&locatie=salvata");
   }
   if (operation === "warehouse" && reference(references?.location)) redirect("/operatiuni/stocuri?location=" + references!.location + "&salvat=1");
   if (operation === "stock") redirect("/operatiuni/miscari?location=" + target + "&salvat=1");
-  if (operation === "price") redirect("/operatiuni/preturi?variant=" + target + "&salvat=1");
+  if (operation === "reserveStock" || operation === "settleStock") {
+    const order=form.get("workshopOrderId");
+    const workshopOrderId=typeof order==="string"?reference(order):undefined;
+    redirect("/operatiuni/stocuri?view=rezervari&location=" + target + "&rezervare=salvata"+(workshopOrderId?"&workshopOrderId="+workshopOrderId:""));
+  }
+  if (operation === "price" || operation === "cost" || operation === "tax") redirect("/operatiuni/preturi?" + new URLSearchParams({
+    variant: target!, currency: references!.currency, salvat: "1",
+  }));
   return { message: "Operațiune salvată.", references };
 }

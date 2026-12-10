@@ -24,9 +24,10 @@ import { InventoryModule } from './modules/inventory/inventory.module';
 import { CompatibilityModule } from './modules/compatibility/compatibility.module';
 import { WebsiteModule } from './modules/website/website.module';
 import { DemoContentModule } from './modules/demo-content/demo-content.module';
+import { StaffOperationsModule } from './modules/staff-operations/staff-operations.module';
 import { RequestsModule } from './modules/requests/requests.module';
 
-@Module({ imports: [CoreModule, RequestsModule, IdentityModule, OrganisationModule, VehiclesModule, CatalogueModule, CatalogueRegistersModule, CustomersModule, SalesModule, WorkshopModule, ReportingModule, SuppliersModule, PricingModule, PromotionsModule, InventoryModule, CompatibilityModule, DemoContentModule, WebsiteModule] })
+@Module({ imports: [CoreModule, RequestsModule, IdentityModule, StaffOperationsModule, OrganisationModule, VehiclesModule, CatalogueModule, CatalogueRegistersModule, CustomersModule, SalesModule, WorkshopModule, ReportingModule, SuppliersModule, PricingModule, PromotionsModule, InventoryModule, CompatibilityModule, DemoContentModule, WebsiteModule] })
 export class AppModule {}
 
 export async function createApp(config = appConfig()) {

@@ -322,6 +322,24 @@ test('request workflow over HTTP and PostgreSQL', async t => {
     delete serviceBody.kind;
     const { body: locations } = await call('/v1/staff/locations', 'GET', 200, opts);
     const workshopLocation = locations.items[0];
+    const locationQuote = await call('/v1/public/sales/enquiries','POST',201,{body:{...quoteBody,
+      context:{...quoteBody.context,preferredLocation:workshopLocation.slug}}});
+    const restrictedEmail='scoped-sales@example.test';
+    await run(process.execPath,['dist/dev-session.js',restrictedEmail,'viewer'],{cwd:root});
+    await pool.query(`INSERT INTO ${schema}.staff_roles(code) VALUES('fixture-sales')`);
+    await pool.query(`INSERT INTO ${schema}.staff_role_permissions(role_code,permission) VALUES('fixture-sales','sales.enquiries.read')`);
+    const {rows:[restricted]}=await pool.query(`SELECT id FROM ${schema}.staff_accounts WHERE email=$1`,[restrictedEmail]);
+    await pool.query(`INSERT INTO ${schema}.staff_account_roles(staff_id,role_code) VALUES($1,'fixture-sales')`,[restricted.id]);
+    const options=sales+'/assignees?requestId='+locationQuote.body.id;
+    assert.ok(!(await call(options,'GET',200,opts)).body.items.some(item=>item.id===restricted.id));
+    const assign=body=>call(sales+'/'+locationQuote.body.id+'/assignment','POST',body.status,
+      {...opts,body:{staffId:restricted.id,expectedVersion:1}});
+    await assign({status:404});
+    await pool.query(`INSERT INTO ${schema}.staff_location_assignments(staff_id,location_id) VALUES($1,$2)`,[restricted.id,workshopLocation.id]);
+    assert.ok((await call(options,'GET',200,opts)).body.items.some(item=>item.id===restricted.id));
+    await assign({status:201});
+    assert.deepEqual((await call(sales+'?assignedTo='+restricted.id,'GET',200,opts)).body.items.map(item=>item.id),[locationQuote.body.id]);
+
     const intake = await call('/v1/public/workshop/appointment-requests', 'POST', 201,
       { body: { ...serviceBody, workshopLocationId: workshopLocation.slug } });
     const byLocation = await call('/v1/staff/dashboard?locationId=' + workshopLocation.id, 'GET', 200, opts);
@@ -389,8 +407,10 @@ test('request workflow over HTTP and PostgreSQL', async t => {
     await call('/v1/staff/suppliers/' + supplier.id, 'PATCH', 200, rename);
     await call('/v1/staff/suppliers/' + supplier.id, 'PATCH', 409, rename);
     assert.equal((await get('suppliers?q=Updated')).items[0].sourceId, supplier.sourceId);
-    assert.equal((await get('imports?q=' + batch.id)).items[0].status, 'reviewed');
-    assert.equal((await get('pricing/exchange-rates?q=Fixture')).items[0].rate, '4.12345678');
+    assert.equal((await get('imports?q=' + batch.id + '&supplierId=' + supplier.id + '&sourceId=' + supplier.sourceId)).items[0].status, 'reviewed');
+    assert.deepEqual((await get('imports?q=' + batch.id + '&supplierId=' + supplier.sourceId)).items, []);
+    assert.equal((await get('pricing/exchange-rates?q=Fixture&source=Fixture')).items[0].rate, '4.12345678');
+    assert.deepEqual((await get('pricing/exchange-rates?q=Fixture&source=Fict')).items, []);
     assert.equal((await get('pricing/rules?q=markup')).items[0].basisPoints, 2500);
     assert.equal((await get('pricing/variants?q=' + product.variants[0].sku)).items[0].id, variantId);
     assert.equal((await get('catalogue-options/skus?q=' + variantId)).items[0].id, variantId);
@@ -788,6 +808,10 @@ test('request workflow over HTTP and PostgreSQL', async t => {
     assert.equal(history[0].physicalBefore,4);
     assert.equal(history[0].physicalAfter,0);
     assert.equal(history[0].operator,'Development staff');
+    const exact = (await call('/v1/staff/' + movements(a.id) + '?movementId=' + first.id, 'GET', 200, viewer)).body.items;
+    assert.deepEqual(exact.map(item => item.id), [first.id]);
+    const otherWarehouse = (await call('/v1/staff/' + movements(b.id) + '?movementId=' + first.id, 'GET', 200, auth)).body.items;
+    assert.deepEqual(otherWarehouse, []);
     await call('/v1/staff/'+movements(b.id)+'?variantId='+one.id,'GET',403,viewer);
     await call('/v1/staff/'+movements(a.id),'POST',403,{...viewer,body:{variantId:one.id,delta:1,reason:'Denied'}});
   });
@@ -837,6 +861,9 @@ test('request workflow over HTTP and PostgreSQL', async t => {
     assert.equal(history.items[0].amountMinor,'142000');
     assert.equal(history.items[0].operator,'Development staff');
     assert.equal(history.hasMore,true);
+    const currencyHistory = (await call('/v1/staff/' + path + '?currency=EUR', 'GET', 200, operator)).body;
+    assert.deepEqual(currencyHistory.items.map(item => [item.currency, item.amountMinor]), [['EUR', '20125']]);
+    await call('/v1/staff/' + path + '?currency=USD', 'GET', 400, operator);
   });
   await t.test('guided variants are atomic, versioned, and keep stable SKU identities on option edits', async () => {
     const { stdout } = await run(process.execPath, ['dist/dev-session.js', 'variant-batch@example.test', 'operator'], { cwd: root });

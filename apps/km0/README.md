@@ -9,6 +9,7 @@ Rulează `npm ci` în `apps/km0`. `npm run dev` ascultă pe `127.0.0.1:3001`.
 - Pentru prototipul izolat rulează `KM0_MODE=demo npm run dev`.
 - Pentru integrare configurează `KM0_MODE=local-api` și `ESTBIKE_API_BASE_URL=http://127.0.0.1:3003` în fișierul local ignorat de Git sau în mediul procesului.
 - Emite o sesiune cu `npm run staff:dev -- operator@example.test operator` din `apps/api`, folosind o bază locală și `DEV_STAFF_SESSIONS_ENABLED=true`. Configurează bearer-ul ca `KM0_DEV_STAFF_TOKEN` exclusiv pe server și generează un cod separat de minimum 32 de caractere pentru `KM0_DEV_ACCESS_CODE`, de exemplu cu `openssl rand -hex 24`. Introdu doar codul separat în formular. După validarea codului, cookie-ul și sesiunea API expiră la aceeași oră, după 24 de ore. Revenirea pe pagina de acces deschide panoul cât timp sesiunea este activă. Ieșirea revocă tokenul, deci emite o sesiune nouă pentru următorul acces.
+- Pentru acces automat local cu un cont existent, urmează [configurarea dezvoltării KM0](../../docs/km0/authentication.md#autentificare-automată-locală).
 - Pentru autentificare prin email folosește `KM0_MODE=email` și configurează variabilele de server. Modul prin email funcționează și în buildul de producție. [Configurare locală, Vercel și AWS](../../docs/km0/authentication.md)
 
 ## Rute și verificare

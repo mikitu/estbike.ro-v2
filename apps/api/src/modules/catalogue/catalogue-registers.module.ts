@@ -1,6 +1,6 @@
 import { Body, Controller, ConflictException, ForbiddenException, Get, NotFoundException, Module, Param, Patch, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
-import { canonicalId, page, pageQuery } from '../../core/commercial';
+import { canonicalId, label, page, pageQuery } from '../../core/commercial';
 import { validate } from '../../core/validation';
 import { brandUpdate, supplierUpdate } from './directory-profiles';
 import { commercialWrite } from '../audit/commercial-write';
@@ -114,23 +114,32 @@ class CatalogueRegisters {
   importDirectory(@Req() { staff }: SessionRequest, @Query() query: unknown) {
     requirePermission(staff, 'imports.read');
     requirePermission(staff, 'pricing.cost.read');
-    return searchPage(this.database, query,
+    const { supplierId, sourceId, q, limit, offset } = validate(pageQuery.extend({
+      q: z.string().trim().max(120).optional(), supplierId: canonicalId.optional(), sourceId: canonicalId.optional(),
+    }), query);
+    return searchPage(this.database, { q: q ?? '', limit: String(limit), offset: String(offset) },
       `SELECT b.id, s.name AS supplier, b.staged_at AS "stagedAt", b.review_status AS status,
          (SELECT count(*)::int FROM supplier_import_rows r WHERE r.batch_id = b.id) AS "rowCount"
        FROM supplier_import_batches b JOIN supplier_catalogue_sources c ON b.source_id = c.id
        JOIN suppliers s ON c.supplier_id = s.id
-       WHERE strpos(lower(concat_ws(' ', s.name, s.code)), lower($1)) > 0 OR b.id::text = $1
-       ORDER BY b.sequence_no DESC`);
+       WHERE ($4::uuid IS NULL OR s.id = $4) AND ($5::uuid IS NULL OR c.id = $5)
+         AND (strpos(lower(concat_ws(' ', s.name, s.code)), lower($1)) > 0 OR b.id::text = $1)
+       ORDER BY b.sequence_no DESC`, [supplierId ?? null, sourceId ?? null]);
   }
 
   @Get('pricing/exchange-rates')
   exchangeRates(@Req() { staff }: SessionRequest, @Query() query: unknown) {
     requirePermission(staff, 'pricing.manage');
-    return searchPage(this.database, query,
-      `SELECT id, base_currency AS "baseCurrency", quote_currency AS "quoteCurrency", rate::text,
+    const { source, ...search } = validate(pageQuery.extend({
+      q: z.string().trim().max(120).optional(), source: label.optional(),
+    }), query);
+    return searchPage(this.database, {
+      q: search.q ?? '', limit: String(search.limit), offset: String(search.offset),
+    }, `SELECT id, base_currency AS "baseCurrency", quote_currency AS "quoteCurrency", rate::text,
          effective_date::text AS "effectiveDate", source FROM exchange_rates
-       WHERE strpos(lower(concat_ws(' ', base_currency, quote_currency, source)), lower($1)) > 0
-       ORDER BY effective_date DESC, id`);
+       WHERE ($4::text IS NULL OR source = $4)
+         AND strpos(lower(concat_ws(' ', base_currency, quote_currency, source)), lower($1)) > 0
+       ORDER BY effective_date DESC, id`, [source ?? null]);
   }
 
   @Get('pricing/rules')
@@ -157,7 +166,8 @@ class CatalogueRegisters {
 
   @Get('catalogue-options/skus')
   skuOptions(@Req() { staff }: SessionRequest, @Query() query: unknown) {
-    if (!['inventory.adjust', 'pricing.read', 'compatibility.review'].some(grant => staff.permissions.includes(grant))) {
+    if (!['inventory.adjust', 'pricing.read', 'compatibility.review', 'products.manage'].some(grant => staff.permissions.includes(grant)) &&
+        !['imports.review','suppliers.manage'].every(grant => staff.permissions.includes(grant))) {
       throw new ForbiddenException('SKU selection permission required');
     }
     return searchPage(this.database, query,
@@ -169,7 +179,7 @@ class CatalogueRegisters {
 
   @Get('catalogue-options/vehicle-variants')
   vehicleOptions(@Req() { staff }: SessionRequest, @Query() query: unknown) {
-    requirePermission(staff, 'compatibility.review');
+    if (!staff.permissions.includes('vehicles.manage')) requirePermission(staff, 'compatibility.review');
     return searchPage(this.database, query,
       `SELECT vv.id, concat_ws(' · ', m.name, v.model, vv.label, vv.code, vv.model_year) AS label
        FROM vehicle_variants vv JOIN vehicles v ON vv.vehicle_id = v.id JOIN manufacturers m ON m.id = v.manufacturer_id

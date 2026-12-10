@@ -9,18 +9,18 @@ const workshopPermissions = ["workshop.appointments.read", "locations.all"];
 
 export const navigation: ReadonlyArray<{ id: string; label: string; entries: readonly Entry[] }> = [
   { id: "general", label: "General", entries: [
-    section("dashboard", "Dashboard", []), planned("activitate", "Centrul de activitate"), planned("sarcini", "Sarcinile mele"),
+    section("dashboard", "Dashboard", []), section("activitate", "Centrul de activitate", []), section("sarcini", "Sarcinile mele", []),
   ] },
   { id: "comercial", label: "Operațiuni comerciale", entries: [
     section("solicitari", "Solicitări și lead-uri", ["sales.enquiries.read"], true),
-    planned("oferte", "Oferte comerciale"), planned("comenzi", "Comenzi"), planned("retururi", "Retururi"),
+    section("oferte", "Oferte comerciale", ["sales.enquiries.read"]), section("comenzi", "Comenzi", ["sales.enquiries.read"]), section("retururi", "Retururi", ["sales.enquiries.read"]),
     section("promotii", "Promoții și campanii", ["promotions.read"], true), section("clienti", "Clienți / CRM", ["customers.read"], true),
   ] },
   { id: "showroom", label: "Showroom", entries: [
     section("producatori", "Producători", ["manufacturers.read"], true),
     section("vehicule", "Modele de vehicule", ["vehicles.read"], true),
-    planned("variante", "Variante din fișa modelului"), planned("listari", "Listări comerciale"),
-    planned("oem", "Accesorii OEM"), planned("documente", "Documente"),
+    section("variante", "Variante și configurații", ["vehicles.read"]), section("listari", "Listări comerciale", ["vehicles.read"]),
+    section("oem", "Accesorii OEM", ["vehicles.read","products.read"]), section("documente", "Documente", ["vehicles.read"]),
   ] },
   { id: "catalog", label: "Catalog și stocuri", entries: [
     section("produse", "Catalog produse", ["products.read"], true), section("categorii", "Categorii și atribute", ["products.read"], true),
@@ -33,10 +33,10 @@ export const navigation: ReadonlyArray<{ id: string; label: string; entries: rea
     section("curs-valutar", "Curs valutar", ["pricing.manage"], true),
   ] },
   { id: "atelier", label: "Service și workshop", entries: [
-    planned("calendar", "Calendar service"), section("service", "Solicitări service", workshopPermissions, true),
-    section("programari", "Programări", workshopPermissions, true), planned("ordine", "Ordine de lucru"),
-    planned("devize", "Devize"), planned("consumabile", "Piese și consumabile"), planned("istoric", "Istoric service"),
-    planned("echipa", "Echipă tehnică"),
+    section("calendar", "Calendar service", ["workshop.appointments.read"]), section("service", "Solicitări service", workshopPermissions, true),
+    section("programari", "Programări", ["workshop.appointments.read"], true), section("ordine", "Ordine de lucru", workshopPermissions),
+    section("devize", "Devize", workshopPermissions), section("consumabile", "Piese și consumabile", [...workshopPermissions,"inventory.read","locations.read"]), section("istoric", "Istoric service", workshopPermissions),
+    section("echipa", "Echipă tehnică", workshopPermissions),
   ] },
   { id: "digital", label: "Experiența digitală", entries: [
     section("cms", "Website și CMS", ["catalogue.bootstrap.read"], true), section("homepage", "Homepage", ["catalogue.bootstrap.read"], true), section("universuri", "Universuri", ["catalogue.bootstrap.read"], true),
@@ -45,15 +45,15 @@ export const navigation: ReadonlyArray<{ id: string; label: string; entries: rea
     section("kit", "Build Your Kit", ["catalogue.bootstrap.read"], true), section("media", "Bibliotecă media", ["catalogue.bootstrap.read"], true),
   ] },
   { id: "analiza", label: "Analiză", entries: [
-    section("rapoarte", "Rapoarte și statistici", reportPermissions, true), planned("performanta-vanzari", "Performanță comercială"),
-    planned("performanta-service", "Performanță service"), planned("performanta-catalog", "Performanță catalog"),
-    planned("activitate-clienti", "Activitate clienți"), planned("activitate-digitala", "Activitate digitală"),
+    section("rapoarte", "Rapoarte și statistici", reportPermissions, true), section("performanta-vanzari", "Performanță comercială", ["sales.enquiries.read","reports.read"]),
+    section("performanta-service", "Performanță service", [...workshopPermissions,"reports.read"]), section("performanta-catalog", "Performanță catalog", ["products.read"], true),
+    section("activitate-clienti", "Activitate clienți", ["sales.enquiries.read","customers.read"]), planned("activitate-digitala", "Activitate digitală"),
   ] },
   { id: "administrare", label: "Administrare", entries: [
-    planned("utilizatori", "Utilizatori"), planned("roluri", "Roluri și permisiuni"),
+    section("utilizatori", "Utilizatori", ["staff.directory.read"]), section("roluri", "Roluri și permisiuni", ["staff.directory.read"]),
     section("locatii", "Magazine și locații", ["locations.read"]),
-    planned("integrari", "Integrări"), planned("notificari", "Notificări"), planned("audit", "Jurnal de audit"),
-    planned("configurare", "Configurare sistem"),
+    section("integrari", "Integrări", ["staff.integrations.read"]), section("notificari", "Notificări", []), section("audit", "Jurnal de audit", ["staff.audit.read"]),
+    section("configurare", "Configurare sistem", ["staff.settings.manage"]),
   ] },
 ];
 

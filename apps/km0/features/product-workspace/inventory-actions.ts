@@ -25,6 +25,8 @@ export async function moveVariantStock(
           conflict: true,
           message: "Soldul s-a schimbat. Verifică noul sold și recalculează ajustarea.",
         };
+      if (error.status === 409 && error.message === "Stock adjustment would consume held quantities")
+        return { ok: false as const, message: "Ajustarea ar reduce stocul sub cantitatea rezervată. Verifică rezervările active." };
       if (error.status === 409)
         return { ok: false as const, message: "Ajustarea ar duce soldul în afara limitelor admise." };
       if (error.status === 403)

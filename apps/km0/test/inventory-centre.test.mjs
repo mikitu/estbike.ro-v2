@@ -2,16 +2,16 @@ import { deepEqual, equal } from "node:assert/strict";
 import { test } from "node:test";
 import { completeStock, inventoryHref, inventoryTab, movementPath, stockPath } from "../features/inventory-centre/model.ts";
 
-const position = (variantId, physicalQuantity) => ({ variantId, physicalQuantity });
+const position = (variantId, physicalQuantity, reservedQuantity) => ({ variantId, physicalQuantity, reservedQuantity });
 
 test("a complete warehouse response distinguishes a confirmed zero from variants with physical stock", () => {
-  const items = [position("a", 4), position("b", 5), position("c", 0), position("d", 3)];
-  deepEqual(completeStock({ items, offset: 0, hasMore: false }), { physical: 12n, positive: 3, zero: 1 });
-  deepEqual(completeStock({ items: [position("c", 0)], offset: 0, hasMore: false }), { physical: 0n, positive: 0, zero: 1 });
+  const items = [position("a", 4, 2), position("b", 5, 1), position("c", 0, 0), position("d", 3, 0)];
+  deepEqual(completeStock({ items, offset: 0, hasMore: false }), { physical: 12n, reserved: 3n, positive: 3, zero: 1 });
+  deepEqual(completeStock({ items: [position("c", 0)], offset: 0, hasMore: false }), { physical: 0n, reserved: null, positive: 0, zero: 1 });
 });
 
 test("an empty position list has an unknown physical balance", () => {
-  deepEqual(completeStock({ items: [], offset: 0, hasMore: false }), { physical: null, positive: 0, zero: 0 });
+  deepEqual(completeStock({ items: [], offset: 0, hasMore: false }), { physical: null, reserved: 0n, positive: 0, zero: 0 });
 });
 
 test("partial, unavailable and duplicate results cannot supply a warehouse summary", () => {

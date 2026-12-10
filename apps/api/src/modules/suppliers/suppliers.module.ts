@@ -9,6 +9,7 @@ import { commercialWrite } from '../audit/commercial-write';
 import { IdentityModule } from '../identity/identity.module';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
 import { supplierProfile } from '../catalogue/directory-profiles';
+import { AppliedSupplierOffersController, ImportApplication, ImportApplicationController } from './import-application';
 import { stageCsv } from './import-csv';
 
 export const supplierInput = z.strictObject({ code: slug, name: label, profile: supplierProfile.optional() });
@@ -137,5 +138,5 @@ class SupplierController {
   }
 }
 
-@Module({ imports: [IdentityModule], providers: [SupplierImports], controllers: [SupplierController] })
+@Module({ imports: [IdentityModule], providers: [SupplierImports, ImportApplication], controllers: [SupplierController, ImportApplicationController, AppliedSupplierOffersController] })
 export class SuppliersModule {}

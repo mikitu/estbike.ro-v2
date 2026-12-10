@@ -4,7 +4,7 @@ import { Entry } from "../components/entry";
 import { applicationMode } from "../lib/access";
 import { changeAccessEmail, confirmAccessCode, login, requestAccessCode, resendAccessCode } from "../lib/login-actions";
 import { redirect } from "next/navigation";
-import { localConfig, readSession } from "../lib/session";
+import { developmentAutoLogin, localConfig, readSession } from "../lib/session";
 import { emailSessionConfig, pendingEmail } from "../lib/email-session";
 
 const messages: Record<string, string> = {
@@ -32,9 +32,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
   const { access } = await searchParams;
   const emailConfig = emailSessionConfig();
   const configured = emailConfig ?? localConfig();
-  const session = configured ? await readSession().catch(() => null) : undefined;
+  const automatic = await developmentAutoLogin();
+  const session = configured || automatic ? await readSession().catch(() => null) : undefined;
   if (session) redirect("/operatiuni");
   const state = session === null ? "unavailable" : access;
+  if (automatic && state !== "expired" && state !== "unavailable") redirect("/acces/dezvoltare");
   const awaitingCode = state === "sent" || state === "resent";
   const message = state && Object.hasOwn(messages, state) ? messages[state] : undefined;
   const emailNotice = message && <p className="notice access-notice" role={awaitingCode ? "status" : "alert"}>
@@ -88,5 +90,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
         <button className="primary">Intră în panou <ArrowRight size={18} aria-hidden="true" /></button>
       </form>
     </> : <p>{mode === "local-api" ? "Accesul local necesită configurarea sesiunii API." : "Accesul staff va fi disponibil când API-ul va putea emite sesiuni de producție."}</p>}
+    {!configured && automatic && message && <p className="notice" role="status">{message}</p>}
   </Entry>;
 }

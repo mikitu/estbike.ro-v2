@@ -1,6 +1,20 @@
 # Registrul dependențelor de backend
 
-Contractele propuse sunt puncte de discuție pentru sesiunea API. Nu sunt folosite de KM0 și nu reprezintă rute implementate.
+## Dependențe deschise după sprintul full-stack
+
+| Domeniu | Capabilitate disponibilă | Dependență rămasă |
+|---|---|---|
+| Import și furnizori | Rezolvare explicită a conflictelor, revizuire, aplicare atomică auditată și oferte canonice per furnizor | Feedurile live necesită contractul fiecărei surse, fișiere reale, protocol, acces și politica de prospețime. Revenirea automată a unui lot necesită reguli de compensare pentru ofertele revizuite ulterior. |
+| Cost, TVA și curs | Bază TVA și cost net versionate, marjă server-side în aceeași monedă, registru UniCredit cu dovadă și registru BNR separat | Importul și conversia comercială UniCredit necesită un feed aprobat, acces de citire și convenția de cotație aplicabilă. |
+| Inventar și SmartBill | Rezervări, expirare, eliberare și consum. Comparație auditată cu extrase furnizate de operator | Nomenclatorul live cere companie, acces V3 și identificare GTIN confirmată. Reconcilierea continuă cere maparea gestiunilor și decizia privind autoritatea soldului. |
+| Comerț și workshop | Registre interne de oferte, comenzi, retururi, programări confirmate, ordine, devize și consum | Plățile, facturile și rambursările cer integrare și reguli contabile. Sloturile, competențele și KPI-urile de atelier cer calendar, resurse și definiții aprobate. |
+| Administrare și experiență digitală | Sarcini, activitate, notificări interne, roluri delegate, audit și configurație | Extinderea accesului prin email la personalul non-admin cere o politică aprobată. Analytics necesită proprietate, acces de citire și definiții de evenimente. Documentele private necesită reguli de acces și retenție. |
+
+[Inventarul actual al destinațiilor](remaining-work-validation.md) și [contractele implementate](api-capability-matrix.md#extinderea-operațională-km0).
+
+## Registru istoric
+
+Propunerile din această secțiune descriu etape anterioare. Inventarul actual și matricea API reflectă ultimul sprint.
 
 | Prioritate | Cerință și ecran | Capabilitate lipsă | Contract propus | Dependențe și soluție curentă |
 |---|---|---|---|---|
@@ -72,7 +86,7 @@ Lipsesc căutarea globală și totalurile de reguli active, căutarea inversă v
 
 ## Supplier Hub
 
-Rămân conturile comerciale, relațiile furnizor–marcă, conexiunile multiple, secretele write-only, testarea în backend, sursele configurabile, stocarea privată, catalogul persistent de oferte, mapările și resolverul de identitate, filtrul exact de loturi după furnizor sau sursă, condițiile comerciale structurate, joburile, arhivarea și auditul consultabil. [Contracte și candidați](supplier-hub.md)
+Rămân conturile comerciale, relațiile furnizor–marcă, conexiunile multiple, secretele write-only, testarea în backend, sursele configurabile, stocarea privată, catalogul persistent de oferte, mapările loturilor și resolverul conflictelor de identitate, condițiile comerciale structurate, joburile, arhivarea și auditul consultabil. [Contracte și candidați](supplier-hub.md)
 
 ## Explorer vehicule KM0
 
@@ -116,3 +130,19 @@ Rămân conturile comerciale, relațiile furnizor–marcă, conexiunile multiple
 | Comenzi, plăți, cost, TVA, livrare, retururi, Adventure Club, SmartBill și aprobare comercială | Lansarea comercială, reconcilierea și checkoutul cer integrarea acestor sisteme. |
 
 [Arhitectura motorului](../architecture/promotion-engine.md)
+
+## Istoricul cerințelor pentru importuri, costuri și curs valutar
+
+Loturile comerciale pot fi validate și marcate ca revizuite. Aplicarea în catalog cere rezolvarea conflictelor pe identitatea canonică, aprobarea per lot și un rezultat auditat de aplicare. Cantitatea și prețul furnizorului din staging rămân date ale sursei.
+
+Marja efectivă cere cost de achiziție aprobat, monedă, bază TVA și reguli de calcul din Pricing Engine. Cursurile sunt disponibile în registru din BNR sau din înregistrări manuale. Integrarea UniCredit cere o sursă și un contract aprobate, inclusiv semantica ratei și data de referință.
+
+[Inventarul rutelor KM0](remaining-work-validation.md)
+
+### Dependențe rămase pentru Showroom și Service
+
+- Listarea este unică pe configurație. Pentru mai multe unități fizice ale aceleiași configurații trebuie stabilite identitatea unității, regulile de rezervare și sursa stocului.
+- Regula OEM se verifică pe configurația și dovada explicită. Pentru extinderea pe generații sau sincronizare automată trebuie stabilite sursa autorizată și politica de aplicare.
+- Competențele și certificările obligatorii se configurează per serviciu și atelier. Lista operațională a calificărilor și politica de derogare trebuie stabilite de atelier.
+- Devizele calculează prețurile și TVA din pozițiile și referințele aprobate înregistrate de operator. Pentru automatizare sunt necesare la zi tarifele de manoperă și aplicabilitatea fiscală per serviciu.
+- Integrarea notificărilor, a documentelor cu furnizori și contabilitatea externă necesită canale aprobate, acces și reguli operaționale.

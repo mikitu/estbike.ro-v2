@@ -1,5 +1,14 @@
-import { notFound } from "next/navigation";
+import { TechnicalTeam } from "../../../../features/workshop/team";
+import { Parts, ServiceHistory } from "../../../../features/workshop/parts-history";
+import { Quotations } from "../../../../features/workshop/quotations";
+import { Jobs } from "../../../../features/workshop/jobs";
+import { ServiceIntake } from "../../../../features/workshop/intake";
+import { WorkshopPlanning } from "../../../../features/workshop/planning";
+import { Library } from "../../../../features/showroom/library";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { ApiFailure, Feedback, Shell } from "../../../../components/management";
+import { Showroom } from "../../../../features/showroom/detail";
+import { Breadcrumb, DirectoryHeading } from "../../../../features/showroom/directory";
 import { Catalogue } from "../../../../features/catalogue";
 import { Dashboard } from "../../../../features/dashboard";
 import { CompatibilityHeading, GlobalCompatibility } from "../../../../features/global-compatibility";
@@ -11,6 +20,10 @@ import { CatalogueHeading } from "../../../../features/product-catalogue";
 import { BrandManager, BrandManagerHeading } from "../../../../features/brand-manager";
 import { CatalogueTaxonomy, TaxonomyHeading } from "../../../../features/catalogue-taxonomy";
 import { SupplierHeading, SupplierHub } from "../../../../features/supplier-hub";
+import { CommercialOffers } from "../../../../features/operational-work";
+import { SalesRegister } from "../../../../features/sales-register";
+import { ReferencesConfig } from "../../../../features/references-config";
+import { StaffOperations } from "../../../../features/staff-operations";
 import { Requests } from "../../../../features/requests";
 import { isWebsiteSection, WebsiteContent } from "../../../../features/website-content";
 import { canOpen, findEntry, routeFor } from "../../../../lib/navigation";
@@ -34,11 +47,14 @@ export default async function ManagementPage({ params, searchParams }: PageProps
       Contul tău nu are permisiunile pentru această secțiune.
     </Feedback></Shell>;
   }
+  if (section === "performanta-catalog") redirect("/operatiuni/produse?view=rapoarte");
   if (!context.entry.permissions) {
     return <Shell principal={session.principal} active={section}><Feedback title="În pregătire">
       Această secțiune are nevoie de funcționalitate suplimentară în API.
     </Feedback></Shell>;
   }
+  const showroomKinds = { producatori:"manufacturers",vehicule:"models",variante:"configurations",listari:"listings" } as const;
+  const showroomKind = showroomKinds[section as keyof typeof showroomKinds];
   const inventory = section === "stocuri" || section === "miscari";
   const options = { ...session, path, id, query };
   let content;
@@ -49,15 +65,51 @@ export default async function ManagementPage({ params, searchParams }: PageProps
       case "rapoarte":
         content = await Dashboard({ ...options, report: section === "rapoarte" });
         break;
-      case "solicitari":
+      case "activitate": case "audit": case "sarcini": case "notificari": case "utilizatori":
+      case "roluri": case "performanta-service":
+        content = await StaffOperations({ ...options,section });
+        break;
+      case "echipa":
+        content = await TechnicalTeam(options);
+        break;
+      case "comenzi": case "retururi": case "performanta-vanzari": case "activitate-clienti":
+        content = await SalesRegister({ ...options,section });
+        break;
+      case "ordine":
+        content = await Jobs(options);
+        break;
+      case "devize":
+        content = await Quotations(options);
+        break;
+      case "consumabile":
+        content = await Parts(options);
+        break;
+      case "istoric":
+        content = await ServiceHistory(options);
+        break;
+      case "oem": case "documente":
+        content = await Library({ ...options,kind:section==="oem"?"oem":"documents" });
+        break;
+      case "configurare": case "integrari":
+        content = await ReferencesConfig({ ...options,section });
+        break;
+      case "oferte":
+        content = await CommercialOffers(options);
+        break;
+      case "calendar": case "programari":
+        content = await WorkshopPlanning({ ...options,variant:section==="calendar"?"calendar":"appointments" });
+        break;
       case "service":
-      case "programari":
-        content = await Requests({ ...options, sales: section === "solicitari", confirmed: section === "programari" });
+        content = await ServiceIntake(options);
+        break;
+      case "solicitari":
+        content = await Requests({ ...options, sales: true, confirmed: false });
+        break;
+      case "producatori": case "vehicule": case "variante": case "listari":
+        content = await Showroom({ ...options,kind:showroomKind! });
         break;
       case "clienti":
-      case "producatori":
-      case "vehicule":
-        content = await Catalogue({ ...options, section, offset: query.offset, limit: query.limit });
+        content = await Catalogue({ ...options, offset: query.offset, limit: query.limit });
         break;
       case "categorii":
         content = await CatalogueTaxonomy(options);
@@ -87,8 +139,10 @@ export default async function ManagementPage({ params, searchParams }: PageProps
         break;
     }
   } catch (error) {
+    unstable_rethrow(error);
     const failure = <ApiFailure error={error} retry={path} />;
-    if (section === "categorii") content = <div className="taxonomy"><TaxonomyHeading />{failure}</div>;
+    if (showroomKind) content = <div className="taxonomy"><Breadcrumb kind={showroomKind}/><DirectoryHeading kind={showroomKind}/>{failure}</div>;
+    else if (section === "categorii") content = <div className="taxonomy"><TaxonomyHeading />{failure}</div>;
     else if (section === "marci-produse") content = <div className="taxonomy"><BrandManagerHeading />{failure}</div>;
     else if (section === "compatibilitate") content = <div className="taxonomy"><CompatibilityHeading />{failure}</div>;
     else if (section === "furnizori") content = <div className="taxonomy"><SupplierHeading />{failure}</div>;
@@ -103,6 +157,6 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   };
   const subHeadings: Record<string, string> = { "regula-noua": "Regulă de preț nouă", ajustare: "Ajustare de stoc", "depozit-nou": "Depozit nou" };
   const heading = id === "nou" ? createHeadings[section] : id ? subHeadings[id] : undefined;
-  const directory = inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
+  const directory = ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
   return <Shell principal={session.principal} active={section} heading={heading} customHeading={directory || section === "produse"}>{!directory && query.salvat === "1" && <p className="notice" role="status">Modificarea a fost salvată.</p>}{content}</Shell>;
 }

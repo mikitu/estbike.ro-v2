@@ -10,6 +10,11 @@
 - Obtain explicit approval for production deployments, DNS changes, destructive migrations, paid infrastructure, real notifications or transactions, major framework replacements and irreversible operations.
 - Verify changed behavior and authorisation with relevant tests. Run type checks, lint and builds where defined. Record limitations in the implementation matrix. Keep documentation and published contracts accurate.
 
+## Jira work tracking
+
+- Track EST BIKE development in [Jira KAN](https://estbike.atlassian.net/jira/software/projects/KAN/list). Reuse a matching ticket or create one before starting new work. Include the expected outcome and acceptance criteria.
+- Record validation and any remaining dependencies in the ticket. Move it to Done after verifying the acceptance criteria.
+
 ## KM0 UI/UX Governance
 
 - Before changing a KM0 workspace, read the [design standards](docs/km0/design-system.md), [component library](docs/km0/component-library.md) and the instructions in [apps/km0](apps/km0/AGENTS.md). Preserve existing routes, approved workspaces, tokens, typography and icons.
