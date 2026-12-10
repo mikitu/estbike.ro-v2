@@ -51,7 +51,7 @@ function checkMediaSlot(media: Gallery, replaceSrc: string | undefined) {
 export function storageEnabled() {
   return Boolean(process.env.AWS_S3_BUCKET);
 }
-function storage() {
+export function storage() {
   if (!storageEnabled()) throw new ServiceUnavailableException("Media storage not configured");
   const endpoint = process.env.AWS_ENDPOINT_URL;
   if (deploymentEnvironment() === "production" && endpoint)

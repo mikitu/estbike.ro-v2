@@ -90,9 +90,13 @@ export async function SupplierCatalogue({ api, item, canReadImports, canStage, s
   api: Km0Api; chosen?: string; history?: boolean;
 }) {
   const title = history ? "Sincronizări" : "Catalog furnizor";
-  const register = "/operatiuni/importuri?" + new URLSearchParams({ q: item.code }).toString();
-  const result = canReadImports ? await api.get("/v1/staff/imports", { query: { q: item.code, limit: 8 } })
+  const register = "/operatiuni/importuri?" + new URLSearchParams({ supplierId: item.id }).toString();
+  const result = canReadImports ? await api.get("/v1/staff/imports", { query: { supplierId: item.id, limit: 8 } })
     .then(page => ({ page }), (error: unknown) => ({ error })) : undefined;
+
+  const offers = !history && canReadImports ? await api.get("/v1/staff/suppliers/{id}/offers",{
+    params:{ id:item.id },query:{ limit:8 },
+  }).catch(()=>undefined) : undefined;
   const page = result && "page" in result ? result.page : undefined;
   const batch = page?.items.find(item => item.id === reference(chosen));
   const preview = !history && batch ? await api.get("/v1/staff/imports/{id}/rows", {
@@ -101,27 +105,34 @@ export async function SupplierCatalogue({ api, item, canReadImports, canStage, s
   return <section className="table-card taxonomy-table-card">
     <header className="taxonomy-section-head"><div><h2>{title}</h2>
       <p>{history ? "Sincronizările automate, programarea și diagnosticele nu sunt furnizate de API. Loturile de mai jos reprezintă importuri înregistrate." :
-        "Consultă rândurile din loturile primite. Catalogul permanent de oferte și mapările nu sunt furnizate de API."}</p></div>
+        "Consultă loturile acestui furnizor. Asocierile cu variantele din catalog sunt disponibile în secțiunea Mapări."}</p></div>
       <div className="taxonomy-tools">{canReadImports && <Link className="taxonomy-action" href={register}>Caută în importuri <ArrowUpRight size={15} aria-hidden="true" /></Link>}
         {!history && canStage && <Link className="taxonomy-action action-button" scroll={false} href={supplierUrl({ ...state, import: "1" })}>Importă catalog</Link>}</div>
     </header>
     {!canReadImports && <p className="taxonomy-soft">Consultarea loturilor și a prețurilor de achiziție necesită permisiunile pentru importuri și costuri.</p>}
     {result && "error" in result && <ApiFailure error={result.error} retry={supplierUrl(state)} />}
     {page && <>
-      <p className="taxonomy-soft">Rezultate din registrul de importuri la căutarea după codul <strong>{item.code}</strong>.</p>
+      <p className="taxonomy-soft">Loturi înregistrate pentru <strong>{item.name}</strong>.</p>
       <DataTable label="Loturi de import găsite" columns={["Furnizor în lot", "Înregistrat", "Rânduri", "Stare", "Acțiuni"]}
-        emptyCell={<div className="taxonomy-empty">Căutarea după acest cod nu a întors loturi.</div>}
+        emptyCell={<div className="taxonomy-empty">Nu sunt loturi pentru acest furnizor.</div>}
         rows={page.items.map(batch => ({ key: batch.id, cells: [
           batch.supplier, dateTime(batch.stagedAt), batch.rowCount,
           <span key="state" className="taxonomy-chip" data-positive={batch.status === "reviewed" || undefined}>
             {batch.status === "reviewed" ? "Revizuit" : "De revizuit"}</span>,
-          history ? <Link key="open" className="taxonomy-icon-action" href={"/operatiuni/importuri/" + batch.id}
+          history ? <Link key="open" className="taxonomy-icon-action" href={"/operatiuni/importuri/" + batch.id + "?returnSupplier=" + item.id}
             title="Deschide lotul" aria-label={`Deschide lotul din ${dateTime(batch.stagedAt)}`}><ArrowUpRight size={15} aria-hidden="true" /></Link>
             : <Link key="open" className="taxonomy-icon-action" href={supplierUrl({ ...state, lot: batch.id })} scroll={false}
               title="Previzualizează rândurile" aria-label={`Vezi rândurile lotului din ${dateTime(batch.stagedAt)}`}><ClipboardList size={15} aria-hidden="true" /></Link>,
         ] }))} />
-      {page.hasMore && <p className="taxonomy-soft">În registrul de importuri sunt și alte rezultate pentru această căutare.</p>}
+      {page.hasMore && <p className="taxonomy-soft">Deschide registrul de importuri pentru restul loturilor.</p>}
     </>}
+    {offers && <><h3>Oferte aplicate recent</h3>
+      <DataTable columns={["Produs / SKU","SKU furnizor","Preț furnizor","Cantitate furnizor","Lot"]}
+        rows={offers.items.map(offer=>({ key:offer.variantId+offer.batchId,cells:[
+          offer.name+" · "+offer.sku,offer.supplierSku,
+          new Intl.NumberFormat("ro-RO",{ style:"currency",currency:offer.currency }).format(Number(offer.amountMinor)/100),
+          offer.quantity,<Link key="batch" href={"/operatiuni/importuri/"+offer.batchId+"?returnSupplier="+item.id}>Vezi lotul</Link>,
+        ] }))} /></>}
     {preview && batch && <TaxonomyDrawer title="Rânduri din lotul de import" returnTo={supplierUrl(state)}>
       <p className="taxonomy-soft">{batch.supplier} · {dateTime(batch.stagedAt)} · primele 8 rânduri din lot</p>
       {"error" in preview ? <ApiFailure error={preview.error} retry={supplierUrl({ ...state, lot: batch.id })} />
@@ -130,7 +141,7 @@ export async function SupplierCatalogue({ api, item, canReadImports, canStage, s
             key: String(row.rowNumber), cells: [row.sku ?? "—", stringValue(row.normalized, "name") ?? row.source[1] ?? "—",
               numberValue(row.normalized, "supplierQuantity") ?? "—", changes[row.changeType]],
           }))} />}
-      <Link href={"/operatiuni/importuri/" + batch.id} className="taxonomy-action">Deschide lotul complet <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      <Link href={"/operatiuni/importuri/" + batch.id + "?returnSupplier=" + item.id} className="taxonomy-action">Deschide lotul complet <ArrowUpRight size={15} aria-hidden="true" /></Link>
     </TaxonomyDrawer>}
   </section>;
 }
@@ -154,7 +165,7 @@ const mapping = [
   { key: "atribute", label: "Atribute și valori", link: "/operatiuni/categorii?tab=biblioteca", action: "Vezi biblioteca de atribute", permission: "products.read" },
 ] as const;
 
-export function SupplierMappings({ principal, state, selected }: Panel & { selected?: string }) {
+export function SupplierMappings({ item, principal, state, selected }: Panel & { selected?: string }) {
   const active = mapping.find(item => item.key === selected) ?? mapping[0];
   return <section className="table-card taxonomy-table-card">
     <header className="taxonomy-section-head"><div><h2>Mapări</h2><p>Legăturile dintre datele primite și catalogul canonic necesită validare în API.</p></div></header>
@@ -164,10 +175,13 @@ export function SupplierMappings({ principal, state, selected }: Panel & { selec
     </nav>
     <div className="supplier-note">
       <Tag size={18} aria-hidden="true" /><div><h3>{active.label}</h3>
-        <p>{active.key === "produse" ? "Resolverul de identitate și mapările de EAN, MPN și cod furnizor nu sunt disponibile în contractul actual." :
+        <p>{active.key === "produse" ? "Vezi variantele deja asociate acestui furnizor. Aplicarea automată a mapărilor din loturi și rezolvarea conflictelor necesită un contract suplimentar." :
           "API-ul nu expune asocieri configurabile pentru această mapare."}</p>
         {hasAllPermissions(principal, [active.permission]) && <Link href={active.link} className="taxonomy-action">
           {active.action} <ArrowUpRight size={15} aria-hidden="true" /></Link>}
+        {active.key === "produse" && hasAllPermissions(principal, ["products.read", "suppliers.manage"]) &&
+          <Link href={"/operatiuni/produse?" + new URLSearchParams({ view: "variante", supplierId: item.id })}
+            className="taxonomy-action">Vezi variantele asociate <ArrowUpRight size={15} aria-hidden="true" /></Link>}
       </div>
     </div>
   </section>;

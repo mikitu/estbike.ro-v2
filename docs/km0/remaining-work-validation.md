@@ -1,0 +1,154 @@
+# Sprintul KM0 · 9 decembrie 2026
+
+Inventarul acoperă cele 57 de intrări din sidebar și destinațiile lor. Starea descrie funcțiile disponibile în contractele actuale. „În citire” indică un spațiu care poate fi consultat. Stările din sprintul full-stack identifică fluxurile operaționale, parțiale și dependențele externe sau de business.
+
+## Implementarea full-stack
+
+În etapa inițială, dintre cele 24 de destinații ale sprintului, 13 sunt operaționale, 10 sunt parțial operaționale și una este blocată de o dependență externă. Au fost extinse și fluxurile existente de import, prețuri, stoc și curs valutar. Migrațiile 023–029 sunt aditive.
+
+- Importul aplică atomic ofertele furnizorului după validare, rezolvarea conflictelor și revizuire. Identitatea produsului, prețul de vânzare și soldul depozitului își păstrează registrele canonice.
+- Costul net și baza TVA se configurează cu referință și revizie. API-ul calculează marja pe aceeași monedă.
+- Rezervările protejează concurent disponibilul fizic, expiră după durata configurată și înregistrează consumul în istoricul depozitului. Un ordin de lucru poate fi închis după soluționarea rezervărilor active.
+- Registrele comerciale și de atelier păstrează documentarea operațiunilor interne. Rolurile delegate, sarcinile, notificările și auditul folosesc identitatea validată de API.
+
+## Modificări anterioare
+
+- Auto-loginul local folosește sesiunea contului existent. Testele din Chrome și Postman au acoperit refreshul, reînnoirea, granturile, auditul, configurația dezactivată, preview-ul și buildul de producție.
+- Promoții și campanii a fost verificat prin cele șapte spații existente și suita Promotion Engine. Simularea și alocarea sunt în API. Activarea campaniilor reale cere aprobare comercială și juridică.
+- Istoricul de stoc afișează detaliile mișcării selectate după UUID, păstrând filtrul de depozit și pagina registrului.
+- Importurile folosesc filtre exacte pe furnizor și sursă. Fișa afișează rezultatul validării, valorile normalizate și datele originale. Revizuirea păstrează legătura spre fișa furnizorului.
+- Prețurile folosesc istoricul per monedă, operatorul și referința ultimei revizii la salvare. Registrul valutar prezintă ultima publicație BNR și istoricul filtrabil.
+- Performanța catalogului deschide fluxul canonic existent. Variantele Showroom au registru global și intrări contextuale în fișa modelului.
+
+## Inventarul rutelor
+
+### General
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni` · Dashboard | Parțial | Totaluri pentru solicitări și programări, alături de activitatea recentă. |
+| `/operatiuni/activitate` · Centrul de activitate | Operational | Flux personal paginat din audit, filtrat strict după actor. |
+| `/operatiuni/sarcini` · Sarcinile mele | Operational | Creare, atribuire, scadență, revizii, finalizare, redeschidere și anulare, cu notificare internă la atribuire. |
+
+### Operațiuni comerciale
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/solicitari` · Solicitări și lead-uri | Parțial | Solicitări, status și istoric versionat. Conversia la ofertă sau comandă cere un contract comercial. |
+| `/operatiuni/oferte` · Oferte comerciale | Operational | Oferte versionate pe solicitare și listare canonică, cu emitere, acceptare documentată și retragere consemnate în registru. |
+| `/operatiuni/comenzi` · Comenzi | Partially operational | Registru intern din oferte acceptate, referință unică, client CRM explicit, predare și anulare. Checkout, plăți și facturare cer integrare. |
+| `/operatiuni/retururi` · Retururi | Partially operational | Dosar pentru comandă predată, recepție și închidere auditată. Rambursarea și stornarea cer contract comercial și integrare. |
+| `/operatiuni/promotii` · Promoții și campanii | Parțial | Șapte spații. Campanii, coduri, politici, simulare, agregate și audit. Integrarea checkout și reconcilierea externă rămân dependințe. |
+| `/operatiuni/clienti` · Clienți / CRM | Parțial | Listă, fișă și creare. Istoric comercial și gestionarea profilului extins cer backend. |
+
+### Showroom
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/producatori` · Producători | Operațional | Registru paginat, identitate și logo, stare publicare, relații comerciale, locații, universuri, modele, media și audit. |
+| `/operatiuni/vehicule` · Modele de vehicule | Operațional | Registru cu filtre, fișă, generații, ani model, specificații, configurații, listări, media și audit. |
+| `/operatiuni/variante` · Variante și configurații | Operațional | Registru global și fișa configurației. Modelul este păstrat drept părinte. Linkurile vechi către ID-ul de model redeschid secțiunea de configurații. |
+| `/operatiuni/listari` · Listări comerciale | Parțial operațional | Listare cu preț, disponibilitate documentată, locație, mod comercial și stări explicite, oferte existente și audit. O ofertă canonică per configurație. Gestiunea comercială per unitate fizică necesită o decizie privind identitatea unității și alocarea stocului. |
+| `/operatiuni/oem` · Accesorii OEM | Parțial operațional | Asocieri pe variantă și SKU, sursă și versiune document, verificare, conflicte, arhivare, import etapizat. Publicarea automată a unei potriviri pe mai multe generații cere regulile și dovezile de acoperire. |
+| `/operatiuni/documente` · Documente | Operațional | Referințe HTTPS, PDF cu acces controlat, asocieri multiple, versiuni, publicare și audit. Accesul la feed-uri externe necesită mandatul producătorului. |
+
+### Catalog și stocuri
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/produse` · Catalog produse | Parțial | Produse și variante canonice, căutare EAN, filtre, coloane, selecție paginată, preferințe și operații în lot acceptate de API. |
+| `/operatiuni/categorii` · Categorii și atribute | Parțial | Ierarhie, categorii, valori observate și biblioteca atributelor. Asocierile configurabile avansate cer contract. |
+| `/operatiuni/marci-produse` · Mărci de produse | Parțial | Director, profil, logo, produse și categorii derivate. Asocierea structurată marcă–furnizor cere contract. |
+| `/operatiuni/compatibilitate` · Compatibilitate | Parțial | Reguli, Explorer și verificări per produs. Importul tehnic și registrul central de conflicte cer contract. |
+| `/operatiuni/furnizori` · Furnizori | Parțial | Profiluri, surse, loturi și navigare către variantele mapate. Conexiunile externe și secretele necesită backend. |
+| `/operatiuni/importuri` · Importuri cataloage | Operational | Staging, revizuire, rezolvarea conflictelor pe variante canonice, revizii și aplicare atomică în ofertele furnizorilor. |
+| `/operatiuni/stocuri` · Stocuri și locații | Partially operational | Sold fizic, atenție la concurență, rezervări cu expirare, eliberare, consum în registru și disponibil în depozit. Autoritatea externă și checkout-ul rămân separate. |
+| `/operatiuni/miscari` · Istoricul mișcărilor de stoc | Operațional | Registrul autorizat, căutare, paginare și detalii adresabile cu actor, motiv și solduri. |
+| `/operatiuni/preturi` · Prețuri și marje | Operational | Vânzare, cost de achiziție net, configurație TVA auditată și marjă exactă în aceeași monedă. Lipsa costului sau a TVA rămâne necunoscută. |
+| `/operatiuni/curs-valutar` · Curs valutar | Partially operational | Registru UniCredit consemnat cu dovadă, sens și dată; BNR rămâne separat. Importul automat cere acces la fluxul comercial agreat. |
+
+### Service și workshop
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/calendar` · Calendar service | Operațional | Zi, săptămână, lună și agendă, program pe atelier, tehnician și resursă, perioade de valabilitate și excepții, verificare de suprapunere și capacitate. |
+| `/operatiuni/service` · Solicitări service | Operațional | Înregistrare pe client, triere, prioritate, responsabil, urmărire și contact consemnat. Alocarea folosește solicitarea canonică. Comunicarea automată cu clienții cere politică și canal de operare. |
+| `/operatiuni/programari` · Programări | Operațional | Interval, alocare, confirmare, reprogramare, recepție și neprezentare. Legătură cu solicitarea, calendarul și ordinul. |
+| `/operatiuni/ordine` · Ordine de lucru | Operațional | Ordin pe programarea existentă, diagnoză, alocări, operațiuni, timp efectiv, deviz, consumabile, control final, predare și audit. Atribuirea folosește echipa și competențele obligatorii configurate. |
+| `/operatiuni/devize` · Devize | Parțial operațional | Poziții, cantități, discount, TVA cu referință, calcule în backend, versiune emisă și acord documentat. Există previzualizare imprimabilă. Tarifele automate de manoperă cer o grilă aprobată. |
+| `/operatiuni/consumabile` · Piese și consumabile | Operațional | Necesar, rezervare, eliberare, consum, retur, defect și aprovizionare internă. Soldul fizic se schimbă prin registrul canonic la eliberare și returul utilizabil. |
+| `/operatiuni/istoric` · Istoric service | Operațional | Istoric generat o singură dată la predare, ordin anterior păstrat, înregistrări externe cu sursă, corecții și recomandări ca addenda. Asocierea automată la un vehicul fără serie necesită o identitate confirmată. |
+| `/operatiuni/echipa` · Echipă tehnică | Parțial operațional | Profiluri pe conturi staff existente, rol operațional, universuri, competențe, certificări cu dovezi private, orare, absențe, resurse și capacitate, încărcare operațională. Cerințele de competență și certificare se configurează pe serviciu și atelier. Derogările rămân dependente de o politică aprobată. |
+
+### Experiența digitală
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/cms` · Website și CMS | În citire | Inventar și previzualizare a paginilor existente. Contract CMS pentru editare și publicare. |
+| `/operatiuni/homepage` · Homepage | În citire | Previzualizare a sursei și legături către operațiile existente. |
+| `/operatiuni/universuri` · Universuri | În citire | Inventar și previzualizare pentru universurile publice. |
+| `/operatiuni/navigatie` · Navigație | În citire | Structură de navigație și pagini publice. |
+| `/operatiuni/campanii` · Bannere și campanii | În citire | Inventar de conținut editorial. Campaniile comerciale sunt disponibile în Promoții și campanii. |
+| `/operatiuni/hub` · Adventure Hub | În citire | Conținut Adventure Hub disponibil pentru previzualizare. |
+| `/operatiuni/harta` · Adventure Map | În citire | Conținutul public al hărții. Moderarea și operațiile editoriale cer contract. |
+| `/operatiuni/ride` · Ride Together | În citire | Previzualizare de conținut. Înscrieri și moderare cer contract. |
+| `/operatiuni/club` · Adventure Club | În citire | Previzualizare. Membrii, statutul verificat și recompensele cer contract. |
+| `/operatiuni/kit` · Build Your Kit | În citire | Previzualizare. Configurarea comercială editorială cere contract. |
+| `/operatiuni/media` · Bibliotecă media | În citire | Inventar de media pentru pagini. Managementul global al fișierelor cere contract separat. |
+
+### Analiză
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/rapoarte` · Rapoarte și statistici | Parțial | Agregate pentru solicitări și programări, filtrate după interval și locație. |
+| `/operatiuni/performanta-vanzari` · Performanță comercială | Partially operational | Agregate din comenzile reale ale registrului, pe interval, stare și monedă. Plățile, venitul contabil și retururile financiare cer integrare. |
+| `/operatiuni/performanta-service` · Performanță service | Partially operational | Agregate pe zi pentru programări confirmate, în lucru, finalizate și anulate. KPI de timp, capacitate și valoare cer definiții și date operaționale. |
+| `/operatiuni/performanta-catalog` · Performanță catalog | Parțial | Deschide rapoartele canonice ale Catalogului de produse. |
+| `/operatiuni/activitate-clienti` · Activitate clienți | Partially operational | Comenzi legate explicit de clientul CRM. Activitatea WEB și workshop cere identificare și politici de asociere aprobate. |
+| `/operatiuni/activitate-digitala` · Activitate digitală | Blocked by external dependency | Este necesar contul/proprietatea de analytics, acces de citire, sursa evenimentelor WEB și definiția indicatorilor. |
+
+### Administrare
+
+| Rută | Stare | Acoperire și dependențe |
+|---|---|---|
+| `/operatiuni/utilizatori` · Utilizatori | Partially operational | Director securizat, editarea numelui afișat și atribuirea rolurilor delegate. Provisionarea administratorilor rămâne în CLI; accesul prin email al rolurilor non-admin cere o decizie de securitate. |
+| `/operatiuni/roluri` · Roluri și permisiuni | Operational | Roluri de sistem protejate și roluri delegate versionate, limitate la granturi de domeniu deținute de administrator. |
+| `/operatiuni/locatii` · Magazine și locații | Operațional | Listă autorizată și creare de locații. |
+| `/operatiuni/integrari` · Integrări | Partially operational | Starea reală a configurării, loturi aplicate, cotații separate și comparații auditate din extrase SmartBill. Conectorii live cer acces, mapări și aprobarea autorității de stoc. |
+| `/operatiuni/notificari` · Notificări | Operational | Inbox intern pentru sarcini atribuite, filtrare și stare citită la destinatar. SMTP comercial și notificările externe cer o integrare separată. |
+| `/operatiuni/audit` · Jurnal de audit | Operational | Jurnal global paginat, filtrabil după eveniment și referințe, protejat de grantul de audit. |
+| `/operatiuni/configurare` · Configurare sistem | Operational | Durată implicită a rezervărilor, citită în fluxul KM0 și editată cu revizie și audit. |
+
+## Validare Showroom și Service
+
+- Migrațiile aditive 030–037 au fost verificate pe scheme PostgreSQL izolate și aplicate în baza locală de dezvoltare. API-ul local expune contractele generate. Validarea a rulat cu date de test și dovezi PDF într-un bucket temporar din simulatorul local S3.
+- API: suita completă de 63 de teste a trecut. Testele Showroom și Service au fost reluate după restrângerea metadatelor dovezilor private. Contractul TypeScript, lint-ul și buildul au trecut.
+- Atelier: testul integrat acoperă solicitarea, trierea, rezervările concurente, resurse cu locuri simultane, competențe și certificări valabile, recepția, ordinul, diagnoza, devizul și acordul clientului, manopera, stocul, controlul final, predarea și istoricul. Confirmarea veche folosește aceeași verificare de eligibilitate.
+- KM0: 6 teste de rutare, sesiuni și granturi au trecut. În Chrome s-au deschis cele 14 registre și s-au verificat editarea profilului tehnic, crearea unei solicitări și fluxul producător–model–configurație–listare, documentul și revizuirea OEM. Registrele au fost verificate la 390, 1280 și 1440 px. Capturile pentru Echipă tehnică și Modele de vehicule au fost inspectate la 1440 px. Migrațiile au păstrat datele existente, iar datele demonstrative din mockup nu au fost preluate.
+
+## Validare full-stack
+
+- API NestJS cu PostgreSQL izolat: 61/61 teste. Acoperă migrațiile, granturile, rezolvarea și aplicarea loturilor, reviziile de preț, concurența rezervărilor, registrele de comerț și service, rolurile delegate și comparația SmartBill.
+- KM0: 6/6 teste, inclusiv rutele CMS, autentificarea manuală cu auto-login dezactivat și accesul unui utilizator cu granturi restrânse. TypeScript și lint au trecut în ambele aplicații și contractul TypeScript generat a trecut verificarea clientului.
+- Buildurile API și KM0 au trecut. În runtime-ul de producție local, ruta de auto-login a răspuns cu 404 și fără cookie chiar cu flagul activat.
+- Postman pe API-ul local izolat: 13/13 aserțiuni de contract. API-ul local de dezvoltare răspunde la verificarea de disponibilitate și expune rutele noi în OpenAPI.
+- Chrome pe date izolate: 23 de destinații deschise și opt fluxuri de scriere verificate, cu import, marjă, consum de stoc, sarcină, configurare, comandă și retur, ordin și deviz, plus comparație SmartBill redeschisă după salvare. Paginile selectate au fost verificate la 390, 1280 și 1440 px.
+
+## Validarea sprintului anterior
+
+- Chrome a verificat 116 încărcări, inclusiv toate cele 57 de intrări, taburile editorului, cele șapte spații de promoții și rutele din Catalog și stocuri. La 390, 1280, 1440 și 1920 px, în ecranele verificate nu a apărut derulare pe orizontală la nivel de pagină sau eroare JavaScript. Capturile de la 1280 px pentru istoric și curs au fost inspectate.
+- Pe date izolate s-au verificat căutarea și paginarea mișcărilor, detaliile și actorul, editarea prețului în EUR și conflictul la o revizie veche, încărcarea CSV cu rânduri valide și invalide, revizuirea lotului, separarea referinței BNR de istoricul filtrat, crearea unei subcategorii și a unei mărci, editarea furnizorului și persistența unei vizualizări de catalog salvate.
+- Suita API a trecut 53 de teste, inclusiv scenariile de reducere procentuală și fixă, eligibilitate, limite, parteneri și simulare fără rezervare. Postman local a trecut 9 aserțiuni pentru OpenAPI și protecția rutelor. Testele KM0 de rutare CMS au trecut 2 din 2.
+- TypeScript și lint au trecut în ambele aplicații. Buildurile API și KM0 au trecut. Mutările de stoc, schimbările de preț și revizuirea loturilor au fost verificate pe schema izolată.
+
+## Dependențe care condiționează acceptarea completă
+
+- UniCredit necesită contractul sau feedul aprobat, acces de citire și sensul cotației comerciale folosite în conversii. Registrul manual cere dovadă și sens. Referința BNR rămâne separată.
+- SmartBill necesită compania, accesul API, maparea fiecărei gestiuni la un depozit KM0, confirmarea GTIN ca identificator și decizia privind sistemul care deține soldul. Comparația cu extrasul furnizat de operator are audit și păstrează soldul canonic.
+- Furnizorii au nevoie de fișiere reale, contracte de transport, formate și credențiale de integrare. Stagingul și aplicarea ofertelor confirmate funcționează pe contractul existent.
+- Plățile, facturarea, rambursările și retururile contabile cer integrare și reguli de reconciliere. Registrul intern folosește referințe de business explicite.
+- Calendarul orar folosește resursele, orarele și regulile înregistrate în atelier. Pentru automatizarea duratelor standard și derogările de la calificările obligatorii sunt necesare reguli aprobate. Analiza digitală are nevoie de acces la proprietatea de analytics și de definițiile indicatorilor.
+- Autentificarea prin email a personalului non-admin, suspendarea conturilor din UI și permisiunile pentru integrarea externă cer politica de acces aprobată.
+- Stocarea documentelor și certificărilor private are acces autorizat și upload în S3. Politicile de retenție și importurile automate de la producători depind de acordurile reale.
+
+Vezi [matricea API](api-capability-matrix.md) și [registrul dependențelor](backend-gap-register.md).

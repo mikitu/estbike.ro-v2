@@ -28,7 +28,7 @@ export function InventorySummary({ summary, location, active }: { summary: Stock
     ["Variante cu stoc fizic", summary?.positive, Layers],
     ["Variante cu sold zero", summary?.zero, TriangleAlert],
     ["Locații active accesibile", active, MapPin],
-    ["Rezervări active", undefined, Calendar],
+    ["Cantitate rezervată", summary?.reserved != null ? units(summary.reserved) : undefined, Calendar],
   ] as const;
   return <section className="stock-centre-summary" aria-label="Rezumat inventar">
     <p className="taxonomy-soft">Stoc fizic pentru <strong>{location?.name ?? "locația selectată"}</strong></p>

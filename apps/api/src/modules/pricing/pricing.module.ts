@@ -1,3 +1,4 @@
+import { VariantMarginController } from './variant-margin';
 import { currency } from './product-prices';
 import { demoContentEnabled } from '../../core/config';
 import { BnrRates, bnrSource } from './bnr-rates';
@@ -23,6 +24,7 @@ export const ruleInput = z.discriminatedUnion('type', [
   z.strictObject({ code: slug, type: z.literal('markup'), basisPoints: z.number().int().min(0).max(2147483647) }),
   z.strictObject({ code: slug, type: z.literal('gross_margin'), basisPoints: z.number().int().min(0).max(9999) }),
 ]);
+const priceHistoryQuery = pageQuery.extend({ currency: currency.optional() });
 const minorAmount = z.string().regex(/^(?:0|[1-9]\d{0,14})$/);
 export const priceInput = z.strictObject({ currency, amountMinor: minorAmount, compareAtMinor: minorAmount.optional(), expectedPriceId: canonicalId.nullable().optional() })
   .refine(value => value.compareAtMinor === undefined || BigInt(value.compareAtMinor) > BigInt(value.amountMinor),
@@ -91,19 +93,20 @@ class PricingController {
   async priceHistory(@Req() { staff }: SessionRequest, @Param('id') raw: unknown, @Query() query: unknown) {
     requirePermission(staff, 'pricing.read');
     const variantId = validate(canonicalId, raw);
-    const pagination = validate(pageQuery, query);
+    const pagination = validate(priceHistoryQuery, query);
     const { rows: rows } = await this.database.pool.query<QueryResultRow>(
       `SELECT h.id, h.currency, h.amount_minor::text AS "amountMinor", h.compare_at_minor::text AS "compareAtMinor",
          h.recorded_at AS "recordedAt", staff.display_name AS operator
        FROM product_price_history h JOIN staff_accounts staff ON staff.id=h.recorded_by
        JOIN product_variants v ON v.id=h.variant_id JOIN products p ON p.id=v.product_id
        WHERE h.variant_id=$1 AND ($4 OR NOT (p.is_demo OR v.is_demo))
+         AND ($5::text IS NULL OR h.currency = $5)
        ORDER BY h.recorded_at DESC,h.id DESC LIMIT $2 OFFSET $3`,
-      [variantId, pagination.limit + 1, pagination.offset, demoContentEnabled()],
+      [variantId, pagination.limit + 1, pagination.offset, demoContentEnabled(), pagination.currency ?? null],
     );
     return page(rows, pagination);
   }
 }
 
-@Module({ imports: [IdentityModule], providers: [BnrRates], controllers: [PricingController] })
+@Module({ imports: [IdentityModule], providers: [BnrRates], controllers: [PricingController, VariantMarginController] })
 export class PricingModule {}

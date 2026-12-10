@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Layers, Plus, SlidersHorizontal } from "lucide-react";
-import { ActionLink } from "../../components/actions";
+import { Eye, History, Layers, Plus, SlidersHorizontal } from "lucide-react";
+import { ActionLink, IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import { ApiFailure, DataTable, Feedback, PageHeader, Pagination, ValueList } from "../../components/management";
@@ -17,6 +17,7 @@ import { inventoryCatalogue, stockRows, type Location } from "./data";
 import { StockAdjustment, StockInspector } from "./drawers";
 import { completeStock, inventoryHref, inventoryTab, movementPath, stockPath, type InventoryQuery } from "./model";
 import { InventoryReports, InventorySummary, InventoryTabs, LocationsPanel, StockPanels } from "./panels";
+import { Reservations } from "./reservations";
 import { StockIdentity, StockTable } from "./stock";
 import "./inventory-centre.css";
 
@@ -24,9 +25,11 @@ const site = (process.env.ESTBIKE_SITE_BASE_URL ?? "http://127.0.0.1:3002").repl
 
 export function InventoryHeading({ movements = false, actions }: { movements?: boolean; actions?: React.ReactNode }) {
   return <><nav className="breadcrumbs" aria-label="Fir de navigare"><Link href="/operatiuni">KM0</Link> / Catalog și stocuri /
-    {movements ? <Link href={stockPath}> Stocuri și locații</Link> : " Stocuri și locații"}
-  </nav><PageHeader title="Stocuri și locații" icon={<Layers size={26} aria-hidden="true" />}
-    description="Gestionează stocurile, disponibilitatea și operațiunile de inventar pe locații." actions={actions} /></>;
+    {movements ? <><Link href={stockPath}> Stocuri și locații</Link> / Istoricul mișcărilor de stoc</> : " Stocuri și locații"}
+  </nav><PageHeader title={movements ? "Istoricul mișcărilor de stoc" : "Stocuri și locații"}
+    icon={movements ? <History size={26} aria-hidden="true" /> : <Layers size={26} aria-hidden="true" />}
+    description={movements ? "Consultă mișcările înregistrate, cantitățile și operatorii pe depozit." :
+      "Gestionează stocurile, disponibilitatea și operațiunile de inventar pe locații."} actions={actions} /></>;
 }
 
 export async function InventoryCentre({ api, principal, path, id, query }: RegisterProps) {
@@ -80,8 +83,8 @@ export async function InventoryCentre({ api, principal, path, id, query }: Regis
       zero={summary ? (complete?.items ?? []).filter(item => item.physicalQuantity === 0) : []} />}
     {tab === "locatii" && <LocationsPanel locations={directory.items} location={location} summary={summary} incomplete={directory.hasMore} limit={limit} />}
     {tab === "miscari" && <MovementWorkspace api={api} warehouse={warehouse} warehouses={warehouses}
-      selection={selection} missing={query.location} variantId={movementVariant} />}
-    {tab === "rezervari" && <Feedback title="Rezervări de stoc">API-ul nu expune rezervările și disponibilul comercial. Soldurile fizice rămân în tabul Stocuri.</Feedback>}
+      selection={selection} missing={query.location} variantId={movementVariant} movementId={reference(query.miscareId)} />}
+    {tab === "rezervari" && (warehouse ? await Reservations({ api,principal,path,query,warehouse,warehouses,canAdjust }) : <UnavailableLocation requested={query.location} />)}
     {tab === "rapoarte" && <InventoryReports location={warehouse} summary={summary} />}
     {create && <TaxonomyDrawer title="Locație nouă" returnTo={locationsReturn} editable={canCreate}>
       {canCreate ? <Action principal={principal} operation="location" title="Creează locația">
@@ -128,30 +131,51 @@ function UnavailableLocation({ requested }: { requested?: string }) {
   </Feedback>;
 }
 
-async function MovementWorkspace({ api, warehouse, warehouses, selection, missing, variantId }: {
+async function MovementWorkspace({ api, warehouse, warehouses, selection, missing, variantId, movementId }: {
   api: RegisterProps["api"]; warehouse?: Location; warehouses: Location[];
-  selection: InventoryQuery; missing?: string; variantId?: string;
+  selection: InventoryQuery; missing?: string; variantId?: string; movementId?: string;
 }) {
-  const page = warehouse ? await api.get("/v1/staff/inventory/{locationId}/movements", {
-    params: { locationId: warehouse.id }, query: { ...searchParams(selection), variantId },
-  }) : undefined;
+  const state = { ...selection, variant: variantId };
+  const returnTo = inventoryHref(movementPath, state);
+  const params = warehouse && { locationId: warehouse.id };
+  const [page, detail] = await Promise.all([
+    params && api.get("/v1/staff/inventory/{locationId}/movements", {
+      params, query: { ...searchParams(selection), variantId },
+    }),
+    params && movementId && api.get("/v1/staff/inventory/{locationId}/movements", {
+      params, query: { movementId, limit: 1 },
+    }).then(({ items }) => items.find(item => item.id === movementId))
+      .catch((error: unknown) => ({ error })),
+  ]);
   return <div className="stock-centre-board">
     <FilterPanel path={movementPath} warehouses={warehouses} state={selection} missing={missing} variantId={variantId} title="Filtre mișcări" />
     {warehouse && page ? <section className="table-card taxonomy-table-card stock-centre-section stock-centre-table">
       <div className="taxonomy-section-head"><div><h2>Mișcări de stoc</h2><p>{warehouse.name} · Istoric în ordinea înregistrării</p></div>
         <ActionLink href={inventoryHref(stockPath, { location: warehouse.id, limit: selection.limit })}>Vezi stocul fizic</ActionLink></div>
-      <DataTable label="Registrul mișcărilor de stoc" columns={["Înregistrat", "Produs / SKU", "Mișcare", "Înainte → După", "Motiv", "Operator"]}
+      <DataTable label="Registrul mișcărilor de stoc" columns={["Înregistrat", "Produs / SKU", "Mișcare", "Înainte → După", "Motiv", "Operator", "Acțiuni"]}
         emptyCell={<p className="stock-centre-empty">{selection.q || variantId ? "Nicio mișcare pentru filtrele alese." : "Nu există mișcări înregistrate în depozit."}</p>}
         rows={page.items.map(item => ({
           key: item.id, cells: [
             dateTime(item.recordedAt), <div key="identity">{item.product}<small className="stock-centre-sku">{item.sku}</small></div>,
             <strong key="delta" className={item.delta > 0 ? "quantity-in" : "quantity-out"}>{item.delta > 0 ? "+" : "−"}{Math.abs(item.delta)}</strong>,
             `${item.physicalBefore} → ${item.physicalAfter} buc.`, item.reason, item.operator,
+            <IconAction key="details" label={`Vezi detaliile mișcării pentru ${item.sku}`}
+              href={inventoryHref(movementPath, { ...state, miscareId: item.id })}><Eye size={16} aria-hidden="true" /></IconAction>,
           ],
         }))} />
-      <div className="stock-centre-table-footer"><Pagination resize base={movementPath} state={{ ...selection, variant: variantId }}
+      <div className="stock-centre-table-footer"><Pagination resize base={movementPath} state={state}
         page={{ ...page, total: page.offset === 0 && !page.hasMore ? page.items.length : undefined }} /></div>
     </section> : <UnavailableLocation requested={missing} />}
+    {movementId && <TaxonomyDrawer title="Detaliile mișcării de stoc" returnTo={returnTo}>
+      {!detail ? <Feedback title="Mișcare indisponibilă în depozitul selectat" /> :
+        "error" in detail ? <ApiFailure error={detail.error} retry={inventoryHref(movementPath, { ...state, miscareId: movementId })} /> :
+          <ValueList fields={[
+            ["ID mișcare", detail.id], ["Depozit", warehouse?.name], ["Produs", detail.product], ["SKU", detail.sku],
+            ["Variație", (detail.delta > 0 ? "+" : "") + detail.delta], ["Sold anterior", units(detail.physicalBefore)],
+            ["Sold după mișcare", units(detail.physicalAfter)], ["Motiv", detail.reason], ["Operator", detail.operator],
+            ["Înregistrată la", dateTime(detail.recordedAt)],
+          ]} />}
+    </TaxonomyDrawer>}
   </div>;
 }
 
@@ -177,7 +201,7 @@ async function Inspection({ api, warehouse, variant, sku, state, catalogue, canA
     inventory={metadata.data.inventory} variant={metadata.variant} site={site} location={warehouse.id} returnTo={close} adjustHref={adjustment} />;
   return <TaxonomyDrawer title="Detalii stoc SKU" returnTo={close}>
     <StockIdentity item={item} metadata={metadata} site={site} />
-    <ValueList fields={[["Depozit", warehouse.name], ["SKU", item.sku], ["EAN / GTIN", "EAN necunoscut"], ["Stoc fizic", units(item.physicalQuantity)], ["Disponibil comercial", "Indisponibil"]]} />
+    <ValueList fields={[["Depozit", warehouse.name], ["SKU", item.sku], ["EAN / GTIN", "EAN necunoscut"], ["Stoc fizic", units(item.physicalQuantity)], ["Rezervat", units(item.reservedQuantity)], ["Disponibil în depozit", units(item.availableQuantity)]]} />
     <ActionLink href={inventoryHref(movementPath, { location: warehouse.id, variant, q: item.sku })}>Vezi istoricul variantei</ActionLink>
     {adjustment && <ActionLink href={adjustment}>Ajustează stocul</ActionLink>}
   </TaxonomyDrawer>;

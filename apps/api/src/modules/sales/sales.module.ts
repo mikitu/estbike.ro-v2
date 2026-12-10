@@ -1,7 +1,7 @@
 import { Body, ConflictException, Controller, Get, Headers, Injectable, Module, NotFoundException, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
 import { z } from 'zod';
-import { canonicalId } from '../../core/commercial';
+import { canonicalId,page,pageQuery } from '../../core/commercial';
 import { Database } from '../../core/database';
 import { requireJson, validate } from '../../core/validation';
 import { writeAudit } from '../audit/audit';
@@ -12,7 +12,19 @@ import { RequestsModule } from '../requests/requests.module';
 import { RequestsRepository } from '../requests/requests.repository';
 
 export const salesIntake = submission.options[0].omit({ kind: true });
-export const workflowFilters = filters.omit({ kind: true });
+export const workflowFilters = filters.omit({ kind: true }).extend({assignedTo:canonicalId.optional()});
+const assigneeFilters=pageQuery.extend({q:z.string().trim().max(120).regex(/^[^\x00]*$/).optional()});
+const assignmentAccess=`a.active AND EXISTS(SELECT 1 FROM staff_account_roles ar JOIN staff_role_permissions p ON p.role_code=ar.role_code
+  WHERE ar.staff_id=a.id AND p.permission='sales.enquiries.read') AND ($2::uuid IS NULL
+    OR EXISTS(SELECT 1 FROM staff_location_assignments l WHERE l.staff_id=a.id AND l.location_id=$2)
+    OR EXISTS(SELECT 1 FROM staff_account_roles ar JOIN staff_role_permissions p ON p.role_code=ar.role_code
+      WHERE ar.staff_id=a.id AND p.permission='locations.all'))`;
+const requestLocation=`SELECT r.id,coalesce(requested.id,listing.location_id) AS location_id
+  FROM quote_requests q JOIN requests r ON r.id=q.request_id
+  LEFT JOIN vehicle_listings listing ON listing.id::text=q.vehicle_context->>'listingId' AND NOT listing.is_demo
+  LEFT JOIN LATERAL(SELECT id FROM business_locations loc WHERE loc.active AND NOT loc.is_demo
+    AND (loc.id::text=q.vehicle_context->>'preferredLocation' OR loc.slug=q.vehicle_context->>'preferredLocation')
+    ORDER BY (loc.id::text=q.vehicle_context->>'preferredLocation') DESC,loc.id LIMIT 1) requested ON true WHERE r.id=$1`;
 export const assignment = z.strictObject({ staffId: canonicalId, expectedVersion: statusUpdate.shape.expectedVersion });
 
 @Injectable()
@@ -21,10 +33,20 @@ class SalesAssignments {
 
   async history(id: string, version: number) {
     const { rows: events } = await this.database.pool.query<QueryResultRow>(
-      `SELECT previous_staff_id AS "previousStaffId", staff_id AS "staffId", changed_by AS "changedBy", changed_at AS "changedAt",
-         version FROM sales_assignment_history WHERE request_id = $1 AND version <= $2 ORDER BY version`, [id, version],
+      `SELECT h.previous_staff_id AS "previousStaffId", h.staff_id AS "staffId", h.changed_by AS "changedBy", h.changed_at AS "changedAt",
+         h.version,a.display_name AS "staffName" FROM sales_assignment_history h JOIN staff_accounts a ON a.id=h.staff_id
+         WHERE h.request_id=$1 AND h.version<=$2 ORDER BY h.version`, [id, version],
     );
-    return { assignedTo: events.at(-1)?.staffId ?? null, assignments: events };
+    return { assignedTo: events.at(-1)?.staffId ?? null, assignedToName:events.at(-1)?.staffName??null, assignments: events };
+  }
+
+  async options(requestId:string|null,filter:z.infer<typeof assigneeFilters>) {
+    const scope=requestId?await this.database.pool.query(requestLocation,[requestId]):null;
+    if (requestId&&!scope?.rowCount) throw new NotFoundException('Sales enquiry not found');
+    const {rows}=await this.database.pool.query(`SELECT a.id,a.display_name AS label FROM staff_accounts a
+      WHERE ($1::text IS NULL OR strpos(lower(a.display_name),lower($1))>0) AND ${assignmentAccess}
+      ORDER BY a.display_name,a.id LIMIT $3 OFFSET $4`,[filter.q??null,scope?.rows[0]?.location_id??null,filter.limit+1,filter.offset]);
+    return page(rows,filter);
   }
 
   async assign(id: string, actor: string, input: z.infer<typeof assignment>) {
@@ -34,13 +56,9 @@ class SalesAssignments {
       );
       if (!request) throw new NotFoundException('Sales enquiry not found');
       if (request.version !== input.expectedVersion) throw new ConflictException('Request version changed');
-      const { rows: [target] } = await connection.query<QueryResultRow>(
-        `SELECT a.id FROM staff_accounts a
-         WHERE a.id = $1 AND a.active = TRUE AND EXISTS (
-           SELECT 1 FROM staff_account_roles ar JOIN staff_role_permissions p ON p.role_code = ar.role_code
-           WHERE ar.staff_id = a.id AND p.permission = 'sales.enquiries.read'
-         ) FOR SHARE`, [input.staffId],
-      );
+      const {rows:[scope]}=await connection.query(requestLocation,[id]);
+      const {rows:[target]}=await connection.query(`SELECT a.id FROM staff_accounts a WHERE a.id=$1 AND ${assignmentAccess} FOR SHARE OF a`,
+        [input.staffId,scope?.location_id??null]);
       if (!target) throw new NotFoundException('Eligible sales operator not found');
       const { rows: [prior] } = await connection.query<QueryResultRow>(
         'SELECT staff_id FROM sales_assignments WHERE request_id = $1 FOR UPDATE', [id],
@@ -87,6 +105,14 @@ class StaffSalesController {
   list(@Req() { staff }: SessionRequest, @Query() query: unknown) {
     requirePermission(staff, 'sales.enquiries.read');
     return this.requests.list({ ...validate(workflowFilters, query), kind: 'vehicle-enquiry' });
+  }
+
+  @Get('assignees')
+  assignees(@Req() {staff}:SessionRequest,@Query() raw:unknown) {
+    requirePermission(staff,'sales.enquiries.read');
+    const input=validate(assigneeFilters.extend({requestId:canonicalId.optional()}),raw);
+    if(input.requestId) requirePermission(staff,'sales.enquiries.assign');
+    return this.assignments.options(input.requestId??null,input);
   }
 
   @Get(':id')

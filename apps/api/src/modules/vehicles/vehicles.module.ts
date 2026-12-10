@@ -1,3 +1,6 @@
+import { ShowroomDocumentsController } from './showroom-documents';
+import { ShowroomOemController } from './showroom-oem';
+import { ShowroomImportController } from './showroom-imports';
 import { createSlug } from '../../core/catalogue-slug';
 import { randomUUID } from 'node:crypto';
 import {
@@ -10,6 +13,8 @@ import { demoContentEnabled } from '../../core/config';
 import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
 import { commercialWrite } from '../audit/commercial-write';
+import { publicationChecks, ShowroomManagement, ShowroomManagementController } from './showroom-management';
+import { ShowroomAssetController, PublicShowroomAssetController, ShowroomFileController } from './showroom-assets';
 import { IdentityModule } from '../identity/identity.module';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
 
@@ -67,9 +72,15 @@ class VehicleCatalogue {
     const { rows: rows } = await this.database.pool.query<QueryResultRow>(
       `SELECT v.id, v.slug, v.model, v.universe, v.manufacturer_id AS "manufacturerId", v.published_at AS "publishedAt", v.is_demo AS "isDemo",
          a.id AS "variantId", a.code, a.label, a.model_year AS "modelYear", a.specifications,
-         l.id AS "listingId", l.sale_mode AS "saleMode"
+         l.id AS "listingId", l.sale_mode AS "saleMode",l.amount_minor::text AS "listingAmount",
+         l.currency AS "listingCurrency",l.price_visibility AS "priceVisibility",l.public_title AS "publicTitle",
+         l.public_description AS "publicDescription",l.availability
        FROM vehicles v JOIN manufacturers m ON v.manufacturer_id = m.id
-       LEFT JOIN vehicle_variants a ON a.vehicle_id = v.id LEFT JOIN vehicle_listings l ON l.variant_id = a.id
+       LEFT JOIN vehicle_variants a ON a.vehicle_id = v.id
+         AND ($2=0 OR a.publication_state IS NULL OR a.publication_state='published')
+       LEFT JOIN vehicle_listings l ON l.variant_id = a.id
+         AND ($2=0 OR ((l.publication_state IS NULL OR l.publication_state='published')
+           AND (l.valid_until IS NULL OR l.valid_until >= (clock_timestamp() AT TIME ZONE 'Europe/Bucharest')::date)))
        WHERE v.id = $1 AND ((NOT v.is_demo AND NOT m.is_demo AND ($2 = 0 OR (v.published_at IS NOT NULL AND m.published_at IS NOT NULL)))
          OR ((v.is_demo OR m.is_demo) AND $3::boolean))
        ORDER BY a.model_year DESC, a.code, a.id`, [id, Number(published), demoContentEnabled()],
@@ -79,7 +90,11 @@ class VehicleCatalogue {
     return { id, slug, model, universe, manufacturerId, publishedAt, isDemo,
       variants: rows.filter(row => row.variantId).map(row => ({
         id: row.variantId, code: row.code, label: row.label, modelYear: row.modelYear, specifications: row.specifications,
-        listing: row.listingId ? { id: row.listingId, saleMode: row.saleMode } : null,
+        listing: row.listingId ? { id: row.listingId, saleMode: row.saleMode,
+          ...(row.publicTitle&&{title:row.publicTitle}),...(row.publicDescription&&{description:row.publicDescription}),
+          ...(row.priceVisibility==='fixed'&&row.listingAmount&&row.listingCurrency&&{amountMinor:row.listingAmount,currency:row.listingCurrency}),
+          ...(row.availability&&{availability:row.availability}),
+        } : null,
       })) };
   }
 
@@ -122,11 +137,13 @@ class VehicleCatalogue {
   async publishManufacturer(actor: string, id: string) {
     const publishedAt = await commercialWrite(this.database, actor, 'manufacturers.publish', id, async connection => {
       const { rows: [manufacturer] } = await connection.query<QueryResultRow>(
-        'SELECT published_at FROM manufacturers WHERE id = $1 FOR UPDATE', [id],
+        'SELECT * FROM manufacturers WHERE id = $1 FOR UPDATE', [id],
       );
       if (!manufacturer) throw new NotFoundException('Manufacturer not found');
+      if (manufacturer.archived_at || (await publicationChecks(connection,'manufacturers',manufacturer)).length)
+        throw new ConflictException('Manufacturer cannot be published');
       const date = manufacturer.published_at ?? new Date();
-      await connection.query('UPDATE manufacturers SET published_at = $1 WHERE id = $2', [date, id]);
+      await connection.query('UPDATE manufacturers SET published_at = $1,slug_locked=true,revision=revision+1,updated_at=clock_timestamp() WHERE id = $2', [date, id]);
       return date as Date;
     });
     return { id, publishedAt };
@@ -135,16 +152,16 @@ class VehicleCatalogue {
   async publishVehicle(actor: string, id: string) {
     const publishedAt = await commercialWrite(this.database, actor, 'vehicles.publish', id, async connection => {
       const { rows: [vehicle] } = await connection.query<QueryResultRow>(
-        `SELECT v.published_at, m.published_at AS manufacturer_published_at,
+        `SELECT v.published_at,v.archived_at,(v.is_demo OR m.is_demo) AS is_demo,m.published_at AS manufacturer_published_at,
            EXISTS(SELECT 1 FROM vehicle_variants a JOIN vehicle_listings l ON l.variant_id = a.id WHERE a.vehicle_id = v.id) AS listed
          FROM vehicles v JOIN manufacturers m ON v.manufacturer_id = m.id WHERE v.id = $1 FOR UPDATE`, [id],
       );
       if (!vehicle) throw new NotFoundException('Vehicle not found');
-      if (!vehicle.manufacturer_published_at || !vehicle.listed) {
+      if (vehicle.archived_at || vehicle.is_demo || !vehicle.manufacturer_published_at || !vehicle.listed) {
         throw new ConflictException('Publish the manufacturer and add a listed variant first');
       }
       const date = vehicle.published_at ?? new Date();
-      await connection.query('UPDATE vehicles SET published_at = $1 WHERE id = $2', [date, id]);
+      await connection.query('UPDATE vehicles SET published_at = $1,slug_locked=true,revision=revision+1,updated_at=clock_timestamp() WHERE id = $2', [date, id]);
       return date as Date;
     });
     return { id, publishedAt };
@@ -236,5 +253,5 @@ class StaffVehiclesController {
   }
 }
 
-@Module({ imports: [IdentityModule], providers: [VehicleCatalogue], controllers: [PublicVehiclesController, StaffVehiclesController] })
+@Module({ imports: [IdentityModule], providers: [VehicleCatalogue, ShowroomManagement], controllers: [PublicVehiclesController, StaffVehiclesController, ShowroomManagementController, ShowroomAssetController, PublicShowroomAssetController, ShowroomFileController, ShowroomDocumentsController, ShowroomOemController, ShowroomImportController] })
 export class VehiclesModule {}

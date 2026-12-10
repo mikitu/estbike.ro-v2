@@ -1,5 +1,7 @@
 # Starea implementării KM0
 
+[Inventarul celor 57 de rute și verificările sprintului](remaining-work-validation.md).
+
 | Domeniu | Stare | Funcții |
 |---|---|---|
 | Identitate staff | Disponibilă în dezvoltare | Validare profil, expirare, ieșire și revocare |
@@ -8,8 +10,8 @@
 | Solicitări și atelier | Parțial | Listă, status, fișă, istoric, alocare și confirmare versionate |
 | CRM | Parțial | Listă, fișă și creare contact |
 | Producători, vehicule, produse și categorii | Parțial | Listare, creare și publicații unde sunt permise; variante pe fișele de produs/model. Produsele au căutare și filtre server-side, editor separat și proprietățile folosite de filtrele din magazin |
-| Furnizori și import | Parțial | Creare sursă, staging CSV, vizualizare rânduri și revizuire după UUID |
-| Catalog operațional | Parțial | Curs, istoric preț, reguli, stoc pe locații, clasificare și reguli de compatibilitate auditate |
+| Furnizori și import | Parțial | Surse, staging CSV, filtre exacte pe furnizor și sursă, date normalizate și revizuire. Aplicarea lotului cere contract suplimentar. |
+| Catalog operațional | Parțial | Referință BNR și istoric, preț pe monedă cu revizie, reguli de marjă, stoc pe locații și detaliile mișcării. |
 | Locații | Disponibil | Listă autorizată și creare |
 | Website și CMS | Parțial | Inventarul tuturor paginilor, previzualizare read-only a conținutului paginii și linkuri spre operațiile domeniului. Salvarea și publicarea așteaptă API-ul CMS. |
 | Comerț, operații editoriale Adventure, audit și căutare globală | Backend necesar | Meniu în pregătire, fără operații simulate în modul API |

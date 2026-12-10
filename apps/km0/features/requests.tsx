@@ -1,3 +1,5 @@
+import { CataloguePicker } from "../components/catalogue-picker";
+import { ActionLink } from "../components/actions";
 import Link from "next/link";
 import { FilterToolbar } from "../components/filter-toolbar";
 import type { Principal } from "../lib/access";
@@ -57,18 +59,21 @@ export async function Requests({ api, principal, id, path, query, sales, confirm
     if (sales) {
       const item = await api.get("/v1/staff/sales/enquiries/{id}", { params: { id: recordId } });
       return <div className="operation-stack"><Link href={path}>Înapoi la listă</Link><Detail item={item} />
+        <div><ActionLink href={"/operatiuni/oferte?enquiryId="+item.id}>Oferte asociate</ActionLink></div>
         <section className="table-card message"><h2>Alocare</h2>
-          <ValueList fields={[["Operator curent", item.assignedTo ? <code key="operator">{item.assignedTo}</code> : "Nealocată"]]} />
+          <ValueList fields={[["Operator curent", item.assignedToName ?? "Nealocată"]]} />
           {item.assignments.length > 0 && <ol className="timeline">{item.assignments.map((event) =>
-            <li key={event.version}>{dateTime(event.changedAt)} · <code>{event.staffId}</code></li>)}</ol>}
+            <li key={event.version}>{dateTime(event.changedAt)} · {event.staffName}</li>)}</ol>}
         </section>
         <Action operation="assign" principal={principal} target={item.id} title="Alocă solicitarea">
-          <input type="hidden" name="version" value={item.version} /><Field name="staffId" label="UUID operator" max={36} />
+          <input type="hidden" name="version" value={item.version} /><CataloguePicker kind="salesAssignee" name="staffId" label="Operator eligibil" scope={item.id} />
         </Action>
       </div>;
     }
     const item = await api.get("/v1/staff/workshop/appointments/{id}", { params: { id: recordId } });
     return <div className="operation-stack"><Link href={path}>Înapoi la listă</Link><Detail item={item} />
+      {item.confirmedDate && ["confirmed","in_progress"].includes(item.status) && principal.permissions.includes("workshop.appointments.manage") &&
+        <div><ActionLink href={"/operatiuni/ordine?appointmentId="+item.id}>Creează ordin de lucru</ActionLink></div>}
       {["awaiting_confirmation", "confirmed", "requested"].includes(item.status) &&
         <Action operation="confirm" principal={principal} target={item.id} title="Confirmă programarea">
           <input type="hidden" name="version" value={item.version} />
@@ -80,21 +85,25 @@ export async function Requests({ api, principal, id, path, query, sales, confirm
 
   const status = confirmed ? "confirmed" : requestStatus(query.status);
   const filters = { ...pageQuery(query.offset, query.limit), status };
-  const page = sales ? await api.get("/v1/staff/sales/enquiries", { query: filters })
+  const assignedTo=sales?reference(query.assignedTo):undefined;
+  const page = sales ? await api.get("/v1/staff/sales/enquiries", { query: {...filters,assignedTo} })
     : await api.get("/v1/staff/workshop/appointments", { query: filters });
   return <div className="operation-stack">
-    {!confirmed && <FilterToolbar automatic path={path} className="table-card query-tools" label="Filtre solicitări"
-      resetHref={status ? path + "?limit=" + page.limit : undefined}>
+    {!confirmed && <FilterToolbar automatic={!sales} path={path} className="table-card query-tools" label="Filtre solicitări"
+      resetHref={status || assignedTo ? path + "?limit=" + page.limit : undefined}>
       <input type="hidden" name="limit" value={page.limit} />
       <label>Stare<select name="status" defaultValue={status ?? ""}>
         <option value="">Toate stările</option>
         {Object.entries(requestStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
+      {sales&&<><CataloguePicker kind="salesAssignee" name="assignedTo" label="Responsabil" required={false}
+        selected={assignedTo?{id:assignedTo,label:"Responsabil selectat"}:undefined}/>
+        <button className="km0-action" type="submit">Aplică filtrele</button></>}
     </FilterToolbar>}
     <DataTable columns={["Solicitare", "Client", "Creată", "Status"]} rows={page.items.map((item) => ({
       key: item.id, cells: [<Link key="title" href={path + "/" + item.id}>{subject(item)}</Link>, item.contact.name,
         dateTime(item.createdAt), <WorkflowStatus key="status" status={item.status} />],
     }))} />
-    <Pagination resize base={path} state={{ status: confirmed ? undefined : status }} page={page} />
+    <Pagination resize base={path} state={{ status: confirmed ? undefined : status,assignedTo }} page={page} />
   </div>;
 }

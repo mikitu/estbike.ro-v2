@@ -5,6 +5,14 @@ import { requireJson, validate } from '../../core/validation';
 import { IdentityModule } from '../identity/identity.module';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
 import { filters, idempotencyKey, statusUpdate, submission } from '../requests/contracts';
+import { WorkshopHistoryController } from './history';
+import { WorkshopTeamController } from './team';
+import { WorkshopCertificationFilesController } from './team-files';
+import { WorkshopPartsController } from './parts';
+import { WorkshopQuotationsController } from './quotations';
+import { WorkshopJobsController } from './jobs';
+import { WorkshopIntakeController } from './intake';
+import { WorkshopPlanningController } from './planning';
 import { RequestsModule } from '../requests/requests.module';
 import { RequestsRepository } from '../requests/requests.repository';
 
@@ -21,7 +29,7 @@ class PublicWorkshopController {
   @Post()
   submit(@Body() payload: unknown, @Headers('idempotency-key') key: unknown, @Headers('content-type') type?: string) {
     requireJson(type);
-    return this.requests.create({ kind: 'appointment', ...validate(workshopIntake, payload) }, validate(idempotencyKey, key));
+    return this.requests.create({ kind: 'appointment', ...validate(workshopIntake, payload) }, validate(idempotencyKey, key),'website');
   }
 }
 
@@ -54,5 +62,5 @@ class StaffWorkshopController {
   }
 }
 
-@Module({ imports: [IdentityModule, RequestsModule], controllers: [PublicWorkshopController, StaffWorkshopController] })
+@Module({ imports: [IdentityModule, RequestsModule], controllers: [PublicWorkshopController, StaffWorkshopController, WorkshopPlanningController, WorkshopIntakeController, WorkshopJobsController, WorkshopQuotationsController, WorkshopPartsController, WorkshopHistoryController,WorkshopTeamController,WorkshopCertificationFilesController] })
 export class WorkshopModule {}

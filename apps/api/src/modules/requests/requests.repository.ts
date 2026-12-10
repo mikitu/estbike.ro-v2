@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import type { PoolClient, QueryResultRow } from 'pg';
 import type { Filters, RequestStatus, StatusUpdate, Submission } from './contracts';
 import { Database } from '../../core/database';
+import { assertWorkshopQualification } from '../workshop/team-eligibility';
 import { writeAudit } from '../audit/audit';
 
 interface ReceiptRow extends QueryResultRow {
@@ -112,8 +113,11 @@ function payloadFingerprint(payload: Submission) {
 export class RequestsRepository {
   constructor(private readonly database: Database) {}
 
-  create(payload: Submission, key?: string) {
-    return this.database.transaction(async connection => {
+  create(payload: Submission, key?: string, source?: 'website') {
+    return this.database.transaction(connection=>this.createIn(connection,payload,key,source));
+  }
+
+  async createIn(connection: PoolClient,payload: Submission,key?: string,source?: 'website') {
       const id = randomUUID();
       const status = payload.kind === 'appointment' ? 'awaiting_confirmation' : 'requested';
       const createdAt = new Date();
@@ -136,16 +140,15 @@ export class RequestsRepository {
         return receipt(existing);
       }
 
-      await this.insertDetails(connection, id, payload);
+      await this.insertDetails(connection, id, payload, source);
       await connection.query(
         `INSERT INTO request_status_history (request_id, version, to_status, changed_at)
          VALUES ($1, 1, $2, $3)`, [id, status, createdAt],
       );
       return receipt({ id, kind: payload.kind, initial_status: status, created_at: createdAt });
-    });
   }
 
-  private async insertDetails(connection: PoolClient, id: string, payload: Submission) {
+  private async insertDetails(connection: PoolClient, id: string, payload: Submission,source?: 'website') {
     if (payload.kind === 'vehicle-enquiry') {
       await connection.query(
         'INSERT INTO quote_requests (request_id, vehicle_context, message) VALUES ($1, $2, $3)',
@@ -160,15 +163,15 @@ export class RequestsRepository {
     const vehicle = payload.vehicle;
     await connection.query(
       `INSERT INTO service_requests (request_id, vehicle_type, manufacturer, model, model_year, vehicle_version,
-         engine, vehicle_id, category_id, description, notes, workshop_location_id, preferred_date)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+         engine, vehicle_id, category_id, description, notes, workshop_location_id, preferred_date, source_channel)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13,$14)`,
       [id, vehicle.type, vehicle.manufacturer, vehicle.model, vehicle.year ?? null,
         vehicle.version ?? null, vehicle.engine ?? null, payload.vehicleId ?? null, payload.categoryId,
-        payload.description, payload.notes ?? null, payload.workshopLocationId ?? null, payload.preferredDate],
+        payload.description, payload.notes ?? null, payload.workshopLocationId ?? null, payload.preferredDate,source??null],
     );
   }
 
-  async list({ kind, status, limit, offset }: Filters) {
+  async list({ kind, status, limit, offset, assignedTo }: Filters & {assignedTo?:string}) {
     const conditions: string[] = [];
     const parameters: (string | number)[] = [];
     if (kind) {
@@ -178,6 +181,10 @@ export class RequestsRepository {
     if (status) {
       conditions.push(`r.status = $${parameters.length + 1}`);
       parameters.push(status);
+    }
+    if (assignedTo) {
+      parameters.push(assignedTo);
+      conditions.push(`EXISTS(SELECT 1 FROM sales_assignments a WHERE a.request_id=r.id AND a.staff_id=$${parameters.length})`);
     }
     const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
     const { rows: rows } = await this.database.pool.query<RequestRow>(
@@ -207,7 +214,10 @@ export class RequestsRepository {
   }
 
   updateStatus(id: string, update: StatusUpdate, staffId: string, confirmAppointment = false) {
-    return this.database.transaction(async connection => {
+    return this.database.transaction(connection=>this.updateStatusIn(connection,id,update,staffId,confirmAppointment));
+  }
+
+  async updateStatusIn(connection:PoolClient,id:string,update:StatusUpdate,staffId:string,confirmAppointment=false) {
       const { rows: [current] } = await connection.query<RequestRow>(
         `SELECT r.kind, r.status, r.version, s.confirmed_date ${requestJoin} WHERE r.id = $1 FOR UPDATE OF r`, [id],
       );
@@ -222,7 +232,19 @@ export class RequestsRepository {
         throw new BadRequestException('confirmedDate is only available for appointments');
       }
 
+      if (update.confirmedDate!==undefined && update.confirmedDate!==current.confirmed_date &&
+          (await connection.query("SELECT 1 FROM workshop_appointment_plans WHERE appointment_id=$1 AND active AND day IS DISTINCT FROM $2::date",[id,update.confirmedDate])).rowCount) {
+        throw new ConflictException('Reschedule the allocated workshop interval from the calendar');
+      }
       const nextDate = update.confirmedDate === undefined ? current.confirmed_date : update.confirmedDate;
+      if (current.kind==='appointment'&&update.status==='confirmed'&&(current.status!=='confirmed'||current.confirmed_date!==nextDate)) {
+        const {rows:[scope]}=await connection.query(`SELECT home.id AS location,s.category_id,plan.technician_id
+          FROM service_requests s LEFT JOIN workshop_appointment_plans plan ON plan.appointment_id=s.request_id AND plan.active
+          JOIN LATERAL (SELECT id FROM business_locations l WHERE l.id=plan.location_id OR
+            (plan.location_id IS NULL AND (l.id::text=s.workshop_location_id OR l.slug=s.workshop_location_id))
+            ORDER BY (l.id=plan.location_id) DESC,l.id LIMIT 1) home ON true WHERE s.request_id=$1`,[id]);
+        if (scope) await assertWorkshopQualification(connection,scope.location,scope.category_id,scope.technician_id,nextDate??undefined);
+      }
       if (current.status !== update.status || current.confirmed_date !== nextDate || update.note) {
         const nextVersion = current.version + 1;
         const changedAt = new Date();
@@ -231,17 +253,19 @@ export class RequestsRepository {
           [update.status, nextVersion, changedAt, id],
         );
         if (current.confirmed_date !== nextDate) {
-          await connection.query('UPDATE service_requests SET confirmed_date = $1 WHERE request_id = $2', [nextDate, id]);
+          await connection.query(`UPDATE service_requests SET confirmed_date=$1,appointment_reference=CASE WHEN $1::date IS NOT NULL
+            THEN coalesce(appointment_reference,nextval('workshop_appointment_reference_seq')) ELSE appointment_reference END WHERE request_id=$2`, [nextDate, id]);
         }
         await connection.query(
           `INSERT INTO request_status_history (request_id, version, from_status, to_status, changed_at, changed_by, note)
            VALUES ($1, $2, $3, $4, $5, $6, $7)`,
           [id, nextVersion, current.status, update.status, changedAt, staffId, update.note ?? null],
         );
+        if (update.status==='cancelled')
+          await connection.query('UPDATE workshop_appointment_plans SET active=false,updated_at=clock_timestamp() WHERE appointment_id=$1',[id]);
         if (confirmAppointment) await writeAudit(connection, staffId, 'workshop.appointment.confirm', id);
       }
 
       return this.detail(id, connection);
-    });
   }
 }

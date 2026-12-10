@@ -8,6 +8,8 @@ Consult the running Swagger/OpenAPI and applicable ADRs before changing API-back
 
 Keep staff credentials server-side, use the actual grants to present navigation and actions, and keep fixture mode explicit and disabled in production. Apply approved visuals and reuse established KM0 components. Operational totals must come from supported API metrics. Run applicable tests, type checking, lint and build and report actual results and remaining limitations.
 
+- Autentificarea automată acceptă doar serverul Next.js de dezvoltare pe 127.0.0.1, API-ul pe loopback și un token server-side pentru contul existent verificat prin `/v1/staff/me`. Păstrează activarea explicită, cookie-ul separat și izolarea de producție și preview. [Autentificare KM0](../../docs/km0/authentication.md)
+
 - For product details use the versioned product workspace and canonical SKU routes. Keep asset authorisation, revision checks and catalogue filtering in NestJS. Preserve commercial colour names for SKUs and photos, and use their component colours for search filters.
 
 - Pentru auditul produselor, afișează numai informațiile istorice furnizate de API. Explică limitele extrasului, păstrează separat rândurile cu același timestamp și nu deduce autorul, sursa, valorile anterioare sau permisiunile din starea curentă a produsului. Reutilizează cronologia și panoul de detalii documentate în docs/km0/product-audit.md.
@@ -34,3 +36,8 @@ Keep staff credentials server-side, use the actual grants to present navigation 
 - În Catalog produse, păstrează un rând per produs canonic și un rând per SKU în Variante. GTIN, SKU, MPN și referința furnizorului rămân distincte. Folosește proiecțiile paginate și agregatele API. Operațiunile în masă cer selecție explicită și confirmarea previzualizării API, iar potrivirea SmartBill folosește compania configurată. [Managerul catalogului](../../docs/km0/product-catalogue-manager.md)
 
 - În Promoții și campanii, folosește shellul și paginatorul comun KM0. Campaniile și codurile sunt entități distincte. Eligibilitatea folosește ID-uri canonice, iar API-ul NestJS deține reducerile, cumulul, marja, aprobările și tranzițiile. Păstrează prețul public separat de reducerea din coș. Simularea nu consumă utilizări, rezervările sunt distincte de confirmări, iar atribuirea partenerilor este distinctă de comisioane. [Promoții și campanii](../../docs/km0/promotions.md)
+
+## Showroom și Service
+
+- Reutilizează registrele, paginarea și formularele comune. Folosește referințele operaționale la afișare, iar identificatorii canonici pentru legături și comenzi.
+- Suprapunerile, calificările obligatorii, stocul și calculele de deviz sunt verificate în API. Leagă modulele de Service la aceleași fișe și explică în interfață datele lipsă.

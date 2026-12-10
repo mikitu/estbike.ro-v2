@@ -38,8 +38,7 @@ export function StockTable({ rows, site, location, page, state, canAdjust, total
           <span key="sku" className="stock-centre-sku">{item.sku}</span>,
           <span key="ean" className="taxonomy-soft">EAN necunoscut</span>,
           <span key="physical" className="stock-centre-quantity" data-zero={item.physicalQuantity === 0 || undefined}>{units(item.physicalQuantity)}</span>,
-          <span key="reserved" title="Cantitate rezervată indisponibilă" aria-label="Cantitate rezervată indisponibilă" className="taxonomy-soft">—</span>,
-          <span key="available" title="Disponibil comercial indisponibil" aria-label="Disponibil comercial indisponibil" className="taxonomy-soft">—</span>,
+          units(item.reservedQuantity), units(item.availableQuantity),
           <div key="actions" className="stock-centre-row-actions">
             <IconAction label={`Detalii pentru ${item.sku}`} href={inventoryHref(stockPath, { ...state, inspectie: item.variantId, sku: item.sku })}>
               <Eye size={16} aria-hidden="true" />
