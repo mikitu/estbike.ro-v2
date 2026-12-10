@@ -8,10 +8,11 @@ import { sendToStorage } from "../../lib/send-to-storage";
 import { finishShowroomUpload,startShowroomUpload } from "./actions";
 import { documentLabels,keys,type Asset,type Owner } from "./model";
 
-export function ShowroomImage({id,brand=false}:{id?:string|null;brand?:boolean}) {
+export function ShowroomImage({id,src,brand=false}:{id?:string|null;src?:string;brand?:boolean}) {
   const [failed,setFailed]=useState(false);
+  const image=id?"/showroom-media/"+id:src;
   return <span className="showroom-image" data-brand={brand||undefined}>
-    {id&&!failed?<Image unoptimized src={"/showroom-media/"+id} alt="" width={96} height={64} onError={()=>setFailed(true)} />:
+    {image&&!failed?<Image unoptimized src={image} alt="" width={96} height={64} onError={()=>setFailed(true)} />:
       brand?<Building2 size={19} aria-hidden/>:<CarFront size={20} aria-hidden/>}
   </span>;
 }

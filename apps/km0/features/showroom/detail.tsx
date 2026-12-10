@@ -11,6 +11,7 @@ import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
 import { ShowroomImage,ShowroomUpload,SpecificationFields } from "./controls";
+import { DemoAccessories,DemoConfigurations,DemoEquipment,DemoOverview,demoImageUrl,demoPublicUrl,specificationText } from "./demonstration";
 import { Breadcrumb,canManage,ShowroomDirectory,Identity,Status,Summary,type Context } from "./directory";
 import { ConfigurationFields,DealerLocationFields,Form,ListingFields,ManufacturerFields,ModelFields,RelationshipFields } from "./forms";
 import { availabilityLabels,commercialLabels,dealerCapabilities,documentLabels,link,money,routes,saleLabels,universeLabels,
@@ -30,8 +31,8 @@ function Tabs({items,path,tab,label="Secțiunile fișei"}:{items:readonly Tab[];
 function Panel({title,children}:{title:string;children:ReactNode}) {
   return <section className="table-card showroom-panel"><h2>{title}</h2>{children}</section>;
 }
-function Header({kind,id,title,description,assetId,status,demo,brand,write,extra}:{
-  kind:Register;id:string;title:string;description:string;assetId?:string|null;status:Parameters<typeof Status>[0]["value"];
+function Header({kind,id,title,description,assetId,demoImage,status,demo,brand,write,extra}:{
+  kind:Register;id:string;title:string;description:string;assetId?:string|null;demoImage?:string;status:Parameters<typeof Status>[0]["value"];
   demo:boolean;brand?:boolean;write:boolean;extra?:ReactNode;
 }) {
   const path=routes[kind]+"/"+id;
@@ -40,7 +41,7 @@ function Header({kind,id,title,description,assetId,status,demo,brand,write,extra
     <Breadcrumb kind={kind} name={title}/>
     <div className="product-topline"><ActionLink href={routes[kind]}><ArrowLeft size={16}/> Înapoi la registru</ActionLink></div>
     <div className="showroom-detail-header">
-      <ShowroomImage key={assetId} id={assetId} brand={brand}/>
+      <ShowroomImage key={assetId??demoImage} id={assetId} src={demoImage&&demoImageUrl(demoImage)} brand={brand}/>
       <PageHeader title={title} description={description} icon={<Icon size={23}/>} actions={write?
         <ActionLink href={path+"?tab="+(kind==="listings"?"comercial":"identitate")+"&edit=1"}><Pencil size={16}/> Editează</ActionLink>:undefined}/>
     </div>
@@ -103,17 +104,21 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
   }
   if (kind==="models") {
     const data=await api.get("/v1/staff/showroom-manager/models/{id}",{params:{id}});
+    const demo=data.demonstration;
     const write=canManage(principal,kind)&&!data.isDemo;
     const groups:readonly { key:string; label:string; items:Tab[] }[]=[
       {key:"general",label:"Prezentare generală",items:[overview]},
-      {key:"identitate",label:"Informații vehicul",items:[identity,["specificatii","Specificații tehnice"],["generatii","Generații și ani model"]]},
+      {key:"identitate",label:"Informații vehicul",items:[identity,["specificatii","Specificații tehnice"],
+        ...(demo?.features.length?[["echipare","Echipare și tehnologii"] as const]:[]),["generatii","Generații și ani model"]]},
       {key:"configuratii",label:"Comercial",items:[["configuratii","Variante și configurații"],["listari","Listări comerciale"]]},
       {key:canOEM?"oem":"documente",label:"Accesorii și documentație",items:[...(canOEM?[["oem","Accesorii OEM"] as const]:[]),
-        ...(canCompatibility?[["compatibilitate","Compatibilitate"] as const]:[]),documents]},
+        ...(canCompatibility?[["compatibilitate","Compatibilitate"] as const]:[]),documents,
+        ...(demo?[["service","Service și garanție"] as const]:[])]},
       {key:"publicare",label:"Publicare și audit",items:[seo,...(canAudit?[audit]:[])]},
     ];
     const group=groups.find(entry=>entry.items.some(([key])=>key===query.tab))??groups[0],tab=query.tab&&group.items.some(([key])=>key===query.tab)?query.tab:"general";
-    if (tab==="configuratii"||tab==="listari") content=await ShowroomDirectory({...context,kind:tab==="configuratii"?"configurations":"listings",model:data});
+    if (tab==="configuratii"||tab==="listari") content=demo?.variants.length?<DemoConfigurations demo={demo} listings={tab==="listari"}/>:
+      await ShowroomDirectory({...context,kind:tab==="configuratii"?"configurations":"listings",model:data});
     else if (tab==="identitate") content=<><Panel title="Identitatea modelului"><ValueList fields={[
       ["Producător",data.manufacturer],["Identificator URL",data.slug],["Univers",universeLabels[data.universe]],["Disciplină",data.discipline],
       ["Descriere",data.profile.description],["Descriere extinsă",data.profile.extendedDescription],
@@ -124,19 +129,30 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
       </TaxonomyDrawer>}
     </>;
     else if (tab==="specificatii") content=<Panel title="Specificații tehnice">
-      <ValueList fields={Object.entries(data.specifications).map(([name,value])=>[name,String(value)])}/>
+      <ValueList fields={Object.entries(data.specifications).map(([name,value])=>specificationText(name,value,Boolean(demo)))}/>
       {write&&<Form kind={kind} verb="specs" id={id} tab={tab} revision={data.revision} title="Salvează specificațiile">
         <SpecificationFields initial={data.specifications} hints={specHints[data.universe]}/>
       </Form>}
     </Panel>;
+    else if (tab==="echipare"&&demo) content=<DemoEquipment demo={demo}/>;
     else if (tab==="generatii") content=<Generations data={data} write={write} query={query}/>;
     else if (tab==="publicare") content=await Seo({...context,kind,data,tab,write:write&&hasAllPermissions(principal,["vehicles.publish"])});
     else if (tab==="audit") content=await Audit({...context,kind,id});
-    else if (tab==="documente") content=<>{await Assets({...context,kind,id,revision:data.revision,tab,write,document:true})}
+    else if (tab==="documente") content=<>{demo&&data.documentCount===0&&
+      <p className="notice">Documentele aprobate pentru această versiune sunt în pregătire.</p>}
+      {await Assets({...context,kind,id,revision:data.revision,tab,write,document:true})}
       <ActionLink href={docHref(kind,id)}>Biblioteca de documente</ActionLink></>;
-    else if (tab==="oem") content=<Panel title="Accesorii OEM"><ActionLink href={oemHref(kind,id)}>Accesorii asociate modelului</ActionLink></Panel>;
+    else if (tab==="oem") content=<>
+      {demo?.accessories.length?<DemoAccessories demo={demo}/>:null}
+      <Panel title="Accesorii OEM"><ActionLink href={oemHref(kind,id)}>Accesorii asociate modelului</ActionLink></Panel>
+    </>;
+    else if (tab==="service"&&demo) content=<Panel title="Service și garanție">
+      <p>Operațiunile disponibile și condițiile de garanție se confirmă pentru model, an și versiune.</p>
+      <div><ActionLink href={demoPublicUrl(demo)+"#service"}>Vezi opțiunile de service pe website</ActionLink></div>
+    </Panel>;
     else if (tab==="compatibilitate") content=await Compatibility({...context,id});
-    else content=<><Summary items={[["Generații",data.generationRows.length],["Ani model",data.yearRows.length],["Variante",data.variants],
+    else content=<>{demo&&<DemoOverview demo={demo} name={data.name}/>}
+      <Summary items={[["Generații",data.generationRows.length],["Ani model",data.yearRows.length],["Variante",data.variants],
       ["Listări active",data.activeListings],["Documente",data.documentCount]]}/>
       <div className="showroom-panels"><Panel title="Identitate"><ValueList fields={[
         ["Producător",data.manufacturer],["Univers",universeLabels[data.universe]],["Disciplină",data.discipline],["Identificator URL",data.slug],
@@ -151,8 +167,9 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
       </div></Panel></>;
     return <div className="taxonomy showroom-workspace operation-stack"><Header kind={kind} id={id} title={data.name}
       description={[data.manufacturer,universeLabels[data.universe],data.discipline].filter(Boolean).join(" · ")} status={data.status}
-      demo={data.isDemo} assetId={data.assetId} write={write} extra={hasAllPermissions(principal,["manufacturers.read"])?
-        <Identity name={data.manufacturer} href={routes.manufacturers+"/"+data.manufacturerId} assetId={data.logoId} brand/>:undefined}/>
+      demo={data.isDemo} assetId={data.assetId} demoImage={demo?.gallery[0]} write={write} extra={hasAllPermissions(principal,["manufacturers.read"])?
+        <Identity name={data.manufacturer} href={routes.manufacturers+"/"+data.manufacturerId} assetId={data.logoId}
+          imageSrc={demo?.brandLogo&&demoImageUrl(demo.brandLogo)} brand/>:undefined}/>
       <nav className="taxonomy-tabs showroom-tabs showroom-groups" aria-label="Grupuri ale fișei">{groups.map(entry=>
         <Link key={entry.key} href={link(path,{tab:entry.key==="general"?undefined:entry.key})}
           aria-current={entry===group?"page":undefined}>{entry.label}</Link>)}</nav>
