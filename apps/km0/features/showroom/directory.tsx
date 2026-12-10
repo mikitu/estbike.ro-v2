@@ -54,10 +54,10 @@ function RowActions({kind,id,name,write}:{kind:Register;id:string;name:string;wr
     {write&&<IconAction href={base+"?tab="+(kind==="listings"?"comercial":"identitate")+"&edit=1"} label={"Editează "+name}><Pencil size={16}/></IconAction>}
   </div>;
 }
-export function Identity({name,subtitle,href,assetId,brand=false,demo=false}:{
-  name:string;subtitle?:string;href:string;assetId?:string|null;brand?:boolean;demo?:boolean;
+export function Identity({name,subtitle,href,assetId,imageSrc,brand=false,demo=false}:{
+  name:string;subtitle?:string;href:string;assetId?:string|null;imageSrc?:string;brand?:boolean;demo?:boolean;
 }) {
-  return <div className="showroom-identity"><ShowroomImage key={assetId} id={assetId} brand={brand}/><div>
+  return <div className="showroom-identity"><ShowroomImage key={assetId??imageSrc} id={assetId} src={imageSrc} brand={brand}/><div>
     <Link className="showroom-identity-link" href={href}>{name}</Link>{subtitle&&<small>{subtitle}</small>}
     {demo&&<span className="demo-tag">Demonstrativ</span>}
   </div></div>;

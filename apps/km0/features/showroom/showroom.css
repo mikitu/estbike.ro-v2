@@ -49,3 +49,10 @@
 .showroom-specs { display: grid; gap: 8px; }
 .showroom-specs .query-tools { align-items: end; }
 .showroom-csv { overflow-wrap: anywhere; }
+.showroom-demo-gallery, .showroom-demo-thumbnails, .showroom-demo-accessories { display: grid; gap: 8px; }
+.showroom-demo-thumbnails { grid-template-columns: repeat(auto-fit,minmax(min(100%,85px),1fr)); }
+.showroom-demo-accessories { grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr)); }
+.showroom-demo-accessories article { display: grid; align-content: start; gap: 8px; }
+.showroom-demo-photo { display: block; overflow: hidden; border-radius: 7px; background: var(--surface,white); }
+.showroom-demo-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: contain; }
+.showroom-demo-highlights { padding-inline-start: 18px; margin: 0; display: grid; gap: 5px; }

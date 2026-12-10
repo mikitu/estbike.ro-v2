@@ -4639,6 +4639,49 @@ export interface components {
                 generationId: string | null;
                 inferred: boolean;
             }[];
+            demonstration?: {
+                overviewTitle: string;
+                summary: string;
+                introduction: string;
+                actionImage?: string;
+                highlights: string[];
+                features: {
+                    title: string;
+                    description: string;
+                    image?: string;
+                }[];
+                publicPath: string;
+                brandLogo?: string;
+                gallery: string[];
+                variants: {
+                    /** Format: uuid */
+                    id: string;
+                    listingId: string | null;
+                    version: string;
+                    year: number;
+                    colour: string;
+                    image?: string;
+                    /** @enum {string} */
+                    availability: "in-stock" | "on-order" | "preorder" | "confirm" | "unavailable";
+                    price?: {
+                        amount: number;
+                        /** @enum {string} */
+                        currency: "EUR" | "RON";
+                    };
+                }[];
+                accessories: {
+                    /** Format: uuid */
+                    id: string;
+                    slug: string;
+                    name: string;
+                    image?: string;
+                    price?: {
+                        amount: number;
+                        /** @enum {string} */
+                        currency: "EUR" | "RON";
+                    };
+                }[];
+            };
         };
         ShowroomModelSummary: {
             total: number;
