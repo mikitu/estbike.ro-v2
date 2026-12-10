@@ -264,6 +264,7 @@ Toate rutele de mai jos sunt sub `/v1/staff`. Citirile urmează permisiunile de 
 | Domeniu | Contracte | Capabilități |
 |---|---|---|
 | Showroom | `/showroom-manager/{manufacturers,models,configurations,listings}`, `/{id}`, `/assets`, `/audit` | Citire paginată, agregate, fișe, relații, revizii, publicare și media autorizată. Listarea are o singură ofertă canonică pe configurație. |
+| Fișă Showroom demo | `GET /v1/staff/showroom-manager/models/{id}` | Câmpul opțional `demonstration` proiectează galeria, echiparea, variantele, prețurile și accesoriile din instantaneul demo importat al website-ului. Necesită `vehicles.read` și activarea datelor demonstrative. Asocierile OEM verificate rămân în registrul lor. |
 | Documente | `/showroom-documents`, `/{id}`, `/upload`, `/complete`, `/associations`, `/verification` | Bibliotecă, fișiere private, versiuni, legături explicite, verificarea accesului înainte de livrarea fișierului. |
 | OEM | `/showroom-oem`, `/{id}`, `/import` | Legătură variantă vehicul–SKU, dovadă, conflicte, revizuire și aplicare etapizată. |
 | Planificare | `/workshop/planning`, `/options`, `/capacity`, `/{id}/slot`, `/reception`, `/hours`, `/blocks`, `/resources` | Calendar și agendă, intervale cu control concurent, recepție, orare comune cu echipa, excepții și resurse cu capacitate explicită. |

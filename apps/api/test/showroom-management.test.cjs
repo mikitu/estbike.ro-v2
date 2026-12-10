@@ -118,4 +118,48 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
   await post('showroom-imports/oem/'+batch.id+'/apply',{reviewed:true});
   await post('showroom-imports/oem/'+batch.id+'/apply',{reviewed:true});
   assert.equal((await get('showroom-oem')).total,2);
+
+  const demoModel=randomUUID(),demoVariant=randomUUID(),demoListing=randomUUID(),demoPart=randomUUID();
+  const demoDb=new Pool({connectionString:url.href});
+  try {
+    await demoDb.query('INSERT INTO vehicles(id,manufacturer_id,slug,model,universe,is_demo) VALUES($1,$2,$3,$4,$5,true)',
+      [demoModel,manufacturer.id,'vehicle-demo','Demo vehicle','moto']);
+    await demoDb.query("INSERT INTO vehicle_variants(id,vehicle_id,label,code,model_year,specifications,is_demo) VALUES($1,$2,$3,$4,2024,'{}',true)",
+      [demoVariant,demoModel,'Standard','demo-variant']);
+    await demoDb.query("INSERT INTO vehicle_listings(id,variant_id,sale_mode,is_demo) VALUES($1,$2,'quote_required',true)",[demoListing,demoVariant]);
+    await demoDb.query('INSERT INTO products(id,category_id,slug,name,is_demo) VALUES($1,$2,$3,$4,true)',
+      [demoPart,category.id,'demo-part','Demo part']);
+    const picture='vehicles/fixture.webp';
+    const records=[
+      ['vehicles','demo-model',demoModel,{brandId:'fabricant-fixture',slug:'vehicle-demo',segment:'adventure',specs:{cilindree:776},
+        gallery:[picture],detail:{summary:'Demo summary',introduction:'Demo introduction',overviewTitle:'Demo title',
+          actionImage:picture,highlights:['Demo highlight'],features:[{title:'Demo equipment',description:'Demo feature',image:picture}]},
+        oemAccessoryIds:['demo-part']}],
+      ['vehicle-listings','demo-listing',demoModel,{listing:{price:{amount:1299000,currency:'EUR'}}}],
+      ['vehicle-variants','demo-variant',demoVariant,{variant:{version:'Standard',colour:'Galben',image:picture,availability:'on-order'}}],
+      ['products','demo-part',demoPart,{slug:'demo-part',name:'Demo part',primaryImage:'products/fixture.webp',price:129900,currency:'RON'}],
+    ];
+    for (const [collection,key,id,payload] of records) {
+      await demoDb.query("INSERT INTO frontend_demo_collections(name,audience,sources) VALUES($1,'public','[]') ON CONFLICT DO NOTHING",[collection]);
+      await demoDb.query("INSERT INTO frontend_demo_records(collection,source_key,canonical_id,source_file,ordinal,payload) VALUES($1,$2,$3,'fixture',0,$4)",
+        [collection,key,id,payload]);
+    }
+    await demoDb.query("INSERT INTO frontend_demo_links(from_collection,from_key,relationship,to_collection,to_key) VALUES('vehicles','demo-model','accessory','products','demo-part')");
+    const demo=await get(make('models')+demoModel);
+    assert.equal(demo.isDemo,true);
+    assert.equal(demo.profile.description,'Demo summary');
+    assert.equal(demo.specifications.cilindree,776);
+    assert.equal(demo.demonstration.publicPath,'/vehicule/fabricant-fixture/vehicle-demo');
+    assert.deepEqual(demo.demonstration.gallery,[picture]);
+    assert.equal(demo.demonstration.features[0].title,'Demo equipment');
+    assert.deepEqual(demo.demonstration.variants[0],{id:demoVariant,listingId:demoListing,year:2024,version:'Standard',
+      colour:'Galben',image:picture,availability:'on-order',price:{amount:1299000,currency:'EUR'}});
+    assert.deepEqual(demo.demonstration.accessories[0],{id:demoPart,slug:'demo-part',name:'Demo part',image:'products/fixture.webp',
+      price:{amount:129900,currency:'RON'}});
+    assert.equal((await get('showroom-oem?modelId='+demoModel)).total,0);
+    assert.equal((await get(make('models')+model.id)).demonstration,undefined);
+    await call('staff/'+make('models')+demoModel,{token:null,status:401});
+  } finally {
+    await demoDb.end();
+  }
 });

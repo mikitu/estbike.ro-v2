@@ -115,8 +115,29 @@ export const manufacturerDetail = manufacturerRow.extend({
 
 export const generationRow = z.object({ id:canonicalId,name:z.string(),productionStart:year.nullable(),productionEnd:year.nullable() });
 export const modelYearRow = z.object({ year,generationId:canonicalId.nullable(),inferred:z.boolean() });
+const demoImage = z.string().regex(/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)+\.(?:avif|webp|jpe?g|png)$/i).max(240);
+export const demoVehicleEditorial = z.object({
+  overviewTitle:label,summary:text,introduction:text,actionImage:demoImage.optional(),
+  highlights:z.array(label).max(30),
+  features:z.array(z.object({title:label,description:text,image:demoImage.optional()})).max(30),
+});
+export const demoVehiclePrice = z.object({amount:z.number().int().nonnegative(),currency:z.enum(['EUR','RON'])});
+export const demoVehicleAvailability = z.enum(['in-stock','on-order','preorder','confirm','unavailable']);
+export const demoModelContent = demoVehicleEditorial.extend({
+  publicPath:z.string().regex(/^\/vehicule\/[a-z0-9-]+\/[a-z0-9-]+$/),
+  brandLogo:demoImage.optional(),
+  gallery:z.array(demoImage).max(30),
+  variants:z.array(z.object({
+    id:canonicalId,listingId:canonicalId.nullable(),version:label,year,colour:label,image:demoImage.optional(),
+    availability:demoVehicleAvailability,price:demoVehiclePrice.optional(),
+  })),
+  accessories:z.array(z.object({
+    id:canonicalId,slug,name:label,image:demoImage.optional(),price:demoVehiclePrice.optional(),
+  })),
+});
 export const modelDetail = modelRow.extend({
   profile,readiness,slugLocked:z.boolean(),specifications:attributes,generationRows:z.array(generationRow),yearRows:z.array(modelYearRow),
+  demonstration:demoModelContent.optional(),
 });
 export const configurationRow = z.object({
   id:canonicalId,label:z.string(),code:z.string(),modelYear:year,specifications:attributes,

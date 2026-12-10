@@ -12,6 +12,7 @@ import { writeAudit } from '../audit/audit';
 import { commercialWrite } from '../audit/commercial-write';
 import { requirePermission, SessionGuard,type SessionRequest } from '../identity/session.guard';
 import * as contract from './showroom-contract';
+import { showroomDemonstration } from './showroom-demonstration';
 import { getShowroomRecord,publicRow,showroomPage,visibleVariant,type Register } from './showroom-register';
 
 export type Owner = z.infer<typeof contract.showroomKind>;
@@ -67,16 +68,21 @@ export class ShowroomManagement {
         readiness:{eligible:!record.isDemo,blocking:record.isDemo?['demo']:[],hasPublishedModels:false} };
     }
     if (kind==='models') {
-      const [{rows:generationRows},{rows:yearRows}]=await Promise.all([
+      const [{rows:generationRows},{rows:yearRows},demo]=await Promise.all([
         this.database.pool.query(`SELECT id,name,production_start AS "productionStart",production_end AS "productionEnd"
           FROM vehicle_generations WHERE vehicle_id=$1 ORDER BY production_start NULLS LAST,name,id`,[id]),
         this.database.pool.query(`SELECT y.model_year AS year,y.generation_id AS "generationId",false AS inferred FROM vehicle_model_years y WHERE y.vehicle_id=$1
           UNION ALL SELECT DISTINCT w.model_year,NULL::uuid,true FROM vehicle_variants w WHERE w.vehicle_id=$1
           AND ($2 OR NOT w.is_demo) AND NOT EXISTS(SELECT 1 FROM vehicle_model_years y WHERE y.vehicle_id=$1 AND y.model_year=w.model_year)
           ORDER BY year DESC`,[id,demoContentEnabled()]),
+        record.isDemo?showroomDemonstration(this.database,id):undefined,
       ]);
       const blocking=[...(record.isDemo?['demo']:[]),...(!record.manufacturerPublished?['manufacturer']:[])];
-      return { ...publicRow(kind,record),profile:record.profile,slugLocked:record.slugLocked,specifications:record.specifications,
+      return { ...publicRow(kind,record),discipline:record.discipline??demo?.segment??null,
+        profile:demo?{...record.profile,description:record.profile.description||demo.content.summary,
+          extendedDescription:record.profile.extendedDescription||demo.content.introduction}:record.profile,
+        slugLocked:record.slugLocked,specifications:demo?{...demo.specs,...record.specifications}:record.specifications,
+        demonstration:demo?.content,
         generationRows,yearRows,readiness:{eligible:!blocking.length,blocking,hasPublishedModels:false} };
     }
     return publicRow(kind,record);
