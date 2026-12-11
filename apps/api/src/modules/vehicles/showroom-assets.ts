@@ -12,7 +12,7 @@ import { commercialWrite } from '../audit/commercial-write';
 import { storage,storageEnabled } from '../catalogue/product-storage';
 import { checkFile } from './showroom-file-validation';
 import { requirePermission, SessionGuard,type SessionRequest } from '../identity/session.guard';
-import { assetKind,mediaAuthorize,mediaChange,mediaComplete,showroomKind } from './showroom-contract';
+import { assetKind,demoImage,mediaAuthorize,mediaChange,mediaComplete,showroomKind } from './showroom-contract';
 import { lockManufacturerContent,lockModelContent,lockShowroom,touchShowroom,writeGrant,type Owner } from './showroom-management';
 
 const ownerColumn={manufacturers:'manufacturer_id',models:'vehicle_id',configurations:'variant_id'} as const;
@@ -155,6 +155,27 @@ async function primaryAsset(db:Transaction,kind:Owner,id:string,assetId:string|n
 @UseGuards(SessionGuard)
 export class ShowroomFileController {
   constructor(private readonly db:Database) {}
+  @Get('demo-image')
+  async demoImage(@Req() {staff}:SessionRequest,@Query('path') raw:unknown,@Res() res:FileResponse) {
+    if (!demoContentEnabled()) throw new NotFoundException();
+    const path=validate(demoImage,raw);
+    if (!staff.permissions.includes('vehicles.read')) requirePermission(staff,'manufacturers.read');
+    const client=storage();
+    try {
+      const file=await client.send(new GetObjectCommand({Bucket:process.env.AWS_S3_BUCKET!,Key:'assets/'+path}));
+      if (!file.Body||!/^image\/(?:avif|webp|jpeg|png)$/.test(file.ContentType??''))
+        throw new NotFoundException();
+      res.setHeader('Content-Type',file.ContentType!);
+      res.setHeader('Cache-Control','private, no-store');
+      res.setHeader('X-Content-Type-Options','nosniff');
+      res.setHeader('Content-Security-Policy',"sandbox; default-src 'none'");
+      res.end(await file.Body.transformToByteArray());
+    } catch (error) {
+      if (error instanceof Error&&error.name==='NoSuchKey') throw new NotFoundException();
+      throw error;
+    } finally {client.destroy();}
+  }
+
   @Get(':id')
   file(@Req() {staff}:SessionRequest,@Param('id') raw:unknown,@Query('download') download:unknown,@Res() res:FileResponse) {
     return deliver(this.db,validate(canonicalId,raw),res,staff,download==='1');

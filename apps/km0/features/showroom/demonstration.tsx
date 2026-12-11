@@ -6,7 +6,9 @@ export type Demonstration = NonNullable<Model["demonstration"]>;
 
 const site = (process.env.ESTBIKE_SITE_BASE_URL ?? "http://127.0.0.1:3002").replace(/\/$/,"");
 
-export const demoImageUrl = (path:string) => site+"/assets/"+path;
+export const demoImageUrl = (path:string) => process.env.NODE_ENV === "production"
+  ? "/showroom-demo-media?" + new URLSearchParams({ path })
+  : site + "/assets/" + path;
 export const demoPublicUrl = (demo:Demonstration) => site+demo.publicPath;
 
 export function ShowroomPhoto({src,alt,priority=false}:{src:string;alt:string;priority?:boolean}) {
