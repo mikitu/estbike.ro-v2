@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CataloguePicker } from "../../components/catalogue-picker";
+import { DetailTabs } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { keys,link } from "../showroom/model";
@@ -19,8 +20,8 @@ export function WorkshopForm({operation,id,parent,state={},title,confirmation,ve
 export function WorkshopTabs({base,tabs,selected,state={}}:{base:string;tabs:readonly (readonly [string,string])[];
   selected:string;state?:Record<string,string|undefined>;
 }) {
-  return <nav className="taxonomy-tabs showroom-tabs" aria-label="Spații de lucru service">{tabs.map(([key,label])=>
-    <Link key={key} href={link(base,{...state,tab:key})} aria-current={selected===key?"page":undefined}>{label}</Link>)}</nav>;
+  return <DetailTabs className="taxonomy-tabs showroom-tabs" label="Spații de lucru service" items={tabs} selected={selected}
+    href={key=>link(base,{...state,tab:key})}/>;
 }
 export function WorkshopStatus({state,label}:{state:string;label:string}) {
   return <span className="status" data-status={["completed","closed","confirmed","ready","arrived"].includes(state)?"completed":

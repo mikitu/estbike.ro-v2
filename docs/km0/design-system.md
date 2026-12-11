@@ -1,5 +1,7 @@
 # Sistem de design KM0
 
+[KM0 UI Standards v1.0](../design/km0-ui-standards.md) stabilește tokenurile, dimensiunile și spațierea obligatorii pentru toate modulele.
+
 Se păstrează borna, identitatea KM0, navigația grafit, suprafețele deschise și accentul roșu-portocaliu din prototip. Tokenurile CSS sunt în `app/globals.css`. Panourile au colțuri discrete, bordură vizibilă și ierarhie tipografică simplă.
 
 Statusurile operaționale folosesc etichete românești cu text vizibil și nuanțe neutre, verzi, chihlimbar sau roșii. Focusul tastaturii este vizibil. Listele au capete de tabel, iar tabelele late au container derulabil. La lățimi mici se folosește meniul pliabil. Datele și orele sunt prezentate în `ro-RO` și `Europe/Bucharest`; API-ul primește enumurile canonice. Sumele se transmit în unitățile contractului.

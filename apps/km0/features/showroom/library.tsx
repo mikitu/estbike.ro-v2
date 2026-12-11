@@ -6,7 +6,7 @@ import type { components } from "../../../../packages/contracts/api";
 import { ActionLink,IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
 import type { CatalogueOption } from "../../components/catalogue-combobox";
-import { DataTable,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
+import { DataTable,DetailTabs,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -15,7 +15,7 @@ import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
 import { Drop,Summary,type Context } from "./directory";
 import { FormGroup } from "./forms";
-import { RegistryFilters } from "./registry-filters";
+import { RegistryFilterBar } from "../../components/registry-filter-bar";
 import { Applicability,DocumentFile,applicabilityLabels } from "./library-controls";
 import { libraryCommand } from "./library-actions";
 import { documentLabels,keys,link,money,routes,universeLabels } from "./model";
@@ -50,8 +50,8 @@ function Panel({title,children}:{title:string;children:ReactNode}) {
   return <section className="table-card showroom-panel"><h2>{title}</h2>{children}</section>;
 }
 function Tabs({path,items,tab,state}:{path:string;items:readonly Tab[];tab:string;state?:Record<string,string|undefined>}) {
-  return <nav className="taxonomy-tabs showroom-tabs" aria-label="Spații Showroom">{items.map(([id,name])=>
-    <Link key={id} href={link(path,{...state,tab:id})} aria-current={tab===id?"page":undefined}>{name}</Link>)}</nav>;
+  return <DetailTabs className="taxonomy-tabs showroom-tabs" label="Spații Showroom" items={items} selected={tab}
+    href={id=>link(path,{...state,tab:id})}/>;
 }
 function DocumentFields({record,create=false,version=false,allowAccessory=true,initial}:{
   record?:Doc;create?:boolean;version?:boolean;allowAccessory?:boolean;initial?:Parameters<typeof Applicability>[0]["initial"];
@@ -178,7 +178,7 @@ export async function Library({id,kind,api,principal,query}:Context&{kind:Kind;i
         <button type="submit" className="action-button">Caută asocieri verificate</button>
       </form></Panel>}
       {!(tab==="explorer"&&!selected)&&<section className="table-card showroom-table-card">
-        <LibraryFilters kind={kind} path={path} state={state} limit={page.limit} selectedManufacturer={selectedManufacturer}
+        <LibraryFilters kind={kind} path={path} state={state} limit={page.limit} total={page.total} selectedManufacturer={selectedManufacturer}
           manufacturers={hasAllPermissions(principal,["manufacturers.read"])}
           options={view==="review"?{review:oemStates.review,conflict:oemStates.conflict}:view==="verified"?{}:oemStates}/>
         <DataTable columns={tab==="referinte"?["Referință OEM","Accesoriu","Producător","Configurație","Dovadă","Stare","Acțiuni"]:
@@ -225,7 +225,7 @@ export async function Library({id,kind,api,principal,query}:Context&{kind:Kind;i
     content=<>
       <Summary items={[["Total documente",s.total],["Publicate",s.published],["În lucru",s.draft],["Folosite ca dovadă",s.evidence],["Ghiduri și manuale",s.manuals]]}/>
       <section className="table-card showroom-table-card">
-        <LibraryFilters kind={kind} path={path} state={sortState} limit={page.limit} options={docStates}
+        <LibraryFilters kind={kind} path={path} state={sortState} limit={page.limit} total={page.total} options={docStates}
           selectedManufacturer={selectedManufacturer} manufacturers={hasAllPermissions(principal,["manufacturers.read"])}/>
         <DataTable columns={["Document","Aplicabilitate","Tip","Referință",view==="versions"?"Versiune":view==="evidence"?"Asocieri cu dovadă":"Publicare","Actualizat","Acțiuni"]} rows={rows.map(item=>({
           key:item.id,cells:[
@@ -256,33 +256,35 @@ export async function Library({id,kind,api,principal,query}:Context&{kind:Kind;i
     <Tabs path={path} items={allowedTabs} tab={tab} state={{manufacturerId,modelId,variantId}}/>{content}
   </div>;
 }
-function LibraryFilters({kind,path,state,limit,options,manufacturers,selectedManufacturer}:{
-  kind:Kind;path:string;state:Record<string,string|undefined>;limit:number;options:Record<string,string>;
+function LibraryFilters({kind,path,state,limit,total,options,manufacturers,selectedManufacturer}:{
+  kind:Kind;path:string;state:Record<string,string|undefined>;limit:number;total:number;options:Record<string,string>;
   manufacturers:boolean;selectedManufacturer?:CatalogueOption;
 }) {
   const values:Record<string,string|undefined>={q:state.q,manufacturerId:selectedManufacturer?.label,
     universe:state.universe&&universeLabels[state.universe as keyof typeof universeLabels],status:state.status&&options[state.status],
     verdict:state.verdict&&verdicts[state.verdict as keyof typeof verdicts],year:state.year,
     type:state.type&&documentLabels[state.type as keyof typeof documentLabels],visibility:state.visibility==="public"?"Publicabil":state.visibility==="internal"?"Intern":undefined};
-  const active=Object.entries(values).flatMap(([key,label])=>label?[{key,label,href:link(path,{...state,[key]:undefined,limit:String(limit)}),advanced:false}]:[]);
-  return <RegistryFilters key={link(path,state)} path={path} label="Filtre registru" resetHref={link(path,{tab:state.tab,modelId:state.modelId,variantId:state.variantId})} active={active}>
-    {["tab",...(!manufacturers?["manufacturerId"]:[]),"modelId","variantId","productId"].map(name=>state[name]&&<input key={name} name={name} type="hidden" value={state[name]}/>)}
-    <input name="limit" type="hidden" value={limit}/>
-    <SearchInput label={kind==="oem"?"Caută accesorii OEM":"Caută documente"} name="q" maxLength={120} defaultValue={state.q} placeholder="Caută titlu, referință sau model…"/>
-    <Drop name="universe" label="Univers" title="Toate universurile" current={state.universe} options={universeLabels}/>
-    {Object.keys(options).length>0&&<Drop name="status" label="Stare" title="Toate stările" current={state.status} options={options}/>}
-    {manufacturers&&<CataloguePicker combobox showroom={{usage:"browse"}} kind="manufacturer" name="manufacturerId" label="Producător"
-      selected={selectedManufacturer} required={false}/>}
-    {kind==="oem"&&<>
+  const active=Object.entries(values).flatMap(([key,label])=>label?[{
+    key,label,href:link(path,{...state,[key]:undefined,limit:String(limit)}),advanced:["verdict","year","type","visibility"].includes(key),
+  }]:[]);
+  const contextKeys=["tab","modelId","variantId","productId",...(!manufacturers?["manufacturerId"]:[])];
+  return <RegistryFilterBar path={path} label="Filtre registru" total={total} active={active}
+    resetHref={link(path,{...Object.fromEntries(contextKeys.map(key=>[key,state[key]])),limit:String(limit)})}
+    context={<>{contextKeys.map(name=>state[name]&&<input key={name} name={name} type="hidden" value={state[name]}/>)}<input name="limit" type="hidden" value={limit}/></>}
+    search={<SearchInput label={kind==="oem"?"Caută accesorii OEM":"Caută documente"} name="q" maxLength={120} defaultValue={state.q} placeholder="Caută titlu, referință sau model…"/>}
+    sort={kind==="documents"?<Drop name="sort" label="Sortare" title="După titlu" current={state.sort} options={{updated:"Ultima modificare",type:"Tip document"}}/>:undefined}
+    advanced={kind==="oem"?<>
       <Drop name="verdict" label="Verdict propus" title="Toate verdictele" current={state.verdict} options={verdicts}/>
-      <label>An model<input name="year" type="number" min={1880} max={2200} defaultValue={state.year}/></label>
-    </>}
-    {kind==="documents"&&<>
+      <label>An model<input name="year" type="number" min={1880} max={2200} defaultValue={state.year} placeholder="Toți anii"/></label>
+    </>:<>
       <Drop name="type" label="Tip document" title="Toate tipurile" current={state.type} options={documentLabels}/>
       <Drop name="visibility" label="Acces" title="Orice acces" current={state.visibility} options={{public:"Publicabil",internal:"Intern"}}/>
-      <Drop name="sort" label="Sortare" title="După titlu" current={state.sort} options={{updated:"Ultima modificare",type:"Tip document"}}/>
-    </>}
-  </RegistryFilters>;
+    </>}>
+    <Drop name="universe" label="Univers" title="Toate universurile" current={state.universe} options={universeLabels}/>
+    {Object.keys(options).length>0&&<Drop name="status" label="Stare" title="Toate stările" current={state.status} options={options}/>}
+    {manufacturers&&<CataloguePicker key={selectedManufacturer?.id} combobox applyOnSelection showroom={{usage:"browse"}} kind="manufacturer"
+      name="manufacturerId" label="Producător" selected={selectedManufacturer} required={false}/>}
+  </RegistryFilterBar>;
 }
 function FileActions({item,compact=false}:{item:Doc;compact?:boolean}) {
   if (!item.sourceAvailable) return null;
@@ -389,6 +391,9 @@ async function OemDetail({api,principal,query,id,write}:Context&{id:string;write
         ["Referință OEM",item.reference],["Configurație",<ActionLink key="variant" href={routes.configurations+"/"+item.variantId}>{item.variant}</ActionLink>],
         ["Generație / an model",[item.generation,item.modelYear].filter(Boolean).join(" · ")],["Verdict propus",item.verdict?verdicts[item.verdict]:"—"],
         ["Motor de compatibilitate",item.engineVerdict?verdicts[item.engineVerdict as keyof typeof verdicts]:"Fără regulă aplicată"],["Condiții",item.conditions],
+        ...(hasAllPermissions(principal,["compatibility.review"])?[["Registru",<ActionLink key="fitment" href={link(routes.models+"/"+item.modelId,{
+          tab:"compatibilitate",configurationId:item.variantId,q:item.sku,
+        })}>Vezi compatibilitățile configurației</ActionLink>] as const]:[]),
       ]}/></Panel><Panel title="Dovadă și verificare"><ValueList fields={[
         ["Stare",status(item.status,oemStates[item.status])],["Tip sursă",item.sourceType?sources[item.sourceType]:null],
         ["Dovadă",item.evidence],["Reper",item.locator],["Motiv",item.reason],["Operator",item.reviewer],["Verificat",item.reviewedAt?dateTime(item.reviewedAt):null],

@@ -204,7 +204,7 @@
 .media-list .media-tools :is(input, select) {
   font-size: 0.75rem;
   width: auto;
-  min-height: 2rem;
+  min-height: var(--km0-control);
   padding: 0.37rem 0.42rem;
 }
 .media-list .media-tools input {
@@ -233,11 +233,6 @@
 }
 .media-list .data-table thead {
   background: #eeede7;
-}
-.media-list .data-table :is(td, th) {
-  padding: 0.35rem 0.42rem;
-  vertical-align: middle;
-  font-size: 0.74rem;
 }
 .media-list .data-table :is(th, td):nth-child(n + 5) {
   white-space: nowrap;

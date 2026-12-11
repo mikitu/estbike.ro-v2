@@ -2,7 +2,7 @@
 .brand-manager .brand-list-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .brand-list-filters .taxonomy-search { flex: 1 1 125px; }
 .brand-list-filters select, .brand-product-filters select {
-  min-height: 34px; border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px 6px;
+  min-height: var(--km0-control); border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 4px 6px;
   background: #fff; font: inherit; font-size: .82rem; min-width: 0; max-width: 100%;
 }
 .brand-list nav { max-height: min(690px, 74vh); overflow-y: auto; }

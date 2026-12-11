@@ -3,17 +3,17 @@ import { Building2,CarFront,CheckCircle2,ClipboardList,Eye,Layers3,ListFilter,Pe
 import type { ReactNode } from "react";
 import { ActionLink,IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
-import { DataTable,PageHeader,Pagination,SummaryCard } from "../../components/management";
-import { FilterToolbar } from "../../components/filter-toolbar";
+import { DataTable,PageHeader,Pagination,SectionHeader,SummaryCard } from "../../components/management";
+import { RegistryFilterBar } from "../../components/registry-filter-bar";
 import { SearchInput } from "../../components/search-input";
 import { hasAllPermissions,type Principal } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import type { Km0Api } from "../../lib/staff-api";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
-import { demoImageUrl } from "./demonstration";
+import { demoImageUrl,specificationText } from "./demonstration";
 import { ShowroomImage } from "./controls";
 import { ConfigurationFields,Form,ListingFields,ManufacturerFields,ModelFields } from "./forms";
-import { RegistryFilters } from "./registry-filters";
+import { Swatch } from "../product-workspace/variant-options";
 import { availabilityLabels,commercialLabels,definition,keys,link,money,routes,saleLabels,specificationDisplay,statusLabels,universeLabels,yearRange,
   type Model,type Register } from "./model";
 
@@ -39,9 +39,9 @@ function value<T extends string>(input:string|undefined,options:readonly T[]) {
   return options.find(item=>item===input);
 }
 export function Drop({name,label,title,current,options}:{name:string;label:string;title:string;current?:string;options:Record<string,string>}) {
-  return <select name={name} aria-label={label} defaultValue={current??""}>
+  return <label className="km0-field">{label}<select name={name} defaultValue={current??""}>
     <option value="">{title}</option>{Object.entries(options).map(([key,title])=><option key={key} value={key}>{title}</option>)}
-  </select>;
+  </select></label>;
 }
 export function Summary({items}:{items:readonly (readonly [string,ReactNode])[]}) {
   return <div className="showroom-summary">{items.map(([label,total],i)=>{
@@ -75,14 +75,15 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
   scope?:{manufacturerId?:string;manufacturerName?:string;variantId?:string;readonly?:boolean}}&Context) {
   const path=routes[kind],embedded=Boolean(model||scope?.manufacturerId),write=canManage(principal,kind);
   const manufacturers=kind==="manufacturers";
-  const manufacturerId=scope?.manufacturerId??reference(query.manufacturerId);
+  const contextualConfiguration=kind==="configurations"&&Boolean(model);
+  const manufacturerId=model?undefined:scope?.manufacturerId??reference(query.manufacturerId);
   const modelId=model?.id??reference(query.modelId);
   const status=value(query.status,["draft","published","archived"]);
   const search={
-    ...pageQuery(query.offset,query.limit),q:query.q?.slice(0,120),universe:value(query.universe,keys(universeLabels)),
-    status,listings:value(query.listings,["yes","no"]),scope:value(query.scope,["all","operational","demo"]),
+    ...pageQuery(query.offset,query.limit),q:query.q?.trim().slice(0,120)||undefined,universe:model?undefined:value(query.universe,keys(universeLabels)),
+    status,listings:value(query.listings,["yes","no"]),scope:model?undefined:value(query.scope,["all","operational","demo"]),
   };
-  const modelScope={...search,manufacturerId,discipline:query.discipline?.slice(0,120),generation:query.generation?.slice(0,120),
+  const modelScope={...search,manufacturerId,discipline:model?undefined:query.discipline?.trim().slice(0,120)||undefined,generation:query.generation?.trim().slice(0,120)||undefined,
     year:query.year&&/^(18[89]\d|19\d{2}|20\d{2}|21\d{2}|2200)$/.test(query.year)?query.year:undefined,
     sort:value(query.sort,["name","manufacturer","updated","year"])};
   const relation=value(query.relationship,keys(commercialLabels)),models=value(query.models,["yes","no"]);
@@ -102,7 +103,7 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
     state.list=list;
   }
   else if (scope?.manufacturerId) state.tab="modele";
-  const reset=link(tablePath,{tab:state.tab,list,variantId:scope?.variantId});
+  const reset=link(tablePath,{tab:state.tab,list,variantId:scope?.variantId,limit:search.limit===25?undefined:String(search.limit)});
   const selectedManufacturer=scope?.manufacturerId&&scope.manufacturerName?{id:scope.manufacturerId,label:scope.manufacturerName}:
     manufacturerId&&!embedded&&hasAllPermissions(principal,["manufacturers.read"]) ? (await api.get("/v1/staff/showroom-manager/options/{kind}",{
       params:{kind:"manufacturers"},query:{selectedId:manufacturerId,limit:1},
@@ -112,7 +113,8 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
   const canCreate=write&&!scope?.readonly&&model?.status!=="archived"&&(kind==="configurations"||!model?.isDemo);
   const openNew=query.nou==="1"&&canCreate;
   const locationOptions=kind==="listings"?await locationsFor(api,principal):[];
-  let summary:Parameters<typeof Summary>[0]["items"],columns:string[],rows:Parameters<typeof DataTable>[0]["rows"];
+  let summary:Parameters<typeof Summary>[0]["items"],columns:Parameters<typeof DataTable>[0]["columns"],rows:Parameters<typeof DataTable>[0]["rows"];
+  const numeric=(heading:string)=>({key:heading,heading,align:"end" as const});
   let modelDisciplines:readonly string[]=[];
   let modelGenerations:readonly string[]=[];
   let modelItems:import("../../../../packages/contracts/api").components["schemas"]["ShowroomModelRow"][]=[];
@@ -122,7 +124,7 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
     const s=data.summary;page=data;
     summary=[["Total producători",s.total],["Activi",s.active],["Inactivi",s.inactive??"—"],["Relații neclasificate",s.attention??"—"]];
     const list=link("",{...state,offset:String(page.offset),limit:String(page.limit)}).slice(1);
-    columns=["Producător","Identificator URL","Țară","Relație","Modele","Configurații","Listări active","Ultima actualizare","Acțiuni"];
+    columns=["Producător","Identificator URL","Țară","Relație",numeric("Modele"),numeric("Configurații"),numeric("Listări active"),"Ultima actualizare","Acțiuni"];
     rows=data.items.map(row=>{
       const href=link(path+"/"+row.id,{list});
       return {key:row.id,cells:[
@@ -149,7 +151,8 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
     const s=data.summary;page=data;
     summary=[["Total configurații",s.total],["Modele reprezentate",s.models],["Publicate în showroom",s.published],
       ["Cu listări active",s.listed],["Fără specificații",s.incomplete]];
-    columns=["Configurație","Referință","Culoare","Univers","Generație / an model","Caracteristici","Publicare","Listare comercială","Acțiuni"];
+    columns=["Configurație","Referință","Culoare",...(contextualConfiguration?[]:["Univers"]),
+      numeric("An model"),"Caracteristici principale","Publicare","Listare comercială","Acțiuni"];
     const fromModel=model?link("",{...state,offset:String(page.offset),limit:String(page.limit)}).slice(1):undefined;
     rows=data.items.map(row=>{
       const detail=path+"/"+row.id;
@@ -158,18 +161,22 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
       const specifications={...row.inheritedSpecifications,...row.specifications};
       const canEdit=write&&model?.status!=="archived"&&row.status!=="archived";
       return {key:row.id,cells:[
-        <Identity key="id" name={row.label} subtitle={row.manufacturer+" · "+row.model} href={detailHref}
+        <Identity key="id" name={row.label} subtitle={contextualConfiguration?undefined:row.manufacturer+" · "+row.model} href={detailHref}
           assetId={row.demoImage&&row.assetId===row.modelAssetId?undefined:row.assetId}
           imageSrc={row.demoImage&&demoImageUrl(row.demoImage)} demo={row.isDemo}/>,
-        row.code,row.colour??"—",universeLabels[row.universe],[row.generation,row.modelYear].filter(Boolean).join(" · "),
+        <span key="code" className="showroom-reference">{row.code}</span>,
+        row.colour?<span key="colour" className="showroom-colour"><Swatch colours={row.colour.split("/").map(part=>part.trim()).filter(Boolean)}/>{row.colour}</span>:"—",
+        ...(contextualConfiguration?[]:[universeLabels[row.universe]]),
+        <span key="year" className="showroom-year">{row.modelYear}{row.generation&&<small>{row.generation}</small>}</span>,
         Object.entries(specifications).filter(([key])=>key!=="colour"&&key!=="culoare").slice(0,3)
-          .map(([key,value])=>specificationDisplay(row.specificationDefinitions,key,value).join(": ")).join(" · ")||"—",
+          .map(([key,value])=>(row.specificationDefinitions.some(field=>field.key===key)
+            ?specificationDisplay(row.specificationDefinitions,key,value):specificationText(key,value,row.isDemo)).join(": ")).join(" · ")||"—",
         <Status key="status" value={row.status}/>,
         row.listingId?<ActionLink key="listing" href={listingHref}>Vezi listarea</ActionLink>:
           canEdit&&!row.isDemo?<ActionLink key="create-listing" href={link(detail,{tab:"listare",edit:"1",fromModel})}>Listare nouă</ActionLink>:"—",
         <div className="showroom-actions" key="actions">
-          <IconAction href={detailHref} label={"Vezi "+row.label}><Eye size={16}/></IconAction>
-          {canEdit&&<IconAction href={link(detail,{tab:"identitate",edit:"1",fromModel})} label={"Editează "+row.label}><Pencil size={16}/></IconAction>}
+          <IconAction href={detailHref} label={["Vezi",row.label,row.colour].filter(Boolean).join(" ")}><Eye size={16}/></IconAction>
+          {canEdit&&<IconAction href={link(detail,{tab:"identitate",edit:"1",fromModel})} label={["Editează",row.label,row.colour].filter(Boolean).join(" ")}><Pencil size={16}/></IconAction>}
         </div>,
       ]};
     });
@@ -179,7 +186,7 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
     const s=data.summary;page=data;
     summary=[["Total listări",s.total],["Listări active",s.active],["În ciornă",s.draft],["Disponibilitate consemnată",s.confirmed],
       ["Necesită atenție",<ActionLink key="attention" href={link(tablePath,{...state,attention:attention==="yes"?undefined:"yes"})}>{s.attention}</ActionLink>]];
-    columns=["Vehicul / variantă","Producător","Univers","An model","Preț listare","Disponibilitate","Locație","Mod comercial","Stare vânzare","Publicare","Acțiuni"];
+    columns=["Vehicul / configurație","Producător","Univers",numeric("An model"),numeric("Preț listare"),"Disponibilitate","Locație","Mod comercial","Stare vânzare","Publicare","Acțiuni"];
     rows=data.items.map(row=>({key:row.id,cells:[
       <Identity key="id" name={row.model} subtitle={row.label} href={path+"/"+row.id} assetId={row.assetId} demo={row.isDemo}/>,
       row.manufacturer,universeLabels[row.universe],row.modelYear,
@@ -199,7 +206,7 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
   })).selected??undefined : undefined;
   const scopeLabels={all:"Toate înregistrările",operational:"Operaționale",demo:"Demonstrative"};
   const sortOptions:Record<string,string>=kind==="manufacturers"?{updated:"Ultima modificare",models:"Număr de modele",listings:"Listări active"}:
-    {manufacturer:"Producător",updated:"Ultima modificare",year:"An model"};
+    {...(!model?{manufacturer:"Producător"}:{}),updated:"Ultima modificare",year:"An model"};
   const activeValues:Record<string,string|undefined>={
     q:search.q,universe:state.universe&&universeLabels[state.universe as keyof typeof universeLabels],
     status:state.status&&statusLabels[state.status as keyof typeof statusLabels],scope:state.scope&&scopeLabels[state.scope as keyof typeof scopeLabels],
@@ -210,19 +217,20 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
     currency,availability:availability&&availabilityLabels[availability],locationId:locationOptions.find(item=>item.id===locationId)?.name,
     attention:attention&&(attention==="yes"?"Necesită atenție":"Fără blocaje"),
   };
+  const primaryKeys=new Set(["q","universe","status","manufacturerId","relationship",...(kind==="models"?["discipline"]:[])]);
   const active=Object.entries(activeValues).flatMap(([key,label])=>label?[{
     key,label,href:link(tablePath,{...state,[key]:undefined,limit:String(page.limit)}),
-    advanced:!["q","universe","status","scope","manufacturerId","relationship"].includes(key),
+    advanced:key!=="sort"&&!primaryKeys.has(key),
   }]:[]);
-  if(kind==="models") {
+  const options=(values:readonly string[],current:string|undefined,format:(name:string)=>string=(name)=>name)=>
+    Object.fromEntries([...new Set([...values,...(current?[current]:[])])].sort((a,b)=>a.localeCompare(b,"ro")).map(name=>[name,format(name)]));
+  const segmentLabel=(name:string)=>name.charAt(0).toLocaleUpperCase("ro")+name.slice(1);
+  const segmentOptions=options(modelDisciplines,state.discipline,segmentLabel);
+  const generations=options(modelGenerations,state.generation);
+  if (kind==="models") {
     const list=link("",position).slice(1);
-    const options=(values:readonly string[],current:string|undefined,format:(name:string)=>string=(name)=>name)=>
-      Object.fromEntries([...new Set([...values,...(current?[current]:[])])].sort((a,b)=>a.localeCompare(b,"ro")).map(name=>[name,format(name)]));
-    const segmentLabel=(name:string)=>name.charAt(0).toLocaleUpperCase("ro")+name.slice(1);
-    const segmentOptions=options(modelDisciplines,state.discipline,segmentLabel);
-    const generations=options(modelGenerations,state.generation);
-    const advancedApplied=Boolean(search.scope&&search.scope!=="all"||state.generation||state.year||state.listings);
-    const modelRows=modelItems.map(row=>{
+    columns=["Model","Producător","Univers","Segment","Generație","An model",numeric("Configurații"),numeric("Listări"),"Stare","Acțiuni"];
+    rows=modelItems.map(row=>{
       const href=link(path+"/"+row.id,{list});
       return {key:row.id,cells:[
         <Identity key="model" name={row.name} subtitle={row.slug} href={href} assetId={row.assetId}
@@ -243,72 +251,39 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
         </div>,
       ]};
     });
-    return <div className="taxonomy showroom-workspace showroom-model-registry operation-stack" data-standalone={!embedded||undefined}>
-      {embedded?<div className="product-topline"><h2>{definition.models.title}</h2>{create}</div>:
-        <><Breadcrumb kind={kind}/><DirectoryHeading kind={kind} action={create}/></>}
-      <FilterToolbar path={tablePath} label="Filtre modele de vehicule" automatic resetHref={reset} showReset={false}
-        className="showroom-model-filters" resetFields={["q","universe","discipline","status","scope","generation","year","listings","sort"]}
-        clearOnChange={embedded?undefined:{scope:["manufacturerId"]}}>
-        {state.tab&&<input type="hidden" name="tab" value={state.tab}/>}
-        <input type="hidden" name="limit" value={page.limit}/>
-        <section className="table-card showroom-model-filter-card" aria-label="Filtre și căutare">
-          <header><h2><ListFilter size={19}/> Filtre și căutare</h2><button className="km0-action" type="reset">Resetează filtrele</button></header>
-          <SearchInput name="q" label="Caută model" placeholder="Caută model, producător sau identificator URL…" defaultValue={search.q} maxLength={120}/>
-          <div className="showroom-model-filter-grid">
-            {scope?.manufacturerId?<label>Producător<span className="showroom-model-fixed-manufacturer">{scope.manufacturerName}</span></label>:
-              hasAllPermissions(principal,["manufacturers.read"])&&<CataloguePicker key={search.scope??"all"} combobox
-                applyOnSelection showroom={{usage:"browse",scope:search.scope}}
-                kind="manufacturer" name="manufacturerId" label="Producător"
-                selected={selectedManufacturer&&{...selectedManufacturer,logoSrc:"demoLogo" in selectedManufacturer&&selectedManufacturer.demoLogo?
-                  demoImageUrl(selectedManufacturer.demoLogo):undefined}} required={false}/>}
-            <label>Univers<Drop name="universe" label="Univers" title="Toate universurile" current={state.universe} options={universeLabels}/></label>
-            <label>Segment<Drop name="discipline" label="Segment" title="Toate segmentele" current={state.discipline} options={segmentOptions}/></label>
-            <label>Stare<Drop name="status" label="Stare de publicare" title="Toate stările" current={state.status}
-              options={{draft:"Ciornă",published:"Publicat",archived:"Arhivat"}}/></label>
-          </div>
-          <details className="showroom-model-advanced" open={advancedApplied||undefined}>
-            <summary>Filtre avansate</summary>
-            <div className="showroom-model-filter-grid">
-              <label>Înregistrări<Drop name="scope" label="Tipul datelor" title={scopeLabels.all} current={state.scope==="all"?undefined:state.scope}
-                options={{operational:scopeLabels.operational,demo:scopeLabels.demo}}/></label>
-              <label>Generație<Drop name="generation" label="Generație" title="Toate generațiile" current={state.generation} options={generations}/></label>
-              <label>An model<input name="year" type="number" min={1880} max={2200} placeholder="Toți anii" defaultValue={state.year}/></label>
-              <label>Listări comerciale<Drop name="listings" label="Listări comerciale" title="Cu sau fără listări" current={state.listings}
-                options={{yes:"Cu listări",no:"Fără listări"}}/></label>
-            </div>
-          </details>
-        </section>
-        <div className="table-card showroom-model-results">
-          <span aria-live="polite">{page.total.toLocaleString("ro-RO")} {page.total===1?"rezultat":"rezultate"}</span>
-          <label>Sortează după <Drop name="sort" label="Sortare" title="Nume (A–Z)" current={state.sort} options={sortOptions}/></label>
-        </div>
-      </FilterToolbar>
-      <section className="table-card showroom-model-table">
-        <DataTable label="Modele de vehicule" rowHeaderColumn={0} columns={["Model","Producător","Univers","Segment","Generație","An model",
-          "Configurații","Listări","Stare","Acțiuni"]} rows={modelRows} emptyTitle={active.length?"Niciun rezultat":"Niciun model"}
-          emptyHint={active.length?"Modifică sau resetează filtrele.":undefined}/>
-        <Pagination resize base={tablePath} state={state} page={page}/>
-      </section>
-      {openNew&&<TaxonomyDrawer title={definition.models.create} returnTo={link(tablePath,position)} editable stickyActions>
-        <Form kind="models" verb="create" tab="" title="Salvează modelul"><ModelFields manufacturer={manufacturerForCreate}/></Form>
-      </TaxonomyDrawer>}
-    </div>;
   }
-  return <div className="taxonomy showroom-workspace operation-stack" data-manufacturers={manufacturers||undefined}>
-    {!embedded&&<><Breadcrumb kind={kind}/><DirectoryHeading kind={kind} action={create}/><Summary items={summary}/></>}
-    {embedded&&<div className="product-topline"><h2>{kind==="configurations"?"Configurații":definition[kind].title}</h2>{create}</div>}
+
+  const label=kind==="configurations"&&model?"Configurații":definition[kind].title;
+  const placeholder=manufacturers?"Caută producător sau identificator URL…":kind==="configurations"?
+    "Caută configurație, referință sau culoare…":"Caută model, producător sau referință…";
+  const modelPicker=!embedded&&(kind==="configurations"||kind==="listings");
+  return <div className="taxonomy showroom-workspace operation-stack">
+    {!embedded&&<><Breadcrumb kind={kind}/><DirectoryHeading kind={kind} action={create}/>{kind!=="models"&&<Summary items={summary}/>}</>}
+    {embedded&&<SectionHeader title={label} actions={create}/>}
     <section className="table-card showroom-table-card">
-      <RegistryFilters key={link(tablePath,state)} path={tablePath} label="Filtre Showroom" resetHref={reset} active={active}
+      <RegistryFilterBar path={tablePath} label={"Filtre "+label.toLocaleLowerCase("ro")} resetHref={reset} active={active} total={page.total}
+        clearOnChange={!embedded?{scope:["manufacturerId","modelId"]}:undefined}
+        search={<SearchInput name="q" label={"Caută "+label.toLocaleLowerCase("ro")} defaultValue={search.q} maxLength={120} placeholder={placeholder}/>}
+        sort={<Drop name="sort" label="Sortare" title="Nume (A–Z)" current={state.sort} options={sortOptions}/>}
+        context={<>
+          {state.tab&&<input type="hidden" name="tab" value={state.tab}/>}
+          {list&&<input type="hidden" name="list" value={list}/>}
+          {variantId&&<input type="hidden" name="variantId" value={variantId}/>}
+          <input type="hidden" name="limit" value={page.limit}/>
+        </>}
         advanced={<>
-          {!embedded&&["configurations","listings"].includes(kind)&&<CataloguePicker combobox showroom={{usage:"browse",scope:search.scope}}
+          {modelPicker&&<CataloguePicker key={search.scope+":"+selectedModel?.id} combobox applyOnSelection showroom={{usage:"browse",scope:search.scope}}
             kind="vehicleModel" name="modelId" label="Model vehicul" selected={selectedModel} required={false}/>}
+          {!model&&<Drop name="scope" label="Tipul datelor" title={scopeLabels.all} current={state.scope==="all"?undefined:state.scope}
+            options={{operational:scopeLabels.operational,demo:scopeLabels.demo}}/>}
           {manufacturers?<><label>Țară / regiune<input name="country" defaultValue={state.country} maxLength={120}/></label>
             <Drop name="models" label="Modele" title="Cu sau fără modele" current={state.models} options={{yes:"Cu modele",no:"Fără modele"}}/></>:<>
-            <label>Disciplină<input name="discipline" defaultValue={state.discipline} maxLength={120}/></label>
-            <label>Generație<input name="generation" defaultValue={state.generation} maxLength={120}/></label>
-            <label>An model<input name="year" type="number" min={1880} max={2200} defaultValue={state.year}/></label>
+            {!model&&kind!=="models"&&<label>Disciplină<input name="discipline" defaultValue={state.discipline} maxLength={120}/></label>}
+            {kind==="models"||model?<Drop name="generation" label="Generație" title="Toate generațiile" current={state.generation}
+              options={model?options(model.generationRows.map(row=>row.name),state.generation):generations}/>:
+              <label>Generație<input name="generation" defaultValue={state.generation} maxLength={120}/></label>}
+            <label>An model<input name="year" type="number" min={1880} max={2200} defaultValue={state.year} placeholder="Toți anii"/></label>
           </>}
-          <Drop name="sort" label="Sortare" title="Sortează după nume" current={state.sort} options={sortOptions}/>
           {kind==="listings"?<>
             <Drop name="saleMode" label="Mod comercial" title="Toate modurile" current={mode} options={saleLabels}/>
             <Drop name="currency" label="Monedă" title="Toate monedele" current={currency} options={{RON:"RON",EUR:"EUR"}}/>
@@ -316,31 +291,27 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
             <Drop name="attention" label="Atenție" title="Toate listările" current={attention} options={{yes:"Necesită atenție",no:"Fără blocaje"}}/>
             {locationOptions.length>0&&<Drop name="locationId" label="Locație" title="Toate locațiile" current={locationId}
               options={Object.fromEntries(locationOptions.map(item=>[item.id,item.name]))}/>}
-          </>:<Drop name="listings" label="Listări" title="Cu sau fără listări" current={state.listings} options={{yes:"Cu listări",no:"Fără listări"}}/>}
+          </>:<Drop name="listings" label="Listări comerciale" title="Cu sau fără listări" current={state.listings} options={{yes:"Cu listări",no:"Fără listări"}}/>}
         </>}>
-        {state.tab&&<input type="hidden" name="tab" value={state.tab}/>}
-        {list&&<input type="hidden" name="list" value={list}/>}
-        {variantId&&<input type="hidden" name="variantId" value={variantId}/>}
-        <input type="hidden" name="limit" value={page.limit}/>
-        <SearchInput name="q" label={"Caută "+definition[kind].title.toLocaleLowerCase("ro")} defaultValue={search.q} maxLength={120}
-          placeholder={kind==="manufacturers"?"Caută nume sau slug…":"Caută model, producător sau referință…"}/>
-        <Drop name="universe" label="Univers" title="Toate universurile" current={state.universe} options={universeLabels}/>
+        {!model&&<Drop name="universe" label="Univers" title="Toate universurile" current={state.universe} options={universeLabels}/>}
         <Drop name="status" label="Publicare" title="Toate stările" current={state.status}
           options={kind==="listings"?statusLabels:{draft:"Ciornă",published:"Publicat",archived:"Arhivat"}}/>
-        <Drop name="scope" label="Tipul datelor" title={scopeLabels.all} current={state.scope==="all"?undefined:state.scope}
-          options={{operational:scopeLabels.operational,demo:scopeLabels.demo}}/>
-        {kind==="manufacturers"?<Drop name="relationship" label="Relație comercială" title="Toate relațiile" current={relation} options={commercialLabels}/>:
-          !embedded&&hasAllPermissions(principal,["manufacturers.read"])&&<CataloguePicker combobox showroom={{usage:"browse",scope:search.scope}}
-            kind="manufacturer" name="manufacturerId" label="Producător" selected={selectedManufacturer} required={false}/>}
-      </RegistryFilters>
+        {kind==="models"&&<Drop name="discipline" label="Disciplină" title="Toate disciplinele" current={state.discipline} options={segmentOptions}/>}
+        {manufacturers?<Drop name="relationship" label="Relație comercială" title="Toate relațiile" current={relation} options={commercialLabels}/>:
+          !embedded&&hasAllPermissions(principal,["manufacturers.read"])&&<CataloguePicker key={search.scope+":"+selectedManufacturer?.id}
+            combobox applyOnSelection showroom={{usage:"browse",scope:search.scope}} kind="manufacturer" name="manufacturerId" label="Producător"
+            selected={selectedManufacturer&&{...selectedManufacturer,logoSrc:"demoLogo" in selectedManufacturer&&selectedManufacturer.demoLogo?
+              demoImageUrl(selectedManufacturer.demoLogo):undefined}} required={false}/>}
+      </RegistryFilterBar>
       <DataTable columns={columns} rows={rows} emptyTitle={active.length?"Niciun rezultat":"Nicio înregistrare"}
         emptyHint={active.length?"Modifică sau resetează filtrele.":canCreate?"Adaugă o înregistrare din antet.":undefined}
-        label={definition[kind].title}/>
+        label={label}/>
       <Pagination resize base={tablePath} state={state} page={page}/>
     </section>
     {openNew&&<TaxonomyDrawer title={definition[kind].create} returnTo={link(tablePath,position)} editable stickyActions>
-      <Form kind={kind} verb="create" tab="" title={"Salvează "+definition[kind].singular.toLocaleLowerCase("ro")}>
+      <Form kind={kind} verb="create" tab="" title={{manufacturers:"Salvează producătorul",models:"Salvează modelul",configurations:"Salvează configurația",listings:"Salvează listarea"}[kind]}>
         {kind==="manufacturers"?<ManufacturerFields/> :
+          kind==="models"?<ModelFields manufacturer={manufacturerForCreate}/>:
           kind==="configurations"?<>
             {model&&<input type="hidden" name="fromModel" value={link("",position).slice(1)}/>}
             <ConfigurationFields model={model}/>

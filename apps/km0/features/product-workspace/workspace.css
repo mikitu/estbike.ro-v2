@@ -4,17 +4,17 @@
   gap: 1rem;
 }
 .pim h1 {
-  font-size: clamp(1.9rem, 3.2vw, 3.2rem);
+  font-size: var(--km0-title);
   line-height: 1.03;
   letter-spacing: -0.055em;
   max-width: 30ch;
 }
 .pim h2 {
-  font-size: 1.15rem;
+  font-size: var(--km0-section);
   letter-spacing: -0.031em;
 }
 .pim h3 {
-  font-size: 0.94rem;
+  font-size: var(--km0-card-title);
   margin: 1.2rem 0 0.4rem;
 }
 .pim p {
@@ -63,9 +63,10 @@
   font-size: 0.8rem;
 }
 .pim :is(button, .pim-button) {
-  padding: 0.43rem 0.7rem;
+  min-height: var(--km0-control);
+  padding: var(--km0-space-2) var(--km0-space-3);
   border: 1px solid var(--line);
-  border-radius: 0.38rem;
+  border-radius: var(--km0-control-radius);
   background: #fff;
   line-height: 1.25;
   font-family: inherit;
@@ -103,7 +104,7 @@
 .pim-card {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 0.55rem;
+  border-radius: var(--km0-card-radius);
   min-width: 0;
   padding: clamp(1rem, 2vw, 1.55rem);
 }
@@ -113,22 +114,23 @@
 .pim-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: var(--km0-space-4);
 }
 .pim label {
   display: grid;
-  gap: 0.35rem;
-  font-weight: 600;
-  font-size: 0.8rem;
+  gap: var(--km0-space-2);
+  font-weight: 550;
+  font-size: var(--km0-label);
 }
-.pim input:not([type="checkbox"]),
+.pim input:not([type="checkbox"], [type="radio"], [type="hidden"]),
 .pim textarea,
 .pim select {
   width: 100%;
   min-width: 0;
-  padding: 0.58rem;
+  min-height: var(--km0-control);
+  padding: var(--km0-space-2) var(--km0-space-3);
   border: 1px solid #bcbdaf;
-  border-radius: 0.35rem;
+  border-radius: var(--km0-control-radius);
   background: white;
   font: inherit;
   font-size: 0.86rem;
@@ -147,7 +149,7 @@
 }
 .pim fieldset {
   border: 1px solid var(--line);
-  border-radius: 0.35rem;
+  border-radius: var(--km0-control-radius);
 }
 .pim-spec {
   display: grid;
@@ -160,7 +162,9 @@
   gap: 0.25rem;
 }
 .pim-icons button {
-  padding: 0.38rem;
+  min-width: var(--km0-icon-control);
+  min-height: var(--km0-icon-control);
+  padding: 0;
   display: grid;
   place-items: center;
 }
@@ -176,7 +180,8 @@
 }
 .pim th,
 .pim td {
-  padding: 0.65rem 0.5rem;
+  padding: var(--km0-table-block) var(--km0-table-inline);
+  vertical-align: middle;
   border-bottom: 1px solid var(--line);
 }
 .pim thead {
@@ -267,7 +272,7 @@
   min-width: min(14rem, 60vw);
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 0.38rem;
+  border-radius: var(--km0-control-radius);
   box-shadow: 0 0.45rem 1.2rem #18191618;
 }
 .pim-attribute-popover ul {

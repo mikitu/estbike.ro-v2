@@ -18,6 +18,7 @@
     "typecheck:client": "tsc --noEmit --skipLibCheck --strict --target ES2022 --module Node16 ../../packages/api-client/index.ts ../../packages/api-client/server.ts",
     "bootstrap:inventory": "node scripts/frontend-bootstrap/extract.cjs",
     "bootstrap:seed": "node --env-file-if-exists=.env scripts/frontend-bootstrap/seed.cjs",
+    "seed:fitment-demo": "npm run build && node --env-file-if-exists=.env scripts/seed-vstrom-fitment-demo.cjs",
     "bootstrap:verify": "node --env-file-if-exists=.env scripts/frontend-bootstrap/verify.cjs",
     "bootstrap:pages": "node --env-file-if-exists=.env scripts/frontend-bootstrap/pages.cjs",
     "bootstrap:verify-pages": "node --env-file-if-exists=.env scripts/frontend-bootstrap/verify-pages.cjs"

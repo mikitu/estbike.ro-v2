@@ -1,3 +1,4 @@
+import { FilterToolbar } from "../components/filter-toolbar";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { ApiError } from "../../../packages/api-client";
@@ -141,14 +142,13 @@ export async function WebsiteContent({ api, principal, section, query, path }: {
       `${item.title} ${item.route}`.toLocaleLowerCase("ro").normalize("NFD").replace(/\p{Diacritic}/gu, "").includes(pattern));
     return <div className="operation-stack">
       <p className="section-description">Deschide o pagină ca să vezi sursele de conținut și operațiile de administrare disponibile.</p>
-      <form action={path} className="table-card query-tools">
+      <FilterToolbar automatic path={path} label="Filtre pagini" className="table-card query-tools" resetHref={path}>
         <label>Pagină<input name="q" type="search" defaultValue={query.q} placeholder="Nume sau rută" /></label>
         <label>Zonă<select name="area" defaultValue={area ?? ""}>
           <option value="">Toate zonele</option>
           {Object.entries(websiteAreas).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
         </select></label>
-        <button className="action-button">Filtrează</button>
-      </form>
+      </FilterToolbar>
       <DataTable columns={["Pagină", "Rută publică", "Zonă"]} rows={rows.map((item) => ({
         key: item.id, cells: [<Link key="page" href={href(routeFor("cms"), { page: item.id })}>{item.title}</Link>,
           <code key="route">{item.route}</code>, websiteAreas[item.area]],

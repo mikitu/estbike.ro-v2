@@ -1,3 +1,4 @@
+import { FilterToolbar } from "../components/filter-toolbar";
 import { ActionLink } from "../components/actions";
 import { CataloguePicker } from "../components/catalogue-picker";
 import { DataTable, Feedback, Pagination } from "../components/management";
@@ -30,11 +31,11 @@ export async function WorkshopWork({ api,principal,path,query,section }: Registe
     const state = { locationId,limit:String(page.limit),offset:String(page.offset) };
     const person = page.items.find(item=>item.staffId===query.staffId && item.locationId===query.workshopId);
     return <div className="operation-stack">
-      <form action={path} className="table-card query-tools">
+      <FilterToolbar automatic path={path} label="Filtre atelier" className="table-card query-tools" resetHref={link(path,{limit:String(page.limit)})}>
+        <input type="hidden" name="limit" value={page.limit}/>
         <label>Atelier<select name="locationId" defaultValue={locationId??""}><option value="">Toate atelierele</option>
           {locations.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <button className="action-button">Aplică filtrul</button>
-      </form>
+      </FilterToolbar>
       {canWrite && <div><ActionLink primary href={link(path,{ ...state,nou:"1" })}>Adaugă membru</ActionLink></div>}
       <DataTable emptyTitle="Echipa nu are încă membri în această selecție" columns={["Atelier","Nume","Stare","Acțiuni"]}
         rows={page.items.map(item=>({ key:item.locationId+item.staffId,cells:[item.location,item.name,item.active?"Activ":"Inactiv",

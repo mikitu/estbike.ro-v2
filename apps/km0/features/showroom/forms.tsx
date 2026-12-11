@@ -10,7 +10,7 @@ import { availabilityLabels,commercialLabels,dealerCapabilities,keys,leadModeLab
 
 export type Location = { id:string;name:string };
 export function FormGroup({title,children}:{title:string;children:ReactNode}) {
-  return <fieldset className="showroom-form-group"><legend>{title}</legend>{children}</fieldset>;
+  return <fieldset className="showroom-form-group km0-form-grid"><legend>{title}</legend>{children}</fieldset>;
 }
 export function Form({kind,verb,id,tab,revision,title,heading,cancelHref,className,formId,confirmation,configurationId,children}:{
   kind:Register;verb:Command;id?:string;tab:string;revision?:number;title:string;heading?:string|false;cancelHref?:string;

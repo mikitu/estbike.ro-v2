@@ -18,11 +18,23 @@ export async function findShowroomOptions(kind:"manufacturer"|"vehicleModel"|"ve
   return {...result,items:result.items.map(logo),selected:result.selected?logo(result.selected):null};
 }
 
-export type OptionKind = "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
+export type OptionKind = "fitmentProduct" | "fitmentSku" | "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
 
 export async function findOptions(kind: OptionKind, term: string, offset = 0, scope?:string) {
   const { api } = await requireSession();
   const page = { offset, limit: 20 };
+  if (kind === "fitmentProduct" || kind === "fitmentSku") {
+    const [id,productId] = (scope??"").split(":");
+    const variants = kind === "fitmentSku";
+    const result = await api.get("/v1/staff/showroom-manager/models/{id}/fitment/options",{
+      params:{id},query:{...page,q:term.trim().slice(0,120)||undefined,productId:productId||undefined,variants:variants?"true":undefined},
+    });
+    return {...result,items:result.items.map(item=>({
+      id:item.productVariantId??item.productId,
+      label:variants?[item.product,item.variantLabel,item.sku].filter(Boolean).join(" · "):item.product,
+      isDemo:item.demo,productIdentity:item,
+    }))};
+  }
   if (kind === "salesAssignee") return api.get("/v1/staff/sales/enquiries/assignees",{query:{...page,q:term.slice(0,120),requestId:scope}});
   if (kind === "showroomDocument") {
     const result=await api.get("/v1/staff/showroom-documents",{query:{...page,q:term.slice(0,120)}});

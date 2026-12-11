@@ -38,7 +38,6 @@
 .product-feedback-register .table-scroll { contain: inline-size; width: 100%; }
 .product-feedback-register table { min-width: 600px; font-size: .86rem; }
 .product-feedback-register thead { background: #f0eee9; }
-.product-feedback-register :is(th,td) { padding: 7px 9px; }
 .product-feedback-register td:nth-child(2) > div > span:last-child { display: block; }
 .product-feedback-content p {
   margin: 3px 0 0; color: var(--muted); font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;

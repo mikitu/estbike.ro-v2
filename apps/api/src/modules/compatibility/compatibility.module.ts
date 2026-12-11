@@ -8,6 +8,8 @@ import { IdentityModule } from '../identity/identity.module';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
 import { compatibilityVerdict, ProductCompatibility, ProductCompatibilityController } from './product-compatibility';
 
+import { PublicFitmentController, VehicleFitment, VehicleFitmentController } from './vehicle-fitment';
+
 export const compatibilityPair = z.strictObject({ vehicleVariantId: canonicalId, productVariantId: canonicalId });
 export const compatibilityInput = compatibilityPair.extend({
   verdict: compatibilityVerdict,
@@ -56,6 +58,6 @@ class StaffCompatibilityController {
   }
 }
 
-@Module({ imports: [IdentityModule], providers: [Compatibility, ProductCompatibility],
-  controllers: [PublicCompatibilityController, StaffCompatibilityController, ProductCompatibilityController] })
+@Module({ imports: [IdentityModule], providers: [Compatibility, ProductCompatibility, VehicleFitment],
+  controllers: [PublicCompatibilityController, StaffCompatibilityController, ProductCompatibilityController, VehicleFitmentController, PublicFitmentController] })
 export class CompatibilityModule {}

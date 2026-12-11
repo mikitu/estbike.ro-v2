@@ -194,6 +194,74 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
   assert.equal((await get('showroom-documents?view=evidence')).total,1);
   assert.equal((await get('showroom-oem?modelId='+model.id)).items[0].status,'verified');
   assert.equal((await get('showroom-oem/'+part.id)).engineVerdict,null);
+
+  const facet='showroom-manager/models/'+model.id+'/fitment';
+  const publicAccessories='public/vehicles/'+model.id+'/accessories?configurationId='+variant.id;
+  const productFitment='products/'+product.id+'/compatibility';
+  const partVersion=(await get('products/'+product.id)).version;
+  await patch(productFitment,{expectedVersion:partVersion,mode:'vehicle_specific'});
+  const kit=await post('products',{categoryId:category.id,name:'Fixture mounting kit'});
+  const kitSku=await post('products/'+kit.id+'/variants',{sku:'MOUNT-FIXTURE',label:'Montaj',attributes:{}});
+  const spareConfiguration=await post(manager+'configurations',{
+    modelId:model.id,code:'fitment-spare',label:'Exclus fixture',modelYear:2026,specifications:{},
+  });
+  const proposal={
+    productId:product.id,productVariantId:sku.id,applicability:'years',configurationIds:[],
+    excludedConfigurationIds:[spareConfiguration.id],fromYear:2026,toYear:2026,verdict:'conditional',
+    origin:'oem',usage:'accessory',conditions:'Montaj conform manualului',exclusions:'Echiparea urbană',
+    requiredComponentIds:[kitSku.id],evidenceType:'manufacturer_catalogue',evidence:'Manual fixture',
+    documentId:doc.id,documentPage:3,notes:'Dovadă fixture pentru test',
+  };
+  await call('staff/'+facet,{method:'POST',body:proposal,status:403,token:viewer});
+  await post(facet,{...proposal,fromYear:2025},400);
+  await post(facet,{...proposal,excludedConfigurationIds:[randomUUID()]},400);
+  await post(facet,{...proposal,conditions:null},400);
+  await post(facet,{...proposal,excludedConfigurationIds:[]},400);
+  assert.equal((await get(facet+'/options?q=OEM-FIXTURE')).items[0].productId,product.id);
+  assert.equal((await get(facet+'/options?variants=true&productId='+product.id)).items[0].productVariantId,sku.id);
+  const association=await post(facet,proposal);
+  await post(facet,proposal,409);
+  await post(facet,{...proposal,productVariantId:null,origin:'aftermarket'},409);
+  const pending=await get(facet+'?q=OEM-F1&view=review&configurationId='+variant.id+'&limit=1');
+  assert.equal(pending.total,1);
+  assert.equal(pending.summary.review,1);
+  assert.equal(pending.items[0].verification,'pending');
+  assert.equal(pending.items[0].verdict,'conditional');
+  assert.equal(pending.items[0].requiredComponents[0].id,kitSku.id);
+  assert.deepEqual(pending.items[0].configurations.map(row=>row.id),[variant.id]);
+  assert.equal(pending.items[0].documentPage,3);
+  assert.equal(pending.items[0].id,association.id);
+  assert.equal((await get(facet+'?configurationId='+spareConfiguration.id)).total,0);
+  assert.equal((await get(productFitment+'?needsReview=true')).items[0].verification,'pending');
+  assert.equal((await get('showroom-oem/'+part.id)).engineVerdict,null);
+  assert.deepEqual((await call(publicAccessories,{token:null})).items,[]);
+  const fixtureDb=new Pool({connectionString:url.href});
+  try {
+    await fixtureDb.query('UPDATE products SET published_at=now() WHERE id = ANY($1::uuid[])',[[product.id,kit.id]]);
+  } finally { await fixtureDb.end(); }
+  const refreshed=await patch(facet+'/'+association.id,{expectedRevision:association.revision,fitment:{...proposal,notes:'Notă editată'}});
+  assert.equal((await get(facet+'/'+association.id)).notes,'Notă editată');
+  await patch(facet+'/'+association.id,{expectedRevision:association.revision,fitment:proposal},409);
+  const approved=await patch(facet+'/'+association.id+'/review',{
+    expectedRevision:refreshed.revision,status:'verified',reason:'Manualul include montajul și componentele necesare',
+  });
+  assert.notEqual(approved.revision,refreshed.revision);
+  assert.equal((await get(facet+'?view=oem')).summary.oem,1);
+  assert.equal((await get(productFitment+'?needsReview=true')).total,0);
+  assert.deepEqual((await call(publicAccessories+'&origin=aftermarket',{token:null})).items,[]);
+  assert.equal((await get('showroom-oem/'+part.id)).engineVerdict,'compatible');
+  const accessoryPage=await call(publicAccessories,{token:null});
+  assert.deepEqual(accessoryPage.items.map(item=>[item.productId,item.verdict,item.origin,item.requiredComponentIds]),[
+    [product.id,'conditional','oem',[kitSku.id]],
+  ]);
+  assert.equal(accessoryPage.items[0].notes,undefined);
+  assert.equal((await call('public/compatibility?vehicleVariantId='+variant.id+'&productVariantId='+sku.id,{token:null})).verdict,'unknown');
+  assert.ok((await get(manager+'models/'+model.id+'/audit')).items.some(event=>event.action==='compatibility.fitment.verified'));
+  const undoPublication=new Pool({connectionString:url.href});
+  try {
+    await undoPublication.query('UPDATE products SET published_at=NULL WHERE id = ANY($1::uuid[])',[[product.id,kit.id]]);
+  } finally { await undoPublication.end(); }
+
   await patch('showroom-documents/'+doc.id+'/lifecycle',{expectedRevision:draft.revision,status:'archived'},409);
   const next=await post('showroom-documents',{...docInput,versionLabel:'2',supersedesId:doc.id});
   await patch('showroom-documents/'+next.id+'/lifecycle',{expectedRevision:1,status:'published'});
@@ -234,9 +302,10 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
     ]) {
       for (const [scope,id] of [['operational',operationalId],['demo',demoId]]) {
         const result=await get(manager+kind+'?scope='+scope);
-        assert.equal(result.total,1);
-        assert.equal(result.summary.total,1);
-        assert.equal(result.items[0].id,id);
+        const expectedIds=kind==='configurations'&&scope==='operational'?[operationalId,spareConfiguration.id]:[id];
+        assert.equal(result.total,expectedIds.length);
+        assert.equal(result.summary.total,expectedIds.length);
+        assert.deepEqual(new Set(result.items.map(item=>item.id)),new Set(expectedIds));
       }
       const empty=await get(manager+kind+'?scope=demo&q=no-showroom-match');
       assert.equal(empty.summary.total,0);
@@ -251,7 +320,7 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
     assert.equal(manufacturerSelector.selected.id,demoManufacturer);
     assert.equal(manufacturerSelector.selected.reason,'demo');
     assert.equal((await get(manager+'options/configurations?usage=browse&scope=demo')).items[0].reason,null);
-    assert.equal((await get(manager+'options/configurations?usage=listing&scope=operational')).items[0].reason,'listing_exists');
+    assert.equal((await get(manager+'options/configurations?usage=listing&scope=operational')).items.find(item=>item.id===variant.id).reason,'listing_exists');
     assert.equal((await get(manager+'options/models?usage=configuration&scope=demo&selectedId='+demoModel)).selected.reason,null);
     assert.equal((await get(manager+'options/models?usage=associate&scope=demo&selectedId='+demoModel)).selected.reason,'demo');
     await call('staff/'+manager+'options/manufacturers',{token:null,status:401});
@@ -311,6 +380,26 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
         [collection,key,id,payload]);
     }
     await demoDb.query("INSERT INTO frontend_demo_links(from_collection,from_key,relationship,to_collection,to_key) VALUES('vehicles','demo-model','accessory','products','demo-part')");
+    const demoFitmentPath=make('models')+demoModel+'/fitment';
+    const demoFitment={...proposal,productId:demoPart,productVariantId:null,applicability:'configurations',
+      configurationIds:[demoVariant],excludedConfigurationIds:[],fromYear:null,toYear:null,origin:'oem',
+      verdict:'compatible',conditions:null,exclusions:null,requiredComponentIds:[],documentId:null,documentPage:null};
+    await post(demoFitmentPath,{...demoFitment,demoScenario:{reference:'DEMO-TEST'}},400);
+    const fixture=await post(demoFitmentPath,demoFitment);
+    await demoDb.query(`UPDATE compatibility_assertions SET fitment_details=fitment_details||$2::jsonb
+      WHERE association_id=$1`,[fixture.id,JSON.stringify({demoScenario:{reference:'DEMO-TEST',conflictEvidence:'Conflicting demo evidence'}})]);
+    const demoScope=(await get(demoFitmentPath+'?view=oem&q=DEMO-TEST')).items;
+    assert.equal(demoScope.length,1);
+    assert.equal(demoScope[0].demo,true);
+    assert.equal(demoScope[0].demoReview,false);
+    assert.equal(demoScope[0].conflictEvidence,'Conflicting demo evidence');
+    await patch(demoFitmentPath+'/'+fixture.id+'/review',{expectedRevision:fixture.revision,status:'verified',reason:'Check outside local fixture DB'},409);
+    await demoDb.query("UPDATE compatibility_assertions SET verification_status='verified' WHERE association_id=$1",[fixture.id]);
+    assert.equal((await demoDb.query('SELECT 1 FROM current_compatibility_rules WHERE association_id=$1',[fixture.id])).rowCount,0);
+    const demoProductRules=await get('products/'+demoPart+'/compatibility');
+    assert.equal(demoProductRules.summary.compatible,0);
+    assert.equal(demoProductRules.items[0].demo,true);
+    assert.deepEqual((await call('public/vehicles/'+demoModel+'/accessories?configurationId='+demoVariant,{token:null})).items,[]);
     const demo=await get(make('models')+demoModel);
     assert.equal(demo.isDemo,true);
     assert.equal(demo.profile.description,'Demo summary');

@@ -80,8 +80,9 @@ export async function TechnicalTeam({api,principal,query}:WorkContext) {
     <p className="taxonomy-soft">{location??"Toate atelierele"} · {weekDay.format(new Date(page.summary.from))} – {weekDay.format(new Date(page.summary.to))} · Ora României</p>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{day,locationId}}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar path={path} label="Filtre echipă tehnică" className="technical-team-filters" resetHref={link(path,{tab})}>
+      <FilterToolbar automatic path={path} label="Filtre echipă tehnică" className="technical-team-filters" resetHref={link(path,{tab})}>
         <input type="hidden" name="tab" value={tab}/>
+        <input type="hidden" name="limit" value={page?.limit ?? 25}/>
         {["","competente"].includes(tab)&&<SearchInput name="q" label="Caută tehnician" defaultValue={q} maxLength={120}
           placeholder="Caută după nume, rol, competență, certificare…"/>}
         <Drop name="locationId" label="Locație" title="Toate atelierele" current={locationId} options={choices(options.locations)}/>
@@ -99,7 +100,6 @@ export async function TechnicalTeam({api,principal,query}:WorkContext) {
           <Drop name="sort" label="Sortare" title="Nume" current={sort} options={sorts}/>
           </div></details>
         </>}
-        <button className="km0-action" type="submit">Aplică filtrele</button>
       </FilterToolbar>
       {!tab&&<DataTable columns={["Nume","Rol","Competențe","Universuri","Certificări","Locație","Intervenții active","Disponibilitate","Stare","Acțiuni"]}
         rows={page.items.map(item=>({key:item.staffId+item.locationId,cells:[

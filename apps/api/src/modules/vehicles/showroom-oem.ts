@@ -108,6 +108,8 @@ export class ShowroomOemController {
       let status:string=input.status,ruleId:null|string=null;
       if (status==='verified') {
         await db.query("SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))",[current.vehicle_variant_id,current.product_variant_id]);
+        await db.query(`SELECT p.id FROM products p JOIN product_variants s ON s.product_id=p.id WHERE s.id=$1 FOR UPDATE OF p`,
+          [current.product_variant_id]);
         if (current.evidence_document_id) {
           const doc=await db.query(`SELECT 1 FROM showroom_assets WHERE id=$1 AND kind='document' AND archived_at IS NULL
             AND (object_key IS NOT NULL OR external_url IS NOT NULL) FOR SHARE`,[current.evidence_document_id]);
@@ -120,7 +122,7 @@ export class ShowroomOemController {
         const differing=await db.query(`SELECT 1 FROM showroom_references WHERE id<>$1 AND vehicle_variant_id=$2
           AND product_variant_id=$3 AND oem_status='verified' AND oem_verdict<>$4 AND id IS DISTINCT FROM $5::uuid LIMIT 1`,
         [id,current.vehicle_variant_id,current.product_variant_id,current.oem_verdict,current.supersedes_id]);
-        if (differing.rowCount || (rule&&rule.verdict!==current.oem_verdict)) status='conflict';
+        if (differing.rowCount || (rule&&(rule.verdict!==current.oem_verdict||rule.conditions!==current.oem_conditions))) status='conflict';
         else if (rule&&(!current.oem_conditions||rule.conditions===current.oem_conditions)) ruleId=rule.id;
       }
       await db.query(`UPDATE showroom_references SET oem_status=$2,oem_reason=$3,

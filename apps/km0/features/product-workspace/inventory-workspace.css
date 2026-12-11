@@ -134,9 +134,6 @@
 .inventory-workspace .data-table thead {
   background: #eeede7;
 }
-.inventory-workspace .data-table :is(td, th) {
-  padding: 0.38rem 0.45rem;
-}
 .inventory-locations .data-table thead th {
   white-space: nowrap;
 }
@@ -204,7 +201,7 @@
   background: #f8efe7;
 }
 .pim .inventory-tools :is(select, input) {
-  min-height: 2rem;
+  min-height: var(--km0-control);
   padding: 0.37rem 0.45rem;
 }
 .inventory-filters {

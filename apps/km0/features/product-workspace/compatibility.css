@@ -54,12 +54,11 @@
 }
 .fitment-search svg { position: absolute; left: 9px; pointer-events: none; color: var(--muted); }
 .pim .fitment-filters .fitment-search input[type="search"] { width: 100%; padding-inline-start: 30px; }
-.pim .fitment-filters .fitment-clear { min-height: 34px; }
+.pim .fitment-filters .fitment-clear { min-height: var(--km0-control); }
 .fitment-register .table-scroll { position: relative; width: 100%; min-width: 0; contain: inline-size; border-radius: 6px; }
-.fitment-register .data-table { min-width: 870px; font-size: .84rem; }
-.fitment-register .data-table :is(th, td) { padding: 7px 9px; vertical-align: middle; }
+.fitment-register .data-table { min-width: 870px; }
 .fitment-register .data-table thead { background: #f1efeb; white-space: nowrap; }
-.pim .fitment-register .data-table td:last-child button { min-height: 27px; min-width: 38px; padding: 0 6px; }
+.pim .fitment-register .data-table td:last-child button { min-height: var(--km0-control); padding: 0 6px; }
 .pim .fitment-register button.fitment-detail-link {
   background: transparent; display: block; text-align: start; border: 0; min-height: 0; padding: 0;
 }

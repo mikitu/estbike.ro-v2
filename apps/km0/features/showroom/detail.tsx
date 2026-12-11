@@ -5,7 +5,7 @@ import { ApiError } from "../../../../packages/api-client";
 import { ArrowLeft,Archive,Building2,CarFront,CheckCircle2,CircleMinus,ExternalLink,Eye,FileText,Fuel,Gauge,History,Info,Layers3,MoreHorizontal,Pencil,Plus,Tags,Weight,Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { ActionLink,IconAction } from "../../components/actions";
-import { DataTable,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
+import { DataTable,DetailTabs,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
 import { Field,TextField } from "../../components/operations";
 import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
@@ -14,6 +14,7 @@ import { ModelGallery,ShowroomImage,ShowroomUpload } from "./controls";
 import { DemoAccessories,DemoEquipment,DemoPresentation,demoImageUrl,demoPublicUrl,specificationText } from "./demonstration";
 import { Breadcrumb,canManage,ShowroomDirectory,ManufacturerRelationship,Status,Summary,type Context } from "./directory";
 import { ConfigurationFields,DealerLocationFields,Form,ListingFields,ManufacturerFields,ModelFields,RelationshipFields } from "./forms";
+import { ModelFitment } from "./fitment";
 import { ManufacturerLogo } from "./manufacturer-logo";
 import { AdditionalSpecifications,EquipmentFields,VehicleSpecifications } from "./vehicle-fields";
 import { availabilityLabels,commercialLabels,configurationListQuery,dealerCapabilities,documentLabels,link,manufacturerListQuery,modelListQuery,money,routes,saleLabels,specificationDisplay,universeLabels,yearRange,
@@ -28,9 +29,8 @@ const overview=["general","Prezentare generală"] as const;
 function Tabs({items,path,tab,context,label="Secțiunile fișei"}:{
   items:readonly Tab[];path:string;tab:string;context?:Record<string,string|undefined>;label?:string;
 }) {
-  return <nav className="taxonomy-tabs showroom-tabs" aria-label={label}>{items.map(([key,title])=>
-    <Link key={key} aria-current={key===tab?"page":undefined} href={link(path,{...context,tab:key==="general"?undefined:key})}>{title}</Link>
-  )}</nav>;
+  return <DetailTabs className="taxonomy-tabs showroom-tabs" label={label} items={items} selected={tab}
+    href={key=>link(path,{...context,tab:key==="general"?undefined:key})}/>;
 }
 function Panel({title,children}:{title:string;children:ReactNode}) {
   return <section className="table-card showroom-panel"><h2>{title}</h2>{children}</section>;
@@ -221,7 +221,7 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
         <Field name="supportSource" label="Sursă (HTTPS)" type="url" value={data.support?.source??undefined} optional/>
       </Form>}
     </Panel>;
-    else if (tab==="compatibilitate") content=await Compatibility({...context,id});
+    else if (tab==="compatibilitate") content=await ModelFitment({...context,model:data,list});
     else {
       const gallery=await api.get("/v1/staff/showroom-manager/models/{id}/assets",{params:{id},query:{kind:"image",limit:100}});
       const uploads=gallery.items.filter(item=>!item.archivedAt&&!item.supersededAt);
@@ -292,7 +292,7 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
         </section>
         <section className="table-card showroom-model-variants" aria-label="Configurații și listări comerciale">
           <header><div className="showroom-actions">
-            <ActionLink href={modelHref("configuratii")}>Variante și configurații ({data.variants})</ActionLink>
+            <ActionLink href={modelHref("configuratii")}>Vezi configurațiile ({data.variants})</ActionLink>
             <ActionLink href={modelHref("listari")}>Listări comerciale ({data.listings})</ActionLink>
           </div>
           {write&&<ActionLink href={link(path,{list,tab:"configuratii",nou:"1"})}><Plus size={16}/> Configurație nouă</ActionLink>}</header>
@@ -372,6 +372,9 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
       {"variantId" in data?<ActionLink href={routes.configurations+"/"+data.variantId}>Vezi configurația</ActionLink>:
         data.listingId?<ActionLink href={link(path,{tab:"listare",...configurationContext})}>Vezi listarea</ActionLink>:
           write&&!data.isDemo&&<ActionLink primary href={link(path,{tab:"listare",edit:"1",...configurationContext})}><Plus size={16}/> Listare nouă</ActionLink>}
+      {canCompatibility&&<ActionLink href={link(routes.models+"/"+data.modelId,{
+        tab:"compatibilitate",configurationId:"variantId" in data?data.variantId:id,list:fromModel?.list,
+      })}>Compatibilitățile configurației</ActionLink>}
       {canOEM&&<ActionLink href={oemHref("configurations","variantId" in data?data.variantId:id)}>Accesorii OEM</ActionLink>}
       <ActionLink href={docHref("configurations","variantId" in data?data.variantId:id)}>Documente</ActionLink>
     </div></Panel>
@@ -503,22 +506,21 @@ async function Audit({api,query,kind,id}:Context&{kind:Register;id:string}) {
     suspended:"Suspendare",associate:"Fișier asociat",primary:"Imagine principală",archive:"Fișier arhivat",publish:"Publicare"};
   const changeFields:Record<string,string>={amountMinor:"Preț în unități minore",currency:"Monedă",availability:"Disponibilitate",saleMode:"Mod comercial",
     priceVisibility:"Afișare preț",publicTitle:"Titlu public",validUntil:"Valabilitate"};
+  const fitmentLabels:Record<string,string>={
+    'compatibility.fitment.create':"Compatibilitate adăugată", 'compatibility.fitment.update':"Compatibilitate editată",
+    'compatibility.fitment.demo_seed':"Asociere demonstrativă inițializată",
+    'compatibility.fitment.demo_verified':"Verificare demonstrativă confirmată",
+    'compatibility.fitment.demo_rejected':"Verificare demonstrativă respinsă",
+    'compatibility.fitment.verified':"Compatibilitate verificată", 'compatibility.fitment.rejected':"Compatibilitate respinsă",
+  };
   return <Panel title="Istoric și audit"><DataTable columns={["Eveniment","Operator","Moment","Modificări"]} rows={page.items.map(item=>({
-    key:item.id,cells:[<span key="title"><History size={15}/> {labels[item.action.split(".").at(-1)??""]??"Actualizare în Showroom"}</span>,item.actor??"—",
+    key:item.id,cells:[<span key="title"><History size={15}/> {fitmentLabels[item.action]??labels[item.action.split(".").at(-1)??""]??"Actualizare în Showroom"}</span>,item.actor??"—",
       dateTime(item.recordedAt),Object.entries(item.changes??{}).flatMap(([key,value])=>{
         if (!changeFields[key]||!value||typeof value!=="object"||!("before" in value)||!("after" in value)) return [];
         const local=(part:unknown)=>typeof part==="string"?saleLabels[part as keyof typeof saleLabels]??availabilityLabels[part as keyof typeof availabilityLabels]??part:part==null?"—":String(part);
         return [<div key={key}>{changeFields[key]} · {local(value.before)} → {local(value.after)}</div>];
       })],
   }))}/><Pagination resize base={routes[kind]+"/"+id} state={{tab:"audit"}} page={page}/></Panel>;
-}
-async function Compatibility({api,query,id}:Context&{id:string}) {
-  const page=await api.get("/v1/staff/showroom-manager/models/{id}/compatibility",{params:{id},query:pageQuery(query.offset,query.limit)});
-  const labels:Record<string,string>={compatible:"Compatibil",incompatible:"Incompatibil",unknown:"Necunoscut",conditional:"Condiționat"};
-  return <Panel title="Reguli de compatibilitate"><DataTable columns={["Configurație","Produs","SKU","Verdict","Dovadă","Verificat la"]} rows={page.items.map(item=>({
-    key:item.id,cells:[item.variant,<ActionLink key="product" href={"/operatiuni/produse/"+item.productId+"?tab=compatibilitate"}>{item.product}</ActionLink>,
-      item.sku||"—",labels[item.verdict]??"În evaluare",item.evidence,dateTime(item.reviewedAt)],
-  }))}/><Pagination resize base={routes.models+"/"+id} state={{tab:"compatibilitate"}} page={page}/></Panel>;
 }
 async function ListingEditor({api,principal,record,configuration,fromModel,returnTo}:Context&{
   record?:Listing;configuration?:Configuration;fromModel?:string;returnTo:string;

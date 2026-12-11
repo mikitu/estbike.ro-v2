@@ -42,7 +42,7 @@ async function productImage(api: Km0Api, id: string) {
 export async function readEntry(api: Km0Api, product: ProductRow, selected: boolean, verification: boolean): Promise<Entry> {
   const [image, fitment] = await Promise.all([
     productImage(api, product.id).catch(() => undefined),
-    readFitment(api, product.id, { limit: selected ? 10 : 1, ...(selected && verification ? { verdict: "unknown" } : {}) })
+    readFitment(api, product.id, { limit: selected ? 10 : 1, ...(selected && verification ? { needsReview: "true" } : {}) })
       .catch(() => undefined),
   ]);
   return { product, image, fitment };

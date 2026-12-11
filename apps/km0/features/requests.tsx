@@ -89,16 +89,15 @@ export async function Requests({ api, principal, id, path, query, sales, confirm
   const page = sales ? await api.get("/v1/staff/sales/enquiries", { query: {...filters,assignedTo} })
     : await api.get("/v1/staff/workshop/appointments", { query: filters });
   return <div className="operation-stack">
-    {!confirmed && <FilterToolbar automatic={!sales} path={path} className="table-card query-tools" label="Filtre solicitări"
+    {!confirmed && <FilterToolbar automatic path={path} className="table-card query-tools" label="Filtre solicitări"
       resetHref={status || assignedTo ? path + "?limit=" + page.limit : undefined}>
       <input type="hidden" name="limit" value={page.limit} />
       <label>Stare<select name="status" defaultValue={status ?? ""}>
         <option value="">Toate stările</option>
         {Object.entries(requestStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
-      {sales&&<><CataloguePicker kind="salesAssignee" name="assignedTo" label="Responsabil" required={false}
-        selected={assignedTo?{id:assignedTo,label:"Responsabil selectat"}:undefined}/>
-        <button className="km0-action" type="submit">Aplică filtrele</button></>}
+      {sales&&<CataloguePicker key={assignedTo??"all"} combobox applyOnSelection kind="salesAssignee" name="assignedTo" label="Responsabil" required={false}
+        selected={assignedTo?{id:assignedTo,label:"Responsabil selectat"}:undefined}/>}
     </FilterToolbar>}
     <DataTable columns={["Solicitare", "Client", "Creată", "Status"]} rows={page.items.map((item) => ({
       key: item.id, cells: [<Link key="title" href={path + "/" + item.id}>{subject(item)}</Link>, item.contact.name,

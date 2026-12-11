@@ -78,9 +78,11 @@ export async function WorkshopPlanning({api,principal,query,id,variant}:{id?:str
       </nav>}
     </div>
     <section className="table-card showroom-table-card">
-      <FilterToolbar path={path} label="Filtre programări" resetHref={stateUrl({q:undefined,technicianId:undefined,resourceId:undefined,
-        universe:undefined,category:undefined,status:undefined,locationId:undefined})}>
-        <input type="hidden" name="tab" value={tab}/><input type="hidden" name="view" value={view}/>
+      <FilterToolbar automatic path={path} label="Filtre programări" resetHref={stateUrl({q:undefined,technicianId:undefined,resourceId:undefined,
+        universe:undefined,category:undefined,status:undefined,locationId:undefined,offset:undefined})}
+        resetFields={["q","technicianId","resourceId","universe","category","status","locationId"]}>
+        <input type="hidden" name="tab" value={tab}/>
+        <input type="hidden" name="limit" value={page?.limit ?? 25}/><input type="hidden" name="view" value={view}/>
         {variant==="calendar"?<label>Dată<input name="day" type="date" defaultValue={day}/></label>:
           !["azi","saptamana"].includes(tab)&&<><label>De la<input name="from" type="date" defaultValue={from}/></label>
             <label>Până la<input name="to" type="date" defaultValue={to}/></label></>}
@@ -97,7 +99,6 @@ export async function WorkshopPlanning({api,principal,query,id,variant}:{id?:str
           <Drop name="status" label="Stare" title="Toate stările" current={status} options={appointmentStates}/>
           {variant==="appointments"&&<Drop name="sort" label="Sortare" title="Cronologică" current={sort} options={{desc:"Cele mai recente"}}/>}
         </>}
-        <button className="km0-action" type="submit">Aplică filtrele</button>
       </FilterToolbar>
       {invalidRange&&<Feedback title="Interval invalid">Alege cel mult 42 de zile, în ordine cronologică.</Feedback>}
       {tab==="capacitate"&&(capacity&&locationId?<Capacity data={capacity} options={options} day={day} locationId={locationId} write={permitted}/>:

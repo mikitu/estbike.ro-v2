@@ -63,8 +63,8 @@ export function FitmentRegister({ data, query, loading, filter, inspect, archive
             {compact && rule.manufacturer + " "}{rule.model}<small>{rule.vehicleVariant}{compact && " · " + rule.code}</small></button>,
           rule.year, <span key="scope">{rule.sku ?? "Toate variantele"}
             {rule.exception && !rule.archived && <small className="fitment-scope">Excepție SKU</small>}</span>,
-          <span className="fitment-status" key="state" data-tone={rule.archived ? "archived" : "active"}>
-            <span aria-hidden="true">●</span>{rule.archived ? "Arhivată" : "Activă"}</span>,
+          <span className="fitment-status" key="state" data-tone={rule.archived ? "archived" : rule.verification==="verified" && !rule.demo ? "active" : "unknown"}>
+            <span aria-hidden="true">●</span>{rule.archived ? "Arhivată" : rule.verification==="pending" ? "De verificat" : rule.verification==="rejected" ? "Respinsă" : "Verificată"}{rule.demo ? " · Demo" : ""}</span>,
           <div key="verdict"><FitmentStatus rule={rule} />
             {rule.conditions && <small className="fitment-proof fitment-scope fitment-conditions" title={rule.conditions}>{rule.conditions}</small>}
           </div>,

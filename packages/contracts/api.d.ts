@@ -1654,6 +1654,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/staff/showroom-manager/models/{id}/fitment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires vehicles.read, products.read and compatibility.review. */
+        get: operations["vehicleFitment"];
+        put?: never;
+        /** @description Requires vehicles.read, products.read and compatibility.review and vehicles.manage. */
+        post: operations["createVehicleFitment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/showroom-manager/models/{id}/fitment/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires vehicles.read, products.read and compatibility.review. */
+        get: operations["vehicleFitmentOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/showroom-manager/models/{id}/fitment/{association}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires vehicles.read, products.read and compatibility.review. */
+        get: operations["vehicleFitmentDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires vehicles.read, products.read and compatibility.review and vehicles.manage. */
+        patch: operations["updateVehicleFitment"];
+        trace?: never;
+    };
+    "/v1/staff/showroom-manager/models/{id}/fitment/{association}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires vehicles.read, products.read and compatibility.review and vehicles.manage. */
+        patch: operations["reviewVehicleFitment"];
+        trace?: never;
+    };
+    "/v1/public/vehicles/{id}/accessories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publicVehicleAccessories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/staff/showroom-manager/models/{id}/compatibility": {
         parameters: {
             query?: never;
@@ -5024,6 +5110,198 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        VehicleFitmentDirectory: {
+            items: {
+                /** Format: uuid */
+                productId: string;
+                productVariantId: string | null;
+                product: string;
+                slug: string;
+                sku: string | null;
+                ean: string | null;
+                brand: string | null;
+                /** Format: uuid */
+                categoryId: string;
+                category: string;
+                image: string | null;
+                demo: boolean;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                revision: string;
+                configurations: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    year: number;
+                }[];
+                /** @enum {string} */
+                origin: "oem" | "aftermarket" | "unconfirmed";
+                /** @enum {string} */
+                declaredOrigin: "oem" | "aftermarket" | "unconfirmed";
+                /** @enum {string} */
+                usage: "accessory" | "consumable";
+                /** @enum {string} */
+                verification: "pending" | "verified" | "rejected";
+                /** @enum {string} */
+                verdict: "compatible" | "conditional" | "incompatible" | "unknown";
+                evidence: string;
+                /** @enum {string} */
+                evidenceType: "manufacturer_catalogue" | "supplier_document" | "workshop_test" | "other";
+                /** @enum {string} */
+                applicability: "model" | "configurations" | "years";
+                fromYear: number | null;
+                toYear: number | null;
+                excludedConfigurationIds: string[];
+                requiredComponentIds: string[];
+                requiredComponents: {
+                    /** Format: uuid */
+                    id: string;
+                    label: string;
+                }[];
+                conditions: string | null;
+                exclusions: string | null;
+                notes: string | null;
+                documentId: string | null;
+                documentTitle: string | null;
+                documentPage: number | null;
+                reviewReason: string | null;
+                reviewer: string | null;
+                reviewedAt: string | null;
+                oemReference: string | null;
+                conflictEvidence: string | null;
+                demoReview: boolean;
+                archived: boolean;
+            }[];
+            offset: number;
+            limit: number;
+            total: number;
+            hasMore: boolean;
+            configurations: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                year: number;
+            }[];
+            categories: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+            summary: {
+                products: number;
+                total: number;
+                oem: number;
+                aftermarket: number;
+                consumable: number;
+                review: number;
+            };
+        };
+        VehicleFitmentRecord: {
+            /** Format: uuid */
+            productId: string;
+            productVariantId: string | null;
+            product: string;
+            slug: string;
+            sku: string | null;
+            ean: string | null;
+            brand: string | null;
+            /** Format: uuid */
+            categoryId: string;
+            category: string;
+            image: string | null;
+            demo: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            revision: string;
+            configurations: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                year: number;
+            }[];
+            /** @enum {string} */
+            origin: "oem" | "aftermarket" | "unconfirmed";
+            /** @enum {string} */
+            declaredOrigin: "oem" | "aftermarket" | "unconfirmed";
+            /** @enum {string} */
+            usage: "accessory" | "consumable";
+            /** @enum {string} */
+            verification: "pending" | "verified" | "rejected";
+            /** @enum {string} */
+            verdict: "compatible" | "conditional" | "incompatible" | "unknown";
+            evidence: string;
+            /** @enum {string} */
+            evidenceType: "manufacturer_catalogue" | "supplier_document" | "workshop_test" | "other";
+            /** @enum {string} */
+            applicability: "model" | "configurations" | "years";
+            fromYear: number | null;
+            toYear: number | null;
+            excludedConfigurationIds: string[];
+            requiredComponentIds: string[];
+            requiredComponents: {
+                /** Format: uuid */
+                id: string;
+                label: string;
+            }[];
+            conditions: string | null;
+            exclusions: string | null;
+            notes: string | null;
+            documentId: string | null;
+            documentTitle: string | null;
+            documentPage: number | null;
+            reviewReason: string | null;
+            reviewer: string | null;
+            reviewedAt: string | null;
+            oemReference: string | null;
+            conflictEvidence: string | null;
+            demoReview: boolean;
+            archived: boolean;
+        };
+        VehicleFitmentOption: {
+            /** Format: uuid */
+            productId: string;
+            productVariantId: string | null;
+            product: string;
+            slug: string;
+            sku: string | null;
+            ean: string | null;
+            brand: string | null;
+            /** Format: uuid */
+            categoryId: string;
+            category: string;
+            image: string | null;
+            demo: boolean;
+            variantLabel: string | null;
+            mode: string | null;
+        };
+        VehicleFitmentRevision: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            revision: string;
+        };
+        PublicVehicleAccessory: {
+            /** Format: uuid */
+            productId: string;
+            product: string;
+            slug: string;
+            sku: string | null;
+            productVariantId: string | null;
+            category: string;
+            /** @enum {string} */
+            origin: "oem" | "aftermarket" | "unconfirmed";
+            /** @enum {string} */
+            verdict: "compatible" | "conditional";
+            conditions: string | null;
+            exclusions: string | null;
+            requiredComponentIds: string[];
+            oemReference: string | null;
+            amountMinor: string | null;
+            currency: "RON" | null;
+            availableQuantity: number | null;
+        };
         ShowroomCompatibility: {
             /** Format: uuid */
             id: string;
@@ -5360,6 +5638,13 @@ export interface components {
             sku: string | null;
             archived: boolean;
             exception: boolean;
+            /** Format: uuid */
+            associationId: string | null;
+            /** Format: uuid */
+            modelId: string;
+            /** @enum {string} */
+            verification: "pending" | "verified" | "rejected";
+            demo: boolean;
         };
         ProductCompatibilityPage: {
             items: components["schemas"]["ProductCompatibilityRule"][];
@@ -5396,6 +5681,8 @@ export interface components {
             reviewedAt: string;
             reviewer: string;
             archived: boolean;
+            /** @enum {string} */
+            verification: "pending" | "verified" | "rejected";
         };
         CompatibilityRow: {
             /** Format: uuid */
@@ -8960,6 +9247,7 @@ export interface operations {
                 q?: string;
                 manufacturer?: string;
                 verdict?: "compatible" | "incompatible" | "unknown";
+                needsReview?: "true";
                 scope?: "product" | "sku";
                 archived?: "true" | "false";
                 year?: number;
@@ -15378,6 +15666,508 @@ export interface operations {
             };
             /** @description Request rejected */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    vehicleFitment: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                q?: string;
+                configurationId?: string;
+                categoryId?: string;
+                verdict?: "compatible" | "conditional" | "incompatible" | "unknown";
+                verification?: "pending" | "verified" | "rejected";
+                view?: "oem" | "aftermarket" | "consumable" | "review";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFitmentDirectory"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createVehicleFitment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    productId: string;
+                    productVariantId: string | null;
+                    /** @enum {string} */
+                    applicability: "model" | "configurations" | "years";
+                    configurationIds: string[];
+                    excludedConfigurationIds: string[];
+                    fromYear: number | null;
+                    toYear: number | null;
+                    /** @enum {string} */
+                    verdict: "compatible" | "conditional" | "incompatible" | "unknown";
+                    /** @enum {string} */
+                    origin: "oem" | "aftermarket" | "unconfirmed";
+                    /** @enum {string} */
+                    usage: "accessory" | "consumable";
+                    conditions: string | null;
+                    exclusions: string | null;
+                    requiredComponentIds: string[];
+                    /** @enum {string} */
+                    evidenceType: "manufacturer_catalogue" | "supplier_document" | "workshop_test" | "other";
+                    evidence: string;
+                    documentId: string | null;
+                    documentPage: number | null;
+                    notes: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Mutation result */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFitmentRevision"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    vehicleFitmentOptions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                q?: string;
+                productId?: string;
+                variants?: "true";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of results */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["VehicleFitmentOption"][];
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    vehicleFitmentDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                association: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFitmentRecord"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateVehicleFitment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                association: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    expectedRevision: string;
+                    fitment: {
+                        /** Format: uuid */
+                        productId: string;
+                        productVariantId: string | null;
+                        /** @enum {string} */
+                        applicability: "model" | "configurations" | "years";
+                        configurationIds: string[];
+                        excludedConfigurationIds: string[];
+                        fromYear: number | null;
+                        toYear: number | null;
+                        /** @enum {string} */
+                        verdict: "compatible" | "conditional" | "incompatible" | "unknown";
+                        /** @enum {string} */
+                        origin: "oem" | "aftermarket" | "unconfirmed";
+                        /** @enum {string} */
+                        usage: "accessory" | "consumable";
+                        conditions: string | null;
+                        exclusions: string | null;
+                        requiredComponentIds: string[];
+                        /** @enum {string} */
+                        evidenceType: "manufacturer_catalogue" | "supplier_document" | "workshop_test" | "other";
+                        evidence: string;
+                        documentId: string | null;
+                        documentPage: number | null;
+                        notes: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFitmentRevision"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    reviewVehicleFitment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                association: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    expectedRevision: string;
+                    /** @enum {string} */
+                    status: "verified" | "rejected";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Revision */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleFitmentRevision"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    publicVehicleAccessories: {
+        parameters: {
+            query: {
+                configurationId: string;
+                origin?: "oem" | "aftermarket" | "unconfirmed";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of results */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["PublicVehicleAccessory"][];
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

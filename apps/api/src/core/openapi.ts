@@ -53,6 +53,7 @@ import { renameInput } from '../modules/catalogue/rename-directory-entry';
 import { stockAdjustment } from '../modules/inventory/inventory.module';
 
 import { compatibilityInput } from '../modules/compatibility/compatibility.module';
+import * as fitment from '../modules/compatibility/vehicle-fitment-contract';
 import { compatibilityMode, compatibilityRuleInput, compatibilitySettingsInput, compatibilityVerdict } from '../modules/compatibility/product-compatibility';
 import { emailLoginAccepted, emailLoginInput, emailVerifiedSession, emailVerifyInput } from '../modules/identity/email-login-contract';
 
@@ -130,6 +131,13 @@ const showroomWrite = (operation: string, grant: string, input: z.ZodType, targe
   return patch ? { ...contract, responses: { 200: response(ref('ShowroomRevision'), 'Updated resource'),
     400: error, 401: error, 403: error, 404: error, 409: error } } : contract;
 };
+const fitmentRead = 'vehicles.read, products.read and compatibility.review';
+const fitmentWrite = fitmentRead + ' and vehicles.manage';
+const fitmentPath = [id,{...id,name:'association'}];
+const fitmentPatch = (operation: string, input: z.ZodType) => ({
+  ...mutation(operation,'VehicleFitmentRevision',fitmentWrite,input),parameters:fitmentPath,
+  responses:{200:response(ref('VehicleFitmentRevision'),'Revision'),400:error,401:error,403:error,404:error,409:error},
+});
 const showroomBase = [...searchParams,query('universe',schema(showroom.universe)),query('status',schema(showroom.publication)),
   query('listings',{enum:['yes','no']})];
 const scopeParam=query('scope',schema(showroom.showroomScope));
@@ -193,7 +201,8 @@ const fitmentReviewFields = { id: uuid, verdict: schema(compatibilityVerdict), e
   conditions: nullableString, reviewedAt: timestamp, reviewer: string };
 const fitmentRule = object({ ...fitmentReviewFields, manufacturerId: uuid, manufacturer: string, model: string,
   universe: string, vehicleVariantId: uuid, vehicleVariant: string, code: string, year: { type: 'integer' },
-  productVariantId: { ...uuid, type: ['string','null'] }, sku: nullableString, archived:boolean, exception:boolean });
+  productVariantId: { ...uuid, type: ['string','null'] }, sku: nullableString, archived:boolean, exception:boolean,
+  associationId:{...uuid,type:["string","null"]},modelId:uuid,verification:schema(fitment.verification),demo:boolean });
 const fitmentPage = object({ ...pageOf('ProductCompatibilityRule').properties,
   mode: { anyOf: [schema(compatibilityMode), { type:'null' }] }, conditions: nullableString, source: nullableString, version,
   total: { type: 'integer' }, hasArchived:boolean, summary: object(Object.fromEntries(
@@ -331,7 +340,7 @@ export const openapi = {
     },
     '/v1/staff/products/{id}/compatibility': {
       get: { ...detail('productCompatibility', 'ProductCompatibilityPage', 'compatibility.review'),
-        parameters: [id,...searchParams, query('manufacturer',uuid), query('verdict',schema(compatibilityVerdict)),
+        parameters: [id,...searchParams, query('manufacturer',uuid), query('verdict',schema(compatibilityVerdict)),query('needsReview',{enum:['true']}),
           query('scope',{ type:'string',enum:['product','sku'] }), query('archived',{type:'string',enum:['true','false']}),query('year',{type:'integer',minimum:1900,maximum:2200})] },
       patch: { ...mutation('configureProductCompatibility','ProductRevision','products.manage and compatibility.review',compatibilitySettingsInput,true),
         responses: { 200:response(ref('ProductRevision'),'Product configuration saved'),400:error,401:error,403:error,404:error,409:error } },
@@ -524,6 +533,27 @@ export const openapi = {
     '/v1/staff/showroom-manager/models/{id}/editorial': { patch:showroomWrite('showroomEditorial','vehicles.manage',showroom.modelEditorial) },
     '/v1/staff/showroom-manager/models/{id}/generations': { post:showroomWrite('showroomGeneration','vehicles.manage',showroom.modelGeneration,true,false) },
     '/v1/staff/showroom-manager/models/{id}/years': { post:showroomWrite('showroomYear','vehicles.manage',showroom.modelYear,true,false) },
+    '/v1/staff/showroom-manager/models/{id}/fitment': {
+      get: {...detail('vehicleFitment','VehicleFitmentDirectory',fitmentRead),
+        parameters:[id,...searchParams,query('configurationId',uuid),query('categoryId',uuid),query('verdict',schema(fitment.fitmentVerdict)),
+          query('verification',schema(fitment.verification)),query('view',{enum:['oem','aftermarket','consumable','review']})]},
+      post: mutation('createVehicleFitment','VehicleFitmentRevision',fitmentWrite,fitment.fitmentInput,true),
+    },
+    '/v1/staff/showroom-manager/models/{id}/fitment/options': {
+      get: {...list('vehicleFitmentOptions','VehicleFitmentOption',fitmentRead),
+        parameters:[id,...searchParams,query('productId',uuid),query('variants',{enum:['true']})]},
+    },
+    '/v1/staff/showroom-manager/models/{id}/fitment/{association}': {
+      get: {...detail('vehicleFitmentDetail','VehicleFitmentRecord',fitmentRead),parameters:fitmentPath},
+      patch: fitmentPatch('updateVehicleFitment',fitment.fitmentRevision),
+    },
+    '/v1/staff/showroom-manager/models/{id}/fitment/{association}/review': {
+      patch: fitmentPatch('reviewVehicleFitment',fitment.fitmentReview),
+    },
+    '/v1/public/vehicles/{id}/accessories': {
+      get: {...list('publicVehicleAccessories','PublicVehicleAccessory'),
+        parameters:[id,{name:'configurationId',in:'query',required:true,schema:uuid},query('origin',schema(fitment.origin)),...pageParams]},
+    },
     '/v1/staff/showroom-manager/models/{id}/compatibility': { get:showroomScopedList('showroomCompatibility','ShowroomCompatibility','compatibility.review') },
     '/v1/staff/showroom-manager/listings/{id}/quotations': { get:showroomScopedList('showroomQuotations','ShowroomQuotation','sales.enquiries.read') },
     '/v1/staff/showroom-manager/listings/{id}/enquiries': { get:showroomScopedList('showroomListingEnquiries','ShowroomListingEnquiry','sales.enquiries.read and vehicles.read') },
@@ -1017,6 +1047,11 @@ export const openapi = {
       ShowroomListingEnquiry: schema(showroom.listingEnquiry),
       ShowroomListingsSummary: schema(showroom.listingsSummary),
       ShowroomAudit: schema(showroom.showroomAudit),
+      VehicleFitmentDirectory: schema(fitment.fitmentDirectory),
+      VehicleFitmentRecord: schema(fitment.fitmentRecord),
+      VehicleFitmentOption: schema(fitment.fitmentProduct.extend({variantLabel:z.string().nullable(),mode:z.string().nullable()})),
+      VehicleFitmentRevision: schema(z.object({id:z.uuid(),revision:z.uuid()})),
+      PublicVehicleAccessory: schema(fitment.publicAccessory),
       ShowroomCompatibility: schema(showroom.compatibilityRow),
       ShowroomQuotation: schema(showroom.quotationRow),
       ShowroomAsset: schema(showroom.mediaItem),
@@ -1051,7 +1086,7 @@ export const openapi = {
       ExchangeRateRow: object({ id: uuid, baseCurrency: string, quoteCurrency: string, rate: string, effectiveDate: date, source: string }),
       PricingRuleRow: object({ id: uuid, code: string, type: { enum: ['markup', 'gross_margin'] }, basisPoints: { type: 'integer' } }),
       ProductCompatibilityRule: fitmentRule, ProductCompatibilityPage: fitmentPage,
-      ProductCompatibilityRevision: object({ ...fitmentReviewFields, archived:boolean }),
+      ProductCompatibilityRevision: object({ ...fitmentReviewFields, archived:boolean, verification:schema(fitment.verification) }),
       CompatibilityRow: object({ id: uuid, product: string, vehicle: string, sku: string, verdict: schema(compatibilityVerdict), reviewedAt: timestamp, evidence: string }),
       SkuPriceRow: object({ id: uuid, sku: string, name: string, label: string, amountMinor: nullableString, currency: nullableString, recordedAt: nullableDate }),
       MovementRow: object({ id: uuid, sku: string, product: string, delta: { type: 'integer' }, physicalAfter: { type: 'integer' }, physicalBefore: { type: 'integer' }, reason: string, recordedAt: timestamp, operator: string }),

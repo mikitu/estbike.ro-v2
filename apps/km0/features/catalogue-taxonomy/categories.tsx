@@ -1,3 +1,4 @@
+import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
 import { ArrowUpRight, Folder, FolderOpen, Pencil, Search } from "lucide-react";
 import { DataTable, Pagination } from "../../components/management";
@@ -88,15 +89,14 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
           </section>}
           {pane === "produse" && products && <section className="table-card taxonomy-table-card">
             <header className="taxonomy-section-head"><div><h2>Produsele categoriei</h2><p>Produse atribuite direct. Deschide fișa pentru configurarea produsului.</p></div></header>
-            <form action={path} className="taxonomy-filters">
+            <FilterToolbar automatic path={path} label="Filtre produse" className="taxonomy-filters"
+              resetHref={withParams(categoryBase,{limit:String(products.limit)})}>
               <input type="hidden" name="limit" value={products.limit} />
               <input type="hidden" name="categoryId" value={category.id} /><input type="hidden" name="view" value="produse" />
               {tree && <input type="hidden" name="tree" value={tree} />}
               <label className="taxonomy-search"><Search size={17} aria-hidden="true" /><input type="search" name="q" defaultValue={search.q}
                 placeholder="Caută produs sau SKU…" maxLength={120} aria-label="Caută produs sau SKU" /></label>
-              <button className="taxonomy-action" type="submit">Caută</button>
-              {search.q && <Link className="taxonomy-action" href={withParams(categoryBase, { limit: String(products.limit) })}>Resetează</Link>}
-            </form>
+      </FilterToolbar>
             <DataTable label="Produsele categoriei" columns={["Produs", "Cod produs", "Marcă", "Publicare", "Acțiuni"]}
               emptyCell={<div className="taxonomy-empty">{search.q ? "Niciun produs pentru această căutare." : "Categoria nu are produse atribuite direct."}</div>}
               rows={products.items.map(item => {
