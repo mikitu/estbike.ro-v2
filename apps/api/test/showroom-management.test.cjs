@@ -5,7 +5,7 @@ const {join}=require('node:path');
 const {test}=require('node:test');
 const {Pool}=require('pg');
 const {createApp}=require('../dist/app.module');
-const {S3Client,CreateBucketCommand,ListObjectsV2Command,DeleteObjectsCommand,DeleteBucketCommand}=require('@aws-sdk/client-s3');
+const {S3Client,CreateBucketCommand,ListObjectsV2Command,DeleteObjectsCommand,DeleteBucketCommand,PutObjectCommand}=require('@aws-sdk/client-s3');
 const sharp=require('sharp');
 
 test('Showroom manages canonical manufacturers, models, configurations, offers, evidence and documents',async t=>{
@@ -17,6 +17,8 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
   Object.assign(process.env,{DATABASE_URL:url.href,ENVIRONMENT:'development',NODE_ENV:'development',DEV_STAFF_SESSIONS_ENABLED:'true',
     KM0_EMAIL_LOGIN_ENABLED:'false',BNR_IMPORT_ENABLED:'false',LOG_LEVEL:'silent'});
   const endpoint=process.env.SHOWROOM_TEST_S3_ENDPOINT;
+  const imagePath='vehicles/fixture.png';
+  const demoBytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX1sAAAAASUVORK5CYII=','base64');
   if(endpoint) {
     assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(endpoint).hostname));
     const bucket=schema.replaceAll('_','-'),credentials={accessKeyId:'test',secretAccessKey:'test'};
@@ -24,6 +26,7 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
       AWS_ACCESS_KEY_ID:credentials.accessKeyId,AWS_SECRET_ACCESS_KEY:credentials.secretAccessKey});
     const s3=new S3Client({endpoint,region:'us-east-1',credentials,forcePathStyle:true});
     await s3.send(new CreateBucketCommand({Bucket:bucket}));
+    await s3.send(new PutObjectCommand({Bucket:bucket,Key:'assets/'+imagePath,ContentType:'image/png',Body:demoBytes}));
     t.after(async()=>{
       try {
         const {Contents=[]}=await s3.send(new ListObjectsV2Command({Bucket:bucket}));
@@ -57,6 +60,18 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
   const manager='showroom-manager/';
   const make=kind=>manager+kind+'/';
   const life=(kind,id,revision,status,expected=200)=>patch(make(kind)+id+'/lifecycle',{expectedRevision:revision,status},expected);
+
+  const demoAsset='staff/showroom-assets/demo-image?path=';
+  await call(demoAsset+encodeURIComponent(imagePath),{token:null,status:401});
+  await call(demoAsset+encodeURIComponent('../vehicles/fixture.png'),{status:400});
+  if(endpoint) {
+    const file=await fetch(urlBase+'/v1/'+demoAsset+encodeURIComponent(imagePath),{headers:{authorization:'Bearer '+admin}});
+    assert.equal(file.status,200);
+    assert.equal(file.headers.get('content-type'),'image/png');
+    assert.equal(file.headers.get('cache-control'),'private, no-store');
+    assert.deepEqual(Buffer.from(await file.arrayBuffer()),demoBytes);
+    await call(demoAsset+encodeURIComponent('vehicles/absent.png'),{status:404});
+  }
 
   await call('staff/'+manager+'manufacturers',{token:null,status:401});
   await call('staff/'+manager+'manufacturers',{method:'POST',token:viewer,status:403,body:{name:'Forbidden',universes:['moto']}});
