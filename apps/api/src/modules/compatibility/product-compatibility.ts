@@ -32,7 +32,7 @@ export const compatibilityRuleInput = z.strictObject({
 
 const compatibilityRulesQuery = pageQuery.extend({
   q: z.string().trim().max(120).prefault(''),
-  manufacturer: canonicalId.optional(), verdict: compatibilityVerdict.optional(),
+  manufacturer: canonicalId.optional(), verdict: compatibilityVerdict.optional(), needsReview:z.literal('true').optional(),
   archived: z.enum(['true', 'false']).transform(value => value === 'true').optional(),
   scope: z.enum(['product', 'sku']).optional(), year: z.coerce.number().int().min(1900).max(2200).optional(),
 });
@@ -54,9 +54,16 @@ async function requireProduct(connection: PoolClient, id: string, lock = false) 
   return product;
 }
 
+async function assertLegacyEditAllowed(db: PoolClient, id: string, input: Pick<RuleInput, 'vehicleVariantId' | 'productVariantId'>) {
+  const { rowCount }=await db.query(`SELECT 1 FROM latest_compatibility_rules WHERE product_id=$1 AND vehicle_variant_id=$2
+    AND (product_variant_id IS NULL OR $3::uuid IS NULL OR product_variant_id=$3)
+    AND association_id IS NOT NULL AND NOT archived LIMIT 1`,[id,input.vehicleVariantId,input.productVariantId]);
+  if (rowCount) throw new ConflictException('Edit this association in the vehicle model workspace');
+}
+
 const verdictCounts = `
   SELECT count(*) FILTER (WHERE NOT archived)::integer AS rules,
-    count(DISTINCT vehicle_id) FILTER (WHERE NOT archived AND verdict='compatible')::integer AS compatible,
+    count(DISTINCT vehicle_id) FILTER (WHERE NOT archived AND NOT demo AND verification='verified' AND verdict='compatible')::integer AS compatible,
     count(*) FILTER (WHERE NOT archived AND verdict='unknown')::integer AS unknown,
     count(*) FILTER (WHERE NOT archived AND verdict='incompatible')::integer AS incompatible
   FROM rules`;
@@ -70,10 +77,10 @@ export class ProductCompatibility {
       const product = await requireProduct(connection, id, true);
       if (product.version !== input.expectedVersion) throw new ConflictException('Product changed');
       if (input.mode === 'not_applicable' && (await connection.query(
-        'SELECT 1 FROM current_compatibility_rules WHERE product_id=$1 LIMIT 1', [id],
+        'SELECT 1 FROM latest_compatibility_rules WHERE product_id=$1 AND NOT archived LIMIT 1', [id],
       )).rowCount) throw new ConflictException('Archive active rules before choosing not applicable');
       if (input.mode === 'universal' && (await connection.query(
-        "SELECT 1 FROM current_compatibility_rules WHERE product_id=$1 AND verdict='compatible' LIMIT 1", [id],
+        "SELECT 1 FROM latest_compatibility_rules WHERE product_id=$1 AND NOT archived AND verdict='compatible' LIMIT 1", [id],
       )).rowCount) throw new ConflictException('Archive positive rules before choosing universal');
       await connection.query(
         `UPDATE products SET compatibility_mode=$2, compatibility_conditions=$3, compatibility_source=$4,
@@ -93,6 +100,7 @@ export class ProductCompatibility {
           throw new ConflictException('Configure vehicle compatibility first');
         }
         await this.ensureTargets(connection, id, input);
+        await assertLegacyEditAllowed(connection,id,input);
         const { rows: [current] } = await connection.query<{ id: string; verdict: RuleInput['verdict']; evidence: string; conditions: string | null }>(
           `SELECT id, verdict, evidence, conditions FROM current_compatibility_rules
            WHERE product_id=$1 AND vehicle_variant_id=$2 AND product_variant_id IS NOT DISTINCT FROM $3::uuid`,
@@ -123,6 +131,7 @@ export class ProductCompatibility {
         throw new ConflictException('Verdict does not apply to this compatibility mode');
       }
       await this.ensureTargets(connection, variant.product_id, input);
+      await assertLegacyEditAllowed(connection,variant.product_id,input);
       await this.insert(connection, variant.product_id, actor, input, id);
     });
     return { id };
@@ -159,15 +168,18 @@ export class ProductCompatibility {
             m.id AS "manufacturerId", m.name AS manufacturer, v.model, v.universe,
             vv.label AS "vehicleVariant", vv.code, vv.model_year AS year, a.product_variant_id AS "productVariantId",
             pv.sku, a.verdict, a.conditions, a.evidence, a.reviewed_at AS "reviewedAt", staff.display_name AS reviewer,
-            a.archived, a.product_variant_id IS NOT NULL AND EXISTS (
+            a.archived,a.association_id AS "associationId",v.id AS "modelId",a.verification_status AS verification,
+            (vv.is_demo OR v.is_demo OR m.is_demo OR p.is_demo OR coalesce(pv.is_demo,false) OR coalesce(a.fitment_details ? 'demoScenario',false)) AS demo,
+            a.product_variant_id IS NOT NULL AND EXISTS (
               SELECT 1 FROM current_compatibility_rules inherited WHERE inherited.product_id=a.product_id
               AND inherited.vehicle_variant_id=a.vehicle_variant_id AND inherited.product_variant_id IS NULL
             ) AS exception, a.sequence_no AS sequence
-          FROM latest_compatibility_rules a
+          FROM latest_compatibility_rules a JOIN products p ON p.id=a.product_id
           JOIN vehicle_variants vv ON vv.id=a.vehicle_variant_id JOIN vehicles v ON v.id=vv.vehicle_id
           JOIN manufacturers m ON m.id=v.manufacturer_id JOIN staff_accounts staff ON staff.id=a.reviewed_by
           LEFT JOIN product_variants pv ON pv.id=a.product_variant_id
-          WHERE a.product_id=$1 AND ($9 OR NOT (vv.is_demo OR v.is_demo OR m.is_demo OR COALESCE(pv.is_demo,false)))
+          WHERE a.product_id=$1 AND ($9 OR NOT (vv.is_demo OR v.is_demo OR m.is_demo OR p.is_demo OR
+            coalesce(pv.is_demo,false) OR coalesce(a.fitment_details ? 'demoScenario',false)))
         ), filtered AS (
           SELECT * FROM rules
           WHERE strpos(lower(concat_ws(' ',manufacturer,model,"vehicleVariant",code,year,sku)),lower($2))>0
@@ -175,6 +187,7 @@ export class ProductCompatibility {
             AND ($4::text IS NULL OR verdict=$4)
             AND ($5::text IS NULL OR ("productVariantId" IS NULL)=($5='product'))
             AND ($6::integer IS NULL OR year=$6) AND archived=$10
+            AND (NOT $11::boolean OR verification='pending' OR ("associationId" IS NULL AND verdict='unknown'))
         ), results AS (
           SELECT * FROM filtered ORDER BY manufacturer,model,year DESC,code,sequence DESC LIMIT $7 OFFSET $8
         )
@@ -186,7 +199,7 @@ export class ProductCompatibility {
             FROM (SELECT DISTINCT "manufacturerId" AS id, manufacturer AS name FROM rules) brands),'[]') AS manufacturers,
           COALESCE((SELECT jsonb_agg(year ORDER BY year DESC) FROM (SELECT DISTINCT year FROM rules) years),'[]') AS years`,
         [id, query.q, query.manufacturer ?? null, query.verdict ?? null, query.scope ?? null, query.year ?? null,
-          query.limit + 1, query.offset, demoContentEnabled(), query.archived ?? false],
+          query.limit + 1, query.offset, demoContentEnabled(), query.archived ?? false, Boolean(query.needsReview)],
       );
       return { ...data, ...page(data.items, query), mode, conditions, source, version };
     });
@@ -196,7 +209,7 @@ export class ProductCompatibility {
     return this.database.transaction(async connection => {
       await requireProduct(connection, id);
       const { rows } = await connection.query(
-        `SELECT a.id, a.verdict, a.evidence, a.conditions, a.archived, a.reviewed_at AS "reviewedAt", staff.display_name AS reviewer
+        `SELECT a.id, a.verdict, a.evidence, a.conditions, a.archived,a.verification_status AS verification, a.reviewed_at AS "reviewedAt", staff.display_name AS reviewer
          FROM compatibility_assertions a JOIN staff_accounts staff ON staff.id=a.reviewed_by
          JOIN vehicle_variants vv ON vv.id=a.vehicle_variant_id JOIN vehicles v ON v.id=vv.vehicle_id
          JOIN manufacturers m ON m.id=v.manufacturer_id LEFT JOIN product_variants pv ON pv.id=a.product_variant_id

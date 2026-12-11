@@ -3,7 +3,7 @@ import { ClipboardList,Eye,Pencil,Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import type { components } from "../../../../packages/contracts/api";
 import { ActionLink,IconAction } from "../../components/actions";
-import { FilterToolbar } from "../../components/filter-toolbar";
+import { RegistryFilterBar } from "../../components/registry-filter-bar";
 import { DataTable,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -43,15 +43,17 @@ export async function Jobs({api,principal,query,id}:WorkContext&{id?:string}) {
     <Summary items={[["Deschise",s.open],["În lucru",s.working],["În așteptare",s.waiting],["Pregătite de predare",s.handover],["Finalizate",s.completed]]}/>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{locationId}}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar path={path} label="Filtre ordine de lucru" resetHref={link(path,{tab})}>
+      <RegistryFilterBar path={path} label="Filtre ordine de lucru" resetHref={link(path,{tab,limit:String(page.limit)})}
+        context={<>
         <input type="hidden" name="tab" value={tab}/>
-        <SearchInput name="q" label="Caută ordine de lucru" defaultValue={q} maxLength={120} placeholder="Caută ordin, client, vehicul sau serie…"/>
+        <input type="hidden" name="limit" value={page.limit}/>
+        </>}
+        search={<SearchInput name="q" label="Caută ordine de lucru" defaultValue={q} maxLength={120} placeholder="Caută ordin, client, vehicul sau serie…"/>}>
         <Drop name="locationId" label="Atelier" title="Toate atelierele" current={locationId} options={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))}/>
         <Drop name="technicianId" label="Tehnician" title="Toți tehnicienii" current={technicianId} options={Object.fromEntries(options.technicians.map(item=>[item.id,item.name]))}/>
         <Drop name="universe" label="Univers" title="Toate universurile" current={universe} options={universeLabels}/>
         <Drop name="stage" label="Stare" title="Toate stările" current={stage} options={jobStates}/>
-        <button className="km0-action" type="submit">Aplică filtrele</button>
-      </FilterToolbar>
+      </RegistryFilterBar>
       {tab==="flux"?<div className="workshop-kanban">
         {(["open","diagnosis","awaiting_approval","awaiting_parts","in_progress","quality","handover"] as const).map(key=>(
           <section className="table-card" key={key}><h2>{jobStates[key]}</h2>

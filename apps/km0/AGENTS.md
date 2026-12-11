@@ -26,6 +26,8 @@ Keep staff credentials server-side, use the actual grants to present navigation 
 
 ## KM0 UI/UX Governance
 
+- Aplică [KM0 UI Standards v1.0](../../docs/design/km0-ui-standards.md) în toate modulele KM0. Footerul paginatorului dintr-un card de tabel folosește 12 px padding sus și jos și 16 px lateral, inclusiv pe o singură pagină. Folosește stilul comun pentru footer.
+
 - Înainte de a modifica o interfață, citește [Sistemul de design](../../docs/km0/design-system.md) și [Biblioteca de componente](../../docs/km0/component-library.md). Reutilizează componentele existente și păstrează rutele, tokenurile, paleta, fonturile și ecranele aprobate. Consemnează extensiile de componentă și problemele amânate în [auditul UI](../../docs/km0/ui-consistency-audit.md).
 - Folosește paginarea comună, varianta compactă în selectoare și panouri listă–detaliu, căutarea partajată și selectoare cu filtrare pentru colecții mari. Păstrează filtrele și selecția relevantă la navigare. Folosește liste cu total doar când valoarea este autoritativă.
 - Prezintă denumirea operațională înaintea identificatorilor tehnici. Etichetează separat SKU, cod de produs, EAN/GTIN, MPN și referință furnizor. Păstrează înălțimile independente, pune rezultatul principal lângă selecția care îl determină și prioritizează o singură acțiune principală.

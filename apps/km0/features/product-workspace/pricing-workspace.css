@@ -158,16 +158,12 @@
   font-variant-numeric: tabular-nums;
 }
 .price-workspace .price-table th,
-.price-workspace .price-table td {
-  padding: 0.42rem 0.48rem;
-  vertical-align: middle;
-}
 .price-table td:first-child,
 .price-table th:first-child {
   width: 2rem;
 }
 .price-table thead {
-  background: #eeede7;
+  background: var(--paper);
 }
 .price-table th {
   white-space: nowrap;
@@ -221,7 +217,7 @@
 }
 .price-workspace .price-field span:last-child {
   border-left: 1px solid var(--line);
-  background: #eeede7;
+  background: var(--paper);
   color: #54534c;
   padding: 0.33rem 0.43rem;
   font-size: 0.73rem;

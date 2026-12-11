@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { ReactNode } from "react";
 import { ActionLink,IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
-import { FilterToolbar } from "../../components/filter-toolbar";
+import { RegistryFilterBar } from "../../components/registry-filter-bar";
 import { DataTable,PageHeader,Pagination,ValueList } from "../../components/management";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -44,12 +44,14 @@ export async function Parts({api,principal,query,id}:WorkContext&{id?:string}) {
     <Summary items={[["Necesar deschis",s.required],["Rezervate",s.held],["Eliberate la atelier",s.issued],["Consumate",s.consumed],["Necesar peste disponibil",s.shortage]]}/>
     <WorkshopTabs base={path} tabs={partTabs} selected={tab} state={{orderId,workshopId}}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar path={path} label="Filtre piese atelier" resetHref={link(path,{tab,orderId})}>
+      <RegistryFilterBar path={path} label="Filtre piese atelier" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
+        context={<>
         <input type="hidden" name="tab" value={tab}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
-        <SearchInput name="q" label="Caută piesă, SKU, GTIN" defaultValue={q} maxLength={120} placeholder="Caută piesă, cod de bare sau ordin…"/>
+        <input type="hidden" name="limit" value={page.limit}/>
+        </>}
+        search={<SearchInput name="q" label="Caută piesă, SKU, GTIN" defaultValue={q} maxLength={120} placeholder="Caută piesă, cod de bare sau ordin…"/>}>
         <Drop name="workshopId" label="Atelier" title="Toate atelierele" current={workshopId} options={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))}/>
-        <button className="km0-action" type="submit">Aplică filtrele</button>
-      </FilterToolbar>
+      </RegistryFilterBar>
       <DataTable columns={["Piesă / consumabil","Ordin","Atelier","Depozit","Necesar","Disponibil","Rezervat","Eliberat","Consumat","Neacoperit","Acțiuni"]}
         rows={page.items.map(item=>({key:item.id,cells:[
           <Link key="title" className="showroom-identity-link" href={path+"/"+item.id}>{item.title}{item.sku?" · "+item.sku:""}</Link>,
@@ -94,6 +96,8 @@ async function PartDetail({api,principal,query,id,write,inventory}:WorkContext&{
       <ValueList fields={[["SKU",item.sku],["GTIN",item.gtin],["Depozit configurat",item.warehouse],["Stoc disponibil",item.available],["Observații",item.note]]}/>
       <div className="showroom-actions">{item.orderId&&<ActionLink href={areas.jobs+"/"+item.orderId}>Vezi ordinul</ActionLink>}
         {item.productId&&hasAllPermissions(principal,["products.read"])&&<ActionLink href={"/operatiuni/produse/"+item.productId}>Fișa produsului</ActionLink>}
+        {item.productId&&hasAllPermissions(principal,["products.read","compatibility.review"])&&<ActionLink
+          href={"/operatiuni/produse/"+item.productId+"?tab=compatibilitate"}>Verifică potrivirea piesei</ActionLink>}
         {item.warehouseId&&<ActionLink href={link("/operatiuni/stocuri",{location:item.warehouseId,variant:item.variantId??undefined})}>Disponibilitate inventar</ActionLink>}
       </div></WorkshopPanel>:null}
     {issueAction&&<>
@@ -163,15 +167,17 @@ export async function ServiceHistory({api,principal,query,id}:WorkContext&{id?:s
       icon={<Archive size={24}/>} actions={canManual?<ActionLink href={link(path,{...state,nou:"1"})}><Plus size={17}/> Înregistrează istoric extern</ActionLink>:undefined}/>
     <Summary items={[["Intervenții în total",s.total],["Ultimele 12 luni",s.lastYear],["Vehicule cu serie consemnată",s.vehicles],["Piese utilizate consemnate",s.parts]]}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar label="Filtre istoric service" path={path} resetHref={path}>
+      <RegistryFilterBar label="Filtre istoric service" path={path} resetHref={link(path,{subjectId,limit:String(page.limit)})}
+        context={<>
         {subjectId&&<input name="subjectId" type="hidden" value={subjectId}/>}
-        <SearchInput label="Caută vehicul în istoric" name="q" maxLength={120} defaultValue={q} placeholder="Caută vehicul, client, serie sau ordin…"/>
+        <input type="hidden" name="limit" value={page.limit}/>
+        </>}
+        search={<SearchInput label="Caută vehicul în istoric" name="q" maxLength={120} defaultValue={q} placeholder="Caută vehicul, client, serie sau ordin…"/>}>
         <Drop name="category" label="Tip intervenție" title="Toate intervențiile" current={category} options={intervention}/>
         <Drop name="locationId" label="Atelier" title="Toate atelierele" current={locationId} options={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))}/>
         <Field name="from" label="De la" type="date" value={from} optional/><Field name="to" label="Până la" type="date" value={to} optional/>
         <Drop name="sort" label="Sortare" title="Cele mai recente" current={sort} options={{oldest:"Cele mai vechi"}}/>
-        <button className="km0-action" type="submit">Aplică filtrele</button>
-      </FilterToolbar>
+      </RegistryFilterBar>
       <DataTable columns={["Data intervenției","Ordin","Client","Vehicul","Tip intervenție","Piese","Proveniență","Acțiuni"]}
         rows={page.items.map(item=>({key:item.id,cells:[
           dateTime(item.happenedAt),item.reference??"—",item.customer,item.vehicle,intervention[item.category as keyof typeof intervention]??serviceName(item.category),

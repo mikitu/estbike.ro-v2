@@ -21,6 +21,8 @@
 
 Utilizează aceeași structură pentru ecranele noi. Paginarea și filtrele trebuie să urmeze operatorii reali ai API-ului, fără a descărca liste complete. Pentru sortare și filtre avansate, folosește controalele native cu opțiunile API existente și adaugă-le în aceeași bară de filtre. Păstrează editorul media și rutele sale autorizate.
 
+Aplică [KM0 UI Standards v1.0](../design/km0-ui-standards.md). Reutilizează `RegistryFilterBar` pentru grila registrelor și `SectionHeader` pentru titlurile cu acțiuni. `DataTable` acceptă `align` pentru coloane numerice, iar paginatorul din card are padding vertical comun de 12 px.
+
 ## Antet pentru fișa de produs
 
 `ProductEditorHeader` folosește numele, codul, marca, categoria, starea reală de publicare și indicatorul demo. Primește fotografia principală din manifestul API, folosește componenta de imagini a fișei și afișează o pictogramă neutră la lipsa fotografiei. Se afișează o singură dată, înaintea taburilor.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Archive, ArrowRight, History, Pencil } from "lucide-react";
 import { CataloguePicker } from "../../components/catalogue-picker";
@@ -99,6 +100,8 @@ export function FitmentRuleDrawer({ product, mode, rule, intent, canEdit, close,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [dirty, setDirty] = useState(false);
+  const managedHref=rule?.associationId?"/operatiuni/vehicule/"+rule.modelId+"?tab=compatibilitate&association="+rule.associationId:undefined;
+  const reviewLabels={pending:"De verificat",verified:"Verificată",rejected:"Respinsă"};
   const description = rule ? [rule.manufacturer, rule.model, rule.vehicleVariant, rule.code, rule.year].join(" · ") : "";
   function dismiss() {
     if (busy || (dirty && !confirm("Închizi regula fără să salvezi?"))) return;
@@ -214,13 +217,14 @@ export function FitmentRuleDrawer({ product, mode, rule, intent, canEdit, close,
       {rule && !editing && <>
         <div className="fitment-rule-title"><h3>{rule.manufacturer} {rule.model}</h3><FitmentStatus rule={rule} /></div>
         <ValueList fields={[["An de fabricație", rule.year], ["Variantă vehicul", rule.vehicleVariant], ["Cod model", rule.code],
-          ["Aplicabilitate produs", rule.sku ?? "Toate variantele"], ["Starea regulii", rule.archived ? "Arhivată" : "Activă"], ["Sursă și dovadă", rule.evidence],
+          ["Aplicabilitate produs", rule.sku ?? "Toate variantele"], ["Starea regulii", rule.archived ? "Arhivată" : reviewLabels[rule.verification]], ["Sursă și dovadă", rule.evidence],
           ["Condiții tehnice", rule.conditions], ["Ultima evaluare", new Date(rule.reviewedAt).toLocaleString("ro-RO")],
           ["Operator", rule.reviewer]]} />
         <div className="fitment-tools">
-          {canEdit && <button type="button" onClick={() => setEditing(true)}><Pencil size={15} /> Editează regula</button>}
+          {managedHref&&<Link className="pim-button" href={managedHref}>Deschide asocierea din fișa modelului</Link>}
+          {canEdit && !managedHref && <button type="button" onClick={() => setEditing(true)}><Pencil size={15} /> Editează regula</button>}
           <button type="button" disabled={checkingHistory} onClick={readHistory}><History size={15} /> {checkingHistory ? "Se încarcă…" : "Istoric evaluări"}</button>
-          {canEdit && <button type="button" disabled={busy} onClick={() => {
+          {canEdit && !managedHref && <button type="button" disabled={busy} onClick={() => {
             if (confirm("Arhivezi această regulă? Rezultatul poate fi preluat de o regulă comună sau poate deveni necunoscut în catalog, recomandări și service.")) {
               void persist({ vehicleVariantId: rule.vehicleVariantId, productVariantId: rule.productVariantId,
                 expectedRuleId: rule.id, verdict: rule.verdict, evidence: rule.evidence, archived: true }, "Regula a fost arhivată.");

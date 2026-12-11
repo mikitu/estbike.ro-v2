@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays,Eye,MessageSquare,Pencil,Plus } from "lucide-react";
 import { ActionLink,IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
-import { FilterToolbar } from "../../components/filter-toolbar";
+import { RegistryFilterBar } from "../../components/registry-filter-bar";
 import { DataTable,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -29,7 +29,7 @@ export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:st
     api.get("/v1/staff/workshop/intake",{query:{...pageQuery(query.offset,query.limit),...filters}}),
     api.get("/v1/staff/workshop/planning/options",{query:{locationId}}),
   ]);
-  const s=page.summary,reset=link(intake,{tab});
+  const s=page.summary,reset=link(intake,{tab,limit:String(page.limit)});
   return <div className="taxonomy showroom-workspace workshop-workspace operation-stack">
     <nav className="breadcrumbs" aria-label="Fir de navigare"><Link href="/operatiuni">KM0</Link> / Service și workshop / Solicitări service</nav>
     <PageHeader title="Solicitări service" description="Gestionează cererile de intervenție, evaluarea inițială și programarea clienților."
@@ -37,14 +37,12 @@ export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:st
     <Summary items={[["Solicitări noi",s.new],["În evaluare",s.assessment],["În așteptare client",s.waiting],["Pregătite pentru programare",s.ready],["Programate",s.scheduled]]}/>
     <WorkshopTabs base={intake} tabs={tabs} selected={tab} state={{locationId}}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar path={intake} label="Filtre solicitări service" resetHref={reset}>
+      <RegistryFilterBar path={intake} label="Filtre solicitări service" resetHref={reset}
+        context={<>
         <input type="hidden" name="tab" value={tab}/><input type="hidden" name="limit" value={page.limit}/>
-        <SearchInput name="q" label="Caută solicitări" defaultValue={filters.q} placeholder="Caută client, vehicul, descriere…" maxLength={120}/>
-        <Drop name="locationId" label="Locație" title="Toate atelierele" current={locationId}
-          options={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))}/>
-        <Drop name="universe" label="Univers" title="Toate universurile" current={filters.universe} options={universeLabels}/>
-        <Drop name="state" label="Stare" title="Toate stările" current={filters.state} options={intakeStates}/>
-        <details><summary>Filtre avansate</summary><div className="showroom-advanced">
+        </>}
+        search={<SearchInput name="q" label="Caută solicitări" defaultValue={filters.q} placeholder="Caută client, vehicul, descriere…" maxLength={120}/>}
+        advanced={<>
           <Drop name="technicianId" label="Responsabil" title="Toți responsabilii din atelier" current={technicianId}
             options={Object.fromEntries(options.technicians.map(item=>[item.id,item.name]))}/>
           <Drop name="source" label="Canal" title="Toate canalele" current={filters.source} options={sources}/>
@@ -52,9 +50,12 @@ export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:st
           <Drop name="sort" label="Sortare" title="Cele mai recente" current={filters.sort} options={{oldest:"Cele mai vechi",follow_up:"Data revenirii"}}/>
           <Field name="from" label="Primite de la" type="date" value={filters.from} optional/>
           <Field name="to" label="Primite până la" type="date" value={filters.to} optional/>
-        </div></details>
-        <button className="km0-action" type="submit">Aplică filtrele</button>
-      </FilterToolbar>
+        </>}>
+        <Drop name="locationId" label="Locație" title="Toate atelierele" current={locationId}
+          options={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))}/>
+        <Drop name="universe" label="Univers" title="Toate universurile" current={filters.universe} options={universeLabels}/>
+        <Drop name="state" label="Stare" title="Toate stările" current={filters.state} options={intakeStates}/>
+      </RegistryFilterBar>
       <DataTable columns={["Solicitare","Data primirii","Client","Vehicul","Serviciu solicitat","Locație","Responsabil","Stare","Acțiuni"]}
         rows={page.items.map(item=>({key:item.id,cells:[
           <Link key="ref" className="showroom-identity-link" href={intake+"/"+item.id}>{item.reference}</Link>,dateTime(item.createdAt),item.client,

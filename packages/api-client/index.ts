@@ -1,6 +1,9 @@
 import type { operations } from '../contracts/api';
 
 type Request = operations['submitRequest']['requestBody']['content']['application/json'];
+type VehicleAccessories = operations['publicVehicleAccessories'];
+type VehicleAccessoryQuery = VehicleAccessories['parameters']['query'];
+type VehicleAccessoryPage = VehicleAccessories['responses'][200]['content']['application/json'];
 type Receipt = operations['submitRequest']['responses'][201]['content']['application/json'];
 type Options = { signal?: AbortSignal; requestId?: string };
 
@@ -42,6 +45,11 @@ export function apiTransport(baseUrl: string, timeout = 8000) {
 export function createPublicClient(baseUrl: string) {
   const send = apiTransport(baseUrl);
   return {
+    getVehicleAccessories(modelId: string, filters: VehicleAccessoryQuery, options: Options = {}) {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(filters)) if (value !== undefined) query.set(key, String(value));
+      return send<VehicleAccessoryPage>('/v1/public/vehicles/' + encodeURIComponent(modelId) + '/accessories?' + query, {}, options);
+    },
     submitRequest(payload: Request, options: Options & { idempotencyKey?: string } = {}) {
       const headers = new Headers();
       if (options.idempotencyKey) headers.set('idempotency-key', options.idempotencyKey);

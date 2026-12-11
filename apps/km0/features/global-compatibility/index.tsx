@@ -64,7 +64,7 @@ export async function GlobalCompatibility({ api, principal, path, id, query }: {
       {!isLegacyForm && view === "importuri" && <ImportWorkspace principal={principal} />}
       {!isLegacyForm && verification && <div className="table-card taxonomy-table-card">
         <header className="taxonomy-section-head">
-          <div><h2>Verificări și conflicte</h2><p>Consultă și evaluează regulile cu rezultat necunoscut pentru produsul selectat.</p></div>
+          <div><h2>Verificări și conflicte</h2><p>Consultă asocierile în așteptare și regulile istorice cu verdict necunoscut pentru produsul selectat.</p></div>
           <Link className="taxonomy-action" href={centreUrl({ ...navState, view, istoric: query.istoric ? undefined : "1" })}>
             <History size={16} aria-hidden="true" />{query.istoric ? "Înapoi la verificări" : "Istoric evaluări SKU"}
           </Link>
@@ -109,7 +109,7 @@ async function ScopedRules({ api, productId, entry, verification, site, wizard, 
 }) {
   const result = await Promise.all([
     readSelected(api, productId, entry),
-    entry?.fitment ?? readFitment(api, productId, { limit: 10, ...(verification ? { verdict: "unknown" } : {}) }).catch(() => undefined),
+    entry?.fitment ?? readFitment(api, productId, { limit: 10, ...(verification ? { needsReview: "true" } : {}) }).catch(() => undefined),
   ]).then(([data, fitment]) => ({ ...data, fitment }), (error: unknown) => ({ error }));
   if ("error" in result) return <ApiFailure error={result.error} retry={centreUrl({ view: verification ? "verificari" : undefined, productId })} />;
   const { product, image, fitment } = result;

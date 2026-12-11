@@ -43,6 +43,11 @@ Inventarul acoperă cele 57 de intrări din sidebar și destinațiile lor. Stare
 
 ### Showroom
 
+- **EST-54 · Scenarii locale V-Strom 800DE.** Seed idempotent cu 27 de asocieri pe cele trei configurații 2024, 19 produse existente, un SKU demonstrativ de montaj și audit atribuit operatorului. Referințele OEM și verificările simulate sunt vizibile în KM0 și excluse din potrivirile publice efective. [Procedura de populare](../decisions/0035-vehicle-fitment.md#date-demonstrative-locale-pentru-v-strom-800de)
+- **EST-53 · Compatibilități în fișa modelului.** Registrul, selectorul, crearea, editarea și verificarea folosesc motorul canonic după migrația 039. Filtrele, contoarele și paginarea sunt calculate în API. Configurațiile, catalogul, Accesorii OEM și necesarul de piese din atelier au acces la relațiile canonice. Verificarea păstrează versiunea dovezii și separă originea OEM de verdictul tehnic. Validat cu 65 de teste API, inclusiv documentele în simulatorul S3, 19 teste KM0, TypeScript, lint și build. În Chromium, fixture-ul a parcurs crearea, reîncărcarea, editarea și confirmarea la 1440, 1024 și 390 px. Migrația 039 este aplicată pe API-ul local.
+- **WEB · integrare ulterioară.** API-ul de accesorii poate filtra originea și furnizează potrivirile verificate, condițiile, componentele necesare, prețul și disponibilitatea. Pagina publică V-Strom afișează în continuare selecția demonstrativă. Legarea WEB la noul contract și înregistrarea dovezilor reale pentru cele șase exemple rămân în afara modificării curente. [Decizia și contractele](../decisions/0035-vehicle-fitment.md)
+
+
 Sprintul [EST-19](https://estbike.atlassian.net/browse/EST-19) a verificat registrele în MOTO, VELO, ATV & SSV, SNOW și WATER & MARINE. Validarea browserului a acoperit 30 de combinații registru–univers, iar mutațiile au folosit o schemă PostgreSQL și un bucket LocalStack izolate. Registrul local existent a confirmat separat 23 de producători demonstrativi și zero operaționali. Scenariile și limitele verificate sunt urmărite în [EST-48](https://estbike.atlassian.net/browse/EST-48).
 
 | Rută | Stare | Acoperire și dependențe |

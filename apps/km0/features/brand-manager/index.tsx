@@ -1,3 +1,4 @@
+import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
 import { ArrowUpRight, Package, Pencil, Search, Tag } from "lucide-react";
 import type { components } from "../../../../packages/contracts/api";
@@ -119,18 +120,18 @@ export async function BrandManager({ api, principal, path, id, query }: {
             <header className="taxonomy-section-head"><div><h2>Produsele mărcii</h2></div>
               <Link className="taxonomy-action action-button" href={catalogueHref!}>Vezi toate produsele <ArrowUpRight size={15} aria-hidden="true" /></Link>
             </header>
-            <form action={path} className="taxonomy-filters brand-product-filters" aria-label="Filtre produse">
+            <FilterToolbar automatic path={path} className="taxonomy-filters brand-product-filters" label="Filtre produse"
+              resetHref={brandHref(path,{...state,limit:String(pageLimit)})}>
+              <input name="limit" type="hidden" value={pageLimit}/>
               <input type="hidden" name="brandId" value={brand.id} />
               {brandSearch && <input type="hidden" name="brandSearch" value={brandSearch} />}
               <label className="taxonomy-search"><Search size={17} aria-hidden="true" /><input type="search" name="q" defaultValue={filters.q}
                 maxLength={120} placeholder="Caută produs sau SKU…" aria-label="Caută produs sau SKU" /></label>
-              <select aria-label="Categorie produs" name="categoryId" defaultValue={categoryId ?? ""}><option value="">Toate categoriile</option>
-                {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-              <select aria-label="Status produs" name="status" defaultValue={status ?? ""}><option value="">Toate stările</option>
-                {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
-              <button className="taxonomy-action" type="submit">Aplică</button>
-              {(categoryId || status || filters.q) && <Link className="taxonomy-action" href={brandHref(path, state)}>Resetează</Link>}
-            </form>
+              <label className="km0-field">Categorie<select name="categoryId" defaultValue={categoryId ?? ""}><option value="">Toate categoriile</option>
+                {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <label className="km0-field">Publicare<select name="status" defaultValue={status ?? ""}><option value="">Toate stările</option>
+                {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            </FilterToolbar>
             <DataTable label="Produsele mărcii" columns={["Produs", "Cod produs", "Categorie", "Status", "Acțiuni"]}
               emptyCell={<div className="taxonomy-empty">{categoryId || status || filters.q ? "Niciun produs pentru filtrele alese." : "Marca nu are produse asociate."}</div>}
               rows={products.items.map(item => brandProductRow(item, thumbnails.get(item.id), site))} />

@@ -61,3 +61,11 @@ export function developmentSessionsEnabled() {
 export function demoContentEnabled() {
   return deploymentEnvironment() === 'development' && process.env.NODE_ENV !== 'production';
 }
+
+export function localDemoDatabaseEnabled() {
+  if (process.env.ENVIRONMENT !== 'development' || !demoContentEnabled() || !process.env.DATABASE_URL) return false;
+  const url = URL.parse(process.env.DATABASE_URL);
+  return Boolean(url && ['postgres:', 'postgresql:'].includes(url.protocol)
+    && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && /^\/[a-z0-9_]+_local$/.test(url.pathname)
+    && !url.search && !url.hash);
+}

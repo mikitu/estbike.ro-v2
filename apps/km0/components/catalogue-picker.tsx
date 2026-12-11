@@ -11,6 +11,9 @@ import { PaginationControls } from "./pagination";
 import { SearchInput } from "./search-input";
 
 const limit = 20;
+const searchableKinds = new Set<OptionKind>([
+  "fitmentProduct", "fitmentSku", "salesAssignee", "sku", "vehicle", "source", "product", "listing", "staff", "manufacturer", "vehicleModel", "showroomDocument",
+]);
 
 type Props = {
   kind: OptionKind; name: string; label: string; selected?: CatalogueOption;
@@ -25,7 +28,9 @@ type Props = {
   onSelection?:(option:CatalogueOption|undefined)=>void;
 };
 export function CataloguePicker(props:Props) {
-  if(props.combobox&&!props.optionsLink&&!props.context&&!props.labelName)return <CatalogueCombobox {...props}/>;
+  if ((props.combobox || searchableKinds.has(props.kind)) && !props.optionsLink && !props.context && !props.labelName) {
+    return <CatalogueCombobox {...props}/>;
+  }
   return <PagedCataloguePicker {...props}/>;
 }
 function PagedCataloguePicker({ kind, name, label, selected, context, optionsLink, required = true, labelName, scope }:Props) {
@@ -58,7 +63,7 @@ function PagedCataloguePicker({ kind, name, label, selected, context, optionsLin
 
   const items = result?.items ?? [];
   const searchLabel = "Caută " + label.toLocaleLowerCase("ro");
-  const searchable = kind === "salesAssignee" || kind === "sku" || kind === "vehicle" || kind === "source" || kind === "product" || kind === "listing" || kind === "staff" || kind === "manufacturer" || kind === "vehicleModel" || kind === "showroomDocument";
+  const searchable = searchableKinds.has(kind);
   return <div className="catalogue-picker" data-list={Boolean(optionsLink) || undefined}>
     {context && !optionsLink && <><input type="hidden" name={context.termName} value={term.trim()} />
       <input type="hidden" name={context.offsetName} value={offset} /></>}

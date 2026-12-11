@@ -51,6 +51,25 @@ export function PageHeader({ title, description, icon, actions }: {
   </header>;
 }
 
+export function SectionHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+  return <header className="km0-section-header">
+    <div><h2>{title}</h2>{description && <p>{description}</p>}</div>
+    {actions && <div className="workspace-heading-actions">{actions}</div>}
+  </header>;
+}
+
+export function DetailTabs({ label, items, selected, href, className = "taxonomy-tabs" }: {
+  label: string;
+  items: readonly (readonly [string, ReactNode])[];
+  selected: string;
+  href: (key: string) => string;
+  className?: string;
+}) {
+  return <nav className={className} aria-label={label}>{items.map(([key, title]) =>
+    <Link key={key} aria-current={key === selected ? "page" : undefined} href={href(key)}>{title}</Link>
+  )}</nav>;
+}
+
 export function SummaryCard({ label, value, icon }: { label: string; value: ReactNode; icon: ReactNode }) {
   return <article className="table-card workspace-stat">
     <span className="taxonomy-icon">{icon}</span>
@@ -75,16 +94,19 @@ export function ApiFailure({ error, retry }: { error: unknown; retry: string }) 
 
 export function DataTable({ columns, rows, emptyTitle, emptyHint, emptyCell, label, rowHeaderColumn = 0 }: {
   emptyTitle?: string; emptyHint?: string; emptyCell?: ReactNode; label?: string;
-  columns: readonly (string | { key: string; heading: ReactNode })[];
+  columns: readonly (string | { key: string; heading: ReactNode; align?: "end" | "center" })[];
   rowHeaderColumn?: number;
   rows: readonly { key: string; cells: readonly ReactNode[] }[];
 }) {
   if (!rows.length && emptyCell === undefined) return <Feedback title={emptyTitle ?? "Nicio înregistrare"}>{emptyHint ?? "Nu există rezultate pentru selecția curentă."}</Feedback>;
   return <div className="table-card table-scroll" role="region" aria-label="Rezultate" tabIndex={0}><table className="data-table" aria-label={label}>
     <thead><tr>{columns.map(column => typeof column === "string" ? <th key={column} scope="col">{column}</th> :
-      <th key={column.key} scope="col">{column.heading}</th>)}</tr></thead>
-    <tbody>{!rows.length && <tr><td colSpan={columns.length}>{emptyCell}</td></tr>}{rows.map(({ key, cells }) => <tr key={key}>{cells.map((value, index) =>
-      index === rowHeaderColumn ? <th scope="row" key={index}>{value}</th> : <td key={index}>{value}</td>)}</tr>)}</tbody>
+      <th key={column.key} scope="col" data-align={column.align}>{column.heading}</th>)}</tr></thead>
+    <tbody>{!rows.length && <tr><td colSpan={columns.length}>{emptyCell}</td></tr>}{rows.map(({ key, cells }) => <tr key={key}>{cells.map((value, index) => {
+      const column = columns[index];
+      const align = typeof column === "object" ? column.align : undefined;
+      return index === rowHeaderColumn ? <th scope="row" key={index} data-align={align}>{value}</th> : <td key={index} data-align={align}>{value}</td>;
+    })}</tr>)}</tbody>
   </table></div>;
 }
 

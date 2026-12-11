@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Building2, Search } from "lucide-react";
+import { Building2 } from "lucide-react";
+import { FilterToolbar } from "../../components/filter-toolbar";
+import { SearchInput } from "../../components/search-input";
 import { Pagination } from "../../components/management";
 import type { RegisterQuery } from "../../components/register";
 import { preferredIntegration, supplierPath, supplierUrl, type Supplier } from "./model";
@@ -11,13 +13,11 @@ export function SupplierNavigator({ page, q, selected, state }: {
   const current = { ...state, q };
   return <aside className="table-card taxonomy-tree supplier-navigator" aria-label="Director furnizori">
     <header><h2>Furnizori {!q && !page.offset && !page.hasMore && <span>({page.items.length})</span>}</h2></header>
-    <form className="supplier-search" action={supplierPath}>
+    <FilterToolbar automatic className="supplier-search" path={supplierPath} label="Filtre furnizori"
+      resetHref={q ? supplierUrl(state) : undefined}>
       {Object.entries(state).map(([key, value]) => value && key !== "offset" && key !== "q" && <input key={key} type="hidden" name={key} value={value} />)}
-      <label className="taxonomy-search"><Search size={16} aria-hidden="true" /><input name="q" type="search" key={q}
-        aria-label="Caută furnizor" placeholder="Caută după nume sau cod…" maxLength={120} defaultValue={q} /></label>
-      <div className="taxonomy-tools"><button className="taxonomy-action" type="submit">Caută</button>
-        {q && <Link className="taxonomy-action" href={supplierUrl(state)} scroll={false}>Resetează</Link>}</div>
-    </form>
+      <SearchInput name="q" label="Caută furnizor" placeholder="Caută după nume sau cod…" maxLength={120} defaultValue={q}/>
+    </FilterToolbar>
     {page.items.length ? <nav className="supplier-list" aria-label="Furnizori din director">
       <ul>{page.items.map(item => <li className="taxonomy-tree-row" key={item.id} data-selected={item.id === selected || undefined}>
         <Link href={supplierUrl({ ...current, supplierId: item.id, offset: page.offset ? String(page.offset) : undefined })}

@@ -4,8 +4,7 @@
 }
 .supplier-intro .taxonomy-intro { margin: 0; }
 .supplier-hub .notice { margin-bottom: 11px; }
-.supplier-search { display: flex; gap: 6px; flex-wrap: wrap; }
-.supplier-search .taxonomy-search { flex: 1 1 145px; }
+.supplier-search .km0-search { flex: 1 1 145px; }
 .supplier-navigator nav.supplier-list { overflow-y: auto; max-height: min(620px, 72vh); }
 .supplier-list .taxonomy-tree-row > a { padding: 6px 7px; }
 .supplier-list .taxonomy-tree-row strong, .supplier-list .taxonomy-tree-row small { display: block; }
@@ -22,7 +21,7 @@
 .supplier-empty p, .supplier-note p { margin: 0; color: var(--muted); }
 .supplier-note {
   display: flex; align-items: flex-start; gap: 8px; padding: 9px; border: 1px solid var(--line);
-  border-radius: 6px; background: #f8f7f4;
+  border-radius: var(--km0-control-radius); background: #f8f7f4;
 }
 .supplier-note svg { flex: none; }
 .supplier-note h3 { margin-bottom: 3px; font-size: .93rem; }
@@ -30,7 +29,7 @@
 .supplier-profile-fields > summary { cursor: pointer; color: var(--ink); font-size: .89rem; font-weight: 650; }
 .supplier-profile-fields > div { display: grid; gap: 9px; padding: 8px 0 0; }
 .supplier-hub .sku-drawer select {
-  min-height: 36px; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px; background: #fff;
+  min-height: var(--km0-control); width: 100%; border: 1px solid var(--line); border-radius: var(--km0-control-radius); padding: 6px; background: #fff;
 }
 .supplier-hub .sku-drawer :is(p, code) { overflow-wrap: anywhere; }
 .supplier-hub .sku-drawer .data-table { font-size: .8rem; min-width: 400px; }

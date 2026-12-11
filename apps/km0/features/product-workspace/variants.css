@@ -159,7 +159,6 @@
 }
 .sku-matrix :is(td, th) {
   text-align: center;
-  padding: 0.32rem;
 }
 .sku-matrix th:first-child {
   text-align: left;

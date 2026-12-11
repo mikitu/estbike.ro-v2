@@ -1,3 +1,4 @@
+import { FilterToolbar } from "../../components/filter-toolbar";
 import { randomUUID } from "node:crypto";
 import { ActionLink } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
@@ -27,7 +28,8 @@ export async function Reservations({ api, principal, query, warehouse, warehouse
     <div className="taxonomy-section-head"><div><h2>Rezervări de stoc</h2><p>Rezervările active reduc disponibilul din depozit. Consumul se înregistrează în registrul de mișcări.</p></div>
       {canAdjust && <ActionLink primary href={inventoryHref(stockPath,{ ...state, rezervareNoua: "1" })}>Rezervare nouă</ActionLink>}
     </div>
-    <form className="query-tools" action={stockPath}>
+    <FilterToolbar automatic path={stockPath} label="Filtre rezervări" className="query-tools"
+      resetFields={["status"]} resetHref={inventoryHref(stockPath,{...state,status:undefined})}>
       <input type="hidden" name="view" value="rezervari" />
       {workshopOrderId&&<input type="hidden" name="workshopOrderId" value={workshopOrderId} />}<input type="hidden" name="limit" value={page.limit} />
       <label>Depozit<select name="location" defaultValue={warehouse.id}>
@@ -35,8 +37,8 @@ export async function Reservations({ api, principal, query, warehouse, warehouse
       </select></label>
       <label>Stare<select name="status" defaultValue={status ?? ""}>
         <option value="">Toate stările</option>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}
-      </select></label><button className="action-button">Aplică filtrele</button>
-    </form>
+      </select></label>
+    </FilterToolbar>
     {query.rezervare === "salvata" && <p className="notice" role="status">Rezervarea a fost actualizată.</p>}
     <DataTable columns={["Referință","Produs / SKU","Cantitate","Stare","Expiră la","Operator","Acțiuni"]}
       emptyTitle="Nicio rezervare în această selecție"

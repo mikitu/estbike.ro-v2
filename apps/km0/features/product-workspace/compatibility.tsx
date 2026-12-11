@@ -42,7 +42,7 @@ function CompatibilityManager({ product, canConfigure, mark, onSettingsSaved, ca
   const [loading, setLoading] = useState(!catalogue?.initialData);
   const [drawer, setDrawer] = useState<Drawer | undefined>(catalogue?.startRule ? { kind: "request" } : undefined);
   const verification = Boolean(catalogue?.verificationOnly);
-  const [query, setQuery] = useState<FitmentQuery>({ offset: 0, limit: 10, verdict: verification ? "unknown" : undefined });
+  const [query, setQuery] = useState<FitmentQuery>({ offset: 0, limit: 10, needsReview: verification ? "true" : undefined });
   useEffect(() => {
     let active = true;
     const timer = setTimeout(async () => {
@@ -73,7 +73,7 @@ function CompatibilityManager({ product, canConfigure, mark, onSettingsSaved, ca
     setFeedback("");
     setError("");
     setLoading(true);
-    setQuery(current => ({ ...current, offset: 0, ...change, ...(verification && { verdict: "unknown", archived: undefined }) }));
+    setQuery(current => ({ ...current, offset: 0, ...change, ...(verification && { needsReview: "true", verdict: undefined, archived: undefined }) }));
   }
   function open(value: Drawer) {
     setFeedback("");

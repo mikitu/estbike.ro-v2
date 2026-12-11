@@ -41,7 +41,7 @@ Inventarul din KM0 și cerințele editoriale care deblochează scrierile sunt de
 | Specificații | Definiții reutilizabile, autocomplete, vizibilitate publică, ordine și valori de filtrare care pot fi legate de Tip, Material și Utilizare | Dicționar de definiții tipizate pe categorie cu unități, enumerații, obligativitate, vizibilitate și proveniență. |
 | Media | S3 privat, upload, asociere cu produsul și culoarea, galerie, banner și audit | Migrarea coordonată a originalelor, asociere la un singur SKU, înlocuire atomică și politică de retenție pentru eliminarea fizică a obiectelor finale orfane. |
 | Variante și prețuri | Creare atomică pentru variante selectate pe ciornă, coduri SKU explicite, redenumire pentru mărime și culoare, preț și istoric | Regulă aprobată pentru generarea SKU, definiții explicite pentru dimensiuni pe categorie, EAN/GTIN și cod producător structurate, stare activ/inactiv, retragere cu păstrarea referințelor, asocieri furnizor, operații comerciale în lot, promoții cu perioadă și politici de acces la cost și marjă. |
-| Stoc și compatibilitate | Sold fizic pe locație, ajustări și evaluări cu dovezi | Rezervat, disponibil fizic net, în tranzit, transfer/reconciliere și SmartBill. Compatibilitatea are clasificare pe produs, reguli comune, excepții SKU și istoric. Rămân clasificarea implicită pe categorie, grupurile de variante și intervalele de ani, condițiile structurate, documentele și tipurile de dovadă, produsele obligatorii pentru montaj, revizuirea și aprobarea separată, operațiunile în masă, importul cu staging și prezentarea publică explicită a clasificării și condițiilor. |
+| Stoc și compatibilitate | Sold fizic pe locație, ajustări și evaluări cu dovezi | Rezervat, disponibil fizic net, în tranzit, transfer/reconciliere și SmartBill. Compatibilitatea are clasificare pe produs, reguli comune, excepții SKU și istoric. EST-53 acoperă aplicabilitatea la configurații și ani, documentele de evidență, componentele de montaj, confirmarea separată și proiecția publică. Rămân clasificarea implicită pe categorie, autoratul regulilor în masă și importul cu staging. |
 | Clienți și audit | Agregate demo și extras de audit al produsului cu acțiune, nume operator și dată | Recenzii și întrebări reale cu achiziție verificată, moderare, răspunsuri oficiale, distribuție, media clienților, audit de feedback și export autorizat. [Recenzii și întrebări](customer-feedback.md) |
 
 ## Prețul produsului și promoțiile
@@ -82,7 +82,7 @@ Lipsesc totaluri exacte pe marcă și distribuția pe universuri, logo-uri S3 at
 
 ## Centrul global de compatibilitate
 
-Lipsesc căutarea globală și totalurile de reguli active, căutarea inversă vehicul–produse, verdictul efectiv pentru operatori, solicitările și conflictele cu rezolvare și atribuiri, importul tehnic etapizat, documentele și cerințele structurate pe reguli și căutarea prin resolver EAN/GTIN, MPN și cod de furnizor. [Contractele utilizate](global-compatibility-centre.md)
+Lipsesc căutarea globală și totalurile de reguli active, verdictul global pentru operatori, atribuirea solicitărilor și gestionarea centralizată a conflictelor, importul tehnic etapizat și căutarea prin resolverul de coduri furnizor. EST-53 oferă căutare inversă în fișa modelului, cu dovezi, montaj și căutare SKU, EAN și referință OEM. [Contractele utilizate](global-compatibility-centre.md)
 
 ## Supplier Hub
 

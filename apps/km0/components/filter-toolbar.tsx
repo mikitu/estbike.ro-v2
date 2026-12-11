@@ -51,7 +51,7 @@ export function FilterToolbar({ path, label, children, className, automatic = fa
       clearTimeout(timer.current);
       for (const control of Array.from(event.currentTarget.elements)) {
         if (control instanceof HTMLInputElement &&
-          (resetFields ? resetFields.includes(control.name) : control.type === "search")) control.value = "";
+          (resetFields ? resetFields.includes(control.name) : ["search", "text", "number", "date"].includes(control.type))) control.value = "";
         if (control instanceof HTMLSelectElement && (!resetFields || resetFields.includes(control.name))) control.value = "";
       }
       startTransition(() => router.replace(resetHref, { scroll: false }));

@@ -1,3 +1,4 @@
+import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
 import { Database, Eye, ListChecks, Search, Tag } from "lucide-react";
 import { DataTable, Pagination } from "../../components/management";
@@ -52,16 +53,15 @@ export async function AttributeLibrary({ api, path, query }: { api: Km0Api; path
         <p>{observed ? "Valori din fișe și variante, cu numărul produselor pentru fiecare valoare." :
           "Registru de consultare. Definițiile noi apar când sunt salvate în specificațiile unui produs."}</p>
       </div></header>
-      <form action={path} className="taxonomy-filters">
+      <FilterToolbar automatic path={path} label="Filtre atribute" className="taxonomy-filters"
+        resetHref={libraryHref(path,{...state,q:undefined,limit:String(filters.limit)})}>
         <input type="hidden" name="tab" value="biblioteca" />
         <input type="hidden" name="limit" value={filters.limit} />
         {observed ? <input type="hidden" name="libraryView" value="valori" /> : <input type="hidden" name="catalog" value={scope} />}
         <label className="taxonomy-search"><Search size={17} aria-hidden="true" /><input type="search" name="q"
           aria-label={observed ? "Caută atribut sau valoare" : "Caută definiție"}
           placeholder={observed ? "Caută atribut sau valoare…" : "Caută definiție…"} maxLength={120} defaultValue={filters.q} /></label>
-        <button className="taxonomy-action" type="submit">Caută</button>
-        {filters.q && <Link className="taxonomy-action" href={libraryHref(path, { ...state, q: undefined, limit: String(filters.limit) })}>Resetează</Link>}
-      </form>
+      </FilterToolbar>
       {values && <ValueTable items={values.items} />}
       {!observed && definitions && <DataTable label="Biblioteca de atribute" columns={["Atribut", "Tip de date", "Utilizare", "Acțiuni"]}
         emptyCell={<div className="taxonomy-empty">{filters.q ? "Nicio definiție pentru această căutare." : "Catalogul nu are definiții de specificații."}</div>}

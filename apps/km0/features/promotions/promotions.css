@@ -89,12 +89,13 @@
 }
 .promo-filters {
   align-items: end;
+  gap: var(--km0-space-4);
 }
 .promo-filters label {
   display: grid;
-  gap: 4px;
+  gap: var(--km0-space-2);
   color: var(--muted);
-  font-size: .85rem;
+  font-size: var(--km0-label);
 }
 .promo-form-section,
 .promo-rules {

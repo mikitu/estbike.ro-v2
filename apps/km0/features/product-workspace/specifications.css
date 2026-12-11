@@ -74,14 +74,8 @@
 }
 .spec-workspace .data-table thead,
 .spec-table thead {
-  background: #eeede7;
+  background: var(--paper);
   text-transform: none;
-}
-.spec-workspace .data-table :is(td, th),
-.pim .spec-table :is(th, td) {
-  padding: 0.42rem 0.43rem;
-  vertical-align: middle;
-  font-size: 0.8rem;
 }
 .spec-workspace .table-card {
   border: 0;

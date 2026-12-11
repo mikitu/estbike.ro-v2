@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import type {components} from "../../../../packages/contracts/api";
 import { ActionLink,IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
-import { FilterToolbar } from "../../components/filter-toolbar";
+import { RegistryFilterBar } from "../../components/registry-filter-bar";
 import { DataTable,PageHeader,Pagination,ValueList } from "../../components/management";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -43,14 +43,16 @@ export async function Quotations({api,principal,query,id}:WorkContext&{id?:strin
       ["Valoare devize acceptate",s.acceptedValue.map(item=>money(item.amountMinor,item.currency)).join(" · ")||"—"]]}/>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{orderId,locationId}}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar path={path} label="Filtre devize" resetHref={link(path,{tab,orderId})}>
+      <RegistryFilterBar path={path} label="Filtre devize" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
+        context={<>
         <input type="hidden" name="tab" value={tab}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
-        <SearchInput name="q" label="Caută devize" defaultValue={q} maxLength={120} placeholder="Caută deviz, ordin, client sau vehicul…"/>
+        <input type="hidden" name="limit" value={page.limit}/>
+        </>}
+        search={<SearchInput name="q" label="Caută devize" defaultValue={q} maxLength={120} placeholder="Caută deviz, ordin, client sau vehicul…"/>}>
         <Drop name="locationId" label="Atelier" title="Toate atelierele" current={locationId} options={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))}/>
         <Drop name="status" label="Stare" title="Toate stările" current={status} options={quoteStates}/>
         <Drop name="currency" label="Monedă" title="Toate monedele" current={currency} options={{RON:"RON",EUR:"EUR"}}/>
-        <button className="km0-action" type="submit">Aplică filtrele</button>
-      </FilterToolbar>
+      </RegistryFilterBar>
       <DataTable columns={["Deviz","Ordin de lucru","Client","Vehicul","Versiune","Manoperă net","Piese net","Total cu TVA","Valabilitate","Stare","Acțiuni"]}
         rows={page.items.map(item=>({key:item.id,cells:[
           <Link key="ref" className="showroom-identity-link" href={path+"/"+item.id}>{item.reference}</Link>,
