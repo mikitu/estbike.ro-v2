@@ -226,9 +226,10 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
       const gallery=await api.get("/v1/staff/showroom-manager/models/{id}/assets",{params:{id},query:{kind:"image",limit:100}});
       const uploads=gallery.items.filter(item=>!item.archivedAt&&!item.supersededAt);
       const photo=(id:string,alt:string)=>({src:"/showroom-media/"+id,alt});
+      const demoGallery=demo?.gallery??(!data.assetId&&data.demoImage?[data.demoImage]:[]);
       const photos=[
         ...(data.assetId?[photo(data.assetId,uploads.find(item=>item.id===data.assetId)?.title??data.name)]:[]),
-        ...(demo?.gallery??[]).map((src,index)=>({src:demoImageUrl(src),alt:data.name+" · imagine "+(index+1)})),
+        ...demoGallery.map((src,index)=>({src:demoImageUrl(src),alt:data.name+" · imagine "+(index+1)})),
         ...uploads.filter(item=>item.id!==data.assetId).map(item=>photo(item.id,item.title)),
       ];
       const primarySpecs:Record<string,typeof Gauge>={

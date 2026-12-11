@@ -117,3 +117,11 @@ export async function requireSession() {
   if (!session) redirect("/");
   return session;
 }
+
+export async function showroomDemoMediaApi() {
+  const config = emailSessionConfig();
+  if (!config) return (await readSession())?.api;
+  const token = await readEmailToken(config);
+  // The image endpoint authenticates the staff token and checks the media grant.
+  return token ? createKm0Api(config.baseUrl, token) : undefined;
+}
