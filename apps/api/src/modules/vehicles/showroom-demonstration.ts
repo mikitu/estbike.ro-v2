@@ -6,7 +6,7 @@ import { demoModelContent, demoVehicleAvailability, demoVehicleEditorial, demoVe
 const image = demoModelContent.shape.gallery.element;
 const sourceModel = z.object({
   brandId:slug,slug,segment:label.optional(),specs:attributes.optional(),
-  gallery:demoModelContent.shape.gallery,detail:demoVehicleEditorial,
+  gallery:demoModelContent.shape.gallery,detail:z.unknown().optional(),
   oemAccessoryIds:z.array(slug).optional(),accessoryIds:z.array(slug).optional(),
 });
 const sourceVariant = z.object({
@@ -25,7 +25,9 @@ export async function showroomDemonstration(database:Database,modelId:string) {
   const model=sourceModel.safeParse(fixture?.payload);
   if (!model.success) return;
 
-  const { brandId,slug:modelSlug,segment,specs,gallery,detail,oemAccessoryIds,accessoryIds }=model.data;
+  const { brandId,slug:modelSlug,segment,specs,gallery,oemAccessoryIds,accessoryIds }=model.data;
+  const detail=demoVehicleEditorial.safeParse(model.data.detail).data;
+  if (!detail) return {cover:gallery[0],content:undefined};
   const [{rows:[commercial]},{rows:[brand]},{rows:variants},{rows:products}]=await Promise.all([
     database.pool.query<{payload:unknown}>(`SELECT payload FROM frontend_demo_records
       WHERE collection='vehicle-listings' AND canonical_id=$1 LIMIT 1`,[modelId]),
@@ -52,7 +54,7 @@ export async function showroomDemonstration(database:Database,modelId:string) {
     return [[productSlug,{id,slug:productSlug,name,image:primaryImage,price:{amount:price,currency}}] as const];
   }));
   return {
-    segment,specs,
+    segment,specs,cover:gallery[0],
     content:{
       ...detail,gallery,brandLogo:image.safeParse(brand?.logo).data,publicPath:`/vehicule/${brandId}/${modelSlug}`,
       variants:variants.flatMap(({payload,...row})=>{

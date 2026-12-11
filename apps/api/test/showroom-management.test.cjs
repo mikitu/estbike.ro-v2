@@ -520,6 +520,7 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
       await patch(demoPath+'/specifications',{expectedRevision:demoPrimary.revision,values:{}},404);
       await patch(imagePath,{expectedRevision:demoPrimary.revision,action:'archive'},404);
       await call('staff/showroom-assets/'+imageId,{status:404});
+      await call(demoAsset+encodeURIComponent('vehicles/fixture.png'),{status:404});
       assert.deepEqual((await get(demoPath+'/assets?kind=image')).items,[]);
     } finally {
       process.env.ENVIRONMENT='development';
@@ -528,6 +529,10 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
     assert.equal((await get(demoPath)).assetId,null);
     await patch(demoPath+'/specifications',{expectedRevision:demoArchive.revision,values:{}});
     assert.deepEqual((await get(demoPath)).specifications,{});
+    await demoDb.query("UPDATE frontend_demo_records SET payload=payload-'detail' WHERE collection='vehicles' AND canonical_id=$1",[demoModel]);
+    const photoOnly=await get(demoPath);
+    assert.equal(photoOnly.demoImage,picture);
+    assert.equal(photoOnly.demonstration,undefined);
   } finally {
     await demoDb.end();
   }
