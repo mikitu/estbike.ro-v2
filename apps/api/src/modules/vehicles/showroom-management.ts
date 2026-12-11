@@ -13,7 +13,8 @@ import { commercialWrite } from '../audit/commercial-write';
 import { requirePermission, SessionGuard,type SessionRequest } from '../identity/session.guard';
 import * as contract from './showroom-contract';
 import { showroomDemonstration } from './showroom-demonstration';
-import { getShowroomRecord,publicRow,showroomPage,visibleVariant,type Register } from './showroom-register';
+import { getShowroomRecord,publicRow,showroomOptions,showroomPage,visibleVariant,type Register } from './showroom-register';
+import { applyTypedSpecifications,vehicleSpecifications,type VehicleUniverse } from './showroom-specifications';
 
 export type Owner = z.infer<typeof contract.showroomKind>;
 const table = { manufacturers:'manufacturers',models:'vehicles',configurations:'vehicle_variants',listings:'vehicle_listings' } as const;
@@ -21,10 +22,41 @@ type Staff = SessionRequest['staff'];
 const readGrant = (kind:Register) => kind==='manufacturers'?'manufacturers.read':'vehicles.read';
 export const writeGrant = (kind:Register) => kind==='manufacturers'?'manufacturers.manage':'vehicles.manage';
 
+const operationalParent={
+  manufacturers:'true',
+  models:'EXISTS(SELECT 1 FROM manufacturers m WHERE m.id=record.manufacturer_id AND NOT m.is_demo)',
+  configurations:`EXISTS(SELECT 1 FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id
+    WHERE v.id=record.vehicle_id AND NOT(v.is_demo OR m.is_demo))`,
+  listings:`EXISTS(SELECT 1 FROM vehicle_variants w JOIN vehicles v ON v.id=w.vehicle_id JOIN manufacturers m ON m.id=v.manufacturer_id
+    WHERE w.id=record.variant_id AND NOT(w.is_demo OR v.is_demo OR m.is_demo))`,
+} as const;
 export async function lockShowroom(db:PoolClient,kind:Register,id:string,revision?:number) {
-  const {rows:[row]}=await db.query(`SELECT * FROM ${table[kind]} WHERE id=$1 AND NOT is_demo FOR UPDATE`,[id]);
+  const {rows:[row]}=await db.query(`SELECT record.* FROM ${table[kind]} record
+    WHERE id=$1 AND NOT is_demo AND ${operationalParent[kind]} FOR UPDATE OF record`,[id]);
   if (!row) throw new NotFoundException('Operational showroom record required');
   if (revision!==undefined && row.revision!==revision) throw new ConflictException('Showroom revision changed');
+  return row;
+}
+export async function lockManufacturerContent(db:PoolClient,id:string,revision?:number) {
+  const {rows:[row]}=await db.query(`SELECT m.*,m.is_demo AS showroom_demo FROM manufacturers m
+    WHERE m.id=$1 AND ($2 OR NOT m.is_demo) FOR UPDATE OF m`,[id,demoContentEnabled()]);
+  if (!row) throw new NotFoundException('Showroom manufacturer not found');
+  if (revision!==undefined && row.revision!==revision) throw new ConflictException('Showroom revision changed');
+  return row;
+}
+export async function lockModelContent(db:PoolClient,id:string,revision?:number) {
+  const {rows:[row]}=await db.query(`SELECT v.*,v.is_demo OR m.is_demo AS showroom_demo
+    FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id
+    WHERE v.id=$1 AND ($2 OR NOT (v.is_demo OR m.is_demo)) FOR UPDATE OF v`,[id,demoContentEnabled()]);
+  if (!row) throw new NotFoundException('Showroom model not found');
+  if (revision!==undefined && row.revision!==revision) throw new ConflictException('Showroom revision changed');
+  return row;
+}
+async function lockConfigurationContent(db:PoolClient,id:string,revision:number) {
+  if (!demoContentEnabled()) return lockShowroom(db,'configurations',id,revision);
+  const {rows:[row]}=await db.query('SELECT * FROM vehicle_variants WHERE id=$1 FOR UPDATE',[id]);
+  if (!row) throw new NotFoundException('Showroom configuration not found');
+  if (row.revision!==revision) throw new ConflictException('Showroom revision changed');
   return row;
 }
 export async function touchShowroom(db:PoolClient,kind:Register,id:string) {
@@ -39,11 +71,18 @@ function readAccess(staff:Staff,kind:Register) {
 function safeSpecs(values:Record<string,unknown>) {
   return Object.fromEntries(Object.entries(values).filter(([key])=>!['constructor','prototype','__proto__'].includes(key)));
 }
-export async function publicationChecks(db:PoolClient,kind:'manufacturers'|'models',row:QueryResultRow) {
+function definitions(universe:VehicleUniverse) {
+  return vehicleSpecifications[universe];
+}
+function identityBlockers(name:unknown,slug:unknown,demo:boolean,archived:boolean) {
   const blocking:string[]=[];
-  if (row.is_demo) blocking.push('demo');
-  if (!String(row.name??row.model??'').trim() ||
-      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug)) blocking.push('identity');
+  if (demo) blocking.push('demo');
+  if (archived) blocking.push('archived');
+  if (!String(name??'').trim() || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(slug))) blocking.push('identity');
+  return blocking;
+}
+export async function publicationChecks(db:PoolClient,kind:'manufacturers'|'models',row:QueryResultRow) {
+  const blocking=identityBlockers(row.name??row.model,row.slug,row.is_demo,Boolean(row.archived_at));
   if (kind==='models' && !(await db.query('SELECT 1 FROM manufacturers WHERE id=$1 AND published_at IS NOT NULL AND archived_at IS NULL AND NOT is_demo',
     [row.manufacturer_id])).rowCount) blocking.push('manufacturer');
   return blocking;
@@ -61,11 +100,16 @@ export class ShowroomManagement {
   async detail(staff:Staff,kind:Register,id:string) {
     const record=await getShowroomRecord(this.database,kind,id,demoContentEnabled(),readAccess(staff,kind));
     if (kind==='manufacturers') {
-      const {rows:locations}=await this.database.pool.query(`SELECT l.id,l.name,r.capabilities FROM showroom_dealer_locations r
-        JOIN business_locations l ON l.id=r.location_id WHERE r.manufacturer_id=$1 ORDER BY l.name,l.id`,[id]);
+      const [{rows:locations},{rows:[models]}]=await Promise.all([
+        this.database.pool.query(`SELECT l.id,l.name,r.capabilities FROM showroom_dealer_locations r
+          JOIN business_locations l ON l.id=r.location_id WHERE r.manufacturer_id=$1 ORDER BY l.name,l.id`,[id]),
+        this.database.pool.query(`SELECT EXISTS(SELECT 1 FROM vehicles WHERE manufacturer_id=$1
+          AND NOT is_demo AND published_at IS NOT NULL AND archived_at IS NULL) AS "hasPublishedModels"`,[id]),
+      ]);
+      const blocking=identityBlockers(record.officialName,record.slug,record.isDemo,record.status==='archived');
       return { ...publicRow(kind,record),officialName:record.officialName,configuredUniverses:record.configuredUniverses,
-        slugLocked:record.slugLocked,profile:record.profile,relationship:record.relationship,locations,
-        readiness:{eligible:!record.isDemo,blocking:record.isDemo?['demo']:[],hasPublishedModels:false} };
+        slugLocked:record.slugLocked||record.isDemo,profile:record.profile,relationship:record.relationship,locations,
+        readiness:{eligible:!blocking.length,blocking,hasPublishedModels:models.hasPublishedModels} };
     }
     if (kind==='models') {
       const [{rows:generationRows},{rows:yearRows},demo]=await Promise.all([
@@ -77,14 +121,21 @@ export class ShowroomManagement {
           ORDER BY year DESC`,[id,demoContentEnabled()]),
         record.isDemo?showroomDemonstration(this.database,id):undefined,
       ]);
-      const blocking=[...(record.isDemo?['demo']:[]),...(!record.manufacturerPublished?['manufacturer']:[])];
-      return { ...publicRow(kind,record),discipline:record.discipline??demo?.segment??null,
-        profile:demo?{...record.profile,description:record.profile.description||demo.content.summary,
-          extendedDescription:record.profile.extendedDescription||demo.content.introduction}:record.profile,
-        slugLocked:record.slugLocked,specifications:demo?{...demo.specs,...record.specifications}:record.specifications,
-        demonstration:demo?.content,
-        generationRows,yearRows,readiness:{eligible:!blocking.length,blocking,hasPublishedModels:false} };
+      const blocking=identityBlockers(record.name,record.slug,record.isDemo,record.status==='archived');
+      if (!record.manufacturerPublished||record.manufacturerArchived) blocking.push('manufacturer');
+      const {demoSpecificationsEdited,equipment,support,customSpecifications,...profile}=record.profile;
+      const identityEdited=Object.hasOwn(profile,'description');
+      return { ...publicRow(kind,record),discipline:identityEdited?record.discipline:record.discipline??demo?.segment??null,
+        profile:demo?{...profile,description:profile.description??demo.content.summary,
+          extendedDescription:profile.extendedDescription??demo.content.introduction}:profile,
+        slugLocked:record.slugLocked,specifications:demo&&!demoSpecificationsEdited?{...demo.specs,...record.specifications}:record.specifications,
+        demonstration:demo?{...demo.content,summary:profile.description??demo.content.summary,
+          introduction:profile.extendedDescription??demo.content.introduction}:undefined,
+        generationRows,yearRows,equipment:equipment??[],support:support??null,specificationDefinitions:definitions(record.universe),
+        customSpecifications:contract.customSpecifications.safeParse(customSpecifications).data??[],
+        readiness:{eligible:!blocking.length,blocking,hasPublishedModels:false} };
     }
+    if (kind==='configurations') return {...publicRow(kind,record),specificationDefinitions:definitions(record.universe),years:record.years};
     return publicRow(kind,record);
   }
 
@@ -93,8 +144,9 @@ export class ShowroomManagement {
     return this.write(staff,'manufacturers',id,'create',async db=>{
       const slug=await createSlug(db,'manufacturers',input.name,input.slug);
       await uniqueName(db,'manufacturers',input.name,id);
-      await db.query(`INSERT INTO manufacturers(id,slug,name,universes,profile,updated_at) VALUES($1,$2,$3,$4,$5,clock_timestamp())`,
-        [id,slug,input.name,[...new Set(input.universes)],{website:input.website}]);
+      const {website,country,description,extendedDescription}=input;
+      await db.query(`INSERT INTO manufacturers(id,slug,name,universes,description,profile,updated_at) VALUES($1,$2,$3,$4,$5,$6,clock_timestamp())`,
+        [id,slug,input.name,[...new Set(input.universes)],description||null,{website,country,extendedDescription}]);
       return {id,revision:1};
     });
   }
@@ -102,13 +154,16 @@ export class ShowroomManagement {
   updateManufacturer(staff:Staff,id:string,input:z.infer<typeof contract.manufacturerIdentity>) {
     return this.write(staff,'manufacturers',id,'identity',async db=>{
       await createSlug(db,'manufacturers',input.name,input.slug);
-      const row=await lockShowroom(db,'manufacturers',id,input.expectedRevision);
+      const row=await lockManufacturerContent(db,id,input.expectedRevision);
       editable(row);
-      if (row.slug_locked && row.slug!==input.slug) throw new ConflictException('Published URL is preserved');
+      if ((row.slug_locked||row.showroom_demo)&&row.slug!==input.slug) throw new ConflictException('The manufacturer URL is preserved');
+      const universes=[...new Set(input.universes)];
+      if (row.showroom_demo&&(universes.length!==row.universes.length||!universes.every(universe=>row.universes.includes(universe))))
+        throw new ConflictException('The demo manufacturer universes are preserved');
       if (row.name!==input.name) await uniqueName(db,'manufacturers',input.name,id);
       const {displayName,website,country,extendedDescription}=input;
       await db.query(`UPDATE manufacturers SET name=$2,slug=$3,universes=$4,description=$5,profile=profile||$6::jsonb WHERE id=$1`,
-        [id,input.name,input.slug,[...new Set(input.universes)],input.description||null,{displayName,website,country,extendedDescription}]);
+        [id,input.name,input.slug,row.showroom_demo?row.universes:universes,input.description||null,{displayName,website,country,extendedDescription}]);
       return touchShowroom(db,'manufacturers',id);
     });
   }
@@ -128,15 +183,19 @@ export class ShowroomManagement {
 
   updateModel(staff:Staff,id:string,input:z.infer<typeof contract.modelIdentity>) {
     return this.write(staff,'models',id,'identity',async db=>{
-      editable(await lockShowroom(db,'manufacturers',input.manufacturerId));
-      const row=await lockShowroom(db,'models',id,input.expectedRevision);
+      const row=await lockModelContent(db,id,input.expectedRevision);
       editable(row);
-      if (row.slug_locked && (row.slug!==input.slug || row.manufacturer_id!==input.manufacturerId || row.universe!==input.universe))
-        throw new ConflictException('Published URL is preserved');
-      if ((row.manufacturer_id!==input.manufacturerId || row.universe!==input.universe) &&
+      const relationshipChanged=row.manufacturer_id!==input.manufacturerId || row.universe!==input.universe;
+      if ((row.slug_locked || row.showroom_demo) && (row.slug!==input.slug || relationshipChanged))
+        throw new ConflictException('The model URL, manufacturer and universe are preserved');
+      if (row.showroom_demo) {
+        const {rows:[manufacturer]}=await db.query('SELECT archived_at FROM manufacturers WHERE id=$1 FOR UPDATE',[row.manufacturer_id]);
+        editable(manufacturer);
+      } else editable(await lockShowroom(db,'manufacturers',input.manufacturerId));
+      if (relationshipChanged &&
           (await db.query('SELECT 1 FROM vehicle_variants WHERE vehicle_id=$1 LIMIT 1',[id])).rowCount)
         throw new ConflictException('Keep the manufacturer and universe of existing configurations');
-      if (row.model!==input.model || row.universe!==input.universe || row.manufacturer_id!==input.manufacturerId)
+      if (row.model!==input.model || relationshipChanged)
         await uniqueModel(db,input.manufacturerId,input.model,input.universe,id);
       await db.query(`UPDATE vehicles SET manufacturer_id=$2,model=$3,slug=$4,universe=$5,discipline=$6,profile=profile||$7::jsonb WHERE id=$1`,
         [id,input.manufacturerId,input.model,input.slug,input.universe,input.discipline,
@@ -205,16 +264,42 @@ export class ShowroomManagement {
 
   specifications(staff:Staff,id:string,input:z.infer<typeof contract.modelSpecifications>) {
     return this.write(staff,'models',id,'specifications',async db=>{
+      const row=await lockModelContent(db,id,input.expectedRevision);
+      editable(row);
+      const values=applyTypedSpecifications(row.universe,safeSpecs(input.values),input.typedValues);
+      const profile:Record<string,unknown>=row.showroom_demo?{demoSpecificationsEdited:true}:{};
+      if(input.customSpecifications!==undefined) {
+        const normalize=(name:string)=>name.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'').toLocaleLowerCase('ro');
+        const labels=new Set([...definitions(row.universe).map(field=>field.label),...Object.keys(values)].map(normalize));
+        for(const entry of input.customSpecifications) {
+          const name=normalize(entry.label);
+          if(!name) throw new BadRequestException('Denumirea specificației trebuie să conțină litere sau cifre.');
+          if(labels.has(name)) throw new BadRequestException('Există deja o specificație cu denumirea „'+entry.label+'”.');
+          labels.add(name);
+        }
+        profile.customSpecifications=input.customSpecifications;
+      }
+      await db.query('UPDATE vehicles SET technical_specs=$2,profile=profile||$3::jsonb WHERE id=$1',[id,values,profile]);
+      return touchShowroom(db,'models',id);
+    });
+  }
+
+  editorial(staff:Staff,id:string,input:z.infer<typeof contract.modelEditorial>) {
+    return this.write(staff,'models',id,'editorial',async db=>{
       editable(await lockShowroom(db,'models',id,input.expectedRevision));
-      await db.query('UPDATE vehicles SET technical_specs=$2 WHERE id=$1',[id,safeSpecs(input.values)]);
+      const {equipment,support}=input;
+      await db.query('UPDATE vehicles SET profile=profile||$2::jsonb WHERE id=$1',[id,{equipment,support}]);
       return touchShowroom(db,'models',id);
     });
   }
 
   generation(staff:Staff,id:string,input:z.infer<typeof contract.modelGeneration>) {
     return this.write(staff,'models',id,'generation',async db=>{
-      editable(await lockShowroom(db,'models',id,input.expectedRevision));
+      editable(await lockModelContent(db,id,input.expectedRevision));
       if (input.id) {
+        if ((await db.query(`SELECT 1 FROM vehicle_model_years WHERE generation_id=$1 AND vehicle_id=$2
+          AND (model_year<$3::int OR model_year>$4::int) LIMIT 1`,[input.id,id,input.productionStart,input.productionEnd])).rowCount)
+          throw new ConflictException('An assigned model year is outside the new generation period');
         if (!(await db.query(`UPDATE vehicle_generations SET name=$3,production_start=$4,production_end=$5 WHERE id=$1 AND vehicle_id=$2`,
           [input.id,id,input.name,input.productionStart,input.productionEnd])).rowCount) throw new NotFoundException();
       } else await db.query(`INSERT INTO vehicle_generations(id,vehicle_id,name,production_start,production_end) VALUES($1,$2,$3,$4,$5)`,
@@ -225,7 +310,10 @@ export class ShowroomManagement {
 
   year(staff:Staff,id:string,input:z.infer<typeof contract.modelYear>) {
     return this.write(staff,'models',id,'model_year',async db=>{
-      editable(await lockShowroom(db,'models',id,input.expectedRevision));
+      editable(await lockModelContent(db,id,input.expectedRevision));
+      if (input.generationId&&!(await db.query(`SELECT 1 FROM vehicle_generations WHERE vehicle_id=$1 AND id=$2
+        AND (production_start IS NULL OR production_start<=$3) AND (production_end IS NULL OR production_end>=$3)`,
+      [id,input.generationId,input.year])).rowCount) throw new BadRequestException('Model year must belong to the selected generation');
       await db.query(`INSERT INTO vehicle_model_years(vehicle_id,model_year,generation_id) VALUES($1,$2,$3)
         ON CONFLICT(vehicle_id,model_year) DO UPDATE SET generation_id=EXCLUDED.generation_id`,[id,input.year,input.generationId]);
       return touchShowroom(db,'models',id);
@@ -236,22 +324,29 @@ export class ShowroomManagement {
     const key=id??randomUUID();
     return this.write(staff,'configurations',key,id?'identity':'create',async db=>{
       const hasModel='modelId' in input;
-      const variant=hasModel?undefined:await lockShowroom(db,'configurations',key,input.expectedRevision);
+      const variant=hasModel?undefined:await lockConfigurationContent(db,key,input.expectedRevision);
       const model=hasModel?input.modelId:variant?.vehicle_id;
       if (variant?.publication_state==='archived') throw new ConflictException('Restore the archived configuration first');
-      const modelRow=await db.query('SELECT 1 FROM vehicles WHERE id=$1 AND NOT is_demo AND archived_at IS NULL',[model]);
-      if (!modelRow.rowCount) throw new NotFoundException('Operational model required');
+      const parent=await lockModelContent(db,model);
+      editable(parent);
+      const manufacturer=await lockManufacturerContent(db,parent.manufacturer_id);
+      editable(manufacturer);
+      const isDemo=Boolean(parent.showroom_demo||manufacturer.showroom_demo||variant?.is_demo);
+      if ((hasModel||variant?.model_year!==input.modelYear)&&!(await db.query(`SELECT 1 FROM vehicle_model_years WHERE vehicle_id=$1 AND model_year=$2
+        UNION ALL SELECT 1 FROM vehicle_variants WHERE vehicle_id=$1 AND model_year=$2 AND ($3 OR NOT is_demo) LIMIT 1`,[model,input.modelYear,isDemo])).rowCount)
+        throw new BadRequestException('Register this model year before linking a configuration');
+      const specs=applyTypedSpecifications(parent.universe,safeSpecs(input.specifications),input.typedValues);
       if (variant && variant.model_year!==input.modelYear &&
           (await db.query(`SELECT 1 FROM compatibility_assertions WHERE vehicle_variant_id=$1 UNION ALL
             SELECT 1 FROM showroom_references WHERE vehicle_variant_id=$1 UNION ALL SELECT 1 FROM vehicle_listings WHERE variant_id=$1 LIMIT 1`,[key])).rowCount)
         throw new ConflictException('The model year is already referenced');
       if (hasModel) {
-        await db.query(`INSERT INTO vehicle_variants(id,vehicle_id,code,label,model_year,specifications,publication_state,updated_at)
-          VALUES($1,$2,$3,$4,$5,$6,'draft',clock_timestamp())`,[key,model,input.code,input.label,input.modelYear,safeSpecs(input.specifications)]);
+        await db.query(`INSERT INTO vehicle_variants(id,vehicle_id,code,label,model_year,specifications,is_demo,publication_state,updated_at)
+          VALUES($1,$2,$3,$4,$5,$6,$7,'draft',clock_timestamp())`,[key,model,input.code,input.label,input.modelYear,specs,isDemo]);
         return {id:key,revision:1};
       }
       await db.query(`UPDATE vehicle_variants SET code=$2,label=$3,model_year=$4,specifications=$5 WHERE id=$1`,
-        [key,input.code,input.label,input.modelYear,safeSpecs(input.specifications)]);
+        [key,input.code,input.label,input.modelYear,specs]);
       return touchShowroom(db,'configurations',key);
     });
   }
@@ -287,6 +382,9 @@ export class ShowroomManagement {
         if ('variantId' in input) {
           const variant=await lockShowroom(db,'configurations',input.variantId);
           if (variant.publication_state==='archived') throw new ConflictException('Archived configuration');
+          const parent=await lockShowroom(db,'models',variant.vehicle_id);
+          editable(parent);
+          editable(await lockShowroom(db,'manufacturers',parent.manufacturer_id));
           const columns=entries.map(([,column])=>column).join(',');
           const params=values.map((_,index)=>'$'+(index+3)).join(',');
           await db.query(`INSERT INTO vehicle_listings(id,variant_id,${columns},publication_state,updated_at,availability_at)
@@ -359,6 +457,12 @@ const filterSchemas={manufacturers:contract.manufacturerFilters,models:contract.
 export class ShowroomManagementController {
   constructor(private readonly db:Database,private readonly manager:ShowroomManagement) {}
 
+  @Get('options/:kind')
+  options(@Req() {staff}:SessionRequest,@Param('kind') raw:unknown,@Query() query:unknown) {
+    const kind=validate(contract.showroomOptionKind,raw);
+    requirePermission(staff,readGrant(kind));
+    return showroomOptions(this.db,kind,validate(contract.showroomOptionQuery,query),demoContentEnabled());
+  }
   @Get(':kind')
   list(@Req() {staff}:SessionRequest,@Param('kind') raw:unknown,@Query() query:unknown) {
     const kind=validate(allRegisters,raw);
@@ -425,6 +529,10 @@ export class ShowroomManagementController {
   specs(@Req() {staff}:SessionRequest,@Param('id') id:unknown,@Body() body:unknown) {
     return this.manager.specifications(staff,validate(canonicalId,id),validate(contract.modelSpecifications,body));
   }
+  @Patch('models/:id/editorial')
+  editorial(@Req() {staff}:SessionRequest,@Param('id') id:unknown,@Body() body:unknown) {
+    return this.manager.editorial(staff,validate(canonicalId,id),validate(contract.modelEditorial,body));
+  }
   @Post('models/:id/generations')
   generation(@Req() {staff}:SessionRequest,@Param('id') id:unknown,@Body() body:unknown) {
     return this.manager.generation(staff,validate(canonicalId,id),validate(contract.modelGeneration,body));
@@ -465,6 +573,19 @@ export class ShowroomManagementController {
       to_char(o.valid_until,'YYYY-MM-DD') AS "validUntil",r.id AS "orderId" FROM commercial_offers o
       LEFT JOIN commercial_orders r ON r.offer_id=o.id WHERE o.listing_id=$1 ORDER BY o.created_at DESC,o.id LIMIT $2 OFFSET $3`,
     [id,filters.limit+1,filters.offset]);
+    return page(rows,filters);
+  }
+  @Get('listings/:id/enquiries')
+  async enquiries(@Req() {staff}:SessionRequest,@Param('id') rawId:unknown,@Query() query:unknown) {
+    requirePermission(staff,'sales.enquiries.read');
+    const id=validate(canonicalId,rawId),filters=validate(pageQuery,query);
+    await getShowroomRecord(this.db,'listings',id,demoContentEnabled(),readAccess(staff,'listings'));
+    const {rows}=await this.db.pool.query(`SELECT r.id,r.status,r.created_at AS "createdAt",
+      (SELECT count(*)::int FROM commercial_offers o WHERE o.enquiry_id=r.id AND o.listing_id=$1) AS "quotationCount"
+      FROM quote_requests q JOIN requests r ON r.id=q.request_id
+      WHERE q.vehicle_context->>'listingId'=$1::text OR EXISTS(
+        SELECT 1 FROM commercial_offers o WHERE o.enquiry_id=r.id AND o.listing_id=$1)
+      ORDER BY r.created_at DESC,r.id LIMIT $2 OFFSET $3`,[id,filters.limit+1,filters.offset]);
     return page(rows,filters);
   }
 }

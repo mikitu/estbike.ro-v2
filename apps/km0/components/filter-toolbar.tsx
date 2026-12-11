@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition, type ReactNode } from "react";
 import { catalogueSearchDelay, filterHref } from "../lib/pagination";
 
-export function FilterToolbar({ path, label, children, className, automatic = false, resetHref, resetFields }: {
+export function FilterToolbar({ path, label, children, className, automatic = false, resetHref, resetFields, showReset = true, clearOnChange }: {
   path: string;
   label: string;
   children: ReactNode;
@@ -12,15 +12,19 @@ export function FilterToolbar({ path, label, children, className, automatic = fa
   automatic?: boolean;
   resetHref?: string;
   resetFields?: readonly string[];
+  showReset?: boolean;
+  clearOnChange?: Readonly<Record<string, readonly string[]>>;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function apply(form: HTMLFormElement) {
+  function apply(form: HTMLFormElement, changed?: string) {
     clearTimeout(timer.current);
-    startTransition(() => router.replace(filterHref(path, new FormData(form)), { scroll: false }));
+    const values = new FormData(form);
+    for (const key of (changed && clearOnChange?.[changed]) || []) values.delete(key);
+    startTransition(() => router.replace(filterHref(path, values), { scroll: false }));
   }
 
   return <form
@@ -29,11 +33,12 @@ export function FilterToolbar({ path, label, children, className, automatic = fa
     aria-busy={automatic && pending || undefined}
     action={path}
     onChange={event => {
-      if (!automatic) return;
+      const target = event.target;
+      if (!automatic || !(target instanceof HTMLInputElement || target instanceof HTMLSelectElement) || !target.name) return;
       clearTimeout(timer.current);
       const form = event.currentTarget;
-      if (event.target instanceof HTMLInputElement) timer.current = setTimeout(() => apply(form), catalogueSearchDelay);
-      else apply(form);
+      if (target instanceof HTMLInputElement) timer.current = setTimeout(() => apply(form, target.name), catalogueSearchDelay);
+      else apply(form, target.name);
     }}
     onSubmit={event => {
       if (!automatic) return;
@@ -45,7 +50,8 @@ export function FilterToolbar({ path, label, children, className, automatic = fa
       event.preventDefault();
       clearTimeout(timer.current);
       for (const control of Array.from(event.currentTarget.elements)) {
-        if (control instanceof HTMLInputElement && control.type === "search" && (!resetFields || resetFields.includes(control.name))) control.value = "";
+        if (control instanceof HTMLInputElement &&
+          (resetFields ? resetFields.includes(control.name) : control.type === "search")) control.value = "";
         if (control instanceof HTMLSelectElement && (!resetFields || resetFields.includes(control.name))) control.value = "";
       }
       startTransition(() => router.replace(resetHref, { scroll: false }));
@@ -53,5 +59,5 @@ export function FilterToolbar({ path, label, children, className, automatic = fa
     onClickCapture={event => {
       if (event.target instanceof Element && event.target.closest("a")) clearTimeout(timer.current);
     }}
-  >{children}{resetHref && <button className="km0-action" type="reset">Resetează filtrele</button>}</form>;
+  >{children}{resetHref && showReset && <button className="km0-action" type="reset">Resetează filtrele</button>}</form>;
 }

@@ -373,3 +373,76 @@ select { min-height: 2.55rem; padding: .45rem .65rem; border: 1px solid #bcbdb2;
 .workspace-stat h2 + div {
   margin-top: .2rem; font-size: 1.35rem; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums;
 }
+
+/* Shared manufacturer selector */
+.catalogue-combobox[data-dropdown] { display: grid; grid-template-columns: minmax(0,1fr); position: relative; gap: 4px; min-width: 0; }
+.catalogue-combobox[data-dropdown] > label { font-size: .85rem; font-weight: 650; }
+.catalogue-combobox[data-dropdown] .catalogue-combobox-field {
+  display: flex;
+  position: relative;
+  min-width: 0;
+  align-items: stretch;
+}
+.catalogue-combobox[data-dropdown] .catalogue-combobox-field > .catalogue-combobox-trigger {
+  display: flex;
+  position: static;
+  width: 100%;
+  min-height: 2.55rem;
+  align-items: center;
+  gap: 6px;
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  background: white;
+  text-align: start;
+  font-size: .85rem;
+  font-weight: 450;
+}
+.catalogue-combobox[data-dropdown] .catalogue-combobox-trigger > span {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.catalogue-combobox[data-dropdown] .catalogue-combobox-field:has(.catalogue-combobox-clear) .catalogue-combobox-trigger {
+  padding-inline-end: 2.3rem;
+}
+.catalogue-combobox[data-dropdown] .catalogue-combobox-field > .catalogue-combobox-clear {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.1rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+.catalogue-combobox[data-dropdown] .catalogue-combobox-popup[hidden] { display: none; }
+.catalogue-combobox[data-dropdown] .catalogue-combobox-popup {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto;
+  z-index: 15;
+  min-width: min(16rem,100%);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: white;
+}
+.catalogue-combobox-search > input {
+  width: 100%;
+  min-height: 2.35rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: white;
+}
+.catalogue-combobox[data-dropdown] .catalogue-combobox-popup ul { margin: 0; padding: 4px 0; max-height: 15rem; overflow-y: auto; }
+.catalogue-combobox[data-dropdown] .catalogue-combobox-popup li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: .3rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.catalogue-combobox[data-dropdown] li small { display: block; color: var(--muted); }
+.catalogue-combobox-logo { flex: none; object-fit: contain; }

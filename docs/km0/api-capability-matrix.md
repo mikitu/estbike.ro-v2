@@ -259,14 +259,20 @@ Prefixul este `/v1/staff`. [Inventarul KM0 și dependențele](remaining-work-val
 
 ## Registre Showroom și Service
 
+Selectorul canonic de producători furnizează sigla atașată sau imaginea demonstrativă validată. Registrul de modele expune segmentele și generațiile disponibile pentru filtre. Căutarea configurațiilor folosește numele, codul și culoarea unde este înregistrată. În dezvoltare, crearea pe un model demo produce o ciornă demo, iar actualizarea configurațiilor demo cere revizia curentă și permisiunea `vehicles.manage`. Fluxurile de publicare și listare operează pe configurații operaționale.
+
 Toate rutele de mai jos sunt sub `/v1/staff`. Citirile urmează permisiunile de domeniu, iar mutațiile folosesc validare și audit central. Service cere și `locations.all`. Contractele generate includ parametrii, filtrarea și paginarea efectivă.
 
 | Domeniu | Contracte | Capabilități |
 |---|---|---|
-| Showroom | `/showroom-manager/{manufacturers,models,configurations,listings}`, `/{id}`, `/assets`, `/audit` | Citire paginată, agregate, fișe, relații, revizii, publicare și media autorizată. Listarea are o singură ofertă canonică pe configurație. |
-| Fișă Showroom demo | `GET /v1/staff/showroom-manager/models/{id}` | Câmpul opțional `demonstration` proiectează galeria, echiparea, variantele, prețurile și accesoriile din instantaneul demo importat al website-ului. Necesită `vehicles.read` și activarea datelor demonstrative. Asocierile OEM verificate rămân în registrul lor. |
-| Documente | `/showroom-documents`, `/{id}`, `/upload`, `/complete`, `/associations`, `/verification` | Bibliotecă, fișiere private, versiuni, legături explicite, verificarea accesului înainte de livrarea fișierului. |
-| OEM | `/showroom-oem`, `/{id}`, `/import` | Legătură variantă vehicul–SKU, dovadă, conflicte, revizuire și aplicare etapizată. |
+| Showroom | `/showroom-manager/{manufacturers,models,configurations,listings}`, `/{id}`, `/options/{kind}`, `/assets`, `/audit` | Scope, agregate și paginare din aceeași selecție canonică. Selectorii păstrează valoarea curentă și explică ineligibilitatea. Sortarea are ID drept criteriu de departajare. |
+| Modele și configurații | `/showroom-manager/models/{id}/{specifications,editorial,generations,years}`, `/showroom-manager/configurations/{id}` | Specificații în funcție de univers și unitate, specificații suplimentare ale modelului cu denumire și valoare, proveniență, ani canonici, moștenire și suprascrieri, validare și audit pe revizie. Omiterea listei suplimentare păstrează valorile salvate. |
+| Listări | `/showroom-manager/listings/{id}`, `/lifecycle`, `/enquiries`, `/quotations`, `/audit` | O listare canonică pe configurație. Preț în unități monetare minore, dovezi de disponibilitate și blocaje de publicare. Solicitările și ofertele urmează permisiunile lor de domeniu. |
+| Fișă Showroom demo | `/v1/staff/showroom-manager/models/{id}` și rutele de specificații, generații, ani și imagini | `vehicles.read` permite citirea demonstrației în dezvoltare. `vehicles.manage` permite editarea numelui, descrierilor, specificațiilor, generațiilor, anilor și fotografiilor modelului cu revizie și audit. Slugul, producătorul și universul identifică modelul demonstrativ, iar publicarea este blocată. Asocierile OEM verificate rămân în registrul lor. |
+| Producător demo | `/showroom-manager/manufacturers/{id}` și rutele `/assets` pentru logo | `manufacturers.manage` permite în dezvoltare editarea numelui, a numelui afișat, a țării, a site-ului, a descrierilor și a logo-ului, cu revizie și audit. Slugul și universurile asociate rămân fixe. Publicarea și operațiunile comerciale rămân rezervate producătorilor operaționali. |
+| Documente | `/showroom-documents`, `/{id}`, `/upload`, `/upload/complete`, `/associations`, `/versions`, `/lifecycle` | Bibliotecă și proiecții distincte, fișiere private, clasificare și drepturi de distribuție, versiuni sigilate, aplicabilitate și dovadă pe versiune. |
+| OEM | `/showroom-oem`, `/{id}`, `/lifecycle`, `/audit` | Legătură configurație–SKU, listă, referințe, Explorer, coadă și verdict al motorului de compatibilitate. |
+| Loturi Showroom | `/showroom-imports/{kind}`, `/{id}`, `/apply` | Validare a maximum 150 de rânduri, referințe canonice, identificare de conflicte, aplicare idempotentă în ciorne și audit. |
 | Planificare | `/workshop/planning`, `/options`, `/capacity`, `/{id}/slot`, `/reception`, `/hours`, `/blocks`, `/resources` | Calendar și agendă, intervale cu control concurent, recepție, orare comune cu echipa, excepții și resurse cu capacitate explicită. |
 | Solicitări | `/workshop/intake`, `/{id}`, `/lifecycle`, `/activity` | Triage și contact documentat. Calendarul și solicitările citesc aceeași înregistrare. |
 | Atelier | `/workshop/jobs`, `/{id}/stage`, `/operations`, `/time`, `/quality`, `/audit` | Operațiuni, timp de lucru, control final, predare și audit. |

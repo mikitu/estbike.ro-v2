@@ -5,6 +5,7 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { randomUUID } from 'node:crypto';
 import { canonicalId,page,pageQuery } from '../../core/commercial';
+import { demoContentEnabled } from '../../core/config';
 import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
 import { commercialWrite } from '../audit/commercial-write';
@@ -12,7 +13,7 @@ import { storage,storageEnabled } from '../catalogue/product-storage';
 import { checkFile } from './showroom-file-validation';
 import { requirePermission, SessionGuard,type SessionRequest } from '../identity/session.guard';
 import { assetKind,mediaAuthorize,mediaChange,mediaComplete,showroomKind } from './showroom-contract';
-import { lockShowroom,touchShowroom,writeGrant,type Owner } from './showroom-management';
+import { lockManufacturerContent,lockModelContent,lockShowroom,touchShowroom,writeGrant,type Owner } from './showroom-management';
 
 const ownerColumn={manufacturers:'manufacturer_id',models:'vehicle_id',configurations:'variant_id'} as const;
 const readGrant=(kind:Owner)=>kind==='manufacturers'?'manufacturers.read':'vehicles.read';
@@ -21,6 +22,18 @@ const variantPermissions=(row:{manufacturer_id:string|null})=> row.manufacturer_
 type FileResponse={ setHeader(key:string,value:string):void;end(bytes:Uint8Array):void };
 const metadataColumns=`a.id,a.kind,a.title,a.filename,a.mime,a.visibility,a.document_type AS "documentType",a.completed_at AS "recordedAt",
   a.supersedes_id AS "supersedesId",a.superseded_at AS "supersededAt",a.archived_at AS "archivedAt"`;
+const assetOwners=`LEFT JOIN vehicle_variants w ON w.id=a.variant_id
+  LEFT JOIN vehicles v ON v.id=coalesce(a.vehicle_id,w.vehicle_id) LEFT JOIN manufacturers m ON m.id=coalesce(a.manufacturer_id,v.manufacturer_id)`;
+const demoAsset='(coalesce(m.is_demo,false) OR coalesce(v.is_demo,false) OR coalesce(w.is_demo,false))';
+type Transaction=Parameters<Parameters<Database['transaction']>[0]>[0];
+function lockAssetOwner(db:Transaction,kind:Owner,id:string,revision?:number) {
+  if (kind==='manufacturers') return lockManufacturerContent(db,id,revision);
+  if (kind==='models') return lockModelContent(db,id,revision);
+  return lockShowroom(db,kind,id,revision);
+}
+function requireDemoAsset(owner:Owner,demo:boolean|undefined,kind:string) {
+  if (demo&&kind!==(owner==='manufacturers'?'logo':'image')) throw new ConflictException('This asset type is unavailable for demo editing');
+}
 
 @Controller('v1/staff/showroom-manager')
 @UseGuards(SessionGuard)
@@ -31,10 +44,11 @@ export class ShowroomAssetController {
   async list(@Req() {staff}:SessionRequest,@Param('kind') raw:unknown,@Param('id') rawId:unknown,@Query() query:unknown) {
     const kind=validate(showroomKind,raw),id=validate(canonicalId,rawId),filter=validate(requestFilters,query);
     requirePermission(staff,readGrant(kind));
-    const {rows}=await this.db.pool.query(`SELECT ${metadataColumns} FROM showroom_assets a WHERE a.${ownerColumn[kind]}=$1
+    const {rows}=await this.db.pool.query(`SELECT ${metadataColumns} FROM showroom_assets a ${assetOwners} WHERE a.${ownerColumn[kind]}=$1
       AND a.completed_at IS NOT NULL AND ($2 OR a.visibility='public') AND ($5::text IS NULL OR a.kind=$5)
+      AND ($6 OR NOT ${demoAsset})
       ORDER BY a.archived_at NULLS FIRST,a.superseded_at NULLS FIRST,a.completed_at DESC,a.id LIMIT $3 OFFSET $4`,
-    [id,staff.permissions.includes(writeGrant(kind)),filter.limit+1,filter.offset,filter.kind??null]);
+    [id,staff.permissions.includes(writeGrant(kind)),filter.limit+1,filter.offset,filter.kind??null,demoContentEnabled()]);
     return {...page(rows,filter),storageConfigured:storageEnabled()};
   }
 
@@ -52,7 +66,8 @@ export class ShowroomAssetController {
       const details=await createPresignedPost(client,{Bucket:bucket,Key:'pending/'+uploadId,Expires:300,
         Fields:{'Content-Type':input.mime},Conditions:[['content-length-range',input.bytes,input.bytes],['eq','$Content-Type',input.mime]]});
       await this.db.transaction(async db=>{
-        const record=await lockShowroom(db,kind,id,input.expectedRevision);
+        const record=await lockAssetOwner(db,kind,id,input.expectedRevision);
+        requireDemoAsset(kind,record.showroom_demo,input.kind);
         if (record.archived_at||record.publication_state==='archived') throw new ConflictException('Archived record');
         if (input.supersedesId&&!(await db.query(`SELECT 1 FROM showroom_assets WHERE id=$1 AND ${ownerColumn[kind]}=$2
           AND kind='document' AND document_type=$3 AND visibility=$4 AND completed_at IS NOT NULL AND archived_at IS NULL AND superseded_at IS NULL`,
@@ -70,10 +85,11 @@ export class ShowroomAssetController {
     const kind=validate(showroomKind,raw),id=validate(canonicalId,rawId),input=validate(mediaComplete,payload);
     requirePermission(staff,writeGrant(kind));
     return commercialWrite(this.db,staff.id,'showroom.'+kind+'.asset.associate',id,async db=>{
-      const record=await lockShowroom(db,kind,id);
+      const record=await lockAssetOwner(db,kind,id);
       const {rows:[asset]}=await db.query(`SELECT * FROM showroom_assets WHERE id=$1 AND ${ownerColumn[kind]}=$2 AND created_by=$3 FOR UPDATE`,
       [input.uploadId,id,staff.id]);
       if (!asset) throw new NotFoundException();
+      requireDemoAsset(kind,record.showroom_demo,asset.kind);
       if (asset.completed_at) return {id,revision:record.revision};
       if (record.revision!==input.expectedRevision||record.archived_at||record.publication_state==='archived'||
           Date.now()-asset.created_at.getTime()>600000) throw new ConflictException('Upload expired or record changed');
@@ -107,10 +123,11 @@ export class ShowroomAssetController {
     const input=validate(mediaChange,payload);
     requirePermission(staff,writeGrant(kind));
     return commercialWrite(this.db,staff.id,'showroom.'+kind+'.asset.'+input.action,id,async db=>{
-      const record=await lockShowroom(db,kind,id,input.expectedRevision);
+      const record=await lockAssetOwner(db,kind,id,input.expectedRevision);
       const {rows:[asset]}=await db.query(`SELECT kind FROM showroom_assets WHERE id=$1 AND ${ownerColumn[kind]}=$2
         AND completed_at IS NOT NULL AND archived_at IS NULL FOR UPDATE`,[assetId,id]);
       if (!asset) throw new NotFoundException();
+      requireDemoAsset(kind,record.showroom_demo,asset.kind);
       if (input.action==='primary') {
         if (asset.kind==='document') throw new BadRequestException('Select an image');
         await primaryAsset(db,kind,id,assetId);
@@ -129,7 +146,7 @@ export class ShowroomAssetController {
   }
 }
 
-async function primaryAsset(db:Parameters<Parameters<Database['transaction']>[0]>[0],kind:Owner,id:string,assetId:string|null) {
+async function primaryAsset(db:Transaction,kind:Owner,id:string,assetId:string|null) {
   if (kind==='configurations') await db.query('UPDATE vehicle_variants SET asset_id=$2 WHERE id=$1',[id,assetId]);
   else await db.query(`UPDATE ${kind==='manufacturers'?'manufacturers':'vehicles'} SET profile=profile||jsonb_build_object('assetId',$2::uuid) WHERE id=$1`,[id,assetId]);
 }
@@ -154,14 +171,13 @@ export class PublicShowroomAssetController {
 }
 
 async function deliver(db:Database,id:string,res:FileResponse,staff:SessionRequest['staff']|null,download:boolean) {
-  const {rows:[file]}=await db.pool.query(`SELECT a.*,coalesce(m.is_demo,false) OR coalesce(v.is_demo,false)
-    OR coalesce(w.is_demo,false) AS is_demo,(m.id IS NULL OR (m.published_at IS NOT NULL AND m.archived_at IS NULL))
+  const {rows:[file]}=await db.pool.query(`SELECT a.*,${demoAsset} AS is_demo,(m.id IS NULL OR (m.published_at IS NOT NULL AND m.archived_at IS NULL))
     AND (v.id IS NULL OR (v.published_at IS NOT NULL AND v.archived_at IS NULL))
     AND (w.id IS NULL OR w.publication_state IS NULL OR w.publication_state='published') AS published
-    FROM showroom_assets a LEFT JOIN vehicle_variants w ON w.id=a.variant_id
-    LEFT JOIN vehicles v ON v.id=coalesce(a.vehicle_id,w.vehicle_id) LEFT JOIN manufacturers m ON m.id=coalesce(a.manufacturer_id,v.manufacturer_id)
+    FROM showroom_assets a ${assetOwners}
     WHERE a.id=$1 AND a.completed_at IS NOT NULL AND a.object_key IS NOT NULL`,[id]);
-  if (!file || (staff===null&&(file.is_demo||!file.published||file.visibility!=='public'||file.archived_at||file.superseded_at||(file.kind==='document'&&file.publication_state!=='published'))))
+  if (!file || (file.is_demo&&(!staff||!demoContentEnabled())) ||
+      (staff===null&&(!file.published||file.visibility!=='public'||file.archived_at||file.superseded_at||(file.kind==='document'&&file.publication_state!=='published'))))
     throw new NotFoundException();
   if (staff) {
     const kind=variantPermissions(file);

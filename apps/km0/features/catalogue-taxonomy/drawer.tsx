@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MutationDrawerControls } from "../../components/mutation-form";
 import { VariantDialog } from "../product-workspace/variant-dialog";
 import { normalize } from "./model";
 
-export function TaxonomyDrawer({ title, returnTo, editable, children }: {
-  title: string; returnTo: string; editable?: boolean; children: ReactNode;
+export function TaxonomyDrawer({ title, returnTo, editable, stickyActions, children }: {
+  title: string; returnTo: string; editable?: boolean; stickyActions?:boolean; children: ReactNode;
 }) {
   const router = useRouter();
   const content = useRef<HTMLDivElement>(null);
@@ -20,16 +21,27 @@ export function TaxonomyDrawer({ title, returnTo, editable, children }: {
     const form = content.current?.querySelector("form");
     if (editable && form) initial.current = formSnapshot(form);
   }, [editable]);
+  useEffect(()=>{
+    if(!editable||!stickyActions)return;
+    const preventLoss=(event:BeforeUnloadEvent)=>{
+      const form=content.current?.querySelector("form");
+      if(form&&initial.current!==formSnapshot(form))event.preventDefault();
+    };
+    window.addEventListener("beforeunload",preventLoss);
+    return ()=>window.removeEventListener("beforeunload",preventLoss);
+  },[editable,stickyActions]);
   function close() {
     if (content.current?.querySelector("form fieldset:disabled")) return;
     const form = content.current?.querySelector("form");
     if (editable && form && initial.current !== formSnapshot(form) && !window.confirm("Închizi fără să salvezi modificările?")) return;
     router.replace(returnTo, { scroll: false });
   }
-  return <VariantDialog title={title} close={close}>
+  return <VariantDialog title={title} close={close} sticky={stickyActions}>
     <div ref={content} className="taxonomy-drawer-content">
-      {children}
-      <footer><button type="button" className="taxonomy-action" onClick={close}>{editable ? "Anulează" : "Închide detaliile"}</button></footer>
+      {stickyActions ? <MutationDrawerControls.Provider value={close}>{children}</MutationDrawerControls.Provider> : <>
+        {children}
+        <footer><button type="button" className="taxonomy-action" onClick={close}>{editable ? "Anulează" : "Închide detaliile"}</button></footer>
+      </>}
     </div>
   </VariantDialog>;
 }

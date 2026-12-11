@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Building2,CarFront,Plus,Trash2 } from "lucide-react";
+import { Building2,CarFront,ChevronLeft,ChevronRight,Plus } from "lucide-react";
 import { sendToStorage } from "../../lib/send-to-storage";
 import { finishShowroomUpload,startShowroomUpload } from "./actions";
 import { documentLabels,keys,type Asset,type Owner } from "./model";
@@ -17,22 +18,28 @@ export function ShowroomImage({id,src,brand=false}:{id?:string|null;src?:string;
   </span>;
 }
 
-export function SpecificationFields({initial={},hints=[]}:{initial?:Record<string,boolean|string|number>;hints?:readonly string[]}) {
-  const [values,setValues]=useState(()=> (Object.entries(initial).length?Object.entries(initial):[["",""]])
-    .map(([key,value],id)=>({id,key,value:String(value)})));
-  const [next,setNext]=useState(values.length);
-  return <div className="showroom-specs">
-    {hints.length>0&&<p className="taxonomy-soft">Exemple pentru acest univers: {hints.join(", ")}. Include unitatea unde este cazul.</p>}
-    {values.map(({id,key,value},index)=><div className="query-tools" key={id}>
-      <label>Atribut<input name="specKey" aria-label={"Atribut "+(index+1)} defaultValue={key} maxLength={64} pattern="[A-Za-z0-9_.\-]{1,64}" /></label>
-      <label>Valoare și unitate<input name="specValue" aria-label={"Valoare "+(index+1)} defaultValue={value} maxLength={500} /></label>
-      <button type="button" className="km0-action km0-icon-action" aria-label={"Elimină atributul "+(index+1)}
-        onClick={()=>setValues(current=>current.filter(row=>row.id!==id))}><Trash2 size={16}/></button>
-    </div>)}
-    {values.length<50&&<button type="button" className="km0-action" onClick={()=>{
-      setValues(current=>[...current,{id:next,key:"",value:""}]);setNext(next+1);
-    }}><Plus size={16}/> Adaugă atribut</button>}
-  </div>;
+export function ModelGallery({photos,mediaHref}:{photos:readonly {src:string;alt:string}[];mediaHref?:string}) {
+  const [selected,setSelected]=useState(0);
+  const [failed,setFailed]=useState<string>();
+  const current=photos[selected]??photos[0];
+  const move=(amount:number)=>setSelected((selected+amount+photos.length)%photos.length);
+  return <section className="table-card showroom-model-gallery" aria-label="Galerie foto">
+    <div className="showroom-model-photo">
+      {current&&current.src!==failed?<a href={current.src} target="_blank" rel="noreferrer">
+        <Image key={current.src} src={current.src} alt={current.alt} width={660} height={420} unoptimized onError={()=>setFailed(current.src)}/>
+      </a>:<span className="showroom-missing-photo"><CarFront size={30}/>{current?"Fotografie indisponibilă":"Nicio fotografie adăugată"}</span>}
+      {photos.length>1&&<>
+        <button type="button" className="km0-action showroom-gallery-prev" onClick={()=>move(-1)} aria-label="Fotografia anterioară"><ChevronLeft size={18}/></button>
+        <button type="button" className="km0-action showroom-gallery-next" onClick={()=>move(1)} aria-label="Fotografia următoare"><ChevronRight size={18}/></button>
+      </>}
+    </div>
+    {(photos.length>0||mediaHref)&&<div className="showroom-model-thumbnails">
+      {photos.map((photo,index)=><button type="button" key={photo.src} aria-label={photo.alt} aria-pressed={photo===current} onClick={()=>setSelected(index)}>
+        <ShowroomImage src={photo.src}/>
+      </button>)}
+      {mediaHref&&<Link href={mediaHref} className="km0-action" aria-label="Adaugă imagini" title="Adaugă imagini"><Plus size={19}/></Link>}
+    </div>}
+  </section>;
 }
 
 export function ShowroomUpload({kind,id,revision,document=false,replaces}:{kind:Owner;id:string;revision:number;document?:boolean;replaces?:Asset}) {

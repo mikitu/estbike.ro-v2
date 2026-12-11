@@ -43,14 +43,18 @@ Inventarul acoperă cele 57 de intrări din sidebar și destinațiile lor. Stare
 
 ### Showroom
 
+Sprintul [EST-19](https://estbike.atlassian.net/browse/EST-19) a verificat registrele în MOTO, VELO, ATV & SSV, SNOW și WATER & MARINE. Validarea browserului a acoperit 30 de combinații registru–univers, iar mutațiile au folosit o schemă PostgreSQL și un bucket LocalStack izolate. Registrul local existent a confirmat separat 23 de producători demonstrativi și zero operaționali. Scenariile și limitele verificate sunt urmărite în [EST-48](https://estbike.atlassian.net/browse/EST-48).
+
 | Rută | Stare | Acoperire și dependențe |
 |---|---|---|
-| `/operatiuni/producatori` · Producători | Operațional | Registru paginat, identitate și logo, stare publicare, relații comerciale, locații, universuri, modele, media și audit. |
-| `/operatiuni/vehicule` · Modele de vehicule | Operațional | Registru cu filtre, fișă, generații, ani model, specificații, configurații, listări, media și audit. |
-| `/operatiuni/variante` · Variante și configurații | Operațional | Registru global și fișa configurației. Modelul este păstrat drept părinte. Linkurile vechi către ID-ul de model redeschid secțiunea de configurații. |
-| `/operatiuni/listari` · Listări comerciale | Parțial operațional | Listare cu preț, disponibilitate documentată, locație, mod comercial și stări explicite, oferte existente și audit. O ofertă canonică per configurație. Gestiunea comercială per unitate fizică necesită o decizie privind identitatea unității și alocarea stocului. |
-| `/operatiuni/oem` · Accesorii OEM | Parțial operațional | Asocieri pe variantă și SKU, sursă și versiune document, verificare, conflicte, arhivare, import etapizat. Publicarea automată a unei potriviri pe mai multe generații cere regulile și dovezile de acoperire. |
-| `/operatiuni/documente` · Documente | Operațional | Referințe HTTPS, PDF cu acces controlat, asocieri multiple, versiuni, publicare și audit. Accesul la feed-uri externe necesită mandatul producătorului. |
+| `/operatiuni/producatori` · Producători | Operațional | Registru și fișă dedicată, filtre restaurate la revenire, totaluri pe relații comerciale din API, editare cu revizie și încărcare directă a logo-ului. [EST-32](https://estbike.atlassian.net/browse/EST-32) și [EST-34](https://estbike.atlassian.net/browse/EST-34). |
+| `/operatiuni/vehicule` · Modele de vehicule | Operațional | Tabel pe toată lățimea, miniaturi, filtre automate, selector server-side de producători cu sigle și paginare comună. Fișă separată cu galerie, editare în pagină, stare de publicare și variante. Selecție canonică, specificații cu rezumat, formular cu unități și valori personalizate, generații, ani model, echipare și proveniență, service, media și legături contextuale. Politica EST-15 permite editările locale de demo și interzice publicarea acestora. |
+| `/operatiuni/variante` · Variante și configurații | Operațional | Registru global și vederi Configurații / Variante în fișa modelului, căutare după nume, cod și culoare, paginare comună, an înregistrat, caracteristici moștenite, media, publicare și audit. Prețurile și disponibilitatea demonstrativă sunt afișate distinct. În mediul local, configurațiile demo se pot edita, iar cele nou create sunt ciorne demo. |
+| `/operatiuni/listari` · Listări comerciale | Operațional | Listare canonică pe configurație, preț și monedă, disponibilitate cu dovadă, locație, condiții, expirare, coadă de atenție, solicitări, oferte și audit. |
+| `/operatiuni/oem` · Accesorii OEM | Operațional | Selector canonic, asocieri pe configurație și SKU, referințe, Explorer, verificare, conflicte, versiunea dovezii și aplicarea importurilor ca ciorne. |
+| `/operatiuni/documente` · Documente | Operațional | Bibliotecă, aplicabilitate, dovezi, versiuni, import, surse HTTPS și încărcare autorizată, clasificare, previzualizare, publicare și audit. |
+
+Extinderile din afara scope-ului EST-19 rămân condiționate de datele și regulile lor proprii. Listarea pe unitate fizică cere o regulă de identificare și alocare. Extinderea automată a unei compatibilități între generații cere dovadă explicită de acoperire. Importul automat din surse externe cere mandatul producătorului și acces la sursă.
 
 ### Catalog și stocuri
 
