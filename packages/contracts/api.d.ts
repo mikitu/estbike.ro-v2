@@ -4824,6 +4824,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             listingId: string | null;
+            colour?: string | null;
+            demoImage?: string;
             specifications: {
                 [key: string]: string | number | boolean;
             };
@@ -4870,6 +4872,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             listingId: string | null;
+            colour?: string | null;
+            demoImage?: string;
             specifications: {
                 [key: string]: string | number | boolean;
             };
@@ -4921,8 +4925,7 @@ export interface components {
             updatedAt: string | null;
             legacy: boolean;
             reference: string | null;
-            /** @enum {string} */
-            saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+            saleMode: ("quote_required" | "availability_confirmation" | "enquiry_only") | "direct_purchase";
             amountMinor: string | null;
             currency: ("RON" | "EUR") | null;
             priceVisibility: ("fixed" | "on_request") | null;
@@ -4970,8 +4973,7 @@ export interface components {
             updatedAt: string | null;
             legacy: boolean;
             reference: string | null;
-            /** @enum {string} */
-            saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+            saleMode: ("quote_required" | "availability_confirmation" | "enquiry_only") | "direct_purchase";
             amountMinor: string | null;
             currency: ("RON" | "EUR") | null;
             priceVisibility: ("fixed" | "on_request") | null;
@@ -5717,8 +5719,7 @@ export interface components {
             variant: string;
             code: string;
             year: number;
-            /** @enum {string} */
-            saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+            saleMode: ("quote_required" | "availability_confirmation" | "enquiry_only") | "direct_purchase";
             publishedAt: string | null;
             revision: number;
             isDemo: boolean;
@@ -11489,8 +11490,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @constant */
-                    enquiryType: "quote";
+                    /** @enum {string} */
+                    enquiryType: "quote" | "availability" | "information" | "recommendation" | "test-ride";
                     contact: {
                         name: string;
                         phone?: string | "";
@@ -13830,6 +13831,7 @@ export interface operations {
                     label: string;
                     code: string;
                     modelYear: number;
+                    colour?: string | null;
                     specifications: {
                         [key: string]: string | number | boolean;
                     };
@@ -13972,6 +13974,7 @@ export interface operations {
                     label: string;
                     code: string;
                     modelYear: number;
+                    colour?: string | null;
                     specifications: {
                         [key: string]: string | number | boolean;
                     };
@@ -14484,7 +14487,7 @@ export interface operations {
                 modelId?: string;
                 status?: "draft" | "published" | "archived" | "suspended";
                 variantId?: string;
-                saleMode?: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+                saleMode?: ("quote_required" | "availability_confirmation" | "enquiry_only") | "direct_purchase";
                 locationId?: string;
                 availability?: "available" | "on_order" | "reserved" | "unavailable" | "unknown";
                 currency?: "RON" | "EUR";
@@ -14556,7 +14559,7 @@ export interface operations {
                     variantId: string;
                     reference: string | null;
                     /** @enum {string} */
-                    saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+                    saleMode: "quote_required" | "availability_confirmation" | "enquiry_only";
                     amountMinor: string | null;
                     currency: ("RON" | "EUR") | null;
                     priceVisibility: ("fixed" | "on_request") | null;
@@ -14701,7 +14704,7 @@ export interface operations {
                     expectedRevision: number;
                     reference: string | null;
                     /** @enum {string} */
-                    saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+                    saleMode: "quote_required" | "availability_confirmation" | "enquiry_only";
                     amountMinor: string | null;
                     currency: ("RON" | "EUR") | null;
                     priceVisibility: ("fixed" | "on_request") | null;
@@ -18035,7 +18038,7 @@ export interface operations {
                         [key: string]: string | number | boolean;
                     };
                     /** @enum {string} */
-                    saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+                    saleMode: "quote_required" | "availability_confirmation" | "enquiry_only";
                 };
             };
         };
@@ -23835,7 +23838,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    saleMode: "quote_required" | "direct_purchase" | "availability_confirmation" | "enquiry_only";
+                    saleMode: "quote_required" | "availability_confirmation" | "enquiry_only";
                     expectedRevision: number;
                 };
             };

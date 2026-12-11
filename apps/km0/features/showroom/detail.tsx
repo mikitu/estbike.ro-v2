@@ -11,10 +11,9 @@ import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
 import { ModelGallery,ShowroomImage,ShowroomUpload } from "./controls";
-import { DemoAccessories,DemoConfigurations,DemoEquipment,DemoPresentation,demoImageUrl,demoPublicUrl,specificationText } from "./demonstration";
+import { DemoAccessories,DemoEquipment,DemoPresentation,demoImageUrl,demoPublicUrl,specificationText } from "./demonstration";
 import { Breadcrumb,canManage,ShowroomDirectory,ManufacturerRelationship,Status,Summary,type Context } from "./directory";
 import { ConfigurationFields,DealerLocationFields,Form,ListingFields,ManufacturerFields,ModelFields,RelationshipFields } from "./forms";
-import { ModelConfigurations } from "./model-configurations";
 import { ManufacturerLogo } from "./manufacturer-logo";
 import { AdditionalSpecifications,EquipmentFields,VehicleSpecifications } from "./vehicle-fields";
 import { availabilityLabels,commercialLabels,configurationListQuery,dealerCapabilities,documentLabels,link,manufacturerListQuery,modelListQuery,money,routes,saleLabels,specificationDisplay,universeLabels,yearRange,
@@ -159,7 +158,7 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
     const list=link("",modelListQuery(query.list)).slice(1);
     const backHref=link(routes.models,modelListQuery(list));
     const modelHref=(tab?:string,edit?:string)=>link(path,{list,tab,edit});
-    const coreTabs:Tab[]=[overview,["specificatii","Specificații tehnice"],["configuratii","Variante și configurații ("+data.variants+")"],
+    const coreTabs:Tab[]=[overview,["specificatii","Specificații tehnice"],["configuratii","Configurații ("+data.variants+")"],
       ...(canCompatibility?[["compatibilitate","Compatibilități"] as const]:[]),["documente","Documente ("+data.documentCount+")"],...(canAudit?[audit]:[])];
     const moreTabs:Tab[]=[identity,["echipare","Echipare și tehnologii"],["generatii","Generații și ani model"],
       ["listari","Listări comerciale"],...(canOEM?[["oem","Accesorii OEM"] as const]:[]),["service","Service și garanție"],seo];
@@ -167,11 +166,9 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
     const editing=tab==="general"&&query.edit==="1"&&write;
     const canPublish=hasAllPermissions(principal,["vehicles.publish"])&&!data.isDemo;
     const identityForm="showroom-model-identity";
-    if (tab==="configuratii") content=<ModelConfigurations {...context} model={data} write={write} list={list}/>;
-    else if (tab==="listari") content=<>
-      {await ShowroomDirectory({...context,kind:"listings",model:data})}
-      {demo?.variants.length?<DemoConfigurations demo={demo} listings/>:null}
-    </>;
+    if (tab==="configuratii"||tab==="listari") content=await ShowroomDirectory({
+      ...context,kind:tab==="configuratii"?"configurations":"listings",model:data,list,
+    });
     else if (tab==="identitate"&&query.edit==="1"&&write) redirect(modelHref(undefined,"1"));
     else if (tab==="identitate") content=<><Panel title="Identitatea modelului"><ValueList fields={[
       ["Producător",data.manufacturer],["Identificator URL",data.slug],["Univers",universeLabels[data.universe]],["Disciplină",data.discipline],
@@ -293,14 +290,12 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
             return <div key={key}><Icon size={19} aria-hidden/><dt>{label}</dt><dd>{value}</dd></div>;
           })}</dl>:<p>Nu sunt specificații consemnate.</p>}
         </section>
-        <section className="table-card showroom-model-variants" aria-label="Variante și configurații">
+        <section className="table-card showroom-model-variants" aria-label="Configurații și listări comerciale">
           <header><div className="showroom-actions">
             <ActionLink href={modelHref("configuratii")}>Variante și configurații ({data.variants})</ActionLink>
             <ActionLink href={modelHref("listari")}>Listări comerciale ({data.listings})</ActionLink>
           </div>
           {write&&<ActionLink href={link(path,{list,tab:"configuratii",nou:"1"})}><Plus size={16}/> Configurație nouă</ActionLink>}</header>
-          <ModelConfigurations {...context} model={data} write={write} list={list} preview/>
-          {data.variants>10&&<footer><ActionLink href={modelHref("configuratii")}>Vezi toate variantele și configurațiile</ActionLink></footer>}
         </section>
       </>;
     }
@@ -341,7 +336,7 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
   const canEdit=canManage(principal,kind);
   const manage=canEdit&&!data.isDemo;
   const write=canEdit&&(kind==="configurations"||!data.isDemo)&&data.status!=="archived";
-  const tabs:Tab[]="listingId" in data?[overview,identity,["documente","Documente"],["publicare","Publicare"],...(canAudit?[audit]:[])]:
+  const tabs:Tab[]="listingId" in data?[overview,identity,["listare","Listare comercială"],["documente","Documente"],["publicare","Publicare"],...(canAudit?[audit]:[])]:
     [overview,["comercial","Prețuri și disponibilitate"],...(hasAllPermissions(principal,["sales.enquiries.read"])?[["oferte","Solicitări și oferte"] as const]:[]),
       ["publicare","Publicare"],...(canAudit?[audit]:[])];
   const tab=tabs.some(([key])=>key===query.tab)?query.tab!:"general";
@@ -350,9 +345,11 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
     ready={"ready" in data?data.ready:data.readiness.eligible}/>;
   else if ("listingId" in data&&tab==="documente") content=<>{await Assets({...context,kind:"configurations",id,revision:data.revision,tab,write:write&&!data.isDemo,document:true})}
     <ActionLink href={docHref("configurations",id)}>Biblioteca de documente</ActionLink></>;
+  else if ("listingId" in data&&tab==="listare") content=await ConfigurationListing({...context,configuration:data,
+    write:write&&!data.isDemo,fromModel:configurationContext?.fromModel});
   else if ("listingId" in data&&tab==="identitate") content=<><Panel title="Caracteristici">
-    <ValueList fields={[["Referință configurație",data.code],["An model",data.modelYear],["Generație",data.generation],
-      ...Object.entries({...data.inheritedSpecifications,...data.specifications}).map(([key,value])=>{
+    <ValueList fields={[["Referință configurație",data.code],["An model",data.modelYear],["Generație",data.generation],["Culoare",data.colour],
+      ...Object.entries({...data.inheritedSpecifications,...data.specifications}).filter(([key])=>key!=="colour"&&key!=="culoare").map(([key,value])=>{
         const [label,display]=specificationDisplay(data.specificationDefinitions,key,value);
         return [label,display+(Object.hasOwn(data.specifications,key)?" · Configurație":" · Moștenit din model")] as const;
       })]}/>
@@ -361,25 +358,20 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
         {configurationContext&&<input name="fromModel" type="hidden" value={configurationContext.fromModel}/>}
         <ConfigurationFields record={data}/>
       </Form></TaxonomyDrawer>}</Panel>{await Assets({...context,kind:"configurations",id,revision:data.revision,tab,write:write&&!data.isDemo})}</>;
-  else if ("saleMode" in data&&tab==="comercial") {
-    const locations=hasAllPermissions(principal,locationAccess)?(await api.get("/v1/staff/locations",{})).items:[];
-    content=<><ListingOverview data={data}/>
-      {write&&query.edit==="1"&&<TaxonomyDrawer title="Editează listarea" returnTo={link(path,{tab})} editable stickyActions>
-        <Form kind={kind} verb="identity" id={id} tab={tab} revision={data.revision} title="Salvează listarea">
-          <ListingFields record={data} locations={locations}/>
-        </Form></TaxonomyDrawer>}</>;
-  } else if ("saleMode" in data&&tab==="oferte") content=await Quotations({...context,id});
+  else if ("saleMode" in data&&tab==="comercial") content=<><ListingOverview data={data}/>
+    {write&&query.edit==="1"&&<ListingEditor {...context} record={data} returnTo={link(path,{tab})}/>}</>;
+  else if ("saleMode" in data&&tab==="oferte") content=await Quotations({...context,id});
   else content=<>
     {"saleMode" in data?<ListingOverview data={data}/>:<Panel title="Configurație"><ValueList fields={[
-      ["An model",data.modelYear],["Generație",data.generation],["Disciplină",data.discipline],["Referință",data.code],
+      ["An model",data.modelYear],["Culoare",data.colour],["Generație",data.generation],["Disciplină",data.discipline],["Referință",data.code],
       ["Listare",data.listingStatus?<Status key="listing" value={data.listingStatus}/>:"Fără listare"],
     ]}/></Panel>}
     <Panel title="Înregistrări asociate"><div className="showroom-actions">
-      <ActionLink href={backToModel??routes.models+"/"+data.modelId}>{backToModel?"Înapoi la variante și configurații":"Vezi modelul"}</ActionLink>
+      <ActionLink href={backToModel??routes.models+"/"+data.modelId}>{backToModel?"Înapoi la configurații":"Vezi modelul"}</ActionLink>
       {hasAllPermissions(principal,["manufacturers.read"])&&<ActionLink href={routes.manufacturers+"/"+data.manufacturerId}>Vezi producătorul</ActionLink>}
       {"variantId" in data?<ActionLink href={routes.configurations+"/"+data.variantId}>Vezi configurația</ActionLink>:
-        data.listingId?<ActionLink href={routes.listings+"/"+data.listingId}>Vezi listarea</ActionLink>:
-          write&&!data.isDemo&&<ActionLink primary href={link(routes.listings,{variantId:id,nou:"1"})}><Plus size={16}/> Listare nouă</ActionLink>}
+        data.listingId?<ActionLink href={link(path,{tab:"listare",...configurationContext})}>Vezi listarea</ActionLink>:
+          write&&!data.isDemo&&<ActionLink primary href={link(path,{tab:"listare",edit:"1",...configurationContext})}><Plus size={16}/> Listare nouă</ActionLink>}
       {canOEM&&<ActionLink href={oemHref("configurations","variantId" in data?data.variantId:id)}>Accesorii OEM</ActionLink>}
       <ActionLink href={docHref("configurations","variantId" in data?data.variantId:id)}>Documente</ActionLink>
     </div></Panel>
@@ -388,6 +380,7 @@ export async function ShowroomDetail({kind,id,api,principal,query}:Context&{kind
     title={"saleMode" in data?data.reference??data.model+" · "+data.label:data.label} assetId={data.assetId}
     description={[data.manufacturer,data.model,String(data.modelYear),universeLabels[data.universe]].join(" · ")}
     status={data.status} demo={data.isDemo} write={write} backHref={backToModel}
+    demoImage={"listingId" in data&&data.demoImage?demoImageUrl(data.demoImage):undefined}
     editHref={configurationContext?link(path,{tab:"identitate",edit:"1",...configurationContext}):undefined}
     extra={"saleMode" in data?<span>{saleLabels[data.saleMode]} · {availabilityLabels[data.availability??"unknown"]}</span>:undefined}/>
     <Tabs items={tabs} path={path} tab={tab} context={configurationContext}/>{saved(query)}{content}</div>;
@@ -455,9 +448,11 @@ async function Seo({api,kind,data,write,publish=write,tab}:Context&{kind:"manufa
 }
 const readinessLabels:Record<string,string>={
   demo:"Date demonstrative",archived:"Înregistrare arhivată",identity:"Identitate incompletă",manufacturer:"Producător nepublicat",
-  model:"Model nepublicat",configuration:"Configurație nepublicată",price:"Cumpărarea directă cere un preț fix pozitiv",expired:"Valabilitate expirată",
+  model:"Model nepublicat",configuration:"Configurație nepublicată",legacy_sale_mode:"Alege un mod de solicitare pentru a înlocui modul comercial istoric",expired:"Valabilitate expirată",
 };
-function Lifecycle({kind,data,write,ready}:{kind:Register;data:Manufacturer|Model|Configuration|Listing;write:boolean;ready:boolean}) {
+function Lifecycle({kind,data,write,ready,configurationId,fromModel}:{
+  kind:Register;data:Manufacturer|Model|Configuration|Listing;write:boolean;ready:boolean;configurationId?:string;fromModel?:string;
+}) {
   const actions=data.status==="archived"?[["draft","Restaurează ca ciornă"]]:
     data.status==="published"?[["draft","Retrage din publicare"],...(kind==="listings"?[["suspended","Suspendă listarea"]]:[]),["archived","Arhivează"]]:
       [...(ready?[["published","Publică"]]:[]),["archived","Arhivează"]];
@@ -465,7 +460,9 @@ function Lifecycle({kind,data,write,ready}:{kind:Register;data:Manufacturer|Mode
     ["Pregătire",ready?"Condiții îndeplinite":("readiness" in data?data.readiness.blocking:data.blocking)
       .map(reason=>readinessLabels[reason]??reason).join(" · ")]]}/>
     {write&&<div className="showroom-panels">{actions.map(([value,label])=><Form key={value} kind={kind} verb="lifecycle"
-      id={data.id} tab="publicare" revision={data.revision} title={label} confirmation="Confirmi schimbarea stării de publicare?">
+      id={data.id} tab="publicare" revision={data.revision} title={label} configurationId={configurationId}
+      confirmation="Confirmi schimbarea stării de publicare?">
+      {fromModel&&<input type="hidden" name="fromModel" value={fromModel}/>}
       <input name="status" type="hidden" value={value}/>
     </Form>)}</div>}
   </Panel>;
@@ -522,6 +519,48 @@ async function Compatibility({api,query,id}:Context&{id:string}) {
     key:item.id,cells:[item.variant,<ActionLink key="product" href={"/operatiuni/produse/"+item.productId+"?tab=compatibilitate"}>{item.product}</ActionLink>,
       item.sku||"—",labels[item.verdict]??"În evaluare",item.evidence,dateTime(item.reviewedAt)],
   }))}/><Pagination resize base={routes.models+"/"+id} state={{tab:"compatibilitate"}} page={page}/></Panel>;
+}
+async function ListingEditor({api,principal,record,configuration,fromModel,returnTo}:Context&{
+  record?:Listing;configuration?:Configuration;fromModel?:string;returnTo:string;
+}) {
+  const locations=hasAllPermissions(principal,locationAccess)?(await api.get("/v1/staff/locations",{})).items:[];
+  const title=record?"Editează listarea":"Listare nouă";
+  return <TaxonomyDrawer title={title} returnTo={returnTo} editable stickyActions>
+    <Form kind="listings" verb={record?"identity":"create"} id={record?.id} tab="comercial" revision={record?.revision}
+      title="Salvează listarea" configurationId={configuration?.id}>
+      {fromModel&&<input type="hidden" name="fromModel" value={fromModel}/>}
+      <ListingFields record={record} configuration={configuration} locations={locations}/>
+    </Form>
+  </TaxonomyDrawer>;
+}
+
+async function ConfigurationListing({configuration,write,fromModel,...context}:Context&{
+  configuration:Configuration;write:boolean;fromModel?:string;
+}) {
+  const path=routes.configurations+"/"+configuration.id;
+  const state={tab:"listare",fromModel};
+  const returnTo=link(path,state);
+  const editorHref=link(path,{...state,edit:"1"});
+  if (!configuration.listingId) {
+    return <Panel title="Listare comercială">
+      <p>{configuration.isDemo?"Configurație demonstrativă.":"Nu există o listare pentru această configurație."}</p>
+      {write&&<ActionLink primary href={editorHref}><Plus size={16}/> Listare nouă</ActionLink>}
+      {write&&context.query.edit==="1"&&<ListingEditor {...context} configuration={configuration} fromModel={fromModel} returnTo={returnTo}/>}
+    </Panel>;
+  }
+  const listing=await context.api.get("/v1/staff/showroom-manager/listings/{id}",{params:{id:configuration.listingId}});
+  const editable=write&&!listing.isDemo&&listing.status!=="archived";
+  const publish=write&&!listing.isDemo&&hasAllPermissions(context.principal,["vehicles.publish"]);
+  return <>
+    <div className="showroom-actions">
+      {editable&&<ActionLink primary href={editorHref}><Pencil size={15}/> Editează listarea</ActionLink>}
+      <ActionLink href={routes.listings+"/"+listing.id}>Deschide în Listări comerciale</ActionLink>
+    </div>
+    <ListingOverview data={listing}/>
+    <Lifecycle kind="listings" data={listing} write={publish} ready={listing.ready} configurationId={configuration.id} fromModel={fromModel}/>
+    {editable&&context.query.edit==="1"&&<ListingEditor {...context} record={listing} configuration={configuration}
+      fromModel={fromModel} returnTo={returnTo}/>}
+  </>;
 }
 function ListingOverview({data}:{data:Listing}) {
   return <><Summary items={[["Preț",data.priceVisibility==="on_request"?"La cerere":money(data.amountMinor,data.currency)??"Necunoscut"],

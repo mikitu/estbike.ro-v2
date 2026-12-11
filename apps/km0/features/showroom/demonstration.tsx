@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ActionLink } from "../../components/actions";
-import { DataTable } from "../../components/management";
-import { money,routes,type Model } from "./model";
+import { money,type Model } from "./model";
 
 export type Demonstration = NonNullable<Model["demonstration"]>;
 
@@ -31,23 +30,7 @@ export function DemoEquipment({demo}:{demo:Demonstration}) {
   </section>)}</div>;
 }
 
-export const demoAvailability:Record<Demonstration["variants"][number]["availability"],string>={
-  "in-stock":"În stoc","on-order":"La comandă",preorder:"Precomandă",confirm:"Disponibilitate de confirmat",unavailable:"Indisponibil",
-};
 const formattedPrice=(price:{amount:number;currency:string}|undefined)=>price?money(String(price.amount),price.currency):"La cerere";
-
-export function DemoConfigurations({demo,listings}:{demo:Demonstration;listings:boolean}) {
-  return <DataTable columns={["Configurație","An model","Disponibilitate demonstrativă","Preț demonstrativ","Acțiuni"]}
-    rows={demo.variants.map(row=>({key:row.id,cells:[
-      <div className="showroom-identity" key="variant">
-        {row.image&&<span className="showroom-image"><Image src={demoImageUrl(row.image)} alt="" width={96} height={64} unoptimized/></span>}
-        <div><strong>{row.colour}</strong><small>{row.version}</small></div>
-      </div>,row.year,demoAvailability[row.availability],formattedPrice(row.price),
-      <ActionLink key="details" href={listings&&row.listingId?routes.listings+"/"+row.listingId:routes.configurations+"/"+row.id}>
-        {listings&&row.listingId?"Vezi listarea":"Vezi configurația"}
-      </ActionLink>,
-    ]}))}/>;
-}
 
 export function DemoAccessories({demo}:{demo:Demonstration}) {
   return <section className="table-card showroom-panel">

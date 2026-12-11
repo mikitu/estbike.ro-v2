@@ -8,11 +8,11 @@ import { validate } from '../../core/validation';
 import { commercialWrite } from '../audit/commercial-write';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
 
-const mode = z.enum(['quote_required','direct_purchase','availability_confirmation','enquiry_only']);
-export const editListing = z.strictObject({ saleMode:mode,expectedRevision:z.number().int().positive() });
+import { storedVehicleSaleMode, vehicleLeadMode } from '../vehicles/sale-mode';
+export const editListing = z.strictObject({ saleMode:vehicleLeadMode,expectedRevision:z.number().int().positive() });
 export const vehicleListing = z.object({
   id:canonicalId,vehicleId:canonicalId,manufacturer:z.string(),model:z.string(),variant:z.string(),code:z.string(),
-  year:z.number().int(),saleMode:mode,publishedAt:z.iso.datetime().nullable(),revision:z.number().int(),isDemo:z.boolean(),
+  year:z.number().int(),saleMode:storedVehicleSaleMode,publishedAt:z.iso.datetime().nullable(),revision:z.number().int(),isDemo:z.boolean(),
 });
 const date = z.iso.date().refine(value=>value.slice(0,4)>='1000');
 const interval = { from:date,to:date };

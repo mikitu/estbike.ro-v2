@@ -63,7 +63,12 @@ export async function priceLines(connection: Connection, cart: Cart) {
        FROM (SELECT 1) base LEFT JOIN frontend_demo_records d ON d.collection='products' AND d.canonical_id=p.id
        WHERE $3 AND (p.is_demo OR v.is_demo) AND p.demo_currency=$2 AND registry.id IS NULL LIMIT 1
      ) demo ON true
-     WHERE v.id=ANY($1::uuid[]) AND p.published_at IS NOT NULL AND p.published_at <= CURRENT_TIMESTAMP AND ($3 OR NOT (p.is_demo OR v.is_demo))`,
+     WHERE v.id=ANY($1::uuid[]) AND NOT EXISTS (
+       SELECT 1 FROM frontend_demo_links link
+       JOIN frontend_demo_records vehicle_product ON vehicle_product.collection=link.to_collection AND vehicle_product.source_key=link.to_key
+       WHERE link.from_collection='vehicle-listings' AND link.relationship='shop-product'
+         AND vehicle_product.collection='products' AND vehicle_product.canonical_id=p.id
+     ) AND p.published_at IS NOT NULL AND p.published_at <= CURRENT_TIMESTAMP AND ($3 OR NOT (p.is_demo OR v.is_demo))`,
     [cart.lines.map(line => line.variantId), cart.currency, demoContentEnabled()],
   );
   const byId = new Map(rows.map(row => [row.variantId, row]));

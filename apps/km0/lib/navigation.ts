@@ -19,7 +19,7 @@ export const navigation: ReadonlyArray<{ id: string; label: string; entries: rea
   { id: "showroom", label: "Showroom", entries: [
     section("producatori", "Producători", ["manufacturers.read"], true),
     section("vehicule", "Modele de vehicule", ["vehicles.read"], true),
-    section("variante", "Variante și configurații", ["vehicles.read"]), section("listari", "Listări comerciale", ["vehicles.read"]),
+    section("variante", "Configurații vehicule", ["vehicles.read"]), section("listari", "Listări comerciale", ["vehicles.read"]),
     section("oem", "Accesorii OEM", ["vehicles.read","products.read"]), section("documente", "Documente", ["vehicles.read"]),
   ] },
   { id: "catalog", label: "Catalog și stocuri", entries: [

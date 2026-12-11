@@ -6,6 +6,10 @@ KM0 folosește aceiași producători, modele, configurații, listări și identi
 
 Registrele operaționale și demonstrative folosesc același contract de listare. API-ul aplică filtrele înainte de totaluri și paginare, iar selectorii pot returna separat valoarea selectată și motivul de ineligibilitate. Configurația aparține unui an înregistrat pe model și poate suprascrie specificațiile tipizate pe care le moștenește. Listările păstrează disponibilitatea necunoscută până la o confirmare consemnată.
 
+Decizia aprobată la 11 decembrie 2026 stabilește ierarhia producător → model → configurație → listare comercială. Configurațiile păstrează identificatorii din `vehicle_variants`. KM0 folosește același registru pentru toate configurațiile și pentru cele ale unui singur model. Fișa configurației reutilizează editorul și publicarea listării asociate, iar datele comerciale persistă numai pe listare.
+
+Showroom acceptă cereri de ofertă, confirmări de disponibilitate și solicitări de informații. Contractele de scriere exclud cumpărarea directă. O listare istorică cu acel mod păstrează starea și prețul intern, iar API-ul public o prezintă ca solicitare de ofertă. Republicarea cere alegerea explicită a unui mod acceptat. Calculul coșului rămâne la SKU-urile retail eligibile și respinge configurațiile și produsele legate explicit ca vehicule din Showroom.
+
 În dezvoltare, un operator cu `manufacturers.manage` poate edita datele de bază și logo-ul unui producător demonstrativ. API-ul păstrează slugul, universurile și clasificarea demo. Relațiile comerciale, locațiile, documentele și publicarea urmează în continuare regula producătorilor operaționali.
 
 Publicarea sigilează metadatele, fișierul și aplicabilitatea documentului. O versiune nouă păstrează aplicabilitatea existentă, iar dovezile OEM rămân legate de versiunea citată. Importurile de documente și OEM rezolvă identitățile canonice în revizuire. Aplicarea explicită și idempotentă creează ciorne și o singură intrare de audit per lot.

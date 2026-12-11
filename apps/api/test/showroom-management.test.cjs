@@ -113,17 +113,38 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
   assert.equal(variantDetail.inheritedSpecifications.cilindree,500);
   assert.equal((await call('public/vehicles/'+model.id)).variants.length,0);
   const editedVariant=await patch(make('configurations')+variant.id,{expectedRevision:1,code:'vehicle-fixture',label:'Config revizuit',modelYear:2026,
-    specifications:{finish:'mat'},typedValues:{cilindree:510}});
+    colour:'Roșu / Albastru',specifications:{finish:'mat'},typedValues:{cilindree:510}});
   assert.equal((await get(make('configurations')+variant.id)).specifications.cilindree,510);
+  assert.equal((await get(manager+'configurations?q=Ro%C8%99u')).items[0].colour,'Roșu / Albastru');
+  assert.equal((await get(make('configurations')+variant.id)).colour,'Roșu / Albastru');
   await life('configurations',variant.id,editedVariant.revision,'published');
   assert.equal((await call('public/vehicles/'+model.id)).variants[0].id,variant.id);
-  const terms={reference:'LIST-77',saleMode:'direct_purchase',amountMinor:null,currency:null,priceVisibility:null,locationId:location.id,
+  const terms={reference:'LIST-77',saleMode:'quote_required',amountMinor:null,currency:null,priceVisibility:null,locationId:location.id,
     availability:'on_order',availabilityEvidence:'Confirmare fixture',validUntil:null,conditions:'Reguli fixture',vehicleCondition:'new',publicTitle:'',publicDescription:''};
+  await post(manager+'listings',{variantId:variant.id,...terms,saleMode:'direct_purchase'},400);
+  await post('vehicles/'+model.id+'/variants',{code:'direct-fixture',label:'Direct fixture',modelYear:2026,
+    specifications:{},saleMode:'direct_purchase'},400);
   const listing=await post(manager+'listings',{variantId:variant.id,...terms});
-  const draftListing=await get(make('listings')+listing.id);
-  assert.deepEqual(draftListing.blocking,['price']);
-  assert.equal((await get(manager+'listings?attention=yes')).total,1);
-  await life('listings',listing.id,1,'published',409);
+  assert.equal((await get(make('configurations')+variant.id)).listingId,listing.id);
+  await post(manager+'listings',{variantId:variant.id,...terms},409);
+  await patch(make('listings')+listing.id,{expectedRevision:1,...terms,saleMode:'direct_purchase'},400);
+  await patch('showroom/listings/'+listing.id,{expectedRevision:1,saleMode:'direct_purchase'},400);
+  const historicalDb=new Pool({connectionString:url.href});
+  try {
+    await historicalDb.query("UPDATE vehicle_listings SET sale_mode='direct_purchase',publication_state='published',amount_minor=189900,currency='EUR',price_visibility='fixed' WHERE id=$1",[listing.id]);
+    const historic=await get(make('listings')+listing.id);
+    assert.equal(historic.saleMode,'direct_purchase');
+    assert.equal(historic.amountMinor,'189900');
+    assert.deepEqual(historic.blocking,['legacy_sale_mode']);
+    assert.equal((await get(manager+'listings?attention=yes')).total,1);
+    await life('listings',listing.id,1,'published',409);
+    const publicHistoric=(await call('public/vehicles/'+model.id)).variants[0].listing;
+    assert.equal(publicHistoric.saleMode,'quote_required');
+    assert.equal(publicHistoric.amountMinor,'189900');
+    assert.equal((await get(make('listings')+listing.id)).saleMode,'direct_purchase');
+  } finally {
+    await historicalDb.end();
+  }
   const listingEdit=await patch(make('listings')+listing.id,{expectedRevision:1,...terms,amountMinor:'199900',currency:'EUR',priceVisibility:'fixed'});
   const listingPublication=await life('listings',listing.id,listingEdit.revision,'published');
   const publicVariant=(await call('public/vehicles/'+model.id)).variants[0];
@@ -133,6 +154,13 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
     enquiryType:'quote',contact:{name:'Showroom fixture',email:'showroom-enquiry@example.test',phone:''},context:{listingId:listing.id},
   }});
   assert.equal((await get(make('listings')+listing.id+'/enquiries')).items[0].id,enquiry.id);
+  const availabilityEnquiry=await call('public/sales/enquiries',{method:'POST',token:null,headers:{'idempotency-key':randomUUID()},body:{
+    enquiryType:'availability',contact:{name:'Showroom fixture',email:'showroom-enquiry@example.test'},context:{listingId:listing.id},
+  }});
+  assert.equal((await get('sales/enquiries/'+availabilityEnquiry.id)).context.enquiryType,'availability');
+  await call('public/sales/enquiries',{method:'POST',token:null,status:400,body:{
+    enquiryType:'deposit',contact:{name:'Showroom fixture',email:'showroom-enquiry@example.test'},context:{listingId:listing.id},
+  }});
   assert.equal((await get(manager+'listings?availability=on_order&currency=EUR&modelId='+model.id)).items[0].id,listing.id);
   assert.equal((await get(make('listings')+listing.id+'/audit')).items.find(item=>item.changes?.amountMinor).changes.amountMinor.after,'199900');
   await life('listings',listing.id,listingPublication.revision,'suspended');

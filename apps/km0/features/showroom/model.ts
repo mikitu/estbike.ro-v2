@@ -21,16 +21,17 @@ export const definition = {
     description:"Gestionează producătorii din portofoliul KM0."},
   models:{title:"Modele de vehicule",singular:"Model",create:"Model nou",
     description:"Gestionează modelele de vehicule, configurațiile tehnice și prezența lor comercială în showroom."},
-  configurations:{title:"Variante și configurații",singular:"Configurație",create:"Variantă nouă",
-    description:"Gestionează configurațiile tehnice și variantele comerciale ale modelelor de vehicule."},
+  configurations:{title:"Configurații vehicule",singular:"Configurație",create:"Configurație nouă",
+    description:"Gestionează anul, culoarea și echiparea pentru fiecare configurație de vehicul."},
   listings:{title:"Listări comerciale",singular:"Listare",create:"Listare nouă",
     description:"Gestionează ofertele comerciale, prețurile și disponibilitatea variantelor de vehicule din showroom."},
 } as const;
 export const universeLabels={moto:"MOTO",velo:"VELO","atv-ssv":"ATV & SSV",snow:"SNOW",marine:"WATER & MARINE"} as const;
 export const statusLabels={draft:"Ciornă",published:"Publicat",archived:"Arhivat",suspended:"Suspendat"} as const;
 export const commercialLabels={unknown:"Neclasificată",prospect:"În discuție",active:"Activă",inactive:"Inactivă"} as const;
-export const saleLabels={quote_required:"Necesită ofertă",direct_purchase:"Cumpărare directă",
+export const leadModeLabels={quote_required:"Necesită ofertă",
   availability_confirmation:"Confirmare disponibilitate",enquiry_only:"Doar solicitare"} as const;
+export const saleLabels={...leadModeLabels,direct_purchase:"Cumpărare directă (istoric)"} as const;
 export const availabilityLabels={unknown:"Necunoscută",available:"Disponibilitate confirmată",on_order:"La comandă",
   reserved:"Rezervat",unavailable:"Indisponibil"} as const;
 export const dealerCapabilities={showroom:"Showroom",sales:"Vânzări",service:"Service",oem:"Accesorii OEM",parts:"Comandă piese"} as const;
@@ -54,9 +55,8 @@ export function modelListQuery(serialized?:string) {
 }
 export function configurationListQuery(serialized:string) {
   const params=new URLSearchParams(serialized.slice(0,3000));
-  return {tab:"configuratii",view:params.get("view")==="variante"?"variante":undefined,
-    list:link("",modelListQuery(params.get("list")??undefined)).slice(1),q:params.get("q")?.slice(0,120),
-    offset:params.get("offset")??undefined,limit:params.get("limit")??undefined};
+  return {...modelListQuery(serialized),tab:"configuratii",
+    list:link("",modelListQuery(params.get("list")??undefined)).slice(1)};
 }
 export function yearRange(years:readonly number[]) {
   if (!years.length) return undefined;

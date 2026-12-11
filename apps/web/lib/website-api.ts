@@ -5,12 +5,17 @@ type Query = Record<string, string | string[] | undefined>;
 type PageSection = { section: string; collection: string; key: string; payload: unknown };
 type WebsitePage<T> = { sections: PageSection[]; listing: T | null };
 
-export async function websitePage<T = unknown>(path: string, params: Query = {}): Promise<WebsitePage<T> | undefined> {
+export async function websiteApiBase() {
   let base = process.env.ESTBIKE_API_BASE_URL;
   if (!base) {
     const host = (await headers()).get("host");
     if (host === "localhost:3002" || host === "127.0.0.1:3002") base = "http://127.0.0.1:3003";
   }
+  return base;
+}
+
+export async function websitePage<T = unknown>(path: string, params: Query = {}): Promise<WebsitePage<T> | undefined> {
+  const base=await websiteApiBase();
   if (!base) return;
   const url = new URL("/v1/public/website/page", base);
   for (const [key, value] of Object.entries(params)) {

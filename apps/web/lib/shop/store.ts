@@ -1,4 +1,5 @@
 import { requiresFitCheck } from "../service/config";
+import { vehicleRepository } from "../vehicles/data";
 import { stores } from "../home";
 import { catalogueRepository } from "./repository";
 import type { ShopProduct, ShopVariant } from "./types";
@@ -134,7 +135,7 @@ function lineIdentifier(productId: string, variantId?: string) {
 export function resolveBasket(selections: BasketSelection[]): BasketLine[] {
   return selections.flatMap(({ productId, variantId, quantity }) => {
     const product = catalogueRepository.getById(productId);
-    if (!product) return [];
+    if (!product || vehicleRepository.byShopProduct(product.id)) return [];
     const variant = product.variants.find(({ id }) => id === variantId);
     if (product.variants.length > 0 && !variant) return [];
     return [{
@@ -176,6 +177,10 @@ export function dismissShopNotice() {
 
 export function addProduct(product: ShopProduct, variant?: ShopVariant, quantity = 1): boolean {
   const current = catalogueRepository.getById(product.id);
+  if (current && vehicleRepository.byShopProduct(current.id)) {
+    notifyShop("Cere o ofertă pentru acest vehicul din showroom.");
+    return false;
+  }
   if (current && requiresFitCheck(current)) {
     notifyShop("Solicită verificarea compatibilității înainte de a cumpăra această piesă.");
     return false;
@@ -211,6 +216,7 @@ export function addBasketSelections(items: readonly BasketSelection[]): string |
     const product = catalogueRepository.getById(item.productId);
     const variant = product?.variants.find(candidate => candidate.id === item.variantId);
     if (!product || (Boolean(item.variantId) !== Boolean(variant)) || (product.variants.length && !variant)) return "Un produs sau o variantă nu mai este disponibilă.";
+    if (vehicleRepository.byShopProduct(product.id)) return "Cere o ofertă pentru acest vehicul din showroom.";
     if (requiresFitCheck(product)) return "Solicită verificarea compatibilității pentru „" + product.name + "”.";
     const id = lineIdentifier(product.id, variant?.id);
     const quantity = (selections.get(id)?.quantity ?? 0) + item.quantity;

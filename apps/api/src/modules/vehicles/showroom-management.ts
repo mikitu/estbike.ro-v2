@@ -335,7 +335,14 @@ export class ShowroomManagement {
       if ((hasModel||variant?.model_year!==input.modelYear)&&!(await db.query(`SELECT 1 FROM vehicle_model_years WHERE vehicle_id=$1 AND model_year=$2
         UNION ALL SELECT 1 FROM vehicle_variants WHERE vehicle_id=$1 AND model_year=$2 AND ($3 OR NOT is_demo) LIMIT 1`,[model,input.modelYear,isDemo])).rowCount)
         throw new BadRequestException('Register this model year before linking a configuration');
-      const specs=applyTypedSpecifications(parent.universe,safeSpecs(input.specifications),input.typedValues);
+      const values=safeSpecs(input.specifications);
+      if (input.colour!==undefined) {
+        delete values.culoare;
+        values.colour=input.colour??'';
+      } else if (!Object.hasOwn(values,'colour')&&!Object.hasOwn(values,'culoare')&&typeof variant?.specifications.colour==='string') {
+        values.colour=variant.specifications.colour;
+      }
+      const specs=applyTypedSpecifications(parent.universe,values,input.typedValues);
       if (variant && variant.model_year!==input.modelYear &&
           (await db.query(`SELECT 1 FROM compatibility_assertions WHERE vehicle_variant_id=$1 UNION ALL
             SELECT 1 FROM showroom_references WHERE vehicle_variant_id=$1 UNION ALL SELECT 1 FROM vehicle_listings WHERE variant_id=$1 LIMIT 1`,[key])).rowCount)
@@ -375,11 +382,11 @@ export class ShowroomManagement {
     const assignments=entries.map(([,column],index)=>column+'=$'+(index+2)).join(',');
     return this.database.transaction(async db=>{
       try {
-        if (input.locationId) { requirePermission(staff,'locations.read');await validLocation(db,input.locationId); }
         if (input.availability && !input.availabilityEvidence) throw new BadRequestException('Availability evidence required');
         const changes:Record<string,unknown>={};
         let result:{id:string;revision:number};
         if ('variantId' in input) {
+          if (input.locationId) { requirePermission(staff,'locations.read');await validLocation(db,input.locationId); }
           const variant=await lockShowroom(db,'configurations',input.variantId);
           if (variant.publication_state==='archived') throw new ConflictException('Archived configuration');
           const parent=await lockShowroom(db,'models',variant.vehicle_id);
@@ -394,6 +401,10 @@ export class ShowroomManagement {
         } else {
           const previous=await lockShowroom(db,'listings',key,input.expectedRevision);
           if (previous.publication_state==='archived') throw new ConflictException('Restore the archived listing first');
+          if (input.locationId!==previous.location_id) {
+            requirePermission(staff,'locations.read');
+            if (input.locationId) await validLocation(db,input.locationId);
+          }
           if (previous.publication_state==='published' && !listingTermsReady(input)) throw new ConflictException('Published listing must meet the conditions of its commercial mode');
           for (const [field,column] of entries) {
             const value=previous[column] instanceof Date?previous[column].toISOString().slice(0,10):previous[column];
@@ -415,8 +426,7 @@ export class ShowroomManagement {
     return this.write(staff,'listings',id,'lifecycle.'+input.status,async db=>{
       const row=await lockShowroom(db,'listings',id,input.expectedRevision);
       if (input.status==='published') {
-        if (row.publication_state==='archived'||!listingTermsReady({saleMode:row.sale_mode,amountMinor:row.amount_minor,
-          priceVisibility:row.price_visibility,validUntil:row.valid_until ? new Date(row.valid_until).toISOString().slice(0,10) : null})) throw new ConflictException('Listing terms or lifecycle prevent publication');
+        if (row.publication_state==='archived'||!listingTermsReady({saleMode:row.sale_mode,validUntil:row.valid_until ? new Date(row.valid_until).toISOString().slice(0,10) : null})) throw new ConflictException('Listing terms or lifecycle prevent publication');
         if (!(await db.query(`SELECT 1 FROM vehicle_variants w JOIN vehicles v ON v.id=w.vehicle_id
           JOIN manufacturers m ON m.id=v.manufacturer_id WHERE w.id=$1 AND NOT(w.is_demo OR v.is_demo OR m.is_demo)
           AND (${visibleVariant})`,[row.variant_id])).rowCount) throw new ConflictException('Publish the vehicle and its configuration first');
@@ -426,9 +436,9 @@ export class ShowroomManagement {
     });
   }
 }
-function listingTermsReady(input:{saleMode:string;amountMinor:string|null;priceVisibility:string|null;validUntil:string|null}) {
+function listingTermsReady(input:{saleMode:string;validUntil:string|null}) {
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bucharest'}).format(new Date());
-  return (input.saleMode!=='direct_purchase'||(input.priceVisibility==='fixed'&&Number(input.amountMinor)>0)) &&
+  return input.saleMode!=='direct_purchase' &&
     (!input.validUntil||input.validUntil>=today);
 }
 function editable(row:QueryResultRow) {

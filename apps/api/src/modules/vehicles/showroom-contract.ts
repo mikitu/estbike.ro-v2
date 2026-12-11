@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { storedVehicleSaleMode, vehicleLeadMode } from './sale-mode';
 import { attributes, canonicalId, label, pageQuery, slug } from '../../core/commercial';
 
 export const universe = z.enum(['moto','velo','atv-ssv','snow','marine']);
@@ -86,10 +87,10 @@ export const modelGeneration = z.strictObject({
 }).refine(value=>!value.productionStart || !value.productionEnd || value.productionStart<=value.productionEnd,{path:['productionEnd']});
 export const modelYear = z.strictObject({ expectedRevision:revision,year,generationId:canonicalId.nullable() });
 export const vehicleConfiguration = z.strictObject({
-  expectedRevision:revision,label,code:slug,modelYear:year,specifications:attributes,typedValues:typedSpecifications.optional(),
+  expectedRevision:revision,label,code:slug,modelYear:year,colour:z.string().trim().min(1).max(120).nullable().optional(),specifications:attributes,typedValues:typedSpecifications.optional(),
 });
 export const addModelListing = z.strictObject({
-  expectedRevision:revision,variantId:canonicalId,saleMode:z.enum(['quote_required','direct_purchase','availability_confirmation','enquiry_only']),
+  expectedRevision:revision,variantId:canonicalId,saleMode:storedVehicleSaleMode,
 });
 
 export const documentTypes = z.enum(['catalogue','brochure','technical','price_list','oem_catalogue','manual','service','warranty','agreement','certificate','bulletin','installation','other']);
@@ -197,8 +198,8 @@ const commercialFields = {
 function completePricing(value:{ amountMinor:string|null;currency:string|null;priceVisibility:string|null }) {
   return Boolean(value.amountMinor)===Boolean(value.currency) && (value.priceVisibility!=='fixed'||value.amountMinor!==null);
 }
-export const listingCreate = z.strictObject({variantId:canonicalId,...commercialFields}).refine(completePricing,{path:['amountMinor']});
-export const listingUpdate = z.strictObject({expectedRevision:revision,...commercialFields}).refine(completePricing,{path:['amountMinor']});
+export const listingCreate = z.strictObject({variantId:canonicalId,...commercialFields,saleMode:vehicleLeadMode}).refine(completePricing,{path:['amountMinor']});
+export const listingUpdate = z.strictObject({expectedRevision:revision,...commercialFields,saleMode:vehicleLeadMode}).refine(completePricing,{path:['amountMinor']});
 const context = {
   modelId:canonicalId,model:z.string(),manufacturerId:canonicalId,manufacturer:z.string(),universe,
   discipline:z.string().nullable(),generation:z.string().nullable(),assetId:canonicalId.nullable(),logoId:canonicalId.nullable(),
@@ -206,7 +207,7 @@ const context = {
   revision,updatedAt:ts,legacy:z.boolean(),
 };
 export const configurationEntry = z.object({
-  ...context,id:canonicalId,listingId:canonicalId.nullable(),specifications:attributes,listingStatus:publication.or(z.literal("suspended")).nullable(),modelAssetId:canonicalId.nullable(),
+  ...context,id:canonicalId,listingId:canonicalId.nullable(),colour:z.string().nullable().optional(),demoImage:demoImage.optional(),specifications:attributes,listingStatus:publication.or(z.literal("suspended")).nullable(),modelAssetId:canonicalId.nullable(),
   inheritedSpecifications:attributes,readiness:z.object({eligible:z.boolean(),blocking:z.array(z.string())}),
   specificationDefinitions:z.array(specificationDefinition),
 });

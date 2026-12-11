@@ -1,6 +1,7 @@
 import { ShowroomDocumentsController } from './showroom-documents';
 import { ShowroomOemController } from './showroom-oem';
 import { ShowroomImportController } from './showroom-imports';
+import { publicVehicleSaleMode, vehicleLeadMode } from './sale-mode';
 import { createSlug } from '../../core/catalogue-slug';
 import { randomUUID } from 'node:crypto';
 import {
@@ -28,7 +29,7 @@ export const vehicleInput = z.strictObject({
 export const variantInput = z.strictObject({
   code: slug, label, modelYear: z.number().int().min(1880).max(2200),
   specifications: attributes,
-  saleMode: z.enum(['quote_required', 'direct_purchase', 'availability_confirmation', 'enquiry_only']),
+  saleMode: vehicleLeadMode,
 });
 
 @Injectable()
@@ -90,7 +91,7 @@ class VehicleCatalogue {
     return { id, slug, model, universe, manufacturerId, publishedAt, isDemo,
       variants: rows.filter(row => row.variantId).map(row => ({
         id: row.variantId, code: row.code, label: row.label, modelYear: row.modelYear, specifications: row.specifications,
-        listing: row.listingId ? { id: row.listingId, saleMode: row.saleMode,
+        listing: row.listingId ? { id: row.listingId, saleMode: published ? publicVehicleSaleMode(row.saleMode) : row.saleMode,
           ...(row.publicTitle&&{title:row.publicTitle}),...(row.publicDescription&&{description:row.publicDescription}),
           ...(row.priceVisibility==='fixed'&&row.listingAmount&&row.listingCurrency&&{amountMinor:row.listingAmount,currency:row.listingCurrency}),
           ...(row.availability&&{availability:row.availability}),

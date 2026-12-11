@@ -5,19 +5,19 @@ import { MutationForm } from "../../components/mutation-form";
 import { Field, SelectField, TextField } from "../../components/operations";
 import { mutate,type Command } from "./actions";
 import { ConfigurationYearAndSpecs } from "./vehicle-fields";
-import { availabilityLabels,commercialLabels,dealerCapabilities,keys,saleLabels,universeLabels,type Configuration,type Listing,type Manufacturer,
+import { availabilityLabels,commercialLabels,dealerCapabilities,keys,leadModeLabels,universeLabels,type Configuration,type Listing,type Manufacturer,
   type Model,type Register } from "./model";
 
 export type Location = { id:string;name:string };
 export function FormGroup({title,children}:{title:string;children:ReactNode}) {
   return <fieldset className="showroom-form-group"><legend>{title}</legend>{children}</fieldset>;
 }
-export function Form({kind,verb,id,tab,revision,title,heading,cancelHref,className,formId,confirmation,children}:{
+export function Form({kind,verb,id,tab,revision,title,heading,cancelHref,className,formId,confirmation,configurationId,children}:{
   kind:Register;verb:Command;id?:string;tab:string;revision?:number;title:string;heading?:string|false;cancelHref?:string;
-  className?:string;formId?:string;confirmation?:string;children?:ReactNode;
+  className?:string;formId?:string;confirmation?:string;configurationId?:string;children?:ReactNode;
 }) {
   return <MutationForm title={title} heading={heading} cancelHref={cancelHref} className={className} formId={formId}
-    action={mutate.bind(null,kind,verb,id,tab)} confirmation={confirmation}>
+    action={mutate.bind(null,kind,verb,id,tab,configurationId)} confirmation={confirmation}>
     {revision&&<input type="hidden" name="revision" value={revision}/>}
     {children}
   </MutationForm>;
@@ -83,6 +83,7 @@ export function ConfigurationFields({record,model}:{record?:Configuration;model?
       {!record&&model&&<><input type="hidden" name="modelId" value={model.id}/><p>{model.manufacturer} · {model.name}</p></>}
       <Field name="label" label="Denumire configurație" max={120} value={record?.label}/>
       <Field name="code" label="Referință configurație" max={100} value={record?.code}/>
+      <Field name="colour" label="Culoare" max={120} value={record?.colour??undefined} optional/>
     </FormGroup>
     <ConfigurationYearAndSpecs modelId={record?.modelId??model?.id}
       model={record?{years:record.years,specificationDefinitions:record.specificationDefinitions,specifications:record.inheritedSpecifications}:model}
@@ -94,12 +95,14 @@ function OptionalSelect({name,label,value,labels}:{name:string;label:string;valu
     <option value="">Nespecificat</option>{Object.entries(labels).map(([code,title])=><option key={code} value={code}>{title}</option>)}
   </select></label>;
 }
-export function ListingFields({record,locations,variant}:{record?:Listing;locations:Location[];variant?:CatalogueOption}) {
+export function ListingFields({record,locations,variant,configuration}:{record?:Listing;locations:Location[];variant?:CatalogueOption;configuration?:Configuration}) {
   return <>
     <FormGroup title="Vehicul și mod comercial">
-    {!record?<CataloguePicker combobox showroom={{usage:"listing"}} kind="vehicle" name="variantId" label="Configurație vehicul" selected={variant}/>:
-      <p>{record.manufacturer} · {record.model} · {record.label} · {record.modelYear}</p>}
-    <SelectField name="saleMode" label="Mod comercial" options={keys(saleLabels)} labels={saleLabels} value={record?.saleMode}/>
+    {record||configuration?<p>{(record??configuration)?.manufacturer} · {(record??configuration)?.model} · {(record??configuration)?.label} · {(record??configuration)?.modelYear}</p>:
+      <CataloguePicker combobox showroom={{usage:"listing"}} kind="vehicle" name="variantId" label="Configurație vehicul" selected={variant}/>}
+    {record?.saleMode==="direct_purchase"&&<p className="notice">Alege un mod de solicitare pentru a înlocui modul comercial istoric.</p>}
+    <SelectField name="saleMode" label="Mod comercial" options={keys(leadModeLabels)} labels={leadModeLabels}
+      value={record?.saleMode==="direct_purchase"?undefined:record?.saleMode??"quote_required"}/>
     <Field name="commercialReference" label="Referință listare" max={120} value={record?.reference??undefined} optional/>
     <Field name="publicTitle" label="Titlu public" max={120} value={record?.publicTitle} optional/>
     <TextField name="publicDescription" label="Descriere publică" max={4000} value={record?.publicDescription} optional/>
@@ -111,7 +114,8 @@ export function ListingFields({record,locations,variant}:{record?:Listing;locati
     <OptionalSelect name="availability" label="Disponibilitate" value={record?.availability} labels={availabilityLabels}/>
     <Field name="availabilityEvidence" label="Dovada disponibilității" max={250} value={record?.availabilityEvidence} optional/>
     </FormGroup><FormGroup title="Locație și stare vehicul">
-    <OptionalSelect name="locationId" label="Locație comercială" value={record?.locationId} labels={Object.fromEntries(locations.map(item=>[item.id,item.name]))}/>
+    {locations.length?<OptionalSelect name="locationId" label="Locație comercială" value={record?.locationId} labels={Object.fromEntries(locations.map(item=>[item.id,item.name]))}/>:
+      record?.locationId&&<input type="hidden" name="locationId" value={record.locationId}/>}
     <OptionalSelect name="vehicleCondition" label="Starea vehiculului" value={record?.vehicleCondition}
       labels={{new:"Nou",demonstration:"Vehicul demonstrativ",used:"Utilizat"}}/>
     </FormGroup><FormGroup title="Valabilitate și condiții">

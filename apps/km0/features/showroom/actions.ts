@@ -7,11 +7,11 @@ import type { paths } from "../../../../packages/contracts/api";
 import { requireSession } from "../../lib/session";
 import type { MutationResult } from "../../lib/mutation";
 import { reference } from "../../lib/presentation";
-import { availabilityLabels,commercialLabels,configurationListQuery,dealerCapabilities,keys,link,manufacturerListQuery,modelListQuery,routes,saleLabels,statusLabels,universeLabels,type Register,type Owner } from "./model";
+import { availabilityLabels,commercialLabels,configurationListQuery,dealerCapabilities,keys,link,manufacturerListQuery,modelListQuery,routes,leadModeLabels,statusLabels,universeLabels,type Register,type Owner } from "./model";
 
 export type Command = "create"|"identity"|"lifecycle"|"seo"|"relationship"|"location"|"specs"|"equipment"|"support"|"generation"|"year"|"asset";
 class Invalid extends Error {}
-export async function mutate(kind:Register,verb:Command,target:string|undefined,tab:string,_:MutationResult,form:FormData):Promise<MutationResult> {
+export async function mutate(kind:Register,verb:Command,target:string|undefined,tab:string,configurationId:string|undefined,_:MutationResult,form:FormData):Promise<MutationResult> {
   const {api}=await requireSession();
   const field=(key:string)=>String(form.get(key)??"").trim();
   const text=(key:string)=>field(key)||null;
@@ -55,7 +55,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
   }
   function listing() {
     const available=choice("availability",keys(availabilityLabels),true);
-    return {reference:text("commercialReference"),saleMode:choice("saleMode",keys(saleLabels))!,
+    return {reference:text("commercialReference"),saleMode:choice("saleMode",keys(leadModeLabels))!,
       amountMinor:price(),currency:choice("currency",["EUR","RON"],true)??null,
       priceVisibility:choice("priceVisibility",["fixed","on_request"],true)??null,
       locationId:reference(field("locationId"))??null,availability:available==="unknown"?null:available??null,
@@ -63,7 +63,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
       vehicleCondition:choice("vehicleCondition",["new","demonstration","used"],true)??null,
       publicTitle:field("publicTitle"),publicDescription:field("publicDescription")};
   }
-  const configuration=()=>({code:required("code"),label:required("label"),modelYear:integer("modelYear"),specifications:specs(),typedValues:typedSpecs()});
+  const configuration=()=>({code:required("code"),label:required("label"),modelYear:integer("modelYear"),colour:verb==="create"?text("colour")??undefined:text("colour"),specifications:specs(),typedValues:typedSpecs()});
   const model=()=>({manufacturerId:uuid("manufacturerId"),model:required("model"),universe:choice("universe",keys(universeLabels))!});
   const manufacturer=()=>({name:required("name"),universes:all("universes",keys(universeLabels))});
   const params={id:target??""},expectedRevision=Number(form.get("revision"));
@@ -77,7 +77,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
         case "models": saved=(await api.post("/v1/staff/showroom-manager/models",{body:{
           ...model(),slug:text("slug")??undefined,discipline:text("discipline")??undefined,description:text("description")??undefined}})).id;break;
         case "configurations": saved=(await api.post("/v1/staff/showroom-manager/configurations",{body:{modelId:uuid("modelId"),...configuration()}})).id;break;
-        case "listings": saved=(await api.post("/v1/staff/showroom-manager/listings",{body:{variantId:uuid("variantId"),...listing()}})).id;break;
+        case "listings": saved=(await api.post("/v1/staff/showroom-manager/listings",{body:{variantId:configurationId??uuid("variantId"),...listing()}})).id;break;
       }
     } else if (verb==="identity") {
       switch(kind) {
@@ -140,7 +140,8 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
   revalidatePath("/operatiuni/[[...slug]]","page");
   const list=kind==="manufacturers"?link("",manufacturerListQuery({},field("list"))).slice(1):
     kind==="models"?link("",modelListQuery(field("list"))).slice(1):undefined;
-  const fromModel=kind==="configurations"&&field("fromModel")?link("",configurationListQuery(field("fromModel"))).slice(1):undefined;
+  const fromModel=(kind==="configurations"||configurationId)&&field("fromModel")?link("",configurationListQuery(field("fromModel"))).slice(1):undefined;
+  if (configurationId) redirect(link(routes.configurations+"/"+configurationId,{tab:"listare",salvat:"1",fromModel}));
   redirect(link(routes[kind]+(saved?"/"+saved:""),{tab:verb==="create"?undefined:tab,salvat:"1",list,fromModel}));
 }
 

@@ -85,8 +85,14 @@ const configRows = `SELECT w.id,${childCommon},${configStatus} AS status,(${visi
   (m.is_demo OR v.is_demo OR w.is_demo) AS "isDemo",w.revision,w.updated_at AS "updatedAt",w.publication_state IS NULL AS legacy,
   w.specifications,v.technical_specs AS "inheritedSpecifications",${years} AS years,
   l.id AS "listingId",CASE WHEN l.id IS NOT NULL THEN ${listingStatus} END AS "listingStatus",
-  l.id IS NOT NULL AND (${visibleListing}) AS "activeListing",${image('v','vehicle_id')} AS "modelAssetId"
-  ${childFrom} WHERE ($1 OR NOT(m.is_demo OR v.is_demo OR w.is_demo)) AND $2::boolean IS NOT NULL`;
+  l.id IS NOT NULL AND (${visibleListing}) AS "activeListing",${image('v','vehicle_id')} AS "modelAssetId",
+  nullif(coalesce(w.specifications->>'colour',w.specifications->>'culoare',fixture.variant->>'colour'),'') AS colour,
+  fixture.variant->>'image' AS "demoImage"
+  ${childFrom} LEFT JOIN LATERAL (
+    SELECT payload->'variant' AS variant FROM frontend_demo_records
+    WHERE $1 AND w.is_demo AND collection='vehicle-variants' AND canonical_id=w.id
+    ORDER BY ordinal,source_key LIMIT 1
+  ) fixture ON true WHERE ($1 OR NOT(m.is_demo OR v.is_demo OR w.is_demo)) AND $2::boolean IS NOT NULL`;
 const listingRows = `SELECT l.id,${childCommon},w.id AS "variantId",${listingStatus} AS status,(${visibleVariant}) AS "parentPublished",
   (m.is_demo OR v.is_demo OR w.is_demo OR l.is_demo) AS "isDemo",l.revision,l.updated_at AS "updatedAt",l.publication_state IS NULL AS legacy,
   l.commercial_reference AS reference,l.sale_mode AS "saleMode",l.amount_minor::text AS "amountMinor",l.currency,
@@ -98,7 +104,7 @@ const listingRows = `SELECT l.id,${childCommon},w.id AS "variantId",${listingSta
     CASE WHEN m.is_demo OR v.is_demo OR w.is_demo OR l.is_demo THEN 'demo' END,
     CASE WHEN NOT(${visibleVariant}) THEN 'configuration' END,
     CASE WHEN l.publication_state='archived' THEN 'archived' END,
-    CASE WHEN l.sale_mode='direct_purchase' AND NOT coalesce(l.amount_minor>0 AND l.price_visibility='fixed',false) THEN 'price' END,
+    CASE WHEN l.sale_mode='direct_purchase' THEN 'legacy_sale_mode' END,
     CASE WHEN l.valid_until < (clock_timestamp() AT TIME ZONE 'Europe/Bucharest')::date THEN 'expired' END
   ],NULL) AS blocking,
   CASE WHEN $2 THEN (SELECT count(*)::int FROM commercial_offers o WHERE o.listing_id=l.id) ELSE 0 END AS "quotationCount",
@@ -119,7 +125,7 @@ const totals = {
     coalesce(sum(variants),0)::int AS variants`,
   configurations:`count(*)::int AS total,count(DISTINCT "modelId")::int AS models,
     count(*) FILTER(WHERE status='published' AND "parentPublished")::int AS published,
-    count(*) FILTER(WHERE "activeListing")::int AS listed,count(*) FILTER(WHERE specifications||"inheritedSpecifications"='{}'::jsonb)::int AS incomplete`,
+    count(*) FILTER(WHERE "activeListing")::int AS listed,count(*) FILTER(WHERE (specifications||"inheritedSpecifications") - 'colour' - 'culoare'='{}'::jsonb)::int AS incomplete`,
   listings:`count(*)::int AS total,count(*) FILTER(WHERE active)::int AS active,count(*) FILTER(WHERE status='draft')::int AS draft,
     count(*) FILTER(WHERE "availabilityAt" IS NOT NULL AND availability IS NOT NULL)::int AS confirmed,
     count(*) FILTER(WHERE cardinality(blocking)>0 OR availability IS NULL)::int AS attention`,
@@ -141,11 +147,7 @@ export async function showroomPage(db:Database,register:Register,filters:Filters
     sqlFilters.push(expression.replaceAll('@','$'+values.length));
   }
   const manufacturer=register==='manufacturers', models=register==='models', config=register==='configurations';
-  const identity=config?`concat_ws(' ',${identityName.configurations},specifications->>'colour',specifications->>'culoare',
-    CASE WHEN $1 AND "isDemo" THEN (
-      SELECT payload #>> '{variant,colour}' FROM frontend_demo_records
-      WHERE collection='vehicle-variants' AND canonical_id=source.id ORDER BY ordinal,source_key LIMIT 1
-    ) END)`:identityName[register];
+  const identity=config?`concat_ws(' ',${identityName.configurations},colour)`:identityName[register];
   add(`strpos(lower(${identity}),lower(@))>0`,filters.q);
   add(manufacturer?'@ = ANY(universes)':'universe=@',filters.universe);
   add('status=@',filters.status);
@@ -255,10 +257,10 @@ export function publicRow(register:Register,row:QueryResultRow) {
     return { ...entry,demoImage:demoImage.safeParse(preview).data };
   }
   if (register==='configurations') {
-    const {activeListing,years,...entry}=row;
+    const {activeListing,years,demoImage:preview,...entry}=row;
     void activeListing;void years;
     const blocking=[...(row.isDemo?['demo']:[]),...(row.status==='archived'?['archived']:[]),...(!row.parentPublished?['model']:[])];
-    return {...entry,specificationDefinitions:vehicleSpecifications[row.universe as VehicleUniverse],readiness:{eligible:!blocking.length,blocking}};
+    return {...entry,demoImage:demoImage.safeParse(preview).data,specificationDefinitions:vehicleSpecifications[row.universe as VehicleUniverse],readiness:{eligible:!blocking.length,blocking}};
   }
   return {...row,ready:row.blocking.length===0,attention:row.blocking.length>0||row.availability===null};
 }

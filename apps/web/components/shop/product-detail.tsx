@@ -1,6 +1,8 @@
 "use client";
 
 import { equipmentKitCategories, kitHref } from "../../lib/kit/config";
+import { vehicleModelPath } from "../../lib/vehicles/config";
+import { vehicleRepository } from "../../lib/vehicles/data";
 import { garagePath, serviceHref, requiresFitCheck } from "../../lib/service/config";
 
 import { Check, Heart, RotateCcw, ShieldCheck, ShoppingCart, Truck, BadgeCheck } from "lucide-react";
@@ -31,6 +33,7 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
     : product.galleryImages;
   const favorite = isFavorite(product.id);
   const specialist = requiresFitCheck(product);
+  const vehicle = vehicleRepository.byShopProduct(product.id);
   const badge = product.isNew ? "NOU" : product.discountPercentage ? "−" + product.discountPercentage + "%" : product.isBestseller ? "BESTSELLER" : "";
 
   return (
@@ -88,7 +91,8 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
               </button>)}</div>
             </fieldset>}
             <div className="shop-detail-actions">
-              {specialist ? <Link className="shop-detail-add" href={serviceHref("compatibilitate", { produs: product.slug })}>Verifică compatibilitatea</Link> : <>
+              {vehicle ? <Link className="shop-detail-add" href={vehicleModelPath(vehicle.brand.slug,vehicle.definition.slug)}>Vezi vehiculul în showroom</Link> :
+                specialist ? <Link className="shop-detail-add" href={serviceHref("compatibilitate", { produs: product.slug })}>Verifică compatibilitatea</Link> : <>
                 <QuantitySelector quantity={quantity} maximum={Math.max(1, maximum)} onChange={setQuantity} />
                 <button type="submit" className="shop-detail-add" disabled={maximum < 1}><ShoppingCart aria-hidden="true" size={19} />Adaugă în coș</button>
               </>}
