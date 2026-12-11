@@ -8,11 +8,13 @@ export function VariantDialog({
   children,
   close,
   wide = false,
+  sticky = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
   wide?: boolean;
+  sticky?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -24,6 +26,7 @@ export function VariantDialog({
     <dialog
       ref={dialog}
       className={wide ? "sku-drawer sku-drawer-wide" : "sku-drawer"}
+      data-sticky-actions={sticky||undefined}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();

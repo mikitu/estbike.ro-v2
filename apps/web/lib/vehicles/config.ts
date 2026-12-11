@@ -19,7 +19,7 @@ export const vehicleStatuses=[["in-stock","În stoc"],["on-order","La comandă"]
 export type VehicleStatus=typeof vehicleStatuses[number][0];
 export const vehicleLocations=[["constanta","EST BIKE Constanța"],["campina","Brebu — Câmpina"],["furnizor","Furnizor"]] as const;
 export const transactionLabels={
-  quote_required:"Cere ofertă",direct_purchase:"Adaugă în coș",availability_confirmation:"Verifică disponibilitatea",enquiry_only:"Solicită informații",
+  quote_required:"Cere ofertă",direct_purchase:"Cere ofertă",availability_confirmation:"Verifică disponibilitatea",enquiry_only:"Solicită informații",
 } as const;
 export type TransactionMode=keyof typeof transactionLabels;
 export const vehicleLink=(params:Record<string,string|number|undefined>={},path=vehiclesPath)=>{

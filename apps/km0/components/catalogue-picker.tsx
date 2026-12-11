@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { CarFront } from "lucide-react";
 import { useEffect, useState } from "react";
-import { findOptions, type OptionKind } from "../lib/catalogue-options";
+import { findOptions, type OptionKind, type ShowroomOptionContext } from "../lib/catalogue-options";
+import { CatalogueCombobox,type CatalogueOption } from "./catalogue-combobox";
 import { catalogueSearchDelay } from "../lib/pagination";
 import { vehiclePresentation } from "../lib/vehicle-label";
 import { PaginationControls } from "./pagination";
@@ -11,14 +12,23 @@ import { SearchInput } from "./search-input";
 
 const limit = 20;
 
-export function CataloguePicker({ kind, name, label, selected, context, optionsLink, required = true, labelName, scope }: {
-  kind: OptionKind; name: string; label: string; selected?: { id: string; label: string };
+type Props = {
+  kind: OptionKind; name: string; label: string; selected?: CatalogueOption;
   context?: { termName: string; offsetName: string; term: string; offset: number };
   optionsLink?: { base: string; state: Record<string, string | undefined> };
   required?: boolean;
   labelName?: string;
   scope?:string;
-}) {
+  combobox?:boolean;
+  applyOnSelection?:boolean;
+  showroom?:ShowroomOptionContext;
+  onSelection?:(option:CatalogueOption|undefined)=>void;
+};
+export function CataloguePicker(props:Props) {
+  if(props.combobox&&!props.optionsLink&&!props.context&&!props.labelName)return <CatalogueCombobox {...props}/>;
+  return <PagedCataloguePicker {...props}/>;
+}
+function PagedCataloguePicker({ kind, name, label, selected, context, optionsLink, required = true, labelName, scope }:Props) {
   const [term, setTerm] = useState(context?.term ?? "");
   const [offset, setOffset] = useState(context?.offset ?? 0);
   const [value, setValue] = useState(selected?.id ?? "");

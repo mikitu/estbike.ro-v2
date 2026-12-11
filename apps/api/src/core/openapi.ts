@@ -132,13 +132,16 @@ const showroomWrite = (operation: string, grant: string, input: z.ZodType, targe
 };
 const showroomBase = [...searchParams,query('universe',schema(showroom.universe)),query('status',schema(showroom.publication)),
   query('listings',{enum:['yes','no']})];
-const manufacturerSearch = [...showroomBase,query('relationship',schema(showroom.relationStatus)),query('models',{enum:['yes','no']})];
+const scopeParam=query('scope',schema(showroom.showroomScope));
+const manufacturerSearch = [...showroomBase,query('relationship',schema(showroom.relationStatus)),query('models',{enum:['yes','no']}),
+  scopeParam,query('country',{type:'string',maxLength:120}),query('sort',schema(showroom.manufacturerSort))];
 const modelSearch = [...showroomBase,query('manufacturerId',uuid),query('discipline',string),query('generation',string),query('year',string),
-  query('scope',{enum:['all','operational','demo']}),query('sort',{enum:['name','manufacturer','updated','year']})];
+  scopeParam,query('sort',{enum:['name','manufacturer','updated','year']})];
 const configurationSearch = [...modelSearch,query('modelId',uuid)];
 const listingSearch = [...configurationSearch.filter(item=>item.name!=='status'),query('status',{enum:['draft','published','archived','suspended']}),
   query('variantId',uuid),query('saleMode',schema(showroom.addModelListing.shape.saleMode)),query('locationId',uuid),
-  query('availability',{enum:['available','on_order','reserved','unavailable','unknown']}),query('currency',{enum:['RON','EUR']})];
+  query('availability',{enum:['available','on_order','reserved','unavailable','unknown']}),query('currency',{enum:['RON','EUR']}),
+  query('attention',{enum:['yes','no']})];
 const showroomList = (operation: string, item: string, summary: string, permission: string, parameters: Array<ReturnType<typeof query> & {required?: boolean}> = showroomBase) => ({
   ...list(operation,item,permission),parameters,responses:{
     200:response({allOf:[pageOf(item),object({total:{type:'integer'},summary:ref(summary)})]},'Filtered catalogue and authoritative summary'),
@@ -434,19 +437,32 @@ export const openapi = {
         responses: { 200: response(object({ newEnquiries: { type: 'integer' }, pendingAppointments: { type: 'integer' } },
           ['pendingAppointments']), 'Counts derived from operational requests'), 400: error, 401: error, 403: error, 404: error } },
     },
+    '/v1/staff/showroom-manager/options/{kind}': {
+      get: {
+        ...list('showroomOptions','ShowroomOption'),
+        security:session,
+        description:'Requires manufacturers.read for manufacturers, vehicles.read otherwise. Selected references remain visible outside the search and scope if accessible in the environment.',
+        parameters:[{name:'kind',in:'path',required:true,schema:schema(showroom.showroomOptionKind)},...searchParams,
+          scopeParam,query('usage',schema(showroom.showroomOptionUsage)),query('selectedId',uuid)],
+        responses:{200:response({allOf:[pageOf('ShowroomOption'),object({selected:{anyOf:[ref('ShowroomOption'),{type:'null'}]}})]},
+          'Options, eligibility reason, and resolved selection'),400:error,401:error,403:error},
+      },
+    },
     '/v1/staff/showroom-manager/manufacturers': {
       get:showroomList('showroomManufacturers','ShowroomManufacturerRow','ShowroomManufacturerSummary','manufacturers.read',manufacturerSearch),
       post:showroomWrite('showroomCreateManufacturer','manufacturers.manage',showroom.manufacturerCreate,false,false),
     },
     '/v1/staff/showroom-manager/manufacturers/{id}': {
       get:detail('showroomGetManufacturer','ShowroomManufacturerDetail','manufacturers.read'),
-      patch:showroomWrite('showroomUpdateManufacturer','manufacturers.manage',showroom.manufacturerIdentity),
+      patch:{...showroomWrite('showroomUpdateManufacturer','manufacturers.manage',showroom.manufacturerIdentity),
+        description:'Demo manufacturers can update basic identity in development with their original slug and universe associations.'},
     },
     '/v1/staff/showroom-manager/manufacturers/{id}/lifecycle': { patch:showroomWrite('showroomStateManufacturer','manufacturers.manage',showroom.showroomLifecycle) },
     '/v1/staff/showroom-manager/manufacturers/{id}/audit': { get:showroomScopedList('showroomAuditManufacturer','ShowroomAudit','staff.audit.read') },
     '/v1/staff/showroom-manager/manufacturers/{id}/assets': {
       get:assetsRead('showroomAssetsManufacturer','manufacturers.read'),
-      post:mutation('showroomAssetStartManufacturer','ShowroomAssetPresign','manufacturers.manage',showroom.mediaAuthorize,true),
+      post:{...mutation('showroomAssetStartManufacturer','ShowroomAssetPresign','manufacturers.manage',showroom.mediaAuthorize,true),
+        description:'Demo manufacturers accept logo uploads in development.'},
     },
     '/v1/staff/showroom-manager/manufacturers/{id}/assets/complete': { post:showroomWrite('showroomAssetCompleteManufacturer','manufacturers.manage',showroom.mediaComplete,true,false) },
     '/v1/staff/showroom-manager/manufacturers/{id}/assets/{assetId}': {
@@ -474,11 +490,13 @@ export const openapi = {
     '/v1/staff/showroom-manager/models/{id}/seo': { patch:showroomWrite('showroomSeoModel','vehicles.manage',showroom.showroomSeo) },
     '/v1/staff/showroom-manager/configurations': {
       get:showroomList('showroomConfigurations','ShowroomConfigurationRow','ShowroomConfigurationsSummary','vehicles.read',configurationSearch),
-      post:showroomWrite('showroomCreateConfiguration','vehicles.manage',showroom.configurationCreate,false,false),
+      post:{...showroomWrite('showroomCreateConfiguration','vehicles.manage',showroom.configurationCreate,false,false),
+        description:'Requires vehicles.manage. Demo models accept draft configurations in development. The new record inherits the demo scope.'},
     },
     '/v1/staff/showroom-manager/configurations/{id}': {
       get:detail('showroomGetConfiguration','ShowroomConfigurationDetail','vehicles.read'),
-      patch:showroomWrite('showroomUpdateConfiguration','vehicles.manage',showroom.vehicleConfiguration),
+      patch:{...showroomWrite('showroomUpdateConfiguration','vehicles.manage',showroom.vehicleConfiguration),
+        description:'Requires vehicles.manage and the current revision. Demo configuration content is editable in development.'},
     },
     '/v1/staff/showroom-manager/configurations/{id}/lifecycle': { patch:showroomWrite('showroomStateConfiguration','vehicles.manage',showroom.showroomLifecycle) },
     '/v1/staff/showroom-manager/configurations/{id}/audit': { get:showroomScopedList('showroomAuditConfiguration','ShowroomAudit','staff.audit.read') },
@@ -503,15 +521,18 @@ export const openapi = {
     '/v1/staff/showroom-manager/manufacturers/{id}/relationship': { patch:showroomWrite('showroomRelationship','manufacturers.manage',showroom.relationshipInput) },
     '/v1/staff/showroom-manager/manufacturers/{id}/locations': { patch:showroomWrite('showroomLocations','manufacturers.manage',showroom.dealershipLocation) },
     '/v1/staff/showroom-manager/models/{id}/specifications': { patch:showroomWrite('showroomSpecifications','vehicles.manage',showroom.modelSpecifications) },
+    '/v1/staff/showroom-manager/models/{id}/editorial': { patch:showroomWrite('showroomEditorial','vehicles.manage',showroom.modelEditorial) },
     '/v1/staff/showroom-manager/models/{id}/generations': { post:showroomWrite('showroomGeneration','vehicles.manage',showroom.modelGeneration,true,false) },
     '/v1/staff/showroom-manager/models/{id}/years': { post:showroomWrite('showroomYear','vehicles.manage',showroom.modelYear,true,false) },
     '/v1/staff/showroom-manager/models/{id}/compatibility': { get:showroomScopedList('showroomCompatibility','ShowroomCompatibility','compatibility.review') },
     '/v1/staff/showroom-manager/listings/{id}/quotations': { get:showroomScopedList('showroomQuotations','ShowroomQuotation','sales.enquiries.read') },
+    '/v1/staff/showroom-manager/listings/{id}/enquiries': { get:showroomScopedList('showroomListingEnquiries','ShowroomListingEnquiry','sales.enquiries.read and vehicles.read') },
     '/v1/staff/showroom-documents': {
       get:showroomList('showroomDocuments','ShowroomDocument','ShowroomDocumentSummary','vehicles.read',[
         ...searchParams,query('type',schema(showroom.documentTypes)),query('status',schema(showroom.docState)),
         query('visibility',{enum:['public','internal']}),query('manufacturerId',uuid),query('modelId',uuid),query('variantId',uuid),
         query('universe',schema(showroom.universe)),query('sort',{enum:['title','updated','type']}),
+        query('view',{enum:['library','associations','evidence','versions']}),
       ]),
       post:showroomWrite('showroomDocumentCreate','vehicles.manage',showroom.documentCreate,false,false),
     },
@@ -536,6 +557,7 @@ export const openapi = {
       get:showroomList('showroomOem','ShowroomOem','ShowroomOemSummary','vehicles.read and products.read',[
         ...searchParams,query('status',schema(showroom.oemState)),query('universe',schema(showroom.universe)),
         query('manufacturerId',uuid),query('modelId',uuid),query('variantId',uuid),query('productId',uuid),query('year',string),
+        query('view',{enum:['registry','references','review','verified']}),query('verdict',{enum:['compatible','incompatible','unknown']}),
       ]),
       post:showroomWrite('showroomOemCreate','vehicles.manage and products.manage',showroom.oemCreate,false,false),
     },
@@ -550,6 +572,10 @@ export const openapi = {
         {name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}},...pageParams]},
       post:{...showroomWrite('showroomImportStage','vehicles.manage',showroom.referenceImport,false,false),
         parameters:[{name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}}]},
+    },
+    '/v1/staff/showroom-imports/{kind}/{id}': {
+      get:{...detail('showroomImportDetail','ShowroomImportBatch','vehicles.manage and products.manage for OEM'),
+        parameters:[{name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}},id]},
     },
     '/v1/staff/showroom-imports/{kind}/{id}/apply': {
       post:{...showroomWrite('showroomImportApply','vehicles.manage',showroom.referenceImportApply,true,false),
@@ -976,6 +1002,7 @@ export const openapi = {
       ShowroomOemSummary: schema(showroom.oemSummary),
       ShowroomImportBatch: schema(showroom.referenceImportBatch),
       ShowroomRevision: object({id:uuid,revision:version}),
+      ShowroomOption: schema(showroom.showroomOption),
       ShowroomManufacturerRow: schema(showroom.manufacturerRow),
       ShowroomManufacturerDetail: schema(showroom.manufacturerDetail),
       ShowroomManufacturerSummary: schema(showroom.manufacturerSummary),
@@ -983,10 +1010,11 @@ export const openapi = {
       ShowroomModelDetail: schema(showroom.modelDetail),
       ShowroomModelSummary: schema(showroom.modelSummary),
       ShowroomConfigurationRow: schema(showroom.configurationEntry),
-      ShowroomConfigurationDetail: schema(showroom.configurationEntry),
+      ShowroomConfigurationDetail: schema(showroom.configurationDetail),
       ShowroomConfigurationsSummary: schema(showroom.configurationsSummary),
       ShowroomListingRow: schema(showroom.listingEntry),
       ShowroomListingDetail: schema(showroom.listingEntry),
+      ShowroomListingEnquiry: schema(showroom.listingEnquiry),
       ShowroomListingsSummary: schema(showroom.listingsSummary),
       ShowroomAudit: schema(showroom.showroomAudit),
       ShowroomCompatibility: schema(showroom.compatibilityRow),

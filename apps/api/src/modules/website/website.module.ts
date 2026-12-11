@@ -1,3 +1,4 @@
+import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
 import { demoContentEnabled } from '../../core/config';
@@ -26,6 +27,16 @@ const representative = {
   atv: 'disciplines/atv-recreational.webp', ssv: 'disciplines/ssv-utility.webp', utv: 'disciplines/ssv-utility.webp',
   snowmobil: 'disciplines/snow-snowmobile.webp', 'jet-ski': 'disciplines/marine-jet-ski.webp', ambarcatiune: 'disciplines/marine-boats.webp',
 };
+
+function publicListing(row: { universe: string; listing: VehicleListing }) {
+  const { listing } = row;
+  return { ...row, listing: {
+    ...listing, mode: publicVehicleSaleMode(listing.mode),
+    variants: listing.variants.map(variant => ({
+      ...variant, mode: variant.mode === undefined ? undefined : publicVehicleSaleMode(variant.mode),
+    })),
+  }};
+}
 
 function normalizePath(value: unknown) {
   if (typeof value !== 'string' || value.length > 500 || !value.startsWith('/') || value.startsWith('//')
@@ -76,6 +87,9 @@ class Website {
        JOIN frontend_demo_collections c ON c.name = r.collection AND c.audience = 'public'
        WHERE b.path = $1 ORDER BY b.position`, [entry.path],
     );
+    for (const section of sections) {
+      if (section.collection === 'vehicle-listings') section.payload = publicListing(section.payload);
+    }
     const product = sections.find(section => section.section === 'detail' && section.collection === 'products');
     if (product) {
       const projection = await importedProducts(this.database, [{ key: product.key, payload: product.payload }]);
@@ -140,7 +154,7 @@ class Website {
     const brands = records<VehicleBrand>('manufacturers');
     const brandIndex = new Map(brands.map(item => [item.id, item]));
     const listingIndex = new Map(records<{universe: string; listing: VehicleListing}>('vehicle-listings')
-      .map(item => [item.universe + '/' + item.listing.definitionId, item.listing]));
+      .map(publicListing).map(item => [item.universe + '/' + item.listing.definitionId, item.listing]));
     const all = records<VehicleDefinition>('vehicles').map(definition => ({
       definition, brand: brandIndex.get(definition.brandId)!, listing: listingIndex.get(definition.universe + '/' + definition.id)!,
     }));

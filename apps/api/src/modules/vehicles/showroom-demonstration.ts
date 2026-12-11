@@ -31,8 +31,8 @@ export async function showroomDemonstration(database:Database,modelId:string) {
       WHERE collection='vehicle-listings' AND canonical_id=$1 LIMIT 1`,[modelId]),
     database.pool.query<{logo:unknown}>(`SELECT payload->>'logo' AS logo FROM frontend_demo_records
       WHERE collection='manufacturers' AND source_key=$1`,[brandId]),
-    database.pool.query<{id:string;listingId:string|null;year:number;payload:unknown}>(`
-      SELECT v.id,l.id AS "listingId",v.model_year AS year,snapshot.payload->'variant' AS payload
+    database.pool.query<{id:string;listingId:string|null;year:number;version:string;payload:unknown}>(`
+      SELECT v.id,l.id AS "listingId",v.model_year AS year,v.label AS version,snapshot.payload->'variant' AS payload
       FROM vehicle_variants v JOIN frontend_demo_records snapshot ON snapshot.canonical_id=v.id AND snapshot.collection='vehicle-variants'
       LEFT JOIN vehicle_listings l ON l.variant_id=v.id AND l.is_demo
       WHERE v.vehicle_id=$1 AND v.is_demo ORDER BY snapshot.ordinal`,[modelId]),
@@ -58,7 +58,7 @@ export async function showroomDemonstration(database:Database,modelId:string) {
       variants:variants.flatMap(({payload,...row})=>{
         const vehicle=sourceVariant.safeParse(payload);
         if (!vehicle.success) return [];
-        return [{...row,...vehicle.data,price:vehicle.data.price??parentPrice}];
+        return [{...vehicle.data,...row,price:vehicle.data.price??parentPrice}];
       }),
       accessories:[...new Set(requestedSlugs)].flatMap(key=>{
         const accessory=accessories.get(key);

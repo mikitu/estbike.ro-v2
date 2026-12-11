@@ -65,7 +65,7 @@ export const grants = {
 export type Operation = keyof typeof grants;
 
 export const universes = ["moto", "velo", "atv-ssv", "snow", "marine"] as const;
-export const saleModes = ["quote_required", "direct_purchase", "availability_confirmation", "enquiry_only"] as const;
+export const saleModes = ["quote_required", "availability_confirmation", "enquiry_only"] as const;
 export const currencies = ["EUR", "RON"] as const;
 export const verdicts = ["compatible", "incompatible", "unknown"] as const;
 export const locationCapabilities = ["showroom", "retail", "workshop", "warehouse", "collection"] as const;

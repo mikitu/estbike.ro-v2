@@ -28,7 +28,9 @@ function assertBootstrapTarget(env = process.env) {
 async function project(connection, table, row, fields) {
   const keys = Object.keys(fields);
   const params = keys.map((_, index) => '$' + (index + 2));
-  const assignments = keys.map(key => key + ' = EXCLUDED.' + key);
+  const assignments = keys.map(key => table === 'vehicles' && key === 'model'
+    ? "model = CASE WHEN vehicles.profile ? 'description' THEN vehicles.model ELSE EXCLUDED.model END"
+    : key + ' = EXCLUDED.' + key);
   const id = fixtureId(row.collection, row.key);
   let result;
   try {

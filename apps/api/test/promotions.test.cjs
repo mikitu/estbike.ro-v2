@@ -97,6 +97,27 @@ test('promotion engine over HTTP and PostgreSQL', async t => {
     return { id: latest.id, version: latest.version, code: codes.code };
   };
 
+  await t.test('Showroom vehicles are rejected by the retail cart while retail SKUs remain eligible', async () => {
+    const manufacturer = await call('/v1/staff/manufacturers','POST',{name:'Vehicle fixture'},201);
+    const model = await call('/v1/staff/vehicles','POST',{manufacturerId:manufacturer.id,model:'Retail boundary fixture',universe:'moto'},201);
+    const configuration = await call('/v1/staff/vehicles/'+model.id+'/variants','POST',{
+      code:'showroom-fixture',label:'Standard',modelYear:2026,specifications:{},saleMode:'quote_required',
+    },201);
+    const linked = await call('/v1/staff/products','POST',{name:'Showroom vehicle retail alias',categoryId:child},201);
+    const linkedSku = await addVariant(linked.id,'VEHICLE-SKU','1899000');
+    await db.query('UPDATE products SET published_at=clock_timestamp() WHERE id=$1',[linked.id]);
+    await db.query("INSERT INTO frontend_demo_collections(name,audience,sources) VALUES ('vehicle-listings','public','[]'), ('products','public','[]')");
+    await db.query(`INSERT INTO frontend_demo_records(collection,source_key,source_file,ordinal,payload,canonical_id)
+      VALUES ('vehicle-listings','vehicle','fixture',0,'{}',$1), ('products','alias','fixture',0,'{}',$2)`,[model.id,linked.id]);
+    await db.query(`INSERT INTO frontend_demo_links(from_collection,from_key,relationship,to_collection,to_key)
+      VALUES ('vehicle-listings','vehicle','shop-product','products','alias')`);
+    for (const variantId of [configuration.id,linkedSku]) {
+      const rejection = await quote(undefined,{currency:'RON',lines:[{variantId,quantity:1}]},400);
+      assert.match(rejection.message,/basket line is unavailable/);
+    }
+    assert.equal((await quote(undefined)).outcome,'no_code');
+  });
+
   await t.test('mixed basket uses canonical scopes and leaves catalogue prices untouched', async () => {
     const promotion = await campaign({ targets: [
       { mode: 'include', kind: 'brand', id: brand },

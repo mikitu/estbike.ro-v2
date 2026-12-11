@@ -7,11 +7,11 @@ import type { paths } from "../../../../packages/contracts/api";
 import { requireSession } from "../../lib/session";
 import type { MutationResult } from "../../lib/mutation";
 import { reference } from "../../lib/presentation";
-import { availabilityLabels,commercialLabels,dealerCapabilities,keys,link,routes,saleLabels,statusLabels,universeLabels,type Register,type Owner } from "./model";
+import { availabilityLabels,commercialLabels,configurationListQuery,dealerCapabilities,keys,link,manufacturerListQuery,modelListQuery,routes,leadModeLabels,statusLabels,universeLabels,type Register,type Owner } from "./model";
 
-export type Command = "create"|"identity"|"lifecycle"|"seo"|"relationship"|"location"|"specs"|"generation"|"year"|"asset";
+export type Command = "create"|"identity"|"lifecycle"|"seo"|"relationship"|"location"|"specs"|"equipment"|"support"|"generation"|"year"|"asset";
 class Invalid extends Error {}
-export async function mutate(kind:Register,verb:Command,target:string|undefined,tab:string,_:MutationResult,form:FormData):Promise<MutationResult> {
+export async function mutate(kind:Register,verb:Command,target:string|undefined,tab:string,configurationId:string|undefined,_:MutationResult,form:FormData):Promise<MutationResult> {
   const {api}=await requireSession();
   const field=(key:string)=>String(form.get(key)??"").trim();
   const text=(key:string)=>field(key)||null;
@@ -34,14 +34,17 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
   const bool=(key:string)=>field(key)==="yes"?true:field(key)==="no"?false:null;
   const all=<T extends string>(key:string,options:readonly T[])=>options.filter(option=>form.getAll(key).includes(option));
   function specs() {
-    const names=form.getAll("specKey"),values=form.getAll("specValue"),result:Record<string,string>=Object.create(null);
-    names.forEach((name,index)=>{
-      const key=String(name).trim(),value=String(values[index]??"").trim();
-      if (!key&&!value) return;
-      if (!key||!value||Object.hasOwn(result,key)) throw new Invalid("Completează fiecare pereche atribut–valoare și elimină dublurile.");
-      result[key]=value;
-    });
-    return result;
+    return JSON.parse(field("legacySpecifications")||"{}") as Record<string,string|number|boolean>;
+  }
+  function typedSpecs() {
+    const values:Record<string,string|number|null>=Object.create(null);
+    for(const [key,value] of form) {
+      const match=/^spec\.(number|text)\.([a-zA-Z0-9]+)$/.exec(key);
+      if(!match||typeof value!=="string")continue;
+      if(!value.trim()&&form.has("preserve."+match[2]))continue;
+      values[match[2]]=value.trim() ? (match[1]==="number"?Number(value):value.trim()) : null;
+    }
+    return Object.keys(values).length?values:undefined;
   }
   function price() {
     const value=field("price").replace(",",".");
@@ -52,7 +55,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
   }
   function listing() {
     const available=choice("availability",keys(availabilityLabels),true);
-    return {reference:text("commercialReference"),saleMode:choice("saleMode",keys(saleLabels))!,
+    return {reference:text("commercialReference"),saleMode:choice("saleMode",keys(leadModeLabels))!,
       amountMinor:price(),currency:choice("currency",["EUR","RON"],true)??null,
       priceVisibility:choice("priceVisibility",["fixed","on_request"],true)??null,
       locationId:reference(field("locationId"))??null,availability:available==="unknown"?null:available??null,
@@ -60,7 +63,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
       vehicleCondition:choice("vehicleCondition",["new","demonstration","used"],true)??null,
       publicTitle:field("publicTitle"),publicDescription:field("publicDescription")};
   }
-  const configuration=()=>({code:required("code"),label:required("label"),modelYear:integer("modelYear"),specifications:specs()});
+  const configuration=()=>({code:required("code"),label:required("label"),modelYear:integer("modelYear"),colour:verb==="create"?text("colour")??undefined:text("colour"),specifications:specs(),typedValues:typedSpecs()});
   const model=()=>({manufacturerId:uuid("manufacturerId"),model:required("model"),universe:choice("universe",keys(universeLabels))!});
   const manufacturer=()=>({name:required("name"),universes:all("universes",keys(universeLabels))});
   const params={id:target??""},expectedRevision=Number(form.get("revision"));
@@ -69,11 +72,12 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
     if (verb==="create") {
       switch(kind) {
         case "manufacturers": saved=(await api.post("/v1/staff/showroom-manager/manufacturers",{body:{
-          ...manufacturer(),slug:text("slug")??undefined,website:text("website")??undefined}})).id;break;
+          ...manufacturer(),slug:text("slug")??undefined,website:text("website")??undefined,country:text("country")??undefined,
+          description:text("description")??undefined,extendedDescription:text("extendedDescription")??undefined}})).id;break;
         case "models": saved=(await api.post("/v1/staff/showroom-manager/models",{body:{
           ...model(),slug:text("slug")??undefined,discipline:text("discipline")??undefined,description:text("description")??undefined}})).id;break;
         case "configurations": saved=(await api.post("/v1/staff/showroom-manager/configurations",{body:{modelId:uuid("modelId"),...configuration()}})).id;break;
-        case "listings": saved=(await api.post("/v1/staff/showroom-manager/listings",{body:{variantId:uuid("variantId"),...listing()}})).id;break;
+        case "listings": saved=(await api.post("/v1/staff/showroom-manager/listings",{body:{variantId:configurationId??uuid("variantId"),...listing()}})).id;break;
       }
     } else if (verb==="identity") {
       switch(kind) {
@@ -104,7 +108,22 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
       await api.patch("/v1/staff/showroom-manager/manufacturers/{id}/locations",{params,body:{expectedRevision,
         locationId:uuid("locationId"),capabilities:all("capabilities",keys(dealerCapabilities))}});
     } else if (verb==="specs") {
-      await api.patch("/v1/staff/showroom-manager/models/{id}/specifications",{params,body:{expectedRevision,values:specs()}});
+      const labels=form.getAll("customSpecificationLabel");
+      const values=form.getAll("customSpecificationValue");
+      if(labels.length!==values.length) throw new Invalid("Completează denumirea și valoarea fiecărei specificații.");
+      const customSpecifications=form.has("editCustomSpecifications")?labels.map((label,index)=>({
+        label:String(label).trim(),value:String(values[index]).trim(),
+      })):undefined;
+      await api.patch("/v1/staff/showroom-manager/models/{id}/specifications",{
+        params,body:{expectedRevision,values:specs(),typedValues:typedSpecs(),customSpecifications},
+      });
+    } else if (verb==="equipment"||verb==="support") {
+      const equipment=verb==="equipment"?form.getAll("equipmentName").map((name,index)=>({
+        name:String(name).trim(),description:String(form.getAll("equipmentDescription")[index]??"").trim(),
+        source:String(form.getAll("equipmentSource")[index]??"").trim(),
+      })).filter(item=>item.name||item.source||item.description):undefined;
+      const support=verb==="support"?{service:field("service"),warranty:field("warranty"),source:text("supportSource")}:undefined;
+      await api.patch("/v1/staff/showroom-manager/models/{id}/editorial",{params,body:{expectedRevision,equipment,support}});
     } else if (verb==="generation") {
       await api.post("/v1/staff/showroom-manager/models/{id}/generations",{params,body:{expectedRevision,
         id:reference(field("generationId")),name:required("generation"),
@@ -119,14 +138,30 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
     return {message:problem(error)};
   }
   revalidatePath("/operatiuni/[[...slug]]","page");
-  redirect(link(routes[kind]+(saved?"/"+saved:""),{tab:verb==="create"?undefined:tab,salvat:"1"}));
+  const list=kind==="manufacturers"?link("",manufacturerListQuery({},field("list"))).slice(1):
+    kind==="models"?link("",modelListQuery(field("list"))).slice(1):undefined;
+  const fromModel=(kind==="configurations"||configurationId)&&field("fromModel")?link("",configurationListQuery(field("fromModel"))).slice(1):undefined;
+  if (configurationId) redirect(link(routes.configurations+"/"+configurationId,{tab:"listare",salvat:"1",fromModel}));
+  redirect(link(routes[kind]+(saved?"/"+saved:""),{tab:verb==="create"?undefined:tab,salvat:"1",list,fromModel}));
+}
+
+export async function configurationModelFields(id:string) {
+  const target=reference(id);
+  if(!target)throw new Invalid("Alege un model din rezultate.");
+  const {api}=await requireSession();
+  const {years,specifications,specificationDefinitions,generationRows,yearRows}=await api.get("/v1/staff/showroom-manager/models/{id}",{params:{id:target}});
+  return {years,specifications,specificationDefinitions,generationRows,yearRows};
 }
 function problem(error:unknown) {
   if (error instanceof Invalid) return error.message;
   if (error instanceof ApiError) {
     if (error.status===403) return "Contul tău nu are permisiunea necesară.";
     if (error.status===409) return "Verifică datele, dependențele și revizia curentă înainte de a retrimite.";
-    if (error.status===400) return "Verifică valorile, formatele și câmpurile obligatorii.";
+    if (error.status===400) {
+      if(error.message.startsWith("Există deja o specificație cu denumirea")||
+        error.message==="Denumirea specificației trebuie să conțină litere sau cifre.") return error.message;
+      return "Verifică valorile, formatele și câmpurile obligatorii.";
+    }
     if (error.status===503) return "Stocarea fișierelor nu este disponibilă.";
   }
   return "Operațiunea nu a putut fi confirmată.";
@@ -138,7 +173,7 @@ export async function startShowroomUpload(kind:Owner,id:string,input:StartUpload
   try {
     const result=await api.post(`/v1/staff/showroom-manager/${kind}/{id}/assets` as const,{params:{id},body:input});
     return {result};
-  } catch(error) {return {error:problem(error)};}
+  } catch(error) {return {error:uploadProblem(error)};}
 }
 export async function finishShowroomUpload(kind:Owner,id:string,expectedRevision:number,uploadId:string) {
   const {api}=await requireSession();
@@ -146,5 +181,22 @@ export async function finishShowroomUpload(kind:Owner,id:string,expectedRevision
     await api.post(`/v1/staff/showroom-manager/${kind}/{id}/assets/complete` as const,{params:{id},body:{expectedRevision,uploadId}});
     revalidatePath("/operatiuni/[[...slug]]","page");
     return {saved:true};
+  } catch(error) {return {error:uploadProblem(error)};}
+}
+
+export async function removeManufacturerLogo(id:string,assetId:string,expectedRevision:number) {
+  const {api}=await requireSession();
+  try {
+    await api.patch("/v1/staff/showroom-manager/manufacturers/{id}/assets/{assetId}",{
+      params:{id,assetId},body:{expectedRevision,action:"archive"},
+    });
+    revalidatePath("/operatiuni/[[...slug]]","page");
+    return {saved:true};
   } catch(error) {return {error:problem(error)};}
+}
+
+function uploadProblem(error:unknown) {
+  if(error instanceof ApiError&&error.status===400) return "Fișierul nu a trecut validarea. Verifică formatul și încearcă o copie intactă.";
+  if(error instanceof ApiError&&error.status===503) return "Stocarea fișierelor este indisponibilă.";
+  return problem(error);
 }

@@ -1,23 +1,48 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect,useState } from "react";
 import { CataloguePicker } from "../../components/catalogue-picker";
+import type { CatalogueOption } from "../../components/catalogue-combobox";
+import { configurationModelFields } from "./actions";
 import { sendToStorage } from "../../lib/send-to-storage";
 import { finishFile,prepareFile } from "./library-actions";
 
 export const applicabilityLabels={manufacturer:"Producător",model:"Model",configuration:"Variantă / configurație",accessory:"Accesoriu"} as const;
 type Scope=keyof typeof applicabilityLabels;
-export function Applicability({optional=false,accessory=true,initial}:{optional?:boolean;accessory?:boolean;initial?:{kind:Scope;id:string;label:string}}) {
+export function Applicability({optional=false,accessory=true,initial}:{optional?:boolean;accessory?:boolean;initial?:CatalogueOption&{kind:Scope}}) {
   const [scope,setScope]=useState<Scope|"">(initial?.kind??(optional?"":"configuration"));
   const pickers={manufacturer:"manufacturer",model:"vehicleModel",configuration:"vehicle",accessory:"sku"} as const;
+  const [model,setModel]=useState(initial?.kind==="model"&&!initial.reason?initial.id:undefined);
+  const [details,setDetails]=useState<Awaited<ReturnType<typeof configurationModelFields>>>();
+  const [generation,setGeneration]=useState("");
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    if(!model)return;
+    let current=true;
+    configurationModelFields(model).then(result=>{if(current)setDetails(result);},()=>{if(current)setFailed(true);});
+    return ()=>{current=false;};
+  },[model]);
   return <>
-    <label>Aplicabilitate<select name="target" required={!optional} value={scope} onChange={event=>setScope(event.target.value as Scope|"")}>
+    <label>Aplicabilitate<select name="target" required={!optional} value={scope} onChange={event=>{
+      const nextScope=event.target.value as Scope|"";
+      setScope(nextScope);setModel(nextScope==="model"&&initial?.kind==="model"&&!initial.reason?initial.id:undefined);
+      setDetails(undefined);setGeneration("");setFailed(false);
+    }}>
       <option value="">{optional?"General (fără vehicul)":"Alege"}</option>
       {Object.entries(applicabilityLabels).filter(([key])=>accessory||key!=="accessory").map(([key,label])=><option value={key} key={key}>{label}</option>)}
     </select></label>
-    {scope&&<CataloguePicker key={scope} kind={pickers[scope]} name="targetId" label={applicabilityLabels[scope]} selected={scope===initial?.kind?initial:undefined}/>}
-    {scope==="model"&&<label>An model (opțional)<input name="year" type="number" min={1880} max={2200}/></label>}
+    {scope&&<CataloguePicker combobox showroom={{usage:"associate"}} key={scope} kind={pickers[scope]} name="targetId" label={applicabilityLabels[scope]}
+      selected={scope===initial?.kind?initial:undefined} onSelection={option=>{
+        if(scope==="model"){setDetails(undefined);setGeneration("");setFailed(false);setModel(option?.id);}
+      }}/>}
+    {scope==="model"&&model&&(failed?<p role="alert">Anii și generațiile nu au putut fi încărcate. Selectează din nou modelul.</p>:
+      details?<><label>Generație (opțional)<select name="generationId" value={generation} onChange={event=>setGeneration(event.target.value)}>
+        <option value="">Toate generațiile</option>{details.generationRows.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}
+      </select></label><label>An model (opțional)<select name="year" key={generation} defaultValue="">
+        <option value="">Toți anii</option>{details.yearRows.filter(row=>!row.inferred&&(!generation||row.generationId===generation)).map(row=>
+          <option key={row.year} value={row.year}>{row.year}</option>)}
+      </select></label></>:<p role="status">Se încarcă generațiile și anii model…</p>)}
     {!optional&&<label>Notă aplicabilitate<input name="note" maxLength={250}/></label>}
   </>;
 }

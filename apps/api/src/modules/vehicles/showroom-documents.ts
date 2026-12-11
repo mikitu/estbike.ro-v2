@@ -22,7 +22,7 @@ const classification=`CASE WHEN a.archived_at IS NOT NULL THEN 'archived' ELSE c
 const projection=`a.id,a.title,a.document_type AS type,a.reference,coalesce(a.description,'') AS description,
   coalesce(a.language,'') AS language,to_char(a.original_date,'YYYY-MM-DD') AS "originalDate",coalesce(a.version_label,'') AS "versionLabel",
   coalesce(a.provenance,'') AS provenance,coalesce(a.rights_reference,'') AS "rightsReference",a.visibility,a.external_url AS "externalUrl",
-  a.revision,${classification} AS status,a.updated_at AS "updatedAt",a.created_at AS "createdAt",a.filename,
+  a.revision,${classification} AS status,a.updated_at AS "updatedAt",a.created_at AS "createdAt",a.filename,a.publication_sealed AS sealed,
   (a.object_key IS NOT NULL OR a.external_url IS NOT NULL) AS "sourceAvailable",a.supersedes_id AS "supersedesId",a.superseded_at AS "supersededAt",
   ((SELECT count(*)::int FROM showroom_document_applicability d WHERE d.document_id=a.id)
     + CASE WHEN num_nonnulls(a.manufacturer_id,a.vehicle_id,a.variant_id)>0 THEN 1 ELSE 0 END) AS "associationCount",
@@ -30,7 +30,12 @@ const projection=`a.id,a.title,a.document_type AS type,a.reference,coalesce(a.de
   (WITH RECURSIVE history AS (SELECT a.id,a.supersedes_id UNION ALL
     SELECT x.id,x.supersedes_id FROM showroom_assets x JOIN history h ON x.id=h.supersedes_id)
     SELECT count(*)::int FROM history) AS "versionCount",
-  coalesce(concat_ws(' · ',m.name,v.model,w.label), '') AS "applicabilityLabel"`;
+  coalesce(nullif(concat_ws(' · ',m.name,v.model,w.label),''), (SELECT string_agg(labels.label,'; ' ORDER BY labels.label)
+    FROM (SELECT DISTINCT concat_ws(' · ',am.name,av.model,aw.label) AS label
+      FROM showroom_document_applicability d LEFT JOIN vehicle_variants aw ON aw.id=d.variant_id
+      LEFT JOIN vehicles av ON av.id=coalesce(d.vehicle_id,aw.vehicle_id)
+      LEFT JOIN manufacturers am ON am.id=coalesce(d.manufacturer_id,av.manufacturer_id)
+      WHERE d.document_id=a.id AND d.product_variant_id IS NULL) labels),'') AS "applicabilityLabel"`;
 const joins=`FROM showroom_assets a LEFT JOIN vehicle_variants w ON w.id=a.variant_id
   LEFT JOIN vehicles v ON v.id=coalesce(a.vehicle_id,w.vehicle_id)
   LEFT JOIN manufacturers m ON m.id=coalesce(a.manufacturer_id,v.manufacturer_id)`;
@@ -59,18 +64,22 @@ export class ShowroomDocumentsController {
         WHERE d.document_id=register.id AND d.variant_id=$8))
       AND ($9::text IS NULL OR universe=$9 OR EXISTS(SELECT 1 FROM showroom_document_applicability d
         LEFT JOIN vehicle_variants w ON w.id=d.variant_id LEFT JOIN vehicles v ON v.id=coalesce(d.vehicle_id,w.vehicle_id)
-        WHERE d.document_id=register.id AND v.universe=$9))`;
+        WHERE d.document_id=register.id AND v.universe=$9))
+      AND CASE $12::text
+        WHEN 'associations' THEN "associationCount">0 WHEN 'evidence' THEN "evidenceCount">0
+        WHEN 'versions' THEN "versionCount">1 OR EXISTS(SELECT 1 FROM showroom_assets v WHERE v.supersedes_id=register.id AND ($1 OR v.visibility='public'))
+        ELSE true END`;
     const {rows:[result]}=await this.db.pool.query(`WITH register AS MATERIALIZED (SELECT ${projection},${scopeSql}
-      ${joins} WHERE a.kind='document' AND a.superseded_at IS NULL AND ($1 OR a.visibility='public')),
+      ${joins} WHERE a.kind='document' AND (a.superseded_at IS NULL OR $12='versions') AND ($1 OR a.visibility='public')),
       filtered AS (SELECT * FROM register ${filter}),
       records AS (SELECT * FROM filtered ORDER BY ${order},id LIMIT $10 OFFSET $11)
       SELECT coalesce((SELECT jsonb_agg(to_jsonb(records) ORDER BY ${order},id) FROM records),'[]') AS items,
       (SELECT count(*)::int FROM filtered) AS total,
       (SELECT jsonb_build_object('total',count(*),'published',count(*) FILTER(WHERE status='published'),
         'draft',count(*) FILTER(WHERE status IN ('draft','review')),'evidence',count(*) FILTER(WHERE "evidenceCount">0),
-        'manuals',count(*) FILTER(WHERE type IN ('manual','installation'))) FROM register) AS summary`,
+        'manuals',count(*) FILTER(WHERE type IN ('manual','installation'))) FROM filtered) AS summary`,
     [readable(staff),f.q??null,f.type??null,f.status??null,f.visibility??null,f.manufacturerId??null,f.modelId??null,
-      f.variantId??null,f.universe??null,f.limit,f.offset]);
+      f.variantId??null,f.universe??null,f.limit,f.offset,f.view??'library']);
     return {...result,limit:f.limit,offset:f.offset,hasMore:f.offset+f.limit<result.total};
   }
 
@@ -90,6 +99,7 @@ export class ShowroomDocumentsController {
   create(@Req() {staff}:SessionRequest,@Body() raw:unknown) {
     const input=validate(contract.documentCreate,raw),id=randomUUID();
     requirePermission(staff,write);
+    if (input.association?.target==='accessory') requirePermission(staff,'products.read');
     return commercialWrite(this.db,staff.id,'showroom.document.create',id,db=>createDocument(db,id,staff.id,input));
   }
   @Patch(':id')
@@ -98,7 +108,7 @@ export class ShowroomDocumentsController {
     requirePermission(staff,write);
     return commercialWrite(this.db,staff.id,'showroom.document.metadata',id,async db=>{
       const record=await lockDocument(db,id,input.expectedRevision);
-      if (record.publication_state==='published') throw new ConflictException('Withdraw the document before editing');
+      if (record.publication_sealed||record.superseded_at) throw new ConflictException('Create a new version to edit a sealed document');
       requireDocInput(input);
       if (record.external_url!==input.externalUrl && record.object_key) throw new ConflictException('Create a new version to replace the source');
       if (await isEvidence(db,id) && (record.external_url!==input.externalUrl||record.visibility!==input.visibility))
@@ -121,10 +131,11 @@ export class ShowroomDocumentsController {
           record.superseded_at||record.archived_at))
         throw new ConflictException('Publication requires a source, public classification and distribution rights');
       if (input.status==='archived'&&await isEvidence(db,id)) throw new ConflictException('Document supports a verified OEM association');
-      if (input.status==='published'&&record.supersedes_id)
+      if (input.status==='published'&&record.supersedes_id&&record.publication_state!=='published')
         await db.query(`UPDATE showroom_assets SET superseded_at=coalesce(superseded_at,clock_timestamp())
           WHERE id=$1`,[record.supersedes_id]);
-      await db.query(`UPDATE showroom_assets SET publication_state=$2,archived_at=CASE WHEN $2='archived' THEN clock_timestamp() END WHERE id=$1`,
+      await db.query(`UPDATE showroom_assets SET publication_state=$2,publication_sealed=publication_sealed OR $2='published',
+        archived_at=CASE WHEN $2='archived' THEN clock_timestamp() END WHERE id=$1`,
       [id,input.status]);
       return documentTouch(db,id);
     });
@@ -150,7 +161,8 @@ export class ShowroomDocumentsController {
     requirePermission(staff,write);
     if (input.target==='accessory') requirePermission(staff,'products.read');
     return commercialWrite(this.db,staff.id,'showroom.document.applicability',id,async db=>{
-      await lockDocument(db,id,input.expectedRevision);
+      const record=await lockDocument(db,id,input.expectedRevision);
+      if(record.publication_sealed||record.superseded_at)throw new ConflictException('Create a new version to change applicability');
       if (input.removeId) {
         if (await isEvidence(db,id)) throw new ConflictException('Document supports a verified OEM association');
         if (!(await db.query('DELETE FROM showroom_document_applicability WHERE id=$1 AND document_id=$2',[input.removeId,id])).rowCount)
@@ -193,7 +205,7 @@ export class ShowroomDocumentsController {
     try {
       return await this.db.transaction(async db=>{
         const record=await lockDocument(db,id,input.expectedRevision);
-        if (record.object_key||record.external_url||record.publication_state==='published')
+        if (record.object_key||record.external_url||record.publication_sealed||record.superseded_at)
           throw new ConflictException('Create a new document version before replacing the source');
         const post=await createPresignedPost(client,{Bucket:bucket,Key:'pending/'+uploadId,Expires:300,Fields:{'Content-Type':input.mime},
           Conditions:[['content-length-range',input.bytes,input.bytes],['eq','$Content-Type',input.mime]]});
@@ -210,7 +222,7 @@ export class ShowroomDocumentsController {
     requirePermission(staff,write);
     return commercialWrite(this.db,staff.id,'showroom.document.upload',id,async db=>{
       const record=await lockDocument(db,id,input.expectedRevision);
-      if (record.object_key||record.external_url||record.pending_upload_id!==input.uploadId||
+      if (record.object_key||record.external_url||record.publication_sealed||record.superseded_at||record.pending_upload_id!==input.uploadId||
           !record.pending_upload_at||Date.now()-record.pending_upload_at.getTime()>600000) throw new ConflictException('Upload not available');
       const client=storage();
       try {
@@ -236,8 +248,9 @@ function metadata(input:DocInput) {
 }
 export async function createDocument(db:PoolClient,id:string,actor:string,input:z.infer<typeof contract.documentCreate>) {
   requireDocInput(input);
+  let previous:Awaited<ReturnType<typeof lockDocument>>|undefined;
   if (input.supersedesId) {
-    await lockDocument(db,input.supersedesId,undefined,true);
+    previous=await lockDocument(db,input.supersedesId,undefined,true);
     if ((await db.query('SELECT 1 FROM showroom_assets WHERE supersedes_id=$1 AND archived_at IS NULL LIMIT 1',[input.supersedesId])).rowCount)
       throw new ConflictException('A newer document version already exists');
   }
@@ -250,8 +263,11 @@ export async function createDocument(db:PoolClient,id:string,actor:string,input:
     $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'draft',$14,CASE WHEN $12::text IS NOT NULL THEN clock_timestamp() END)`,
   [id,...metadata(input),actor,input.supersedesId??null]);
   if (input.association) await putAssociation(db,id,input.association);
-  if (input.supersedesId) {
+  if (previous) {
     const {rows}=await db.query('SELECT * FROM showroom_document_applicability WHERE document_id=$1',[input.supersedesId]);
+    if (previous.manufacturer_id||previous.vehicle_id||previous.variant_id)
+      rows.push({manufacturer_id:previous.manufacturer_id,vehicle_id:previous.vehicle_id,variant_id:previous.variant_id,
+        product_variant_id:null,generation_id:null,model_year:null,note:''});
     for (const row of rows) await db.query(`INSERT INTO showroom_document_applicability(id,document_id,manufacturer_id,vehicle_id,variant_id,
       product_variant_id,generation_id,model_year,note) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING`,
       [randomUUID(),id,row.manufacturer_id,row.vehicle_id,row.variant_id,row.product_variant_id,row.generation_id,row.model_year,row.note]);
@@ -260,13 +276,27 @@ export async function createDocument(db:PoolClient,id:string,actor:string,input:
 }
 const associations={manufacturer:['manufacturers','manufacturer_id'],model:['vehicles','vehicle_id'],
   configuration:['vehicle_variants','variant_id'],accessory:['product_variants','product_variant_id']} as const;
-async function putAssociation(db:PoolClient,id:string,input:z.infer<typeof contract.documentCreate>['association']&object) {
-  const [table,column]=associations[input.target];
+const operationalTarget={
+  manufacturer:"SELECT 1 FROM manufacturers m WHERE m.id=$1 AND NOT m.is_demo AND m.archived_at IS NULL",
+  model:`SELECT 1 FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id WHERE v.id=$1
+    AND NOT(v.is_demo OR m.is_demo) AND v.archived_at IS NULL AND m.archived_at IS NULL`,
+  configuration:`SELECT 1 FROM vehicle_variants w JOIN vehicles v ON v.id=w.vehicle_id JOIN manufacturers m ON m.id=v.manufacturer_id
+    WHERE w.id=$1 AND NOT(w.is_demo OR v.is_demo OR m.is_demo) AND w.publication_state IS DISTINCT FROM 'archived'
+    AND v.archived_at IS NULL AND m.archived_at IS NULL`,
+  accessory:`SELECT 1 FROM product_variants s JOIN products p ON p.id=s.product_id WHERE s.id=$1 AND NOT(s.is_demo OR p.is_demo)`,
+};
+export async function validateDocumentAssociation(db:PoolClient,input:NonNullable<z.infer<typeof contract.documentCreate>['association']>) {
   if ((input.generationId||input.year)&&input.target!=='model') throw new BadRequestException('Generation and year require a model');
-  if (!(await db.query(`SELECT 1 FROM ${table} WHERE id=$1 AND NOT is_demo`,[input.targetId])).rowCount)
-    throw new BadRequestException('Operational target required');
-  if (input.year&&input.generationId&&!(await db.query(`SELECT 1 FROM vehicle_model_years WHERE vehicle_id=$1 AND model_year=$2
-    AND generation_id=$3`,[input.targetId,input.year,input.generationId])).rowCount) throw new BadRequestException('Year is outside the selected generation');
+  if (!(await db.query(operationalTarget[input.target],[input.targetId])).rowCount) throw new BadRequestException('Operational target required');
+  if (input.generationId&&!(await db.query(`SELECT 1 FROM vehicle_generations WHERE vehicle_id=$1 AND id=$2`,
+    [input.targetId,input.generationId])).rowCount) throw new BadRequestException('Generation does not belong to the model');
+  if (input.year&&!(await db.query(`SELECT 1 FROM vehicle_model_years WHERE vehicle_id=$1 AND model_year=$2
+    AND ($3::uuid IS NULL OR generation_id=$3)`,[input.targetId,input.year,input.generationId])).rowCount)
+    throw new BadRequestException('Year is outside the selected model or generation');
+}
+async function putAssociation(db:PoolClient,id:string,input:z.infer<typeof contract.documentCreate>['association']&object) {
+  const [,column]=associations[input.target];
+  await validateDocumentAssociation(db,input);
   await db.query(`INSERT INTO showroom_document_applicability(id,document_id,${column},generation_id,model_year,note)
     VALUES($1,$2,$3,$4,$5,$6)`,[randomUUID(),id,input.targetId,input.generationId,input.year,input.note]);
 }

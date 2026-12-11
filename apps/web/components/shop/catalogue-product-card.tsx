@@ -1,9 +1,11 @@
 "use client";
 
-import { Circle, Heart, ShieldCheck, ShoppingCart } from "lucide-react";
+import { ArrowRight, Circle, Heart, ShieldCheck, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { availabilityLabels, formatMoney, productHref, type ShopProduct } from "../../lib/shop/types";
+import { vehicleModelPath } from "../../lib/vehicles/config";
+import { vehicleRepository } from "../../lib/vehicles/data";
 import { serviceHref, requiresFitCheck } from "../../lib/service/config";
 import { Photo } from "../visuals";
 import { useShop } from "./shop-provider";
@@ -26,6 +28,7 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
   const requiresVariant = product.variants.length > 1 || product.sizes.length > 0 || product.colours.length > 0;
   const available = product.stockQuantity > 0;
   const specialist = requiresFitCheck(product);
+  const vehicle = vehicleRepository.byShopProduct(product.id);
   const cartLabel = requiresVariant ? "Alege varianta pentru " : "Adaugă în coș ";
   return (
     <article className="catalogue-card">
@@ -52,7 +55,9 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
         onClick={() => toggleFavorite(product.id)}
         disabled={!ready}
       ><Heart aria-hidden="true" fill={favorite ? "currentColor" : "none"} /></button>
-      {specialist ? (
+      {vehicle ? (
+        <Link href={vehicleModelPath(vehicle.brand.slug,vehicle.definition.slug)} className="catalogue-card-cart" aria-label={"Vezi în showroom "+product.name}><ArrowRight aria-hidden="true" /></Link>
+      ) : specialist ? (
         <Link href={serviceHref("compatibilitate", { produs: product.slug })} className="catalogue-card-cart" aria-label={"Verifică compatibilitatea pentru " + product.name}><ShieldCheck aria-hidden="true" /></Link>
       ) : available && (requiresVariant ? (
         <Link href={href} className="catalogue-card-cart" aria-label={cartLabel + product.name}><ShoppingCart aria-hidden="true" /></Link>

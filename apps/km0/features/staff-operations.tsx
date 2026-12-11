@@ -13,7 +13,7 @@ import type { RegisterProps } from "./supply";
 export type StaffSection = "activitate"|"audit"|"sarcini"|"notificari"|"utilizatori"|"roluri"|"listari"|"calendar"|"performanta-service";
 const tasks = { open:"Deschisă", done:"Finalizată",cancelled:"Anulată" } as const;
 const appointments = { confirmed:"Confirmată",in_progress:"În lucru",completed:"Finalizată",cancelled:"Anulată" } as const;
-const modes = { quote_required:"Necesită ofertă",direct_purchase:"Vânzare directă",availability_confirmation:"Confirmare disponibilitate",enquiry_only:"Doar solicitare" } as const;
+const modes = { quote_required:"Necesită ofertă",direct_purchase:"Cumpărare directă (istoric)",availability_confirmation:"Confirmare disponibilitate",enquiry_only:"Doar solicitare" } as const;
 
 function href(path:string, values:Record<string,string|undefined>) {
   const params = new URLSearchParams();
@@ -118,7 +118,7 @@ export async function StaffOperations(props: RegisterProps & { section:StaffSect
     {selected && !selected.isDemo && canEdit && <TaxonomyDrawer title="Editează listarea" returnTo={href(path,state)} editable>
       <Action principal={principal} operation="showroomListing" target={selected.id} title="Salvează modul comercial">
         <input type="hidden" name="revision" value={selected.revision} />
-        <SelectField name="saleMode" label="Mod comercial" options={saleModes} labels={modes} value={selected.saleMode} />
+        <SelectField name="saleMode" label="Mod comercial" options={saleModes} labels={modes} value={selected.saleMode==="direct_purchase"?undefined:selected.saleMode} />
       </Action>
     </TaxonomyDrawer>}
   </Register>;

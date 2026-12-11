@@ -11,6 +11,7 @@ import { documentLabels,keys,link } from "./model";
 
 type Kind="oem"|"documents";
 type Verb="create"|"edit"|"state"|"association"|"import"|"apply";
+class InvalidImport extends Error {}
 export async function libraryCommand(kind:Kind,verb:Verb,id:string|undefined,tab:string,_:MutationResult,form:FormData):Promise<MutationResult> {
   const {api}=await requireSession();
   const value=(name:string)=>String(form.get(name)??"").trim();
@@ -42,7 +43,10 @@ export async function libraryCommand(kind:Kind,verb:Verb,id:string|undefined,tab
   let next=id;
   try {
     if (verb==="import") {
-      next=(await api.post("/v1/staff/showroom-imports/{kind}",{params:{kind},body:{source:value("source"),csv:value("csv")}})).id;
+      const file=form.get("csvFile");
+      if(!(file instanceof File)||!file.size||file.size>80000||!file.name.toLowerCase().endsWith(".csv"))
+        throw new InvalidImport("Alege un fișier CSV de maximum 80 KB.");
+      next=(await api.post("/v1/staff/showroom-imports/{kind}",{params:{kind},body:{source:value("source"),csv:await file.text()}})).id;
     } else if (verb==="apply") {
       next=(await api.post("/v1/staff/showroom-imports/{kind}/{id}/apply",{params:{kind,id:id??""},body:{reviewed:true}})).id;
     } else if (kind==="oem") {
@@ -59,16 +63,21 @@ export async function libraryCommand(kind:Kind,verb:Verb,id:string|undefined,tab
       if (verb==="association") await api.patch("/v1/staff/showroom-documents/{id}/associations",{params,body:{
         ...association(),expectedRevision,removeId:uuid("removeId")}});
     }
-  } catch(error) {return {message:problem(error)};}
+  } catch(error) {return {message:problem(error,verb==="import"?"import":"record")};}
   revalidatePath("/operatiuni/[[...slug]]","page");
   if (verb==="import"||verb==="apply") redirect(link(base,{tab:"importuri",lot:next,salvat:"1"}));
   redirect(link(base+"/"+next,{tab:verb==="create"?undefined:tab,salvat:"1"}));
 }
-function problem(error:unknown) {
+function problem(error:unknown,operation:"record"|"import"|"file"="record") {
+  if(error instanceof InvalidImport)return error.message;
   if (error instanceof ApiError) {
     if (error.status===403) return "Contul tău nu are permisiunea necesară.";
     if (error.status===409) return "Verifică starea, dovezile, revizia sau înregistrările deja existente.";
-    if (error.status===400) return "Verifică formatul și completează câmpurile obligatorii.";
+    if (error.status===400) {
+      if (operation==="file") return "Fișierul nu a putut fi validat. Alege un document PDF sau o imagine PNG, JPG ori WebP intactă.";
+      if (operation==="import") return "Verifică antetul șablonului, câmpurile obligatorii și limita de 150 de rânduri.";
+      return "Verifică formatul și câmpurile obligatorii.";
+    }
     if (error.status===503) return "Stocarea fișierelor este indisponibilă.";
   }
   return "Operațiunea nu a putut fi confirmată. Verifică selecția și reîncearcă.";
@@ -77,7 +86,7 @@ type FileInput=paths["/v1/staff/showroom-documents/{id}/upload"]["post"]["reques
 export async function prepareFile(id:string,input:FileInput) {
   const {api}=await requireSession();
   try {return {result:await api.post("/v1/staff/showroom-documents/{id}/upload",{params:{id},body:input})};}
-  catch(error) {return {error:problem(error)};}
+  catch(error) {return {error:problem(error,"file")};}
 }
 export async function finishFile(id:string,expectedRevision:number,uploadId:string) {
   const {api}=await requireSession();
@@ -85,5 +94,5 @@ export async function finishFile(id:string,expectedRevision:number,uploadId:stri
     await api.post("/v1/staff/showroom-documents/{id}/upload/complete",{params:{id},body:{expectedRevision,uploadId}});
     revalidatePath("/operatiuni/[[...slug]]","page");
     return {ok:true};
-  } catch(error) {return {error:problem(error)};}
+  } catch(error) {return {error:problem(error,"file")};}
 }

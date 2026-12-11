@@ -1,6 +1,22 @@
 "use server";
 
 import { requireSession } from "./session";
+import type { paths } from "../../../packages/contracts/api";
+
+type ShowroomQuery = NonNullable<paths["/v1/staff/showroom-manager/options/{kind}"]["get"]["parameters"]["query"]>;
+export type ShowroomOptionContext = Pick<ShowroomQuery,"scope"|"usage">;
+
+export async function findShowroomOptions(kind:"manufacturer"|"vehicleModel"|"vehicle",term:string,offset:number,
+  context:ShowroomOptionContext,selectedId?:string) {
+  const {api}=await requireSession();
+  const registers={manufacturer:"manufacturers",vehicleModel:"models",vehicle:"configurations"} as const;
+  const result=await api.get("/v1/staff/showroom-manager/options/{kind}",{
+    params:{kind:registers[kind]},query:{limit:20,offset,q:term.slice(0,120),selectedId,...context},
+  });
+  const site=(process.env.ESTBIKE_SITE_BASE_URL??"http://127.0.0.1:3002").replace(/\/$/,"");
+  const logo=(item:NonNullable<typeof result.selected>)=>({...item,logoSrc:item.demoLogo?site+"/assets/"+item.demoLogo:undefined});
+  return {...result,items:result.items.map(logo),selected:result.selected?logo(result.selected):null};
+}
 
 export type OptionKind = "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
 
@@ -17,7 +33,7 @@ export async function findOptions(kind: OptionKind, term: string, offset = 0, sc
   if (kind === "manufacturer" || kind === "vehicleModel") {
     const result = await api.get(kind === "manufacturer" ? "/v1/staff/showroom-manager/manufacturers" : "/v1/staff/showroom-manager/models",
       {query:{...page,q:term.slice(0,120)}});
-    return {...result,items:result.items.filter(item=>item.status!=="archived"&&!item.isDemo).map(item=>({id:item.id,label:item.name}))};
+    return {...result,items:result.items.filter(item=>item.status!=="archived"&&!item.isDemo).map(item=>({id:item.id,label:item.name,logoId:item.assetId??undefined}))};
   }
   if (kind === "listing") {
     const result = await api.get("/v1/staff/showroom/listings",{ query:{ ...page,q:term.slice(0,120) } });

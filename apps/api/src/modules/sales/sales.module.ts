@@ -11,7 +11,9 @@ import { filters, idempotencyKey, submission, statusUpdate } from '../requests/c
 import { RequestsModule } from '../requests/requests.module';
 import { RequestsRepository } from '../requests/requests.repository';
 
-export const salesIntake = submission.options[0].omit({ kind: true });
+export const salesIntake = submission.options[0].omit({ kind: true }).extend({
+  enquiryType: z.enum(['quote','availability','information','recommendation','test-ride']),
+});
 export const workflowFilters = filters.omit({ kind: true }).extend({assignedTo:canonicalId.optional()});
 const assigneeFilters=pageQuery.extend({q:z.string().trim().max(120).regex(/^[^\x00]*$/).optional()});
 const assignmentAccess=`a.active AND EXISTS(SELECT 1 FROM staff_account_roles ar JOIN staff_role_permissions p ON p.role_code=ar.role_code
@@ -92,7 +94,9 @@ class PublicSalesController {
   @Post()
   submit(@Body() payload: unknown, @Headers('idempotency-key') key: unknown, @Headers('content-type') type?: string) {
     requireJson(type);
-    return this.requests.create({ kind: 'vehicle-enquiry', ...validate(salesIntake, payload) }, validate(idempotencyKey, key));
+    const { enquiryType, context, ...input } = validate(salesIntake, payload);
+    return this.requests.create({ kind: 'vehicle-enquiry', enquiryType: 'quote', ...input,
+      context: enquiryType==='quote' ? context : { ...context, enquiryType } }, validate(idempotencyKey, key));
   }
 }
 

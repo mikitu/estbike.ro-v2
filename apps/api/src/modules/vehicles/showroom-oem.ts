@@ -52,15 +52,18 @@ export class ShowroomOemController {
       WHERE ($4::text IS NULL OR strpos(lower(concat_ws(' ',title,product,reference,manufacturer,model,variant,sku)),lower($4))>0)
         AND ($5::text IS NULL OR status=$5) AND ($6::text IS NULL OR universe=$6) AND ($7::uuid IS NULL OR "manufacturerId"=$7)
         AND ($8::uuid IS NULL OR "modelId"=$8) AND ($9::uuid IS NULL OR "variantId"=$9) AND ($10::uuid IS NULL OR "productId"=$10)
-        AND ($11::int IS NULL OR "modelYear"=$11)),records AS
-      (SELECT * FROM filtered ORDER BY manufacturer,model,title,id LIMIT $12 OFFSET $13)
-      SELECT coalesce((SELECT jsonb_agg(to_jsonb(records) ORDER BY manufacturer,model,title,id) FROM records),'[]') AS items,
+        AND ($11::int IS NULL OR "modelYear"=$11)
+        AND ($15::text IS NULL OR verdict=$15)
+        AND CASE $14::text WHEN 'review' THEN status IN ('review','conflict')
+          WHEN 'references' THEN reference IS NOT NULL WHEN 'verified' THEN status='verified' ELSE true END),records AS
+      (SELECT * FROM filtered ORDER BY manufacturer,CASE WHEN $14='references' THEN reference END,model,title,id LIMIT $12 OFFSET $13)
+      SELECT coalesce((SELECT jsonb_agg(to_jsonb(records) ORDER BY manufacturer,CASE WHEN $14='references' THEN reference END,model,title,id) FROM records),'[]') AS items,
       (SELECT count(*)::int FROM filtered) AS total,
       (SELECT jsonb_build_object('total',count(DISTINCT "productId"),'verified',count(*) FILTER(WHERE status='verified'),
         'review',count(*) FILTER(WHERE status IN ('review','conflict')),'models',count(DISTINCT "modelId") FILTER(WHERE status='verified'),
-        'fitment',count(*) FILTER(WHERE "engineVerdict" IS NOT NULL AND status='verified')) FROM base) AS summary`,
+        'fitment',count(*) FILTER(WHERE "engineVerdict" IS NOT NULL AND status='verified')) FROM filtered) AS summary`,
     [...access(staff),f.q??null,f.status??null,f.universe??null,f.manufacturerId??null,f.modelId??null,f.variantId??null,f.productId??null,f.year??null,
-      f.limit,f.offset]);
+      f.limit,f.offset,f.view??'registry',f.verdict??null]);
     return {...record,limit:f.limit,offset:f.offset,hasMore:f.offset+f.limit<record.total};
   }
   @Get(':id')

@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, CalendarDays, Headphones, Heart, Scale, ShoppingCart } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { ArrowRight, CalendarDays, Headphones, Heart, Scale } from "lucide-react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { universes } from "../../lib/adventure";
-import { validServicePhone, validPreferredDate, todayInRomania, serviceRequestRepository } from "../../lib/service/requests";
-import { catalogueRepository } from "../../lib/shop/repository";
-import { formatMoney, productHref } from "../../lib/shop/types";
+import { validServicePhone, validPreferredDate, todayInRomania } from "../../lib/service/requests";
+import { formatMoney } from "../../lib/shop/types";
+import { submitVehicleEnquiry } from "../../lib/vehicles/enquiry";
 import { trackVehicle } from "../../lib/vehicles/analytics";
-import { transactionLabels, vehicleCommercial } from "../../lib/vehicles/config";
+import { transactionLabels } from "../../lib/vehicles/config";
 import { ShowroomPrice,titleFor,locationLabel } from "./pricing";
 import { mainVariant } from "../../lib/vehicles/query";
 import type { VehicleEntry, VehicleVariant } from "../../lib/vehicles/types";
@@ -39,29 +38,53 @@ const formIntro={
 export function VehicleEnquiryForm({type,context,children,onSuccess}:{
   type:EnquiryType;context:Record<string,string|number|undefined>;children?:ReactNode;onSuccess?:(id:string)=>void;
 }){
-  const [result,setResult]=useState<ReturnType<typeof serviceRequestRepository.previewEnquiry>>();
+  const [result,setResult]=useState<{id:string}>();
+  const [sending,setSending]=useState(false);
+  const pending=useRef(false);
+  const retry=useRef<{serialized:string;key:string}>(null);
   const [error,setError]=useState("");
-  function submit(event:FormEvent<HTMLFormElement>){
+  async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const fields=new FormData(event.currentTarget);
     const value=(key:string)=>String(fields.get(key)??"").trim();
     const name=value("name"),phone=value("phone"),email=value("email");
     if(type==="test-ride" && !validPreferredDate(value("date"))){setError("Alege o dată începând de astăzi.");return;}
-    const anonymous=!phone&&!email;
-    if(anonymous&&!vehicleCommercial.allowAnonymous){setError("Pentru a-ți putea răspunde, avem nevoie de un număr de telefon sau de o adresă de email.");return;}
-    if(!anonymous&&!name){setError("Introdu numele pentru solicitare.");return;}
+    if(!phone&&!email){setError("Pentru a-ți putea răspunde, avem nevoie de un număr de telefon sau de o adresă de email.");return;}
+    if(!name){setError("Introdu numele pentru solicitare.");return;}
     if(phone&&!validServicePhone(phone)){setError("Introdu un număr de telefon valid.");return;}
     if(value("method")==="phone"&&!phone||value("method")==="email"&&!email){setError("Completează datele pentru metoda de contact aleasă.");return;}
-    const record=serviceRequestRepository.previewEnquiry({
-      kind:"vehicle-enquiry",enquiryType:type,contact:anonymous?undefined:{name,phone,email:email||undefined},message:value("message")||undefined,
-      context:{...context,universe:value("universe")||context.universe,activity:value("activity")||undefined,experience:value("experience")||undefined,
-        budget:value("budget")||undefined,type:value("vehicleType")||undefined,brandPreference:value("brandPreference")||undefined,modelPreference:value("modelPreference")||undefined,preferredMethod:value("method")||undefined,requestedDate:value("date")||undefined,preferredLocation:value("location")||undefined},
-    });
-    setResult(record);
-    onSuccess?.(record.id);
+    const details={...context,universe:value("universe")||context.universe,activity:value("activity"),experience:value("experience"),
+      budget:value("budget"),type:value("vehicleType"),brandPreference:value("brandPreference"),modelPreference:value("modelPreference"),
+      preferredMethod:value("method"),requestedDate:value("date"),preferredLocation:value("location")};
+    const input={
+      enquiryType:type,contact:{name,phone,email:email||undefined},message:value("message")||undefined,
+      context:Object.fromEntries(Object.entries(details).filter((entry):entry is [string,string|number]=>entry[1]!==undefined&&entry[1]!=="")),
+    };
+    if (pending.current) return;
+    const serialized=JSON.stringify(input);
+    if (retry.current?.serialized!==serialized) retry.current={serialized,key:crypto.randomUUID()};
+    pending.current=true;
+    setSending(true);
+    setError("");
+    try {
+      const record=await submitVehicleEnquiry(input,retry.current.key);
+      if ("error" in record) setError(record.error);
+      else {
+        setResult(record);
+        onSuccess?.(record.id);
+      }
+    } catch {
+      setError("Nu am putut confirma înregistrarea solicitării. Încearcă din nou.");
+    } finally {
+      pending.current=false;
+      setSending(false);
+    }
   }
 
-  if(result)return <div role="status" className="vehicle-form-status"><strong>Solicitare demonstrativă înregistrată</strong><p>{result.anonymous?"Solicitare anonimă, fără posibilitate de răspuns direct.":"Solicitarea a fost simulată. Datele de contact nu au fost transmise."}</p>{type==="test-ride"&&<p>Data și disponibilitatea rămân de confirmat.</p>}<small>Referință demo {result.id.slice(0,8)}</small></div>;
+  if(result)return <div role="status" className="vehicle-form-status">
+    <strong>Solicitare înregistrată</strong><p>Echipa EST BIKE îți va răspunde folosind datele de contact trimise.</p>
+    {type==="test-ride"&&<p>Data și disponibilitatea rămân de confirmat.</p>}<small>Referință {result.id.slice(0,8)}</small>
+  </div>;
 
   return <form className="vehicle-form" onSubmit={submit}>
     {children}
@@ -71,34 +94,17 @@ export function VehicleEnquiryForm({type,context,children,onSuccess}:{
       <label>Adresă de email<input name="email" type="email" autoComplete="email" maxLength={120} /></label>
       {type==="recommendation"&&<label>Metoda de contact<select name="method"><option value="">Oricare</option><option value="phone">Telefon</option><option value="email">Email</option></select></label>}</div>
     {error&&<p role="alert" className="vehicle-error">{error}</p>}
-    <p className="vehicle-note">Formular demonstrativ. Solicitarea este simulată în browser.</p>
-    <button className="vehicle-button primary" type="submit">Simulează solicitarea <ArrowRight aria-hidden="true" /></button>
+    <button className="vehicle-button primary" type="submit" disabled={sending}>{sending?"Se trimite…":"Trimite solicitarea"} <ArrowRight aria-hidden="true" /></button>
   </form>;
-}
-
-function PurchaseDialog({ entry,close }: {entry:VehicleEntry;close:()=>void}){
-  const product=entry.listing.shopProductId?catalogueRepository.getById(entry.listing.shopProductId):undefined;
-  const [variantId,setVariantId]=useState("");
-  const {addProduct,ready}=useShop();
-  const variant=product?.variants.find(item=>item.id===variantId);
-  return <ModalFrame title={"Adaugă în coș · "+titleFor(entry)} close={close} className="vehicle-dialog">
-    {product?<form className="vehicle-form" onSubmit={event=>{event.preventDefault();if(addProduct(product,variant))close();}}>
-      {product.variants.length>0&&<label>Variantă<select required value={variantId} onChange={event=>setVariantId(event.target.value)}><option value="">Alege mărimea și culoarea</option>
-        {product.variants.map(item=><option key={item.id} value={item.id} disabled={!item.stockQuantity}>{[item.size,item.colour,formatMoney(item.price)].filter(Boolean).join(" · ")}</option>)}</select></label>}
-      <p>Total produs <strong>{formatMoney(variant?.price??product.price)}</strong></p>
-      <Link href={productHref(product.slug)}>Vezi pagina din catalog</Link>
-      <button className="vehicle-button primary" type="submit" disabled={!ready||(product.variants.length>0&&!variant)}><ShoppingCart aria-hidden="true" />Confirmă adăugarea în coș</button>
-    </form>:<p>Varianta din catalog este momentan indisponibilă.</p>}
-  </ModalFrame>;
 }
 
 export function CommercialAction({entry,variant=mainVariant(entry.listing),detailed=false,configuration,origin}:{entry:VehicleEntry;variant?:VehicleVariant;detailed?:boolean;origin?:"manufacturer";configuration?:{items:string;subtotal:number}}){
   const [open,setOpen]=useState(false);
-  const mode=configuration?"quote_required":variant.mode??entry.listing.mode;
+  const listingMode=variant.mode??entry.listing.mode;
+  const mode=configuration||listingMode==="direct_purchase"?"quote_required":listingMode;
   const type:EnquiryType=mode==="quote_required"?"quote":mode==="availability_confirmation"?"availability":"information";
   return <><button type="button" className="vehicle-button primary" aria-label={(configuration?"Cere ofertă pentru configurație":transactionLabels[mode])+" · "+titleFor(entry)} onClick={()=>setOpen(true)}>{detailed&&<Headphones aria-hidden="true" />}{configuration?"Cere ofertă pentru configurație":transactionLabels[mode]}<ArrowRight aria-hidden="true" /></button>
-    {open&&(mode==="direct_purchase"?<PurchaseDialog entry={entry} close={()=>setOpen(false)} />:
-      <ModalFrame title={formIntro[type]} className="vehicle-dialog" close={()=>setOpen(false)}>
+    {open&&<ModalFrame title={formIntro[type]} className="vehicle-dialog" close={()=>setOpen(false)}>
         <div className="vehicle-enquiry-context"><strong>{titleFor(entry)}</strong><p>{variant.year} · {variant.version} · {variant.colour}</p>
           <p>{variant.locationIds.map(locationLabel).join(" · ")}</p>{configuration&&<p>Accesorii selectate · {formatMoney(configuration.subtotal)} · potrivire de confirmat unde este necesar.</p>}<ShowroomPrice price={variant.price??entry.listing.price} /></div>
         <VehicleEnquiryForm type={type} context={{
@@ -107,7 +113,7 @@ export function CommercialAction({entry,variant=mainVariant(entry.listing),detai
           price:(variant.price??entry.listing.price)?.amount,currency:(variant.price??entry.listing.price)?.currency,origin:origin??(detailed?"vehicle_detail":"vehicle_discovery"),manufacturerId:entry.brand.id,
           accessories:configuration?.items,accessorySubtotalBani:configuration?.subtotal,
         }} onSuccess={()=>trackVehicle(type==="availability"?"availability":"offer",{model:entry.definition.id,universe:entry.definition.universe})} />
-      </ModalFrame>)}
+      </ModalFrame>}
   </>;
 }
 
