@@ -48,6 +48,16 @@ test('KM0 application of offers, configured margins and stock reservation lifecy
     const { id } = await post('supplier-sources/'+supplier.sourceId+'/imports',{
       csv:'sku,name,currency,amount_minor,supplier_quantity\nFURN-1,Produs,EUR,3145,9\nINVALID,Produs,USD,0,1\n',
     });
+    const list = 'imports?supplierId='+supplier.id+'&sourceId='+supplier.sourceId;
+    const listedBatch = async () => {
+      const { items } = await get(list);
+      assert.equal(items.length, 1);
+      assert.equal(items[0].id, id);
+      return items[0];
+    };
+    const staged = await listedBatch();
+    assert.deepEqual([staged.status, staged.appliedAt], ['staged', null]);
+    await call(list,'GET',403,undefined,viewer);
     const application = 'imports/'+id+'/application';
     const initial = await get(application);
     assert.deepEqual(initial.rows.map(row => row.status),['conflict','conflict']);
@@ -57,10 +67,14 @@ test('KM0 application of offers, configured margins and stock reservation lifecy
     const revision = (await get(application)).revision;
     await call(application,'PATCH',200,{ row:2,variantId:null,reason:'Monedă invalidă',expectedRevision:revision });
     await post('imports/'+id+'/review',undefined);
+    const reviewRow = await listedBatch();
+    assert.deepEqual([reviewRow.status, reviewRow.appliedAt], ['reviewed', null]);
     const reviewed = await get(application);
     assert.deepEqual(reviewed.rows.map(row=>row.status),['ready','skip']);
     await post(application,{ expectedRevision:reviewed.revision });
-    assert.ok((await get(application)).appliedAt);
+    const { appliedAt } = await get(application);
+    assert.ok(appliedAt);
+    assert.equal((await listedBatch()).appliedAt, appliedAt);
     await post(application,{ expectedRevision:reviewed.revision },409);
     await call(application,'GET',403,undefined,viewer);
     const { rows:[offer] } = await pool.query('SELECT amount_minor,supplier_quantity FROM '+schema+'.supplier_offers WHERE variant_id=$1',[variant]);

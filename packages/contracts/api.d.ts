@@ -5591,6 +5591,8 @@ export interface components {
             supplier: string;
             /** Format: date-time */
             stagedAt: string;
+            /** Format: date-time */
+            appliedAt: string | null;
             /** @enum {unknown} */
             status: "staged" | "reviewed";
             rowCount: number;

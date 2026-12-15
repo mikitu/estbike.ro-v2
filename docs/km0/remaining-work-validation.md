@@ -2,6 +2,12 @@
 
 Inventarul acoperă cele 57 de intrări din sidebar și destinațiile lor. Starea descrie funcțiile disponibile în contractele actuale. „În citire” indică un spațiu care poate fi consultat. Stările din sprintul full-stack identifică fluxurile operaționale, parțiale și dependențele externe sau de business.
 
+## Audit local · 15 decembrie 2026
+
+- Au fost parcurse cele 57 de destinații din meniu, cu verificare separată pentru Catalog produse și Performanță service după încărcare. Auditul de navigare a verificat deschiderea rutelor. Pentru Supplier Hub s-au verificat separat stările loturilor, previzualizarea la tastatură și navigarea la registrul filtrat, la 390, 1280, 1440 și 1920 px.
+- În `km0_demo_local` există un distribuitor fictiv, patru SKU-uri și trei loturi de echipamente în stările De revizuit, Revizuit și Aplicat. Loturile includ stoc zero, cost modificat, rând lipsă și monedă invalidă. API-ul listează data aplicării, iar Supplier Hub și Importuri folosesc aceeași stare. [EST-62](https://estbike.atlassian.net/browse/EST-62)
+- Feed-urile de echipamente depind de mostrele și accesul cerute în [EST-58](https://estbike.atlassian.net/browse/EST-58), [EST-59](https://estbike.atlassian.net/browse/EST-59), [EST-60](https://estbike.atlassian.net/browse/EST-60) și [EST-61](https://estbike.atlassian.net/browse/EST-61). Primul pilot după confirmare este urmărit în [EST-63](https://estbike.atlassian.net/browse/EST-63). Politica de publicare și revenire pentru importuri rămâne în [EST-7](https://estbike.atlassian.net/browse/EST-7).
+
 ## Implementarea full-stack
 
 În etapa inițială, dintre cele 24 de destinații ale sprintului, 13 sunt operaționale, 10 sunt parțial operaționale și una este blocată de o dependență externă. Au fost extinse și fluxurile existente de import, prețuri, stoc și curs valutar. Migrațiile 023–029 sunt aditive.

@@ -5,6 +5,7 @@ import { DataTable, Feedback, Pagination } from "../components/management";
 import { Action, Field, SelectField, TextField } from "../components/operations";
 import { Editor, Register, searchParams, type RegisterQuery } from "../components/register";
 import { hasAllPermissions, type Principal } from "../lib/access";
+import { importStatus } from "../lib/import-status";
 import { grants, verdicts } from "../lib/operations";
 import { dateTime, pageQuery, reference } from "../lib/presentation";
 import type { Km0Api } from "../lib/staff-api";
@@ -79,7 +80,7 @@ export async function Imports({ api, principal, path, id, query }: RegisterProps
       {supplier && hasAllPermissions(principal, ["suppliers.manage"]) &&
         <Link href={"/operatiuni/furnizori?supplierId=" + supplier + "&view=catalog"}>Înapoi la fișa furnizorului</Link>}
     </div>
-      <div className="product-topline"><h2>{record.supplier}</h2><span>{dateTime(record.stagedAt)} · {record.rowCount} rânduri · {plan?.appliedAt ? "Aplicat · " + dateTime(plan.appliedAt) : record.status === "reviewed" ? "Revizuit" : "De revizuit"}</span></div>
+      <div className="product-topline"><h2>{record.supplier}</h2><span>{dateTime(record.stagedAt)} · {record.rowCount} rânduri · {importStatus(record)}{record.appliedAt && " · " + dateTime(record.appliedAt)}</span></div>
       {plan && <p>{changes.length>0&&<>{additions} oferte noi · {modified} modificate · {changes.length-additions-modified} nemodificate · </>}
         {skipped} rânduri omise · {conflicts} conflicte. Aplicarea actualizează ofertele furnizorului pentru variantele canonice asociate.</p>}
       <DataTable columns={["Rând", "SKU furnizor / Produs", "Modificare", "Preț furnizor", "Cantitate furnizor", "Validare", "Date primite", "Aplicare"]}
@@ -152,7 +153,7 @@ export async function Imports({ api, principal, path, id, query }: RegisterProps
     action={hasAllPermissions(principal, grants.stageImport) ? { href: path + "/nou" + (sourceId ? "?source=" + sourceId : ""), label: "Import nou" } : undefined}>
     <DataTable emptyTitle={query.q ? "Niciun rezultat pentru căutare" : "Niciun catalog importat"} emptyHint={query.q ? "Schimbă termenul de căutare sau resetează filtrul." : "Aici apar loturile trimise la analiză și rezultatele revizuirii."}
       columns={["Furnizor", "Data importului", "Rânduri", "Stare", "Acțiuni"]} rows={page.items.map(item => ({
-      key: item.id, cells: [item.supplier, dateTime(item.stagedAt), item.rowCount, item.status === "reviewed" ? "Revizuit" : "De revizuit", <Link key="open" href={path + "/" + item.id + (supplierId ? "?returnSupplier=" + supplierId : "")}>Deschide lotul</Link>],
+      key: item.id, cells: [item.supplier, dateTime(item.stagedAt), item.rowCount, importStatus(item), <Link key="open" href={path + "/" + item.id + (supplierId ? "?returnSupplier=" + supplierId : "")}>Deschide lotul</Link>],
     }))} />
   </Register>;
 }

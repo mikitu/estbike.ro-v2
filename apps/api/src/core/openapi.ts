@@ -1082,7 +1082,7 @@ export const openapi = {
         payload: { type: 'object', additionalProperties: true }, canonicalId: nullableString, isDemo: { const: true } }),
       SupplierDirectoryRow: object({ id: uuid, code: string, name: string, sourceId: uuid, profile: schema(supplierProfile), version }),
       CatalogueOption: object({ id: uuid, label: string }),
-      ImportListRow: object({ id: uuid, supplier: string, stagedAt: timestamp, status: { enum: ['staged', 'reviewed'] }, rowCount: { type: 'integer' } }),
+      ImportListRow: object({ id: uuid, supplier: string, stagedAt: timestamp, appliedAt: nullableDate, status: { enum: ['staged', 'reviewed'] }, rowCount: { type: 'integer' } }),
       ExchangeRateRow: object({ id: uuid, baseCurrency: string, quoteCurrency: string, rate: string, effectiveDate: date, source: string }),
       PricingRuleRow: object({ id: uuid, code: string, type: { enum: ['markup', 'gross_margin'] }, basisPoints: { type: 'integer' } }),
       ProductCompatibilityRule: fitmentRule, ProductCompatibilityPage: fitmentPage,
