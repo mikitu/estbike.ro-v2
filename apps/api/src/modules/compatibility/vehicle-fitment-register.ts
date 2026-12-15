@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { Database } from '../../core/database';
 import { page } from '../../core/commercial';
-import { localDemoDatabaseEnabled } from '../../core/config';
+import { awsDemoCatalogueEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { currentVariantPrice } from '../pricing/product-prices';
 import { visibleVariant } from '../vehicles/showroom-register';
 import type { FitmentQuery, fitmentOptionsQuery, origin } from './vehicle-fitment-contract';
@@ -117,7 +117,8 @@ export async function readFitment(db: Database, model: string, query: FitmentQue
     coalesce((SELECT jsonb_agg(row_to_json(category) ORDER BY name,id)
       FROM (SELECT DISTINCT "categoryId" AS id,category AS name FROM records) category),'[]') AS categories`,
     [model, query.q??'', demo, query.configurationId??null, query.categoryId??null, query.verdict??null,
-      query.verification??null, query.view??null, query.limit, privateDocuments, selection??null, query.offset, localDemoDatabaseEnabled()]);
+      query.verification??null, query.view??null, query.limit, privateDocuments, selection??null, query.offset,
+      localDemoDatabaseEnabled() || awsDemoCatalogueEnabled()]);
   return {...data, offset: query.offset, limit: query.limit, hasMore: query.offset+query.limit<data.total};
 }
 

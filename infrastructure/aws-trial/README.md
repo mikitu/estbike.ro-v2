@@ -55,6 +55,10 @@ Set `ESTBIKE_API_BASE_URL` to that endpoint in the Vercel Preview environment fo
 
 KM0 calls the API from the Vercel server. To enable administrator login, use the optional email parameters and provision the staff account on the migrated database. The SMTP and bridge credentials are injected from a dedicated Secrets Manager secret. [KM0 Vercel and AWS setup](../../docs/km0/authentication.md)
 
+`media.yaml` declares the private KM0 media bucket and its policy independently of the original trial stack. Set `Km0Origin` to the exact production browser origin and `ApiTaskRoleArn` to the task role ARN in the live ECS definition. Temporary files under `pending/` expire after one day. The bucket is retained if its stack resource is removed. The Stockholm production bucket was provisioned through S3 directly after CloudFormation rejected the security token. Its stable name uses the account and region. Check the existing resource before adopting it into CloudFormation.
+
+Set `AWS_S3_BUCKET` in the API container to the existing media bucket name or the `MediaBucketName` output for a bucket provisioned by CloudFormation. Use the live ECS task definition as the source for the new revision, preserving its image digest, roles, secrets, and other environment variables. The original trial stack can predate releases made directly through ECS. After updating the service, check `/health/ready`, complete a staff upload and reload the record to verify the rendered image. [Media architecture](../../docs/km0/product-media-management.md)
+
 Scaling ECS to zero stops the task. RDS can be stopped separately and restarts automatically after seven days. ElastiCache Serverless continues to use credits while it exists. Stack deletion retains an RDS snapshot, the ECR repository and the CloudWatch log group.
 
 ## Trial operations backlog

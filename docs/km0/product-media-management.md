@@ -38,7 +38,9 @@ API-ul activează path-style pentru endpointul local. Pentru vizualizarea fotogr
 
 ## AWS S3 în producție
 
-SDK-ul folosește regiunea, bucketul privat și credențialele rolului IAM al API-ului. Endpointul simulatorului este respins în producție. Setează CORS pentru originea HTTPS a KM0 și POST. Rolul are nevoie de citire și scriere numai pe prefixurile `pending/` și `products/` ale bucketului aprobat. Configurează Block Public Access, criptare, politica de expirare pentru staging și backup conform politicii de infrastructură. Livrarea publică trece prin API și poate fi integrată ulterior cu un CDN cu controlul vizibilității. Autentificarea staff în producție și provizionarea AWS sunt dependențe separate.
+SDK-ul folosește regiunea, bucketul privat și credențialele rolului IAM al API-ului. Endpointul simulatorului este respins în producție. Stackul `estbike-km0-media` configurează CORS pentru POST de la originea exactă `Km0Origin` și expirarea obiectelor din `pending/` după o zi. Rolul API poate citi și scrie în `pending/`, `products/`, `showroom/` și `workshop/private-certifications/`. Taskul ECS preia numele bucketului prin `AWS_S3_BUCKET`. API-ul aplică regulile de acces când servește fișierele. [Configurarea stackului AWS](../../infrastructure/aws-trial/README.md)
+
+În KM0 de producție, imaginile demonstrative din Showroom folosesc căile relative deja asociate fișelor și sunt livrate prin sesiunea staff. API-ul citește obiectul din prefixul privat `assets/` cu acces IAM doar pentru citire. Logo-urile și fotografiile încărcate în fișe păstrează prioritatea și ruta media existentă. Mediul local de dezvoltare poate servi imaginile statice din aplicația WEB locală.
 
 ## Importul originalelor
 

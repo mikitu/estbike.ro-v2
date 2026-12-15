@@ -27,3 +27,9 @@ npm run seed:fitment-demo -- <adresa-operatorului-local>
 Seed-ul cere `ENVIRONMENT=development`, o conexiune PostgreSQL loopback la o bază cu sufix `_local` și un operator local activ cu granturile Showroom și compatibilitate. Reutilizează cele trei configurații canonice din 2024 și produsele existente. Înregistrează 27 de asocieri și un SKU demonstrativ pentru suportul de proiector, cu audit în aceeași tranzacție. O rerulare păstrează reviziile și auditul deja înregistrat.
 
 Referințele `DEMO-OEM-*` și dovezile contradictorii apar în registrul staff. Verificarea simulată păstrează motivul și actorul în audit și folosește aceleași condiții de aplicabilitate și control al reviziei. Migrația 040 exclude din regulile efective asocierile marcate demonstrativ și asocierile cu identități canonice demonstrative. Simularea nu sigilează documente de dovadă și nu creează referințe OEM confirmate.
+
+## Catalog demonstrativ temporar pe AWS
+
+`AWS_DEMO_CATALOGUE_ENABLED=true` permite API-ului AWS să afișeze temporar fixturile marcate demo prin rutele canonice de catalog și Showroom. Registrul KM0 afișează scenariile de fitment după aceleași verificări de acces. Rutele bootstrap pentru website și colecțiile demonstrative, sesiunile staff de dezvoltare și scripturile locale de seed își păstrează restricțiile de mediu. Regulile simulate rămân excluse din compatibilitatea efectivă prin migrația 040.
+
+Importul temporar păstrează ID-urile catalogului și marcajele demo. Conturile locale, sesiunile, comenzile și fișierele private sunt în afara importului. Asocierile simulate importate sunt atribuite unui actor de import inactiv. Pentru a retrage vizibilitatea demo, elimină variabila din definiția taskului ECS sau seteaz-o la `false`.

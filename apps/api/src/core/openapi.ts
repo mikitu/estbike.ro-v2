@@ -611,6 +611,13 @@ export const openapi = {
       post:{...showroomWrite('showroomImportApply','vehicles.manage',showroom.referenceImportApply,true,false),
         parameters:[{name:'kind',in:'path',required:true,schema:{enum:['oem','documents']}},id]},
     },
+    '/v1/staff/showroom-assets/demo-image': { get:{
+      operationId:'showroomDemoImage',security:session,
+      description:'Requires vehicles.read or manufacturers.read and an enabled demonstration catalogue.',
+      parameters:[{name:'path',in:'query',required:true,schema:schema(showroom.demoImage)}],
+      responses:{200:{description:'Demonstration image',content:{'application/octet-stream':{schema:{type:'string',format:'binary'}}}},
+        400:error,401:error,403:error,404:error,503:error},
+    } },
     '/v1/staff/showroom-assets/{id}': { get:showroomBinary('showroomStaffAsset',true) },
     '/v1/public/showroom-assets/{id}': { get:showroomBinary('showroomPublicAsset',false) },
     '/v1/public/manufacturers/{slug}': {

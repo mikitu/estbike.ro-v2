@@ -10,6 +10,7 @@ const env = z.object({
   PUBLIC_ORIGINS: z.string().default('').transform(value => value.split(',').map(item => item.trim()).filter(Boolean))
     .pipe(z.array(origin)),
   DEV_STAFF_SESSIONS_ENABLED: z.enum(['true', 'false']).default('false'),
+  AWS_DEMO_CATALOGUE_ENABLED: z.enum(['true', 'false']).default('false'),
   ESTBIKE_PUBLIC_SITE_ORIGIN: z.enum(['https://estbike.ro', 'https://www.estbike.ro']).default('https://estbike.ro'),
   API_DOCS_ENABLED: z.enum(['true', 'false']).default('true'),
   LOG_LEVEL: z.enum(['info', 'error', 'silent']).default('info'),
@@ -58,12 +59,20 @@ export function developmentSessionsEnabled() {
     && deploymentEnvironment() !== 'production' && process.env.NODE_ENV !== 'production';
 }
 
-export function demoContentEnabled() {
+export function developmentDemoContentEnabled() {
   return deploymentEnvironment() === 'development' && process.env.NODE_ENV !== 'production';
 }
 
+export function demoContentEnabled() {
+  return developmentDemoContentEnabled() || awsDemoCatalogueEnabled();
+}
+
+export function awsDemoCatalogueEnabled() {
+  return deploymentEnvironment() === 'production' && process.env.AWS_DEMO_CATALOGUE_ENABLED === 'true';
+}
+
 export function localDemoDatabaseEnabled() {
-  if (process.env.ENVIRONMENT !== 'development' || !demoContentEnabled() || !process.env.DATABASE_URL) return false;
+  if (process.env.ENVIRONMENT !== 'development' || !developmentDemoContentEnabled() || !process.env.DATABASE_URL) return false;
   const url = URL.parse(process.env.DATABASE_URL);
   return Boolean(url && ['postgres:', 'postgresql:'].includes(url.protocol)
     && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && /^\/[a-z0-9_]+_local$/.test(url.pathname)

@@ -125,12 +125,14 @@ export class ShowroomManagement {
       if (!record.manufacturerPublished||record.manufacturerArchived) blocking.push('manufacturer');
       const {demoSpecificationsEdited,equipment,support,customSpecifications,...profile}=record.profile;
       const identityEdited=Object.hasOwn(profile,'description');
+      const content=demo?.content;
       return { ...publicRow(kind,record),discipline:identityEdited?record.discipline:record.discipline??demo?.segment??null,
-        profile:demo?{...profile,description:profile.description??demo.content.summary,
-          extendedDescription:profile.extendedDescription??demo.content.introduction}:profile,
+        demoImage:demo?.cover,
+        profile:content?{...profile,description:profile.description??content.summary,
+          extendedDescription:profile.extendedDescription??content.introduction}:profile,
         slugLocked:record.slugLocked,specifications:demo&&!demoSpecificationsEdited?{...demo.specs,...record.specifications}:record.specifications,
-        demonstration:demo?{...demo.content,summary:profile.description??demo.content.summary,
-          introduction:profile.extendedDescription??demo.content.introduction}:undefined,
+        demonstration:content?{...content,summary:profile.description??content.summary,
+          introduction:profile.extendedDescription??content.introduction}:undefined,
         generationRows,yearRows,equipment:equipment??[],support:support??null,specificationDefinitions:definitions(record.universe),
         customSpecifications:contract.customSpecifications.safeParse(customSpecifications).data??[],
         readiness:{eligible:!blocking.length,blocking,hasPublishedModels:false} };
