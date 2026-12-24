@@ -86,6 +86,7 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
       action:token==='incorrect-action'?'service_request_submit':'adventure_enquiry',challenge_ts:new Date().toISOString()}));
   };
   app=await createApp();
+  app.useLogger(false);
   await app.listen(0,'127.0.0.1');
   const base=await app.getUrl();
   const staffPath='/v1/staff/adventure', publicPath='/v1/public/adventure';
@@ -124,10 +125,10 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
     gpx,sourceReference:'Synthetic test',expectedRevision:(await get(route)).revision,
   })).id;
   await call('POST',staffPath+'/routes/'+route+'/versions/'+version1+'/approval',201);
-  await call('POST',staffPath+'/routes/'+route+'/verifications',201,{
+  const versionOneEvidence=(await call('POST',staffPath+'/routes/'+route+'/verifications',201,{
     versionId:version1,result:'permitted',type:'QA',sourceName:'Synthetic test',reference:'QA-only evidence',
     validUntil:new Date(Date.now()+3600000).toISOString(),notes:'Private verification note',
-  });
+  })).id;
   await publish(route,'published');
   const routePath=publicPath+'/content/route/'+routeBody.slug;
   const publicRoute=await call('GET',routePath,200,undefined,null);
@@ -139,6 +140,19 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
     rights:'cleared',provenance:'Synthetic fixture',illustrative:true,
   })).id;
   assert.ok((await call('GET',routePath,200,undefined,null)).media.some(item=>item.id===routeHero));
+  await call('PATCH',staffPath+'/records/'+route+'/media/'+routeHero,200,{rights:'restricted',caption:'QA asset'});
+  await call('GET',publicPath+'/media/'+routeHero,404,undefined,null);
+  assert.equal((await get(route)).media[0].caption,'QA asset');
+  await call('PATCH',staffPath+'/records/'+route+'/media/'+routeHero,200,{rights:'cleared',caption:'QA asset'});
+  const conflicting=(await call('POST',staffPath+'/routes/'+route+'/verifications',201,{
+    versionId:version1,result:'prohibited',type:'QA',sourceName:'Synthetic conflicting test',reference:'QA-only evidence',
+    validUntil:new Date(Date.now()+3600000).toISOString(),
+  })).id;
+  await call('GET',routePath,404,undefined,null);
+  await call('PATCH',staffPath+'/routes/'+route+'/verifications/'+conflicting+'/withdrawal',200,{reason:'Conflicting source was withdrawn in QA'});
+  assert.equal((await get(route)).verification,'verified');
+  assert.equal((await get(route)).verifications.find(item=>item.id===versionOneEvidence).withdrawn_at,null);
+
   const product=(await db.query('SELECT id FROM products WHERE is_demo LIMIT 1')).rows[0];
   if (product) {
     await call('POST',staffPath+'/records/'+route+'/recommendations',201,{role:'recommended',target:'product',id:product.id});

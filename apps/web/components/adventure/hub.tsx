@@ -27,6 +27,20 @@ function Hero({eyebrow,title,summary,image,children,compact=false}:{eyebrow:stri
       {children&&<div className="ah-actions">{children}</div>}</div>
   </header>;
 }
+function money(amount: number,currency: string) {
+  try { return new Intl.NumberFormat("ro-RO",{style:"currency",currency}).format(amount/100); }
+  catch { return undefined; }
+}
+function experiencePrice(details: Record<string,unknown>) {
+  if (details.pricing==="free") return "Gratuit";
+  if (details.pricing==="on_request") return "Preț la cerere";
+  if (details.pricing!=="indicative" || !details.indicativePrice || typeof details.indicativePrice!=="object") return;
+  const price=details.indicativePrice as {amountMinor?:unknown;currency?:unknown};
+  if (typeof price.amountMinor==="number"&&typeof price.currency==="string") {
+    const value=money(price.amountMinor,price.currency);
+    return value?"Preț orientativ "+value:undefined;
+  }
+}
 function mediaImage(item:PublicAdventureCard) { return item.hero?mediaHref(item.hero):undefined; }
 function Cover({item}:{item:PublicAdventureCard}) {
   const image=mediaImage(item);
@@ -36,6 +50,7 @@ function Cover({item}:{item:PublicAdventureCard}) {
 }
 function Card({item,dominant=false,compact=false}:{item:PublicAdventureCard;dominant?:boolean;compact?:boolean}) {
   const d=item.details;
+  const price=item.kind==="experience"?experiencePrice(d):undefined;
   const Icon=item.kind==="destination"?MapPin:item.kind==="route"?Map:Users;
   return <Link href={detailHref(item.kind,item.slug)} className={"ah-card"+(dominant?" ah-card-lead":"")+(compact?" ah-card-compact":"")}>
     <Cover item={item}/><div className="ah-card-body"><span className="ah-tag"><Icon aria-hidden="true"/>{adventureKinds[item.kind]}</span>
@@ -45,7 +60,7 @@ function Card({item,dominant=false,compact=false}:{item:PublicAdventureCard;domi
         {typeof d.distanceMeters==="number"&&<span><Map/>{(d.distanceMeters/1000).toLocaleString("ro-RO")} km</span>}
         {typeof d.durationMinutes==="number"&&<span><Clock3/>{d.durationMinutes} min</span>}
       </div>}
-      <p>{item.summary}</p><span className="ah-card-link">{item.kind==="route"?"Detalii traseu":"Explorează"}<ArrowRight/></span></div>
+      <p>{item.summary}</p>{price&&<strong className="ah-price">{price}</strong>}<span className="ah-card-link">{item.kind==="route"?"Detalii traseu":"Explorează"}<ArrowRight/></span></div>
   </Link>;
 }
 function Universes({selected,compact=false,browse=false}:{selected?:UniverseId;compact?:boolean;browse?:boolean}) {
@@ -121,6 +136,8 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
         {local&&<Button primary href="#solicitare">Anunță-mă când apar experiențe</Button>}
       </div>
       <AdventureEnquiryForm context={{kind:"interest"}} captchaKey={captchaKey()} privacyHref={privacyHref}/>
+      <div className="ah-actions"><Button href="/adventure-hub/articole">Adventure Journal</Button>
+        <Button href="/adventure-hub/adventure-365">Adventure 365</Button></div>
     </div>
   </main>;
 }
@@ -254,7 +271,7 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
   const participation=sessions.filter(session=>session.acceptingRequests);
   const conditions=[["Pentru cine este",d.eligibility],["Siguranță",d.safety],["Anulare",d.cancellation],["Program",d.schedule],
     ["Nivel de participare",d.participationLevel],["Vârsta minimă",d.minimumAge],["Durata",typeof d.durationMinutes==="number"?d.durationMinutes+" min":undefined],
-    ["Număr maxim de participanți",d.maximumParticipants],
+    ["Număr maxim de participanți",d.maximumParticipants],["Tarif",experiencePrice(d)],
     ...([["Echipament inclus",d.equipmentIncluded],["Vehicul inclus",d.vehicleIncluded],["Ghid inclus",d.guideIncluded]] as const)
       .filter(([,value])=>value===true).map(([label])=>[label,"Da"]),
   ].filter(([,value])=>value!=null);
@@ -265,7 +282,8 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
       </section>
       <Section title="Sesiuni disponibile">{sessions.length?<div className="ah-grid ah-grid-two">{sessions.map(session=><article className="ah-panel" key={session.id}>
         <h3><CalendarDays/>{roDate(session.startsAt,session.timezone)}</h3><p>{session.acceptingRequests?session.available+" locuri disponibile":
-          session.status==="full"?"Capacitate completă":"Înscrierile nu sunt deschise"}</p></article>)}</div>:
+          session.status==="full"?"Capacitate completă":"Înscrierile nu sunt deschise"}</p>
+        {session.priceMinor!==null&&session.currency&&<p className="ah-price">{money(session.priceMinor,session.currency)}</p>}</article>)}</div>:
         <Empty unavailable={unavailable}>Nu sunt date confirmate momentan.</Empty>}</Section>
     </div>
     {mode==="external"?<section className="ah-panel" id="solicitare"><h2>Contactează organizatorul</h2>

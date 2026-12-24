@@ -104,7 +104,8 @@ const serviceCards = serviceSections.map(({ slug, title }) => {
 
 const [about, stores, contact] = companyLinks;
 const exploreCards = [
-  { name: "Adventure Hub", href: hubPath, Icon: Compass, description: "Teste, ghiduri și povești din aventură", image: "hero/adventure-hub-hero.webp" },
+  { name: "Adventure Hub", href: hubPath, Icon: Compass, description: "Destinații, trasee verificate și experiențe", image: "hero/adventure-hub-hero.webp" },
+  { name: "Trasee și experiențe", href: hubPath + "/exploreaza", Icon: Map, description: "Caută în toate universurile", image: "hero/snow-hero.webp" },
   { ...adventureMap, Icon: Map, description: "Descoperă trasee și destinații", image: "routes/transalpina.webp" },
   { ...events, Icon: CalendarDays, description: "Vezi calendarul de ture și întâlniri", image: "community/ride-together.webp" },
   { ...community, Icon: Users, description: "Descoperă comunitatea EST BIKE", image: "community/moto-experience-panorama.webp" },

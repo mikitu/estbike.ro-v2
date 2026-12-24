@@ -24,9 +24,10 @@ const enquiryTransitions = {
 export class AdventureOperations {
   constructor(private readonly db: Database) {}
 
-  organisers(filters: { limit: number; offset: number }) {
+  organisers(filters: z.infer<typeof contract.organiserQuery>) {
     return paged<z.infer<typeof contract.organiserRow>>(this.db.pool,`SELECT id,name,kind,verified,relationship,revision
-      FROM adventure_organisers WHERE ($1 OR NOT is_demo)`,[developmentDemoContentEnabled()],filters,'name');
+      FROM adventure_organisers WHERE ($1 OR NOT is_demo) AND ($2::text IS NULL OR strpos(lower(name),lower($2))>0)`,
+    [developmentDemoContentEnabled(),filters.q ?? null],filters,'name');
   }
 
   async organiser(id: string) {
@@ -218,9 +219,10 @@ export class AdventureOperations {
       LEFT JOIN adventure_participations p ON p.enquiry_id=e.id
       WHERE ($1 OR NOT coalesce(c.is_demo,false)) AND ($2::text IS NULL OR e.status=$2) AND ($3::text IS NULL OR e.kind=$3)
       AND ($4::text IS NULL OR p.status=$4) AND ($5::uuid IS NULL OR e.session_id=$5)
-      AND ($6::text IS NULL OR strpos(lower(concat_ws(' ',e.name,e.email,e.id,e.session_id,c.title)),lower($6))>0)`,
+      AND ($6::text IS NULL OR strpos(lower(concat_ws(' ',e.name,e.email,e.id,e.session_id,c.title)),lower($6))>0)
+      AND ($7::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=$7))`,
     [developmentDemoContentEnabled(),filters.status ?? null,filters.kind ?? null,filters.participation ?? null,
-      filters.sessionId ?? null,filters.q ?? null],filters,'"createdAt" DESC');
+      filters.sessionId ?? null,filters.q ?? null,filters.universe ?? null],filters,'"createdAt" DESC');
   }
 
   async enquiry(id: string) {
@@ -275,7 +277,13 @@ export class AdventureOperations {
         await db.query("UPDATE adventure_participations SET status='cancelled',cancelled_at=now(),attendance=NULL WHERE id=$1",[existing.id]);
         return { id: existing.id };
       }
-      if (row.status === 'closed' || session.status !== 'open' || session.starts_at.getTime() <= Date.now())
+      const eligible = await db.query(`SELECT 1 FROM adventure_sessions s JOIN adventure_content c ON c.id=s.experience_id
+        JOIN adventure_organisers parent ON parent.id=c.organiser_id LEFT JOIN adventure_organisers assigned ON assigned.id=s.organiser_id
+        WHERE s.id=$1 AND c.publication='published' AND c.details->>'mode'='participation'
+        AND c.details->>'operationalStatus'='active' AND c.details ?& ARRAY['eligibility','safety','cancellation']
+        AND parent.verified AND parent.relationship='active' AND (c.is_demo OR NOT parent.is_demo)
+        AND (assigned.id IS NULL OR (assigned.verified AND assigned.relationship='active' AND (c.is_demo OR NOT assigned.is_demo)))`,[row.session_id]);
+      if (!eligible.rowCount || row.status === 'closed' || session.status !== 'open' || session.starts_at.getTime() <= Date.now())
         throw new ConflictException('Solicitarea sau sesiunea nu mai permite confirmarea.');
       if (await this.confirmed(db,row.session_id) + row.participant_count > session.capacity)
         throw new ConflictException('Nu sunt suficiente locuri disponibile.');

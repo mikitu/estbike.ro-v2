@@ -9957,6 +9957,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -10712,6 +10713,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
                 q?: string;
                 status?: "new" | "review" | "waiting" | "closed";
                 kind?: "interest" | "information" | "participation";

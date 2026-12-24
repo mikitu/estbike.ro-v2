@@ -111,3 +111,4 @@
   .ah-cover { min-height: 94px; }
   .ah-universe { min-height: 84px; }
 }
+.ah-price { color: var(--accent-readable); font-weight: 750; }

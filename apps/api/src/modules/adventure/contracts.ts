@@ -63,6 +63,7 @@ export const contentQuery = pageQuery.extend({
   sort: z.enum(['updated','title','featured']).default('updated'), featured: z.enum(['true','false']).optional(),
 });
 export const publicQuery = contentQuery.omit({ publication: true });
+export const organiserQuery = pageQuery.extend({ q: short.optional() });
 export const organiserInput = z.strictObject({
   name: short, kind: z.enum(['estbike','guide','club','provider']), partnerId: canonicalId.optional(),
   verified: z.boolean().default(false), relationship: z.enum(['prospective','active','inactive']).default('prospective'),
@@ -118,6 +119,7 @@ export const enquiryInput = z.strictObject({
 }).refine(value => value.kind !== 'participation' || (value.contentId && value.sessionId && value.participantCount), 'Select a session and specify the number of participants')
   .refine(value => !value.sessionId || value.contentId, 'Select the experience for this session');
 export const enquiryQuery = pageQuery.extend({
+  universe: universe.optional(),
   q: short.optional(), status: enquiryStatus.optional(), kind: z.enum(['interest','information','participation']).optional(),
   participation: z.enum(['confirmed','cancelled']).optional(), sessionId: canonicalId.optional(),
 });

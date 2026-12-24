@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Module, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
-import { canonicalId, pageQuery, slug } from '../../core/commercial';
+import { canonicalId, slug } from '../../core/commercial';
 import { validate } from '../../core/validation';
 import { IdentityModule } from '../identity/identity.module';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
@@ -117,7 +117,7 @@ class AdventureStaffController {
   @Get('organisers')
   organisers(@Req() { staff }: SessionRequest, @Query() query: unknown) {
     requirePermission(staff,'adventure.read');
-    return this.operations.organisers(validate(pageQuery,query));
+    return this.operations.organisers(validate(contract.organiserQuery,query));
   }
 
   @Get('organisers/:id')
