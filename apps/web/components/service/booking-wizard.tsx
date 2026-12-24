@@ -35,6 +35,7 @@ const receiptParam = "solicitare";
 type BookingReceipt = PublicServiceReceipt & { universe: UniverseId };
 const preferenceNotice = "Data selectată reprezintă o preferință. Programarea va fi confirmată de echipa EST BIKE.";
 const clean = (value: string) => value.trim() || undefined;
+const otherManufacturer = "__other__";
 
 function subscribeReceipt(listener: () => void) {
   window.addEventListener(receiptChanged, listener);
@@ -87,16 +88,18 @@ function ReviewItem({ icon, title, onEdit, children }: { icon: ReactNode; title:
   </div>;
 }
 
-export function BookingWizard({ initial, today, captchaKey, localBooking, profile }: {
+export function BookingWizard({ initial, today, captchaKey, localBooking, profile, brands }: {
   initial: { universe: UniverseId; type?: ServiceVehicleType; variantId?: string; date?: string; category?: Category };
   today: string; captchaKey: string; localBooking: boolean; profile?: { email?: string; phone?: string; name?: string };
+  brands: readonly { name: string; universeIds: readonly UniverseId[] }[];
 }) {
   const [step, setStep] = useState(0);
   const [completed, setCompleted] = useState(0);
   const [universe, setUniverse] = useState(initial.universe);
-  const [method, setMethod] = useState<"catalogue" | "manual">("catalogue");
+  const [preferredMethod, setMethod] = useState<"catalogue" | "manual">("catalogue");
   const [type, setType] = useState(initial.type ?? serviceUniverses[initial.universe].vehicle);
   const [manual, setManual] = useState({ manufacturer: "", model: "", year: "", version: "" });
+  const [enterOtherManufacturer, setEnterOtherManufacturer] = useState(false);
   const [selection, setSelection] = useState({ manufacturer: "", model: "", year: "", variant: initial.variantId ?? "" });
   const [category, setCategory] = useState<Category | "">(
     initial.category && categoryOrder[initial.universe].includes(initial.category) ? initial.category : "",
@@ -134,12 +137,19 @@ export function BookingWizard({ initial, today, captchaKey, localBooking, profil
 
   const catalogue = useBookingData<PublicServiceVariant[]>(endpoint + "?universe=" + universe, retry);
   const locations = useBookingData<PublicServiceLocation[]>(endpoint, locationRetry);
+  const catalogueEmpty = catalogue.data?.length === 0;
+  const method = catalogueEmpty ? "manual" : preferredMethod;
   const records = catalogue.data ?? [];
   const variant = records.find(item => item.id === selection.variant);
   const manufacturerId = variant?.manufacturerId ?? selection.manufacturer;
   const modelId = variant?.vehicleId ?? selection.model;
   const modelYear = variant ? String(variant.year) : selection.year;
   const manufacturers = distinct(records.map(record => ({ value: record.manufacturerId, label: record.manufacturer })));
+  const manufacturerNames = brands.filter(brand => brand.universeIds.includes(universe)).map(brand => brand.name)
+    .sort((a, b) => a.localeCompare(b, "ro"));
+  const needsManufacturerName = enterOtherManufacturer || (manual.manufacturer !== "" && !manufacturerNames.includes(manual.manufacturer));
+  const manualManufacturerOptions = [...manufacturerNames.map(name => ({ value: name, label: name })),
+    { value: otherManufacturer, label: "Alt producător" }];
   const models = distinct(records.filter(record => record.manufacturerId === manufacturerId).map(record => ({ value: record.vehicleId, label: record.model })));
   const years = distinct(records.filter(record => record.vehicleId === modelId).map(record => ({ value: String(record.year), label: String(record.year) })));
   const configurations = records.filter(record => record.vehicleId === modelId && String(record.year) === modelYear)
@@ -270,6 +280,7 @@ export function BookingWizard({ initial, today, captchaKey, localBooking, profil
     setCompleted(0);
     setSelection({ manufacturer: "", model: "", year: "", variant: "" });
     setManual({ manufacturer: "", model: "", year: "", version: "" });
+    setEnterOtherManufacturer(false);
     setCategory("");
     setDescription("");
     setNotes("");
@@ -337,7 +348,7 @@ export function BookingWizard({ initial, today, captchaKey, localBooking, profil
           {step === 0 && <>
             <div className="booking-methods" role="group" aria-label="Identificarea vehiculului">
               <button className="booking-choice" type="button" disabled><Warehouse/><strong>Alege din My Garage</strong><span>Vehicule salvate în cont</span><small>În curând</small></button>
-              <button className="booking-choice" type="button" aria-pressed={method === "catalogue"} onClick={() => { setMethod("catalogue"); setError(""); }}>
+              <button className="booking-choice" type="button" aria-pressed={method === "catalogue"} disabled={catalogueEmpty} onClick={() => { setMethod("catalogue"); setError(""); }}>
                 <Search/><strong>Identifică vehiculul</strong><span>Selectează din catalogul EST BIKE.</span>{method === "catalogue" && <Check className="booking-choice-check"/>}
               </button>
               <button className="booking-choice" type="button" aria-pressed={method === "manual"} onClick={() => { setMethod("manual"); setError(""); }}>
@@ -362,8 +373,13 @@ export function BookingWizard({ initial, today, captchaKey, localBooking, profil
                   {vehicleTypes.length > 1 && <BookingSelect label="Tip vehicul" value={type} options={vehicleTypes} onChange={value => setType(value as ServiceVehicleType)}/>}
                 </> : <>
                   <BookingSelect label="Tip vehicul" value={type} options={vehicleTypes} onChange={value => setType(value as ServiceVehicleType)}/>
-                  <label className="booking-field">Producător *<input value={manual.manufacturer} maxLength={120} required
-                    onChange={event => setManual({ ...manual, manufacturer: event.target.value })}/></label>
+                  <BookingSelect label="Producător *" value={needsManufacturerName ? otherManufacturer : manual.manufacturer}
+                    placeholder="Alege producătorul" options={manualManufacturerOptions} onChange={name => {
+                      setEnterOtherManufacturer(name === otherManufacturer);
+                      setManual({ ...manual, manufacturer: name === otherManufacturer ? "" : name });
+                    }}/>
+                  {needsManufacturerName && <label className="booking-field">Numele producătorului *<input value={manual.manufacturer} maxLength={120} required
+                    onChange={event => setManual({ ...manual, manufacturer: event.target.value })}/></label>}
                   <label className="booking-field">Model *<input value={manual.model} maxLength={120} required
                     onChange={event => setManual({ ...manual, model: event.target.value })}/></label>
                   <label className="booking-field">An de fabricație<input value={manual.year} inputMode="numeric" maxLength={4}
@@ -375,9 +391,9 @@ export function BookingWizard({ initial, today, captchaKey, localBooking, profil
               {method === "catalogue" && <>
                 {catalogue.failed && <p className="booking-message" role="status"><Info/>Catalogul este temporar indisponibil.
                   <button className="booking-text-action" type="button" onClick={() => setRetry(retry + 1)}>Reîncearcă</button></p>}
-                {catalogue.data?.length === 0 && <p role="status">Catalogul nu are încă configurații publicate pentru acest univers.</p>}
                 <p className="booking-hint">Nu găsești producătorul sau modelul?{" "}
                   <button className="booking-text-action" type="button" onClick={() => {
+                    setEnterOtherManufacturer(false);
                     setManual({ ...manual, manufacturer: manufacturers.find(item => item.value === manufacturerId)?.label ?? manual.manufacturer,
                       model: models.find(item => item.value === modelId)?.label ?? manual.model, year: modelYear || manual.year });
                     setMethod("manual"); setError("");

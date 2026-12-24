@@ -48,6 +48,7 @@ export default async function ServiceSectionPage({ params, searchParams }: Props
     const bookingUniverse = universe?.slug ?? serviceVehicles.find(item => item.value === vehicle)?.universe ?? "moto";
     const { localBooking } = await serviceBookingApi();
     return <BookingWizard today={todayInRomania()} localBooking={localBooking} captchaKey={process.env.RECAPTCHA_SITE_KEY ?? process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ""}
+      brands={vehicleRepository.brands().map(({ name, universeIds }) => ({ name, universeIds }))}
       profile={account.status === "signed-in" ? account.profile : undefined}
       initial={{ universe: bookingUniverse, type: serviceVehicles.some(item => item.value === vehicle && item.universe === bookingUniverse) ? vehicle : undefined,
         variantId: get("varianta").slice(0, 128), date: validPreferredDate(date) ? date : undefined,
