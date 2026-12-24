@@ -96,7 +96,7 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
 .hero-scene[data-scene="comunitate"] .photo { object-position: center 26%; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0d10c9, #0a0d1040 31%, transparent 49%), linear-gradient(0deg, var(--ink), transparent 24%); }
 .hero-copy { position: relative; z-index: 3; display: grid; }
-.hero-inner { grid-area: 1 / 1; position: relative; width: 92vw; padding: calc(14 * var(--u)) calc(5 * var(--u)) calc(22 * var(--u)); }
+.hero-inner { grid-area: 1 / 1; position: relative; width: 92vw; padding: calc(14 * var(--u)) calc(5 * var(--u)) max(44px, calc(22 * var(--u))); }
 .hero-inner[data-active="false"] { visibility: hidden; }
 .hero .eyebrow { margin-inline-start: calc(5 * var(--u)); }
 .hero h1, .section-head h2, .picks h2, .community h2, .stores h2, .detail h1, .seasons-copy h2 {
@@ -135,12 +135,12 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
 .button-outline:hover { --button-surface: #101214b3; color: var(--paper); --button-border: var(--primary); }
 .hero .button { min-width: calc(135 * var(--u)); min-height: calc(31 * var(--u)); font: italic 800 calc(14 * var(--u)) var(--display); text-transform: uppercase; }
 .hero .button-orange { min-width: calc(192 * var(--u)); }
-.hero-indicators { position: absolute; z-index: 3; left: 50%; bottom: 0; translate: -50% 0; display: flex; gap: 4px; }
+.hero-indicators { position: absolute; z-index: 4; left: 50%; bottom: 0; translate: -50% 0; display: flex; gap: 4px; }
 .hero-indicators button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 .hero-indicators button::before { content: ""; width: calc(9 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #a5a7a8; }
 .hero-indicators button[aria-pressed="true"]::before { background: var(--primary); }
 
-.hero-playback { position: absolute; z-index: 3; left: calc(50% + 72px); bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.hero-playback { position: absolute; z-index: 4; left: calc(50% + 72px); bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
 .hero-playback svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: #101214bf; }
 
 @media (prefers-reduced-motion: reduce) {
