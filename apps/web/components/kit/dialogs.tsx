@@ -53,8 +53,8 @@ export function ReplaceProduct({ item, options, total, vehicle, save, close }: {
       {chosen.fit?.verified?.requiredProductIds?.length ? <small>Piese suplimentare necesare · {chosen.fit.verified.requiredProductIds.join(", ")}</small> : null}
       <p>Total propus <strong>{formatMoney(total+delta)}</strong> ({delta>=0?"+":"−"}{formatMoney(Math.abs(delta))})</p>
     </div>}
-    <div className="kit-dialog-actions"><button className="kit-button outline" type="button" onClick={close}>Anulează</button>
-      <button className="kit-button primary" type="button" disabled={!chosen?.available || Boolean(chosen?.product.variants.length && !variant)}
+    <div className="kit-dialog-actions"><button className="site-action" type="button" onClick={close}>Anulează</button>
+      <button className="site-action site-action-primary" type="button" disabled={!chosen?.available || Boolean(chosen?.product.variants.length && !variant)}
         onClick={()=>{if(chosen)save({productId:chosen.product.id,variantId:variant?.id});}}>Confirmă schimbarea</button></div>
   </KitDialog>;
 }
@@ -81,8 +81,8 @@ export function ConfirmBasket({ config, vehicle, update, close }: { config: KitC
       }} />}</li>)}</ul>
     <p>Total kit <strong>{formatMoney(result.total)}</strong></p>
     {(issue||error) && <p role="alert" className="kit-warning">{error||issue}</p>}
-    <div className="kit-dialog-actions"><button className="kit-button outline" type="button" onClick={close}>Înapoi</button>
-      <button className="kit-button primary" type="button" disabled={Boolean(issue||missingVariants||!ready)} onClick={confirm}>Confirmă și adaugă în coș</button></div>
+    <div className="kit-dialog-actions"><button className="site-action" type="button" onClick={close}>Înapoi</button>
+      <button className="site-action site-action-primary" type="button" disabled={Boolean(issue||missingVariants||!ready)} onClick={confirm}>Confirmă și adaugă în coș</button></div>
   </KitDialog>;
 }
 
@@ -117,7 +117,7 @@ export function KitConsultation({ config, vehicle, items, close, onSubmit }: {
         <label>Întrebare (opțional)<textarea name="question" maxLength={600} rows={3} /></label>
         <small>Buget {formatMoney(config.budget)} · {items.filter(item=>item.candidate&&!item.owned).length} produse</small>
         {error&&<p role="alert" className="kit-warning">{error}</p>}
-        <button className="kit-button primary" type="submit">Simulează solicitarea</button>
+        <button className="site-action site-action-primary" type="submit">Simulează solicitarea</button>
       </form>}
   </KitDialog>;
 }

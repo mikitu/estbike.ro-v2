@@ -5,12 +5,16 @@ import { CataloguePage } from "../../../components/shop/catalogue-page";
 import { ServiceRequestForm, type MatchProduct } from "../../../components/service/request-form";
 import { universes } from "../../../lib/adventure";
 import { businessContact } from "../../../lib/business";
-import { serviceParts, serviceSections, serviceUniverses, requiresFitCheck } from "../../../lib/service/config";
-import { isServiceCategory, isServiceVehicle, todayInRomania, validPreferredDate } from "../../../lib/service/requests";
+import { serviceCategories, serviceParts, serviceSections, serviceUniverses, serviceVehicles, requiresFitCheck } from "../../../lib/service/config";
+import { isServiceVehicle, todayInRomania, validPreferredDate } from "../../../lib/service/requests";
 import type { CatalogueParams } from "../../../lib/shop/catalogue-query";
 import { vehicleRepository } from "../../../lib/vehicles/data";
 import { catalogueRepository } from "../../../lib/shop/repository";
+import { BookingWizard } from "../../../components/service/booking-wizard";
+import { websiteAccount } from "../../../lib/website-account";
+import "../../../components/service/booking.css";
 import { websiteListing } from "../../../lib/website-api";
+import { serviceBookingApi } from "../../../lib/service/booking-api";
 import "../service.css";
 
 type Props = { params: Promise<{ section: string }>; searchParams: Promise<CatalogueParams> };
@@ -39,6 +43,16 @@ export default async function ServiceSectionPage({ params, searchParams }: Props
   const vehicle = isServiceVehicle(rawVehicle) ? rawVehicle : universe ? serviceUniverses[universe.slug].vehicle : undefined;
   const date = get("data");
   const category = get("serviciu");
+  if (entry.slug === "programare") {
+    const account = await websiteAccount();
+    const bookingUniverse = universe?.slug ?? serviceVehicles.find(item => item.value === vehicle)?.universe ?? "moto";
+    const { localBooking } = await serviceBookingApi();
+    return <BookingWizard today={todayInRomania()} localBooking={localBooking} captchaKey={process.env.RECAPTCHA_SITE_KEY ?? process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ""}
+      profile={account.status === "signed-in" ? account.profile : undefined}
+      initial={{ universe: bookingUniverse, type: serviceVehicles.some(item => item.value === vehicle && item.universe === bookingUniverse) ? vehicle : undefined,
+        variantId: get("varianta").slice(0, 128), date: validPreferredDate(date) ? date : undefined,
+        category: category === "alta" ? category : serviceCategories.find(item => item.id === category)?.id }}/>;
+  }
   const slug = get("produs");
   const selected = catalogueRepository.getBySlug(slug);
   const parts = entry.slug === "compatibilitate"
@@ -59,7 +73,7 @@ export default async function ServiceSectionPage({ params, searchParams }: Props
     <p className="eyebrow">{universe?.name ?? "Service & Workshop"}</p>
     <h1>{entry.title}</h1>
     <ServiceRequestForm kind={entry.slug} products={products} today={todayInRomania()} initial={{
-      vehicle, date: validPreferredDate(date) ? date : undefined, category: isServiceCategory(category) ? category : undefined,
+      vehicle,
       garage: get("garaj").slice(0, 64), product: selected?.slug, definition,
     }} />
     <p className="svc-form-contact">Contact general EST BIKE <a href={businessContact.tel}>{businessContact.phone}</a></p>

@@ -1,0 +1,219 @@
+import { z } from 'zod';
+import { canonicalId, pageQuery, slug } from '../../core/commercial';
+import { universe } from '../vehicles/showroom-contract';
+
+export const kind = z.enum(['destination', 'route', 'experience']);
+export const publication = z.enum(['draft', 'review', 'published', 'archived']);
+export const sessionStatus = z.enum(['scheduled', 'open', 'cancelled', 'completed', 'postponed']);
+export const enquiryStatus = z.enum(['new', 'review', 'waiting', 'closed']);
+const short = z.string().trim().min(1).max(200);
+const long = z.string().trim().min(1).max(12000);
+const when = z.iso.datetime({ offset: true });
+const positive = z.number().int().min(1).max(10000000);
+const currency = z.string().regex(/^[A-Z]{3}$/);
+const https = z.url({ protocol: /^https$/ }).max(2048);
+export const revision = z.number().int().positive();
+export const latitude = z.number().min(-90).max(90);
+export const longitude = z.number().min(-180).max(180);
+export const position = z.strictObject({ latitude, longitude });
+const price = z.strictObject({ amountMinor: z.number().int().min(0).max(2147483647), currency });
+const common = {
+  slug, title: short, summary: long, subtitle: short.optional(),
+  universes: z.array(universe).min(1).max(5),
+  disciplines: z.array(z.strictObject({ universe, discipline: short })).max(40).default([]),
+  blocks: z.array(z.strictObject({
+    type: z.enum(['introduction','highlights','expectations','practical','safety','equipment','faq','related']),
+    heading: short.optional(), text: long,
+  })).max(32).default([]),
+  featured: z.boolean().default(false), seoTitle: short.optional(), seoDescription: short.optional(),
+  links: z.array(z.strictObject({ id: canonicalId, role: z.enum(['destination','route','related']) })).max(100).default([]),
+  expectedRevision: revision.optional(),
+};
+export const contentInput = z.discriminatedUnion('kind', [
+  z.strictObject({ ...common, kind: z.literal('destination'), details: z.strictObject({
+    countryCode: z.string().regex(/^[A-Z]{2}$/).optional(), region: short.optional(), locality: short.optional(),
+    position: position.optional(), points: z.array(z.strictObject({ name: short, position: position.optional(), description: long.optional() })).max(100).optional(),
+    sortOrder: z.number().int().min(0).max(1000000).optional(),
+  }) }),
+  z.strictObject({ ...common, kind: z.literal('route'), details: z.strictObject({
+    activity: short.optional(), type: z.enum(['loop','point_to_point','out_and_back']).optional(),
+    difficulty: short.optional(), assessmentSource: short.optional(),
+    distanceMeters: positive.optional(), durationMinutes: positive.optional(),
+    elevationGainMeters: z.number().int().nonnegative().optional(), elevationLossMeters: z.number().int().nonnegative().optional(),
+    minimumElevationMeters: z.number().int().optional(), maximumElevationMeters: z.number().int().optional(),
+    start: position.optional(), end: position.optional(),
+  }) }),
+  z.strictObject({ ...common, kind: z.literal('experience'), organiserId: canonicalId.optional(),
+    supportingOrganisers: z.array(canonicalId).max(40).default([]),
+    details: z.strictObject({
+      type: short.optional(), participationLevel: short.optional(), minimumAge: z.number().int().min(0).max(120).optional(),
+      durationMinutes: positive.optional(), minimumParticipants: positive.optional(), maximumParticipants: positive.optional(),
+      equipmentIncluded: z.boolean().optional(), vehicleIncluded: z.boolean().optional(), guideIncluded: z.boolean().optional(),
+      meetingInstructions: long.optional(), eligibility: long.optional(), safety: long.optional(), cancellation: long.optional(),
+      schedule: long.optional(), operationalStatus: z.enum(['planning','active','paused','ended']).default('planning'),
+      mode: z.enum(['interest','information','participation','external']).default('interest'),
+      pricing: z.enum(['unannounced','free','indicative','on_request']).default('unannounced'),
+      indicativePrice: price.optional(),
+    }),
+  }),
+]);
+export const lifecycleInput = z.strictObject({ expectedRevision: revision, publication });
+export const contentQuery = pageQuery.extend({
+  universe: universe.optional(), q: short.optional(), publication: publication.optional(),
+  sort: z.enum(['updated','title','featured']).default('updated'), featured: z.enum(['true','false']).optional(),
+});
+export const publicQuery = contentQuery.omit({ publication: true });
+export const organiserInput = z.strictObject({
+  name: short, kind: z.enum(['estbike','guide','club','provider']), partnerId: canonicalId.optional(),
+  verified: z.boolean().default(false), relationship: z.enum(['prospective','active','inactive']).default('prospective'),
+  description: long.optional(), website: https.optional(), publicContact: short.optional(),
+  internalContact: short.optional(), notes: long.optional(), expectedRevision: revision.optional(),
+});
+export const sessionInput = z.strictObject({
+  experienceId: canonicalId, organiserId: canonicalId.optional(), locationId: canonicalId.optional(),
+  meetingPoint: short.optional(), startsAt: when, endsAt: when, timezone: short.default('Europe/Bucharest'),
+  capacity: positive, minimumParticipants: positive.optional(), opensAt: when.optional(), closesAt: when.optional(),
+  price: price.optional(), status: sessionStatus.default('scheduled'), cancellationReason: long.optional(),
+  expectedRevision: revision.optional(),
+});
+export const sessionQuery = pageQuery.extend({
+  universe: universe.optional(), organiserId: canonicalId.optional(), locationId: canonicalId.optional(),
+  experienceId: canonicalId.optional(), status: sessionStatus.optional(), from: when.optional(), until: when.optional(),
+});
+export const gpxInput = z.strictObject({ expectedRevision: revision, sourceReference: short, gpx: z.string().min(1).max(90000) });
+export const verificationInput = z.strictObject({
+  versionId: canonicalId, result: z.enum(['permitted','restricted','prohibited','unknown']), type: short,
+  sourceName: short, sourceUrl: https.optional(), reference: short.optional(), evidenceMediaId: canonicalId.optional(),
+  notes: long.optional(), validUntil: when,
+}).refine(value => value.sourceUrl || value.reference || value.evidenceMediaId, 'Record the evidence source');
+export const restrictionInput = z.strictObject({
+  versionId: canonicalId, verificationId: canonicalId.optional(),
+  kind: z.enum(['motorised','protected','private','seasonal','temporary','permit','activity']),
+  activity: short.optional(), segmentReference: short.optional(), effectiveFrom: when.optional(), effectiveUntil: when.optional(),
+  recurringRule: short.optional(), description: long, sourceReference: short,
+});
+export const mediaInput = z.strictObject({
+  role: z.enum(['hero','gallery','video','evidence']), reference: https.optional(),
+  data: z.string().min(1).max(90000).optional(),
+  mime: z.enum(['image/jpeg','image/png','image/webp','application/pdf']).optional(),
+  caption: short.optional(), alt: short.optional(), credit: short.optional(),
+  provenance: short, rights: z.enum(['pending','cleared','restricted']),
+  illustrative: z.boolean().default(false), position: z.number().int().min(0).max(1000).default(0),
+}).refine(value => Boolean(value.reference) !== Boolean(value.data && value.mime), 'Supply a reference or an upload')
+  .refine(value => value.role !== 'evidence' || !value.illustrative, 'Illustrations cannot serve as evidence')
+  .refine(value => value.role === 'evidence' || value.mime !== 'application/pdf', 'PDF files are evidence only');
+export const mediaUpdate = z.strictObject({ rights: z.enum(['pending','cleared','restricted']), caption: short.optional(),
+  alt: short.optional(), credit: short.optional(), position: z.number().int().min(0).max(1000).optional() });
+export const withdrawVerification = z.strictObject({ reason: long });
+export const recommendationInput = z.strictObject({
+  role: z.enum(['required','recommended','optional','vehicle','service']),
+  target: z.enum(['product','variant','category','vehicle','configuration']), id: canonicalId, notes: long.optional(),
+});
+export const enquiryInput = z.strictObject({
+  kind: z.enum(['interest','information','participation']), contentId: canonicalId.optional(), sessionId: canonicalId.optional(),
+  name: short, email: z.email().max(254).transform(email => email.toLowerCase()),
+  phone: z.string().trim().regex(/^[+0-9 ().-]{6,30}$/).optional(), participantCount: z.number().int().min(1).max(100).optional(),
+  experienceLevel: short.optional(), message: z.string().trim().max(4000).optional(),
+  consentAccepted: z.literal(true), consentReference: short, captchaToken: z.string().min(1).max(4096),
+}).refine(value => value.kind !== 'participation' || (value.contentId && value.sessionId && value.participantCount), 'Select a session and specify the number of participants')
+  .refine(value => !value.sessionId || value.contentId, 'Select the experience for this session');
+export const enquiryQuery = pageQuery.extend({
+  q: short.optional(), status: enquiryStatus.optional(), kind: z.enum(['interest','information','participation']).optional(),
+  participation: z.enum(['confirmed','cancelled']).optional(), sessionId: canonicalId.optional(),
+});
+export const enquiryUpdate = z.strictObject({ status: enquiryStatus.optional(), assignedTo: canonicalId.nullable().optional(), note: long.optional() });
+export const participationInput = z.strictObject({ status: z.enum(['confirmed','cancelled']) });
+export const attendanceInput = z.strictObject({ attendance: z.enum(['attended','absent']) });
+
+export const contentRow = z.object({
+  id: z.uuid(), kind, slug, title: z.string(), summary: z.string(), publication, featured: z.boolean(),
+  revision, universes: z.array(universe), updatedAt: z.iso.datetime(), isDemo: z.boolean(),
+  details: z.record(z.string(), z.unknown()), organiserId: z.uuid().nullable(), organiser: z.string().nullable(),
+  access: z.string().nullable(), verification: z.string().nullable(), versionId: z.uuid().nullable(),
+  hero: z.object({ id:z.uuid(), reference:z.string().nullable(), alt:z.string().nullable() }).nullable(),
+  routeCount: z.number(), experienceCount: z.number(), nextSession: z.iso.datetime().nullable(),
+});
+export const sessionRow = z.object({
+  id: z.uuid(), experienceId: z.uuid(), title: z.string(), startsAt: z.iso.datetime(), endsAt: z.iso.datetime(),
+  timezone: z.string(), capacity: z.number().int(), confirmed: z.number().int(), pending: z.number().int(),
+  status: z.union([sessionStatus,z.literal('full')]), revision, meetingPoint: z.string().nullable(),
+  location: z.string().nullable(), organiser: z.string().nullable(),
+});
+export const enquiryRow = z.object({
+  id: z.uuid(), kind: z.string(), name: z.string(), email: z.string(), status: enquiryStatus,
+  title: z.string().nullable(), sessionId: z.uuid().nullable(), participation: z.string().nullable(), createdAt: z.iso.datetime(),
+});
+export const organiserRow = z.object({
+  id: z.uuid(), name: z.string(), kind: z.string(), verified: z.boolean(), relationship: z.string(), revision,
+});
+export const recordId = z.object({ id: z.uuid() });
+export const receipt = recordId.extend({ status: z.literal('received') });
+export const results = <T extends z.ZodType>(item: T) => z.object({
+  items: z.array(item), total: z.number().int(), limit: z.number().int(), offset: z.number().int(), hasMore: z.boolean(),
+});
+export const reviewQuery = contentQuery.extend({ kind: kind.optional(), issue: short.optional() });
+export const reviewRow = z.object({ id: z.uuid(), kind, title: z.string(), publication, issues: z.array(z.string()) });
+export const dashboardRow = z.object({
+  destinations: z.number(), routes: z.number(), experiences: z.number(), sessions: z.number(),
+  enquiries: z.number().nullable(), routesToVerify: z.number(), expiring: z.number(), experiencesIncomplete: z.number(),
+});
+
+export const publicMedia = z.object({
+  id: z.uuid(), role: z.string(), reference: z.string().nullable(), alt: z.string().nullable(),
+  caption: z.string().nullable(), credit: z.string().nullable(), illustrative: z.boolean(),
+});
+export const recommendationRow = z.object({
+  id: z.uuid(), role: z.string(), target: z.string(), targetId: z.uuid(), title: z.string(),
+  slug: z.string().nullable(), notes: z.string().nullable(), variant: z.string().nullable(),
+  configuration: z.string().nullable(), manufacturerSlug: z.string().nullable(),
+});
+const linkRow = z.object({ id: z.uuid(), title: z.string(), kind, role: z.string() });
+export const geometry = z.object({ type: z.literal('MultiLineString'), coordinates: z.array(z.array(z.tuple([z.number(),z.number()]))) });
+export const staffContentDetail = contentRow.extend({
+  blocks: common.blocks.unwrap(), seoTitle: z.string().nullable(), seoDescription: z.string().nullable(),
+  issues: z.array(z.string()), links: z.array(linkRow), linkedFrom: z.array(linkRow), disciplines: common.disciplines.unwrap(),
+  supportingOrganisers: z.array(z.uuid()), media: z.array(publicMedia.extend({ rights: z.string(), provenance: z.string() })),
+  versions: z.array(z.object({ id: z.uuid(), version: z.number(), geometry: geometry.nullable(),
+    source: z.string(), approvedAt: z.iso.datetime().nullable(), mediaId: z.uuid().nullable() })),
+  verifications: z.array(z.object({ id: z.uuid(), route_version_id: z.uuid(), result: z.string(), source_name: z.string(),
+    source_url: z.string().nullable(), reference: z.string().nullable(), valid_until: z.iso.datetime(), notes: z.string().nullable(), withdrawn_at: z.iso.datetime().nullable(),
+    withdrawal_reason: z.string().nullable() })),
+  restrictions: z.array(z.object({ id: z.uuid(), route_version_id: z.uuid(), kind: z.string(),
+    description: z.string(), source_reference: z.string() })),
+  recommendations: z.array(recommendationRow),
+  history: z.array(z.object({ action: z.string(), actor: z.string(), at: z.iso.datetime() })),
+});
+
+export const publicContentRow = contentRow.pick({ id:true,kind:true,slug:true,title:true,summary:true,featured:true,details:true,universes:true }).extend({
+  blocks: common.blocks.unwrap(), seoTitle: z.string().nullable(), seoDescription: z.string().nullable(),
+  organiser: z.object({ name: z.string(), website: z.string().nullable(), contact: z.string().nullable() }).nullable(),
+  hero: publicMedia.nullable(),
+});
+export const publicContentDetail = publicContentRow.extend({
+  geometry: geometry.nullable(), gpxMediaId: z.uuid().nullable(), media: z.array(publicMedia),
+  related: z.array(z.object({ kind,slug,title:z.string() })), recommendations: z.array(recommendationRow),
+});
+export const publicSession = sessionRow.pick({ id:true,experienceId:true,title:true,startsAt:true,endsAt:true,timezone:true,status:true }).extend({
+  available:z.number(), priceMinor:z.number().nullable(), currency:z.string().nullable(), acceptingRequests:z.boolean(),
+});
+export const organiserDetail = organiserRow.extend({
+  profile:z.record(z.string(),z.unknown()), partnerId:z.uuid().nullable(),
+  experiences:z.array(z.object({id:z.uuid(),title:z.string()})),
+});
+export const enquiryDetail = enquiryRow.omit({sessionId:true,createdAt:true}).extend({
+  phone:z.string().nullable(), message:z.string().nullable(), participant_count:z.number().nullable(),
+  assigned_to:z.uuid().nullable(), session_id:z.uuid().nullable(), content_id:z.uuid().nullable(),
+  experience_level:z.string().nullable(), consent_reference:z.string(), created_at:z.iso.datetime(),
+  attendance:z.string().nullable(), notes:z.array(z.object({body:z.string(),author:z.string(),at:z.iso.datetime()})),
+});
+export const sessionDetail = z.object({
+  id:z.uuid(), experience_id:z.uuid(), organiser_id:z.uuid().nullable(), location_id:z.uuid().nullable(),
+  title:z.string(), starts_at:z.iso.datetime(), ends_at:z.iso.datetime(), timezone:z.string(), capacity:z.number(),
+  confirmed:z.number(), pending:z.number(), revision, status:sessionStatus, meeting_point:z.string().nullable(),
+  minimum_participants:z.number().nullable(), opens_at:z.iso.datetime().nullable(), closes_at:z.iso.datetime().nullable(),
+  price_minor:z.number().nullable(), currency:z.string().nullable(), cancellation_reason:z.string().nullable(),
+  organiser:z.string().nullable(), location:z.string().nullable(),
+});
+export const browseQuery = publicQuery.extend({
+  kind:kind.optional(), activity:short.optional(), region:short.optional(), difficulty:short.optional(),
+});

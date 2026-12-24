@@ -2,7 +2,7 @@ import { Controller, Get, Injectable, Module, NotFoundException, Param, Query, R
 import type { QueryResultRow } from 'pg';
 import { z } from 'zod';
 import { page, pageQuery, type PageQuery } from '../../core/commercial';
-import { demoContentEnabled } from '../../core/config';
+import { developmentDemoContentEnabled } from '../../core/config';
 import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
 import { IdentityModule } from '../identity/identity.module';
@@ -54,7 +54,7 @@ class DemoContent {
   }
 
   private requireDevelopment() {
-    if (!demoContentEnabled()) throw new NotFoundException('Demonstration content unavailable');
+    if (!developmentDemoContentEnabled()) throw new NotFoundException('Demonstration content unavailable');
   }
 }
 

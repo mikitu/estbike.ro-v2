@@ -1,3 +1,5 @@
+import { AdventureDetail, AdventureLanding } from "../../../components/adventure/hub";
+import { adventureRead } from "../../../lib/adventure-hub";
 import { clubPath } from "../../../lib/club/navigation";
 import { editorialQuery, type SearchParams } from "../../../lib/editorial/query";
 import { kitPath } from "../../../lib/kit/config";
@@ -69,7 +71,7 @@ const entries: DetailEntry[] = [
     ...landing.routes.items.map((route) => {
       const example = route.publicationStatus === "prototype";
       const cycling = route.cycling ? " " + route.cycling.discipline + " · " + route.cycling.surface + "." : "";
-      const image = route.cycling || route.offRoad || route.winter ? "imaginea generată" : "imaginea";
+
       const offRoad = route.offRoad ? " Teren: " + route.offRoad.terrain + ". Vehicule vizate: " + route.offRoad.vehicleTypes.join(", ") + "." : "";
       const access = route.offRoad?.access === "unverified"
         ? " Accesul motorizat și restricțiile locale sunt neverificate. Fișa ilustrează un concept editorial."
@@ -90,7 +92,7 @@ const entries: DetailEntry[] = [
         eyebrow: route.region + (example ? prototypeLabel : ""),
         text: route.marine
           ? route.description + " " + marineDestinationDetails(route.marine)
-          : route.description + cycling + offRoad + winterContext + (example ? " Distanța de " + route.distanceKm + " km, gradul de dificultate și " + image + " sunt orientative." : "") + access + winterAccess,
+          : route.description + cycling + offRoad + winterContext + (example ? " Imagine ilustrativă." : "") + access + winterAccess,
         file: route.image,
         fileAlt: route.imageAlt,
         links: [
@@ -182,6 +184,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DiscoverPage({ params, searchParams }: PageProps & {searchParams:SearchParams}) {
   const { slug } = await params;
+  if (slug === "trasee-snow") return <AdventureLanding universe="snow" scoped/>;
+  const snowConcept = universeLandings.find(item=>item.id==="snow")?.routes.items.find(item=>routeDetailSlug(item.slug)===slug);
+  if (snowConcept) {
+    const destination=await adventureRead(client=>client.detail("destination",snowConcept.slug));
+    if (destination.data) return <AdventureDetail item={destination.data}/>;
+  }
   if (slug === "adventure-club") permanentRedirect(editorialHref(clubPath, { universe:editorialQuery(await searchParams).universe }));
   if (slug === "evenimente") permanentRedirect("/evenimente");
   if (slug === "articole") permanentRedirect(journalPath);

@@ -1,3 +1,4 @@
+import { serviceAttachment } from './public-service-contract';
 import { z } from 'zod';
 import { canonicalId,label,pageQuery } from '../../core/commercial';
 import { status,submission } from '../requests/contracts';
@@ -78,7 +79,8 @@ export const intakeEntry=z.object({
   priority:intakePriority.nullable(),state:intakeStates,scheduledAt:date.nullable(),followUp:date.nullable(),
   estimateMinutes:z.number().int().nullable(),orderId:nullableId,appointmentReference:nullable,
 });
-export const intakeDetail=intakeEntry.extend({phone:nullable,email:nullable,assessment:nullable,customerNotes:nullable,customerId:nullableId});
+export const intakeDetail=intakeEntry.extend({phone:nullable,email:nullable,assessment:nullable,customerNotes:nullable,customerId:nullableId,
+  configuration:nullable,preferredDate:z.iso.date(),alternativeDate:z.iso.date().nullable(),flexibleDate:z.boolean(),attachments:z.array(serviceAttachment)});
 export const intakeSummary=z.object({new:z.number(),assessment:z.number(),waiting:z.number(),ready:z.number(),scheduled:z.number()});
 export const intakeActivityRow=z.object({id:canonicalId,kind:text,channel:nullable,outcome:nullable,note:text,actor:nullable,occurredAt:z.iso.datetime()});
 const serial=z.string().trim().max(120);

@@ -26,8 +26,9 @@ import { WebsiteModule } from './modules/website/website.module';
 import { DemoContentModule } from './modules/demo-content/demo-content.module';
 import { StaffOperationsModule } from './modules/staff-operations/staff-operations.module';
 import { RequestsModule } from './modules/requests/requests.module';
+import { AdventureModule } from './modules/adventure/adventure.module';
 
-@Module({ imports: [CoreModule, RequestsModule, IdentityModule, StaffOperationsModule, OrganisationModule, VehiclesModule, CatalogueModule, CatalogueRegistersModule, CustomersModule, SalesModule, WorkshopModule, ReportingModule, SuppliersModule, PricingModule, PromotionsModule, InventoryModule, CompatibilityModule, DemoContentModule, WebsiteModule] })
+@Module({ imports: [CoreModule, RequestsModule, IdentityModule, StaffOperationsModule, OrganisationModule, VehiclesModule, CatalogueModule, CatalogueRegistersModule, CustomersModule, SalesModule, WorkshopModule, ReportingModule, SuppliersModule, PricingModule, PromotionsModule, InventoryModule, CompatibilityModule, DemoContentModule, WebsiteModule, AdventureModule] })
 export class AppModule {}
 
 export async function createApp(config = appConfig()) {
@@ -39,7 +40,7 @@ export async function createApp(config = appConfig()) {
       const path = request.url?.split('?', 1)[0] ?? '';
       const method = request.method === 'OPTIONS' ? request.headers['access-control-request-method'] : request.method;
       const publicIntake = method === 'POST' && ['/v1/requests', '/v1/public/sales/enquiries',
-        '/v1/public/workshop/appointment-requests', '/v1/public/cart/calculate'].includes(path);
+        '/v1/public/workshop/appointment-requests', '/v1/public/cart/calculate', '/v1/public/adventure/enquiries'].includes(path);
       const publicRead = method === 'GET' && path.startsWith('/v1/public/');
       done(null, {
         origin: publicIntake || publicRead ? origins : false,

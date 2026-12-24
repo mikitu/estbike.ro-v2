@@ -51,6 +51,7 @@ export interface Product {
   reviews: number;
   badge?: string;
   image?: string;
+  catalogueOnly?: boolean;
   universes: readonly UniverseId[];
   recommendation?: {
     seasons?: readonly SeasonId[];

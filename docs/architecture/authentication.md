@@ -17,3 +17,9 @@ sequenceDiagram
 ```
 
 [KM0 deployment and local testing](../km0/authentication.md)
+
+## Website
+
+Înscrierea și autentificarea clienților folosesc același cod de unică folosință pe e-mail, trimis din API. Prima verificare creează identitatea website. O sesiune revocabilă de șapte zile oferă acces la adresa verificată și la setările contului.
+
+[Contracte, configurare și limite](../decisions/0036-website-account.md)

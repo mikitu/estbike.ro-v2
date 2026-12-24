@@ -1,0 +1,35 @@
+import type { operations } from '../contracts/api';
+import { apiTransport } from './index';
+
+type Get<K extends keyof operations> = operations[K] extends {responses:{200:{content:{"application/json":infer R}}}} ? R : never;
+type Query<K extends keyof operations> = operations[K] extends {parameters:{query?:infer Q}} ? NonNullable<Q> : never;
+type Submit = operations['submitAdventureEnquiry'];
+export type AdventureEnquiry = Submit['requestBody']['content']['application/json'];
+export type PublicAdventurePage = Get<'browsePublicAdventure'>;
+export type PublicAdventureRecord = Get<'getPublicAdventure'>;
+export type PublicAdventureCard = PublicAdventurePage['items'][number];
+export type PublicAdventureSession = Get<'listPublicAdventureSessions'>['items'][number];
+export type AdventureBrowseQuery = Query<'browsePublicAdventure'>;
+
+export function createAdventureClient(baseUrl: string) {
+  const request = apiTransport(baseUrl);
+  const base = '/v1/public/adventure';
+  function read<T>(path: string, filters: object = {}) {
+    const search = new URLSearchParams();
+    for (const [key,value] of Object.entries(filters)) if (value !== undefined) search.set(key,String(value));
+    return request<T>(base + path + (search.size ? '?' + search : ''), {}, {});
+  }
+  return {
+    landing: (query: Query<'getPublicAdventureLanding'>) => read<Get<'getPublicAdventureLanding'>>('/content',query),
+    browse: (query: AdventureBrowseQuery) => read<PublicAdventurePage>('/browse',query),
+    detail: (kind: PublicAdventureCard['kind'], slug: string) => read<PublicAdventureRecord>('/content/'+kind+'/'+encodeURIComponent(slug)),
+    sessions: (query: Query<'listPublicAdventureSessions'>) => read<Get<'listPublicAdventureSessions'>>('/sessions',query),
+    submit(body: AdventureEnquiry, key: string, token?: string) {
+      const headers = new Headers({ 'idempotency-key':key });
+      if (token) headers.set('authorization','Bearer '+token);
+      return request<Submit['responses'][201]['content']['application/json']>(base+'/enquiries',{
+        method:'POST',headers,body:JSON.stringify(body),
+      },{});
+    },
+  };
+}

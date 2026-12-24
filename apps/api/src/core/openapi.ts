@@ -1,3 +1,5 @@
+import * as adventure from '../modules/adventure/contracts';
+import * as service from '../modules/workshop/public-service-contract';
 import * as technicalTeam from '../modules/workshop/team-contract';
 import * as serviceHistory from '../modules/workshop/history-contract';
 import * as workshopParts from '../modules/workshop/parts-contract';
@@ -22,7 +24,7 @@ import {
 import { variantDimension } from '../modules/catalogue/variant-combinations';
 import { status, statusUpdate, submission } from '../modules/requests/contracts';
 
-import { locationBody } from '../modules/organisation/organisation.module';
+import { locationBody, updateLocationBody } from '../modules/organisation/organisation.module';
 
 import { customerBody } from '../modules/customers/customers.module';
 import { manufacturerInput, vehicleInput, variantInput } from '../modules/vehicles/vehicles.module';
@@ -56,6 +58,9 @@ import { compatibilityInput } from '../modules/compatibility/compatibility.modul
 import * as fitment from '../modules/compatibility/vehicle-fitment-contract';
 import { compatibilityMode, compatibilityRuleInput, compatibilitySettingsInput, compatibilityVerdict } from '../modules/compatibility/product-compatibility';
 import { emailLoginAccepted, emailLoginInput, emailVerifiedSession, emailVerifyInput } from '../modules/identity/email-login-contract';
+
+import { savedLists, savedListChanges } from '../modules/identity/website-lists-contract';
+import * as websiteIdentity from '../modules/identity/website-account-contract';
 
 const schema = (model: z.ZodType) => {
   const { $schema: dialect, ...body } = z.toJSONSchema(model, { io: 'input' });
@@ -229,6 +234,34 @@ const workflowPage = (operationId: string, permission: string) => ({
 const locationId = { ...id, name: 'locationId' };
 const manufacturerSlug = { ...id, name: 'slug', schema: string };
 
+const adventureTag = ['Adventure Hub'];
+const adventurePath = (name: string, model: z.ZodType = z.uuid()) => ({ name, in: 'path', required: true, schema: schema(model) });
+const adventureParams = (model: z.ZodObject) => Object.entries(schema(model).properties ?? {}).map(([name,value]) =>
+  query(name, name === 'limit' || name === 'offset' ? { type: 'integer' } : (typeof value === 'object' ? value : {})));
+const adventureGet = (operationId: string, result: z.ZodType, params: unknown[] = [], permission?: string) => ({
+  operationId, tags: adventureTag, parameters: params,
+  ...(permission && { security: session, description: 'Requires ' + permission + '.' }),
+  responses: { 200:response(schema(result),'Adventure Hub result'), 400:error,404:error,...(permission && {401:error,403:error}) },
+});
+const adventureWrite = (operationId: string, method: 'post' | 'patch', input: z.ZodType | undefined, params: unknown[], permission?: string) => ({
+  operationId, tags: adventureTag, parameters: params,
+  ...(input && { requestBody: body(schema(input)) }),
+  ...(permission && { security: session, description: 'Requires ' + permission + '.' }),
+  responses: { [method === 'patch' ? 200 : 201]: response(schema(permission ? adventure.recordId : adventure.receipt),'Saved'),
+    400:error,401:error,403:error,404:error,409:error,429:error },
+});
+const recordPath = [id];
+const kindPath = adventurePath('kind',adventure.kind);
+const readAdventure = 'adventure.read';
+const manageAdventure = 'adventure.manage';
+const publishAdventure = 'adventure.publish';
+const readAdventureEnquiries = 'adventure.enquiries';
+const adventurePublicPage = adventure.results(adventure.publicContentRow);
+const adventureMedia = (operationId: string, staff: boolean) => ({
+  operationId,tags:adventureTag,parameters:recordPath,...(staff && { security:session }),
+  responses: { 200:{ description:'Media bytes',content:{ 'application/octet-stream':{ schema:{ type:'string',format:'binary' } } } },404:error },
+});
+
 export const openapi = {
   openapi: '3.1.0',
   info: { title: 'EST BIKE API', version: '1.0.0' },
@@ -237,6 +270,36 @@ export const openapi = {
     description: 'Quotes use canonical variant prices and approved policies. Checkout must recalculate and obtain confirmation if the calculation changes. The trusted NestJS checkout provider alone can reserve usage and then confirm it for an order or release it after failure, cancellation or expiry. Confirmed allocations are retained for returns.',
   }],
   paths: {
+    '/v1/staff/adventure/content/{kind}': { get:adventureGet('listAdventureRecords',adventure.results(adventure.contentRow),[kindPath,...adventureParams(adventure.contentQuery)],readAdventure) },
+    '/v1/staff/adventure/records': { post:adventureWrite('createAdventureRecord','post',adventure.contentInput,[],manageAdventure) },
+    '/v1/staff/adventure/records/{id}': { get:adventureGet('getAdventureRecord',adventure.staffContentDetail,recordPath,readAdventure), patch:adventureWrite('updateAdventureRecord','patch',adventure.contentInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/records/{id}/publication': { patch:adventureWrite('publishAdventureRecord','patch',adventure.lifecycleInput,recordPath,publishAdventure) },
+    '/v1/staff/adventure/records/{id}/media': { post:adventureWrite('addAdventureMedia','post',adventure.mediaInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/records/{id}/media/{asset}': { patch:adventureWrite('updateAdventureMedia','patch',adventure.mediaUpdate,[id,adventurePath('asset')],publishAdventure) },
+    '/v1/staff/adventure/routes/{id}/verifications/{verification}/withdrawal': { patch:adventureWrite('withdrawAdventureVerification','patch',adventure.withdrawVerification,[id,adventurePath('verification')],publishAdventure) },
+    '/v1/staff/adventure/records/{id}/recommendations': { post:adventureWrite('addAdventureRecommendation','post',adventure.recommendationInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/routes/{id}/versions': { post:adventureWrite('uploadAdventureGpx','post',adventure.gpxInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/routes/{id}/versions/{version}/approval': { post:adventureWrite('approveAdventureGpx','post',undefined,[id,adventurePath('version')],publishAdventure) },
+    '/v1/staff/adventure/routes/{id}/verifications': { post:adventureWrite('verifyAdventureAccess','post',adventure.verificationInput,recordPath,publishAdventure) },
+    '/v1/staff/adventure/routes/{id}/restrictions': { post:adventureWrite('restrictAdventureAccess','post',adventure.restrictionInput,recordPath,publishAdventure) },
+    '/v1/staff/adventure/media/{id}': { get:adventureMedia('getAdventureStaffMedia',true) },
+    '/v1/staff/adventure/dashboard': { get:adventureGet('getAdventureDashboard',adventure.dashboardRow,[query('universe',schema(adventure.contentQuery.shape.universe.unwrap()))],readAdventure) },
+    '/v1/staff/adventure/review': { get:adventureGet('listAdventureReview',adventure.results(adventure.reviewRow),adventureParams(adventure.reviewQuery),readAdventure) },
+    '/v1/staff/adventure/organisers': { get:adventureGet('listAdventureOrganisers',adventure.results(adventure.organiserRow),pageParams,readAdventure),post:adventureWrite('createAdventureOrganiser','post',adventure.organiserInput,[],manageAdventure) },
+    '/v1/staff/adventure/organisers/{id}': { get:adventureGet('getAdventureOrganiser',adventure.organiserDetail,recordPath,readAdventure),patch:adventureWrite('updateAdventureOrganiser','patch',adventure.organiserInput,recordPath,publishAdventure) },
+    '/v1/staff/adventure/sessions': { get:adventureGet('listAdventureSessions',adventure.results(adventure.sessionRow),adventureParams(adventure.sessionQuery),readAdventure),post:adventureWrite('createAdventureSession','post',adventure.sessionInput,[],manageAdventure) },
+    '/v1/staff/adventure/sessions/{id}': { get:adventureGet('getAdventureSession',adventure.sessionDetail,recordPath,readAdventure),patch:adventureWrite('updateAdventureSession','patch',adventure.sessionInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/enquiries': { get:adventureGet('listAdventureEnquiries',adventure.results(adventure.enquiryRow),adventureParams(adventure.enquiryQuery),readAdventureEnquiries) },
+    '/v1/staff/adventure/enquiries/{id}': { get:adventureGet('getAdventureEnquiry',adventure.enquiryDetail,recordPath,readAdventureEnquiries),patch:adventureWrite('updateAdventureEnquiry','patch',adventure.enquiryUpdate,recordPath,readAdventureEnquiries) },
+    '/v1/staff/adventure/enquiries/{id}/participation': { post:adventureWrite('changeAdventureParticipation','post',adventure.participationInput,recordPath,readAdventureEnquiries) },
+    '/v1/staff/adventure/enquiries/{id}/attendance': { post:adventureWrite('recordAdventureAttendance','post',adventure.attendanceInput,recordPath,readAdventureEnquiries) },
+    '/v1/public/adventure/content': { get:adventureGet('getPublicAdventureLanding',z.object({destinations:adventurePublicPage,routes:adventurePublicPage,experiences:adventurePublicPage}),adventureParams(adventure.publicQuery)) },
+    '/v1/public/adventure/browse': { get:adventureGet('browsePublicAdventure',adventurePublicPage,adventureParams(adventure.browseQuery)) },
+    '/v1/public/adventure/content/{kind}': { get:adventureGet('listPublicAdventure',adventurePublicPage,[kindPath,...adventureParams(adventure.publicQuery)]) },
+    '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,[kindPath,manufacturerSlug]) },
+    '/v1/public/adventure/sessions': { get:adventureGet('listPublicAdventureSessions',adventure.results(adventure.publicSession),adventureParams(adventure.sessionQuery)) },
+    '/v1/public/adventure/media/{id}': { get:adventureMedia('getPublicAdventureMedia',false) },
+    '/v1/public/adventure/enquiries': { post:adventureWrite('submitAdventureEnquiry','post',adventure.enquiryInput,[{name:'Idempotency-Key',in:'header',required:true,schema:uuid}]) },
     '/v1/public/cart/calculate': {
       post: { operationId: 'calculatePublicCart', tags: ['Promotions'],
         description: 'Calculate current merchandise prices and validate one optional code. Omit code to remove it. Guest only. No cart or redemption is persisted. Shipping, payment and tax totals require the future checkout integration.',
@@ -421,7 +484,31 @@ export const openapi = {
         parameters: [locationId] },
     },
     '/v1/public/sales/enquiries': { post: intake('submitSalesEnquiry', salesIntake) },
-    '/v1/public/workshop/appointment-requests': { post: intake('submitWorkshopRequest', workshopIntake) },
+    '/v1/public/workshop/service-requests': {
+      post: { operationId: 'submitPublicServiceRequest', tags: ['Workshop'], security: [{}, { websiteSession: [] }],
+        parameters: [{ in: 'header', name: 'Idempotency-Key', required: true, schema: uuid }],
+        description: 'Register a service request without reserving workshop capacity.',
+        requestBody: { required: true, content: { 'multipart/form-data': {
+          schema: object({ payload: { type: 'string', description: 'JSON serialized PublicServiceInput' },
+            attachments: { type: 'array', maxItems: service.maxAttachments, items: { type: 'string', format: 'binary' } } }, ['payload']),
+        } } },
+        responses: { 201: response(schema(service.publicServiceReceipt), 'Persisted service request'),
+          400: error, 401: error, 403: error, 409: error, 413: error, 429: error, 503: error } },
+    },
+    '/v1/public/workshop/service-requests/locations': {
+      get: { operationId: 'publicServiceLocations', tags: ['Workshop'],
+        responses: { 200: response({ type: 'array', items: schema(service.publicServiceLocation) }, 'Active workshops') } },
+    },
+    '/v1/public/workshop/service-requests/catalogue': {
+      get: { operationId: 'publicServiceCatalogue', tags: ['Workshop'],
+        parameters: [{ ...query('universe', schema(service.universe)), required: true }],
+        responses: { 200: response({ type: 'array', items: schema(service.publicServiceVariant) }, 'Published configurations'), 400: error } },
+    },
+    '/v1/public/workshop/appointment-requests': { post: {
+      ...intake('submitWorkshopRequest', workshopIntake), deprecated: true,
+      description: 'Legacy local intake. Use /v1/public/workshop/service-requests in production.',
+      responses: { ...intake('submitWorkshopRequest', workshopIntake).responses, 410: error },
+    } },
     '/v1/staff/sales/enquiries': { get: {...workflowPage('listSalesEnquiries', 'sales.enquiries.read'),parameters:[...pageParams,query('status',statuses),query('assignedTo',uuid)]} },
     '/v1/staff/sales/enquiries/assignees': {get:{...searchable('salesEnquiryAssignees','CatalogueOption','sales.enquiries.read, and sales.enquiries.assign when scoped to an enquiry'),
       parameters:[...searchParams,query('requestId',uuid)]}},
@@ -899,6 +986,10 @@ export const openapi = {
       get:detail('workshopIntakeDetail','ServiceIntakeDetail','workshop.appointments.read and locations.all'),
       patch:showroomWrite('workshopIntakeTriage','workshop.appointments.manage and locations.all',planning.triageInput),
     },
+    '/v1/staff/workshop/intake/{id}/attachments/{attachmentId}': {
+      get: { ...showroomBinary('workshopIntakeAttachment', true), parameters: [id, { ...id, name: 'attachmentId' }],
+        description: 'Requires workshop.appointments.read and locations.all.' },
+    },
     '/v1/staff/workshop/intake/{id}/activity': {
       get:showroomScopedList('workshopIntakeActivity','ServiceIntakeActivity','workshop.appointments.read and locations.all'),
       post:showroomWrite('workshopIntakeAddActivity','workshop.appointments.manage and locations.all',planning.intakeActivity,true,false),
@@ -963,6 +1054,34 @@ export const openapi = {
         responses: { 200: response(object({ id: uuid, email: string, name: string,
           permissions: { type: 'array', items: string }, roles: { type: 'array', items: string } }), 'Staff profile'), 401: error } },
     },
+    '/v1/account/email/start': {
+      post: { operationId: 'startWebsiteEmailLogin', tags: ['Website account'], security: [{ websiteBridge: [] }],
+        description: 'Sends a six-digit code that expires in ten minutes.',
+        requestBody: body(schema(websiteIdentity.websiteEmailInput)),
+        responses: { 202: response(schema(websiteIdentity.websiteChallenge), 'Code sent'), 400: error, 401: error, 429: error, 503: error } },
+    },
+    '/v1/account/email/verify': {
+      post: { operationId: 'verifyWebsiteEmailLogin', tags: ['Website account'], security: [{ websiteBridge: [] }],
+        description: 'Verifies a one-use code, creates an account on first access, and issues a revocable session.',
+        requestBody: body(schema(websiteIdentity.websiteCodeInput)),
+        responses: { 200: response(schema(websiteIdentity.websiteSession), 'Website session'), 400: error, 401: error, 503: error } },
+    },
+    '/v1/account/me': {
+      get: { operationId: 'websiteAccount', tags: ['Website account'], security: [{ websiteSession: [] }],
+        responses: { 200: response(schema(websiteIdentity.websiteAccount), 'Verified website identity'), 401: error } },
+    },
+    '/v1/account/saved': {
+      get: { operationId: 'readWebsiteSavedLists', tags: ['Website account'], security: [{ websiteSession: [] }],
+        responses: { 200: response(schema(savedLists), 'Saved vehicles, favorites and kits'), 401: error } },
+      post: { operationId: 'updateWebsiteSavedLists', tags: ['Website account'], security: [{ websiteSession: [] }],
+        description: 'Applies a batch of item changes to the authenticated account. Retrying the same change ID is idempotent.',
+        requestBody: body(schema(savedListChanges)),
+        responses: { 200: response(schema(savedLists), 'Updated saved lists'), 400: error, 401: error, 409: error } },
+    },
+    '/v1/account/logout': {
+      post: { operationId: 'websiteAccountLogout', tags: ['Website account'], security: [{ websiteSession: [] }],
+        responses: { 204: { description: 'Session revoked' }, 401: error } },
+    },
     '/v1/staff/session/email/start': {
       post: { operationId: 'startStaffEmailLogin', tags: ['Staff identity'], security: km0Bridge,
         description: 'Requests a six-digit code valid for 15 minutes for a provisioned KM0 administrator. A valid email receives a generic response.',
@@ -987,12 +1106,19 @@ export const openapi = {
     '/v1/staff/locations': {
       get: { operationId: 'listStaffLocations', tags: ['Staff organisation'], security: session,
         description: 'Requires locations.read. Results are scoped to assigned locations unless locations.all is granted.',
-        responses: { 200: response(object({ items: { type: 'array', items: ref('Location') },
-          hasMore: { type: 'boolean' } }), 'Accessible locations'), 401: error, 403: error } },
+        parameters: [query('limit', {type:'integer', minimum:1, maximum:100, default:100}), pageParams[1],
+          query('q', {type:'string',maxLength:120}), query('includeInactive', {enum:['0','1']})],
+        responses: { 200: response(pageOf('Location'), 'Accessible locations'), 400: error, 401: error, 403: error } },
       post: { operationId: 'createStaffLocation', tags: ['Staff organisation'], security: session,
         description: 'Requires locations.manage and locations.all.',
         requestBody: body(schema(locationBody)),
         responses: { 201: response(ref('Location'), 'Location created'), 400: error, 401: error, 403: error, 409: error } },
+    },
+    '/v1/staff/locations/{id}': {
+      get: { ...detail('getStaffLocation', 'Location', 'locations.read'), tags: ['Staff organisation'] },
+      patch: { ...mutation('updateStaffLocation', 'Location', 'locations.manage and locations.all', updateLocationBody, true),
+        tags: ['Staff organisation'],
+        responses: { 200: response(ref('Location'), 'Location updated'), 400: error, 401: error, 403: error, 404: error, 409: error } },
     },
     '/health': { get: { ...ready, operationId: 'legacyHealth' } },
     '/health/live': { get: { operationId: 'liveness', tags: ['Health'], responses: { 200: response(ref('Health'), 'Alive') } } },
@@ -1000,10 +1126,10 @@ export const openapi = {
     '/v1/requests': {
       post: {
         tags: ['Legacy public'], operationId: 'submitRequest',
-        description: 'Public intake for quotes and appointments. Appointment dates start today in Romania. Quotes require at least one contact channel.',
+        description: 'Public intake for quotes and legacy local appointments. In production, submit service requests through /v1/public/workshop/service-requests. Quotes require at least one contact channel.',
         parameters: [{ name: 'Idempotency-Key', in: 'header', schema: { type: 'string', pattern: '^[A-Za-z0-9._:-]{1,128}$' } }],
         requestBody: body(ref('Submission')),
-        responses: { 201: response(ref('Receipt'), 'Submission receipt'), 400: error, 409: error, 413: error },
+        responses: { 201: response(ref('Receipt'), 'Submission receipt'), 400: error, 409: error, 410: error, 413: error },
       },
       get: {
         tags: ['Legacy staff'], operationId: 'listRequests', security: bearer,
@@ -1030,6 +1156,8 @@ export const openapi = {
   },
   components: {
     securitySchemes: { staffBearer: { type: 'http', scheme: 'bearer' }, staffSession: { type: 'http', scheme: 'bearer' },
+      websiteBridge: { type: 'apiKey', in: 'header', name: 'X-Estbike-Auth-Key' },
+      websiteSession: { type: 'http', scheme: 'bearer' },
       km0Bridge: { type: 'apiKey', in: 'header', name: 'X-KM0-Auth-Key' } },
     schemas: {
       ShowroomDocument: schema(showroom.documentRow),
@@ -1127,6 +1255,7 @@ export const openapi = {
       WorkshopQuotationSummary: schema(jobs.quotationSummary),
       WorkshopQuotationLine: schema(jobs.quoteLineRow),
       ServiceIntakeRow: schema(planning.intakeEntry),
+      PublicServiceInput: schema(service.publicServiceInput),
       ServiceIntakeDetail: schema(planning.intakeDetail),
       ServiceIntakeSummary: schema(planning.intakeSummary),
       ServiceIntakeActivity: schema(planning.intakeActivityRow),
@@ -1184,7 +1313,8 @@ export const openapi = {
         variants: { type: 'array', items: object({
         id: uuid, sku: string, label: string, attributes: attrs, demoPriceMinor: nullableString, demoStockQuantity: nullableInteger,
       }) } })] },
-      Location: object({ id: uuid, slug: string, name: string, capabilities: { type: 'array', items: string } }),
+      Location: object({ id: uuid, slug: string, name: string, capabilities: { type: 'array', items: string },
+        address: nullableString, active: boolean, revision: { type: 'integer' }, serviceBookingEnabled: boolean }),
       Health: object({ status: { const: 'ok' } }),
       Error: object({
         statusCode: { type: 'integer' },

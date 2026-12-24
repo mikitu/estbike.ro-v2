@@ -42,24 +42,26 @@ export async function importedProducts(database: Database, fixtures: readonly { 
         WHERE r.variant_id = v.id AND l.active AND l.capabilities @> '["warehouse"]'::jsonb
           AND NOT l.is_demo
       ) stock ON true
+    ), variant_summary AS (
+      SELECT product_id,
+        (array_agg(amount_minor ORDER BY amount_minor, id) FILTER (WHERE amount_minor IS NOT NULL))[1]::text AS price,
+        (array_agg(compare_at_minor ORDER BY amount_minor, id) FILTER (WHERE amount_minor IS NOT NULL))[1]::text AS "compareAt",
+        SUM(quantity)::text AS quantity,
+        jsonb_agg(jsonb_build_object(
+          'id', id, 'sku', sku, 'size', size, 'colour', colour, 'price', amount_minor::text, 'quantity', quantity
+        ) ORDER BY sku) AS variants
+      FROM variants
+      GROUP BY product_id
     )
-    SELECT s.key, s.name, s.sku, s.presentation, s.description, s.category, s.brand, s.fields, s.colour_components AS "colourComponents", price.amount_minor::text AS price,
+    SELECT s.key, s.name, s.sku, s.presentation, s.description, s.category, s.brand, s.fields, s.colour_components AS "colourComponents", entry.price,
       CASE WHEN s.specifications_initialized THEN COALESCE((
         SELECT json_object_agg(a.name, ps.value ORDER BY ps.position)
         FROM product_specifications ps JOIN product_attribute_definitions a ON a.id=ps.attribute_id
         WHERE ps.product_id=s.id AND ps.visible_on_website
       ), '{}'::json) END AS specifications,
-      price.compare_at_minor::text AS "compareAt", entry.quantity, COALESCE(entry.variants, '[]'::jsonb) AS variants
+      entry."compareAt", entry.quantity, COALESCE(entry.variants, '[]'::jsonb) AS variants
       FROM selected s
-      LEFT JOIN LATERAL (
-        SELECT amount_minor, compare_at_minor FROM variants
-        WHERE product_id = s.id AND amount_minor IS NOT NULL ORDER BY amount_minor, id LIMIT 1
-      ) price ON true
-      LEFT JOIN LATERAL (
-        SELECT SUM(quantity)::text AS quantity, jsonb_agg(jsonb_build_object(
-          'id', id, 'sku', sku, 'size', size, 'colour', colour, 'price', amount_minor::text, 'quantity', quantity
-        ) ORDER BY sku) AS variants FROM variants WHERE product_id = s.id
-      ) entry ON true`, [fixtures.map(({ key }) => key)]);
+      LEFT JOIN variant_summary entry ON entry.product_id = s.id`, [fixtures.map(({ key }) => key)]);
   const byKey = new Map(rows.map(row => [row.key, row]));
   const products = fixtures.map(({ key, payload }) => {
     const row = byKey.get(key);

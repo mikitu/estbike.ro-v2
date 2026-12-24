@@ -1,4 +1,512 @@
 export interface paths {
+    "/v1/staff/adventure/content/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["listAdventureRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.manage. */
+        post: operations["createAdventureRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/records/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["getAdventureRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.manage. */
+        patch: operations["updateAdventureRecord"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/records/{id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.publish. */
+        patch: operations["publishAdventureRecord"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/records/{id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.manage. */
+        post: operations["addAdventureMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/records/{id}/media/{asset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.publish. */
+        patch: operations["updateAdventureMedia"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/routes/{id}/verifications/{verification}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.publish. */
+        patch: operations["withdrawAdventureVerification"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/records/{id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.manage. */
+        post: operations["addAdventureRecommendation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/routes/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.manage. */
+        post: operations["uploadAdventureGpx"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/routes/{id}/versions/{version}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.publish. */
+        post: operations["approveAdventureGpx"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/routes/{id}/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.publish. */
+        post: operations["verifyAdventureAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/routes/{id}/restrictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.publish. */
+        post: operations["restrictAdventureAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdventureStaffMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["getAdventureDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["listAdventureReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/organisers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["listAdventureOrganisers"];
+        put?: never;
+        /** @description Requires adventure.manage. */
+        post: operations["createAdventureOrganiser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/organisers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["getAdventureOrganiser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.publish. */
+        patch: operations["updateAdventureOrganiser"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["listAdventureSessions"];
+        put?: never;
+        /** @description Requires adventure.manage. */
+        post: operations["createAdventureSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["getAdventureSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.manage. */
+        patch: operations["updateAdventureSession"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.enquiries. */
+        get: operations["listAdventureEnquiries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/enquiries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.enquiries. */
+        get: operations["getAdventureEnquiry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.enquiries. */
+        patch: operations["updateAdventureEnquiry"];
+        trace?: never;
+    };
+    "/v1/staff/adventure/enquiries/{id}/participation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.enquiries. */
+        post: operations["changeAdventureParticipation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/enquiries/{id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires adventure.enquiries. */
+        post: operations["recordAdventureAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicAdventureLanding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["browsePublicAdventure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/content/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPublicAdventure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/content/{kind}/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicAdventure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPublicAdventureSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPublicAdventureMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitAdventureEnquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/cart/calculate": {
         parameters: {
             query?: never;
@@ -913,6 +1421,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/workshop/service-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Register a service request without reserving workshop capacity. */
+        post: operations["submitPublicServiceRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/workshop/service-requests/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publicServiceLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/workshop/service-requests/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["publicServiceCatalogue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/workshop/appointment-requests": {
         parameters: {
             query?: never;
@@ -922,6 +1479,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * @deprecated
+         * @description Legacy local intake. Use /v1/public/workshop/service-requests in production.
+         */
         post: operations["submitWorkshopRequest"];
         delete?: never;
         options?: never;
@@ -3827,6 +4388,23 @@ export interface paths {
         patch: operations["workshopIntakeTriage"];
         trace?: never;
     };
+    "/v1/staff/workshop/intake/{id}/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires workshop.appointments.read and locations.all. */
+        get: operations["workshopIntakeAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/staff/workshop/intake/{id}/activity": {
         parameters: {
             query?: never;
@@ -4322,6 +4900,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/email/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sends a six-digit code that expires in ten minutes. */
+        post: operations["startWebsiteEmailLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verifies a one-use code, creates an account on first access, and issues a revocable session. */
+        post: operations["verifyWebsiteEmailLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["websiteAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readWebsiteSavedLists"];
+        put?: never;
+        /** @description Applies a batch of item changes to the authenticated account. Retrying the same change ID is idempotent. */
+        post: operations["updateWebsiteSavedLists"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["websiteAccountLogout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/staff/session/email/start": {
         parameters: {
             query?: never;
@@ -4407,6 +5068,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/staff/locations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires locations.read. */
+        get: operations["getStaffLocation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires locations.manage and locations.all. */
+        patch: operations["updateStaffLocation"];
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -4464,7 +5143,7 @@ export interface paths {
         };
         get: operations["listRequests"];
         put?: never;
-        /** @description Public intake for quotes and appointments. Appointment dates start today in Romania. Quotes require at least one contact channel. */
+        /** @description Public intake for quotes and legacy local appointments. In production, submit service requests through /v1/public/workshop/service-requests. Quotes require at least one contact channel. */
         post: operations["submitRequest"];
         delete?: never;
         options?: never;
@@ -6361,6 +7040,51 @@ export interface components {
             orderId: string | null;
             appointmentReference: string | null;
         };
+        PublicServiceInput: {
+            /** @enum {string} */
+            categoryId: "intretinere" | "frane" | "suspensie" | "diagnoza" | "upgrade" | "sezonier" | "alta";
+            description: string;
+            notes?: string;
+            contact: {
+                name: string;
+                phone: string;
+                email?: string;
+            };
+            /** Format: date */
+            preferredDate: string;
+            /** @enum {string} */
+            universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+            vehicle: {
+                /** @constant */
+                method: "catalogue";
+                /** Format: uuid */
+                variantId: string;
+                /** @enum {string} */
+                type: "motocicletă" | "scuter" | "bicicletă" | "e-bike" | "ATV" | "SSV" | "snowmobil" | "jet ski" | "ambarcațiune" | "alt";
+            } | {
+                /** @constant */
+                method: "manual";
+                /** @enum {string} */
+                type: "motocicletă" | "scuter" | "bicicletă" | "e-bike" | "ATV" | "SSV" | "snowmobil" | "jet ski" | "ambarcațiune" | "alt";
+                manufacturer: string;
+                model: string;
+                year?: string;
+                version?: string;
+                engine?: string;
+            } | {
+                /** @constant */
+                method: "garage";
+                /** Format: uuid */
+                savedVehicleId: string;
+            };
+            /** Format: uuid */
+            workshopLocationId: string;
+            /** Format: date */
+            alternativeDate?: string;
+            flexibleDate: boolean;
+            captchaToken: string;
+            sendCopy?: boolean;
+        };
         ServiceIntakeDetail: {
             /** Format: uuid */
             id: string;
@@ -6395,6 +7119,18 @@ export interface components {
             assessment: string | null;
             customerNotes: string | null;
             customerId: string | null;
+            configuration: string | null;
+            /** Format: date */
+            preferredDate: string;
+            alternativeDate: string | null;
+            flexibleDate: boolean;
+            attachments: {
+                /** Format: uuid */
+                id: string;
+                filename: string;
+                mime: string;
+                bytes: number;
+            }[];
         };
         ServiceIntakeSummary: {
             new: number;
@@ -7266,6 +8002,10 @@ export interface components {
             slug: string;
             name: string;
             capabilities: string[];
+            address: string | null;
+            active: boolean;
+            revision: number;
+            serviceBookingEnabled: boolean;
         };
         Health: {
             /** @constant */
@@ -7404,6 +8144,3672 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAdventureRecords: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                q?: string;
+                publication?: "draft" | "review" | "published" | "archived";
+                sort?: "updated" | "title" | "featured";
+                featured?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                kind: "destination" | "route" | "experience";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            slug: string;
+                            title: string;
+                            summary: string;
+                            /** @enum {string} */
+                            publication: "draft" | "review" | "published" | "archived";
+                            featured: boolean;
+                            revision: number;
+                            universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            /** Format: date-time */
+                            updatedAt: string;
+                            isDemo: boolean;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            organiserId: string | null;
+                            organiser: string | null;
+                            access: string | null;
+                            verification: string | null;
+                            versionId: string | null;
+                            hero: {
+                                /** Format: uuid */
+                                id: string;
+                                reference: string | null;
+                                alt: string | null;
+                            } | null;
+                            routeCount: number;
+                            experienceCount: number;
+                            nextSession: string | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createAdventureRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug: string;
+                    title: string;
+                    summary: string;
+                    subtitle?: string;
+                    universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    /** @default [] */
+                    disciplines?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        discipline: string;
+                    }[];
+                    /** @default [] */
+                    blocks?: {
+                        /** @enum {string} */
+                        type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                        heading?: string;
+                        text: string;
+                    }[];
+                    /** @default false */
+                    featured?: boolean;
+                    seoTitle?: string;
+                    seoDescription?: string;
+                    links?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        role: "destination" | "route" | "related";
+                    }[];
+                    expectedRevision?: number;
+                    /** @constant */
+                    kind: "destination";
+                    details: {
+                        countryCode?: string;
+                        region?: string;
+                        locality?: string;
+                        position?: {
+                            latitude: number;
+                            longitude: number;
+                        };
+                        points?: {
+                            name: string;
+                            position?: {
+                                latitude: number;
+                                longitude: number;
+                            };
+                            description?: string;
+                        }[];
+                        sortOrder?: number;
+                    };
+                } | {
+                    slug: string;
+                    title: string;
+                    summary: string;
+                    subtitle?: string;
+                    universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    /** @default [] */
+                    disciplines?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        discipline: string;
+                    }[];
+                    /** @default [] */
+                    blocks?: {
+                        /** @enum {string} */
+                        type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                        heading?: string;
+                        text: string;
+                    }[];
+                    /** @default false */
+                    featured?: boolean;
+                    seoTitle?: string;
+                    seoDescription?: string;
+                    links?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        role: "destination" | "route" | "related";
+                    }[];
+                    expectedRevision?: number;
+                    /** @constant */
+                    kind: "route";
+                    details: {
+                        activity?: string;
+                        /** @enum {string} */
+                        type?: "loop" | "point_to_point" | "out_and_back";
+                        difficulty?: string;
+                        assessmentSource?: string;
+                        distanceMeters?: number;
+                        durationMinutes?: number;
+                        elevationGainMeters?: number;
+                        elevationLossMeters?: number;
+                        minimumElevationMeters?: number;
+                        maximumElevationMeters?: number;
+                        start?: {
+                            latitude: number;
+                            longitude: number;
+                        };
+                        end?: {
+                            latitude: number;
+                            longitude: number;
+                        };
+                    };
+                } | {
+                    slug: string;
+                    title: string;
+                    summary: string;
+                    subtitle?: string;
+                    universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    /** @default [] */
+                    disciplines?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        discipline: string;
+                    }[];
+                    /** @default [] */
+                    blocks?: {
+                        /** @enum {string} */
+                        type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                        heading?: string;
+                        text: string;
+                    }[];
+                    /** @default false */
+                    featured?: boolean;
+                    seoTitle?: string;
+                    seoDescription?: string;
+                    links?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        role: "destination" | "route" | "related";
+                    }[];
+                    expectedRevision?: number;
+                    /** @constant */
+                    kind: "experience";
+                    /** Format: uuid */
+                    organiserId?: string;
+                    supportingOrganisers?: string[];
+                    details: {
+                        type?: string;
+                        participationLevel?: string;
+                        minimumAge?: number;
+                        durationMinutes?: number;
+                        minimumParticipants?: number;
+                        maximumParticipants?: number;
+                        equipmentIncluded?: boolean;
+                        vehicleIncluded?: boolean;
+                        guideIncluded?: boolean;
+                        meetingInstructions?: string;
+                        eligibility?: string;
+                        safety?: string;
+                        cancellation?: string;
+                        schedule?: string;
+                        /**
+                         * @default planning
+                         * @enum {string}
+                         */
+                        operationalStatus?: "planning" | "active" | "paused" | "ended";
+                        /**
+                         * @default interest
+                         * @enum {string}
+                         */
+                        mode?: "interest" | "information" | "participation" | "external";
+                        /**
+                         * @default unannounced
+                         * @enum {string}
+                         */
+                        pricing?: "unannounced" | "free" | "indicative" | "on_request";
+                        indicativePrice?: {
+                            amountMinor: number;
+                            currency: string;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAdventureRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "destination" | "route" | "experience";
+                        slug: string;
+                        title: string;
+                        summary: string;
+                        /** @enum {string} */
+                        publication: "draft" | "review" | "published" | "archived";
+                        featured: boolean;
+                        revision: number;
+                        universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                        /** Format: date-time */
+                        updatedAt: string;
+                        isDemo: boolean;
+                        details: {
+                            [key: string]: unknown;
+                        };
+                        organiserId: string | null;
+                        organiser: string | null;
+                        access: string | null;
+                        verification: string | null;
+                        versionId: string | null;
+                        hero: {
+                            /** Format: uuid */
+                            id: string;
+                            reference: string | null;
+                            alt: string | null;
+                        } | null;
+                        routeCount: number;
+                        experienceCount: number;
+                        nextSession: string | null;
+                        blocks: {
+                            /** @enum {string} */
+                            type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                            heading?: string;
+                            text: string;
+                        }[];
+                        seoTitle: string | null;
+                        seoDescription: string | null;
+                        issues: string[];
+                        links: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            role: string;
+                        }[];
+                        linkedFrom: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            role: string;
+                        }[];
+                        disciplines: {
+                            /** @enum {string} */
+                            universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                            discipline: string;
+                        }[];
+                        supportingOrganisers: string[];
+                        media: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            reference: string | null;
+                            alt: string | null;
+                            caption: string | null;
+                            credit: string | null;
+                            illustrative: boolean;
+                            rights: string;
+                            provenance: string;
+                        }[];
+                        versions: {
+                            /** Format: uuid */
+                            id: string;
+                            version: number;
+                            geometry: {
+                                /** @constant */
+                                type: "MultiLineString";
+                                coordinates: [
+                                    number,
+                                    number
+                                ][][];
+                            } | null;
+                            source: string;
+                            approvedAt: string | null;
+                            mediaId: string | null;
+                        }[];
+                        verifications: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            route_version_id: string;
+                            result: string;
+                            source_name: string;
+                            source_url: string | null;
+                            reference: string | null;
+                            /** Format: date-time */
+                            valid_until: string;
+                            notes: string | null;
+                            withdrawn_at: string | null;
+                            withdrawal_reason: string | null;
+                        }[];
+                        restrictions: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            route_version_id: string;
+                            kind: string;
+                            description: string;
+                            source_reference: string;
+                        }[];
+                        recommendations: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            target: string;
+                            /** Format: uuid */
+                            targetId: string;
+                            title: string;
+                            slug: string | null;
+                            notes: string | null;
+                            variant: string | null;
+                            configuration: string | null;
+                            manufacturerSlug: string | null;
+                        }[];
+                        history: {
+                            action: string;
+                            actor: string;
+                            /** Format: date-time */
+                            at: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateAdventureRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug: string;
+                    title: string;
+                    summary: string;
+                    subtitle?: string;
+                    universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    /** @default [] */
+                    disciplines?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        discipline: string;
+                    }[];
+                    /** @default [] */
+                    blocks?: {
+                        /** @enum {string} */
+                        type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                        heading?: string;
+                        text: string;
+                    }[];
+                    /** @default false */
+                    featured?: boolean;
+                    seoTitle?: string;
+                    seoDescription?: string;
+                    links?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        role: "destination" | "route" | "related";
+                    }[];
+                    expectedRevision?: number;
+                    /** @constant */
+                    kind: "destination";
+                    details: {
+                        countryCode?: string;
+                        region?: string;
+                        locality?: string;
+                        position?: {
+                            latitude: number;
+                            longitude: number;
+                        };
+                        points?: {
+                            name: string;
+                            position?: {
+                                latitude: number;
+                                longitude: number;
+                            };
+                            description?: string;
+                        }[];
+                        sortOrder?: number;
+                    };
+                } | {
+                    slug: string;
+                    title: string;
+                    summary: string;
+                    subtitle?: string;
+                    universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    /** @default [] */
+                    disciplines?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        discipline: string;
+                    }[];
+                    /** @default [] */
+                    blocks?: {
+                        /** @enum {string} */
+                        type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                        heading?: string;
+                        text: string;
+                    }[];
+                    /** @default false */
+                    featured?: boolean;
+                    seoTitle?: string;
+                    seoDescription?: string;
+                    links?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        role: "destination" | "route" | "related";
+                    }[];
+                    expectedRevision?: number;
+                    /** @constant */
+                    kind: "route";
+                    details: {
+                        activity?: string;
+                        /** @enum {string} */
+                        type?: "loop" | "point_to_point" | "out_and_back";
+                        difficulty?: string;
+                        assessmentSource?: string;
+                        distanceMeters?: number;
+                        durationMinutes?: number;
+                        elevationGainMeters?: number;
+                        elevationLossMeters?: number;
+                        minimumElevationMeters?: number;
+                        maximumElevationMeters?: number;
+                        start?: {
+                            latitude: number;
+                            longitude: number;
+                        };
+                        end?: {
+                            latitude: number;
+                            longitude: number;
+                        };
+                    };
+                } | {
+                    slug: string;
+                    title: string;
+                    summary: string;
+                    subtitle?: string;
+                    universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    /** @default [] */
+                    disciplines?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        discipline: string;
+                    }[];
+                    /** @default [] */
+                    blocks?: {
+                        /** @enum {string} */
+                        type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                        heading?: string;
+                        text: string;
+                    }[];
+                    /** @default false */
+                    featured?: boolean;
+                    seoTitle?: string;
+                    seoDescription?: string;
+                    links?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        role: "destination" | "route" | "related";
+                    }[];
+                    expectedRevision?: number;
+                    /** @constant */
+                    kind: "experience";
+                    /** Format: uuid */
+                    organiserId?: string;
+                    supportingOrganisers?: string[];
+                    details: {
+                        type?: string;
+                        participationLevel?: string;
+                        minimumAge?: number;
+                        durationMinutes?: number;
+                        minimumParticipants?: number;
+                        maximumParticipants?: number;
+                        equipmentIncluded?: boolean;
+                        vehicleIncluded?: boolean;
+                        guideIncluded?: boolean;
+                        meetingInstructions?: string;
+                        eligibility?: string;
+                        safety?: string;
+                        cancellation?: string;
+                        schedule?: string;
+                        /**
+                         * @default planning
+                         * @enum {string}
+                         */
+                        operationalStatus?: "planning" | "active" | "paused" | "ended";
+                        /**
+                         * @default interest
+                         * @enum {string}
+                         */
+                        mode?: "interest" | "information" | "participation" | "external";
+                        /**
+                         * @default unannounced
+                         * @enum {string}
+                         */
+                        pricing?: "unannounced" | "free" | "indicative" | "on_request";
+                        indicativePrice?: {
+                            amountMinor: number;
+                            currency: string;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    publishAdventureRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    /** @enum {string} */
+                    publication: "draft" | "review" | "published" | "archived";
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    addAdventureMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "hero" | "gallery" | "video" | "evidence";
+                    /** Format: uri */
+                    reference?: string;
+                    data?: string;
+                    /** @enum {string} */
+                    mime?: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+                    caption?: string;
+                    alt?: string;
+                    credit?: string;
+                    provenance: string;
+                    /** @enum {string} */
+                    rights: "pending" | "cleared" | "restricted";
+                    /** @default false */
+                    illustrative?: boolean;
+                    /** @default 0 */
+                    position?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateAdventureMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                asset: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    rights: "pending" | "cleared" | "restricted";
+                    caption?: string;
+                    alt?: string;
+                    credit?: string;
+                    position?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    withdrawAdventureVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                verification: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    addAdventureRecommendation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "required" | "recommended" | "optional" | "vehicle" | "service";
+                    /** @enum {string} */
+                    target: "product" | "variant" | "category" | "vehicle" | "configuration";
+                    /** Format: uuid */
+                    id: string;
+                    notes?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    uploadAdventureGpx: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    sourceReference: string;
+                    gpx: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    approveAdventureGpx: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    verifyAdventureAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    versionId: string;
+                    /** @enum {string} */
+                    result: "permitted" | "restricted" | "prohibited" | "unknown";
+                    type: string;
+                    sourceName: string;
+                    /** Format: uri */
+                    sourceUrl?: string;
+                    reference?: string;
+                    /** Format: uuid */
+                    evidenceMediaId?: string;
+                    notes?: string;
+                    /** Format: date-time */
+                    validUntil: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    restrictAdventureAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    versionId: string;
+                    /** Format: uuid */
+                    verificationId?: string;
+                    /** @enum {string} */
+                    kind: "motorised" | "protected" | "private" | "seasonal" | "temporary" | "permit" | "activity";
+                    activity?: string;
+                    segmentReference?: string;
+                    /** Format: date-time */
+                    effectiveFrom?: string;
+                    /** Format: date-time */
+                    effectiveUntil?: string;
+                    recurringRule?: string;
+                    description: string;
+                    sourceReference: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAdventureStaffMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Media bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAdventureDashboard: {
+        parameters: {
+            query?: {
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        destinations: number;
+                        routes: number;
+                        experiences: number;
+                        sessions: number;
+                        enquiries: number | null;
+                        routesToVerify: number;
+                        expiring: number;
+                        experiencesIncomplete: number;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listAdventureReview: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                q?: string;
+                publication?: "draft" | "review" | "published" | "archived";
+                sort?: "updated" | "title" | "featured";
+                featured?: "true" | "false";
+                kind?: "destination" | "route" | "experience";
+                issue?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            title: string;
+                            /** @enum {string} */
+                            publication: "draft" | "review" | "published" | "archived";
+                            issues: string[];
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listAdventureOrganisers: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            kind: string;
+                            verified: boolean;
+                            relationship: string;
+                            revision: number;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createAdventureOrganiser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    kind: "estbike" | "guide" | "club" | "provider";
+                    /** Format: uuid */
+                    partnerId?: string;
+                    /** @default false */
+                    verified?: boolean;
+                    /**
+                     * @default prospective
+                     * @enum {string}
+                     */
+                    relationship?: "prospective" | "active" | "inactive";
+                    description?: string;
+                    /** Format: uri */
+                    website?: string;
+                    publicContact?: string;
+                    internalContact?: string;
+                    notes?: string;
+                    expectedRevision?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAdventureOrganiser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        kind: string;
+                        verified: boolean;
+                        relationship: string;
+                        revision: number;
+                        profile: {
+                            [key: string]: unknown;
+                        };
+                        partnerId: string | null;
+                        experiences: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateAdventureOrganiser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** @enum {string} */
+                    kind: "estbike" | "guide" | "club" | "provider";
+                    /** Format: uuid */
+                    partnerId?: string;
+                    /** @default false */
+                    verified?: boolean;
+                    /**
+                     * @default prospective
+                     * @enum {string}
+                     */
+                    relationship?: "prospective" | "active" | "inactive";
+                    description?: string;
+                    /** Format: uri */
+                    website?: string;
+                    publicContact?: string;
+                    internalContact?: string;
+                    notes?: string;
+                    expectedRevision?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listAdventureSessions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                organiserId?: string;
+                locationId?: string;
+                experienceId?: string;
+                status?: "scheduled" | "open" | "cancelled" | "completed" | "postponed";
+                from?: string;
+                until?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            experienceId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            timezone: string;
+                            capacity: number;
+                            confirmed: number;
+                            pending: number;
+                            status: ("scheduled" | "open" | "cancelled" | "completed" | "postponed") | "full";
+                            revision: number;
+                            meetingPoint: string | null;
+                            location: string | null;
+                            organiser: string | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createAdventureSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    experienceId: string;
+                    /** Format: uuid */
+                    organiserId?: string;
+                    /** Format: uuid */
+                    locationId?: string;
+                    meetingPoint?: string;
+                    /** Format: date-time */
+                    startsAt: string;
+                    /** Format: date-time */
+                    endsAt: string;
+                    /** @default Europe/Bucharest */
+                    timezone?: string;
+                    capacity: number;
+                    minimumParticipants?: number;
+                    /** Format: date-time */
+                    opensAt?: string;
+                    /** Format: date-time */
+                    closesAt?: string;
+                    price?: {
+                        amountMinor: number;
+                        currency: string;
+                    };
+                    /**
+                     * @default scheduled
+                     * @enum {string}
+                     */
+                    status?: "scheduled" | "open" | "cancelled" | "completed" | "postponed";
+                    cancellationReason?: string;
+                    expectedRevision?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAdventureSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        experience_id: string;
+                        organiser_id: string | null;
+                        location_id: string | null;
+                        title: string;
+                        /** Format: date-time */
+                        starts_at: string;
+                        /** Format: date-time */
+                        ends_at: string;
+                        timezone: string;
+                        capacity: number;
+                        confirmed: number;
+                        pending: number;
+                        revision: number;
+                        /** @enum {string} */
+                        status: "scheduled" | "open" | "cancelled" | "completed" | "postponed";
+                        meeting_point: string | null;
+                        minimum_participants: number | null;
+                        opens_at: string | null;
+                        closes_at: string | null;
+                        price_minor: number | null;
+                        currency: string | null;
+                        cancellation_reason: string | null;
+                        organiser: string | null;
+                        location: string | null;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateAdventureSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    experienceId: string;
+                    /** Format: uuid */
+                    organiserId?: string;
+                    /** Format: uuid */
+                    locationId?: string;
+                    meetingPoint?: string;
+                    /** Format: date-time */
+                    startsAt: string;
+                    /** Format: date-time */
+                    endsAt: string;
+                    /** @default Europe/Bucharest */
+                    timezone?: string;
+                    capacity: number;
+                    minimumParticipants?: number;
+                    /** Format: date-time */
+                    opensAt?: string;
+                    /** Format: date-time */
+                    closesAt?: string;
+                    price?: {
+                        amountMinor: number;
+                        currency: string;
+                    };
+                    /**
+                     * @default scheduled
+                     * @enum {string}
+                     */
+                    status?: "scheduled" | "open" | "cancelled" | "completed" | "postponed";
+                    cancellationReason?: string;
+                    expectedRevision?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listAdventureEnquiries: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                q?: string;
+                status?: "new" | "review" | "waiting" | "closed";
+                kind?: "interest" | "information" | "participation";
+                participation?: "confirmed" | "cancelled";
+                sessionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            kind: string;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            status: "new" | "review" | "waiting" | "closed";
+                            title: string | null;
+                            sessionId: string | null;
+                            participation: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAdventureEnquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        kind: string;
+                        name: string;
+                        email: string;
+                        /** @enum {string} */
+                        status: "new" | "review" | "waiting" | "closed";
+                        title: string | null;
+                        participation: string | null;
+                        phone: string | null;
+                        message: string | null;
+                        participant_count: number | null;
+                        assigned_to: string | null;
+                        session_id: string | null;
+                        content_id: string | null;
+                        experience_level: string | null;
+                        consent_reference: string;
+                        /** Format: date-time */
+                        created_at: string;
+                        attendance: string | null;
+                        notes: {
+                            body: string;
+                            author: string;
+                            /** Format: date-time */
+                            at: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateAdventureEnquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "new" | "review" | "waiting" | "closed";
+                    assignedTo?: string | null;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    changeAdventureParticipation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "confirmed" | "cancelled";
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recordAdventureAttendance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    attendance: "attended" | "absent";
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPublicAdventureLanding: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                q?: string;
+                sort?: "updated" | "title" | "featured";
+                featured?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        destinations: {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                featured: boolean;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                blocks: {
+                                    /** @enum {string} */
+                                    type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                                    heading?: string;
+                                    text: string;
+                                }[];
+                                seoTitle: string | null;
+                                seoDescription: string | null;
+                                organiser: {
+                                    name: string;
+                                    website: string | null;
+                                    contact: string | null;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                } | null;
+                            }[];
+                            total: number;
+                            limit: number;
+                            offset: number;
+                            hasMore: boolean;
+                        };
+                        routes: {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                featured: boolean;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                blocks: {
+                                    /** @enum {string} */
+                                    type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                                    heading?: string;
+                                    text: string;
+                                }[];
+                                seoTitle: string | null;
+                                seoDescription: string | null;
+                                organiser: {
+                                    name: string;
+                                    website: string | null;
+                                    contact: string | null;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                } | null;
+                            }[];
+                            total: number;
+                            limit: number;
+                            offset: number;
+                            hasMore: boolean;
+                        };
+                        experiences: {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                featured: boolean;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                blocks: {
+                                    /** @enum {string} */
+                                    type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                                    heading?: string;
+                                    text: string;
+                                }[];
+                                seoTitle: string | null;
+                                seoDescription: string | null;
+                                organiser: {
+                                    name: string;
+                                    website: string | null;
+                                    contact: string | null;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                } | null;
+                            }[];
+                            total: number;
+                            limit: number;
+                            offset: number;
+                            hasMore: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    browsePublicAdventure: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                q?: string;
+                sort?: "updated" | "title" | "featured";
+                featured?: "true" | "false";
+                kind?: "destination" | "route" | "experience";
+                activity?: string;
+                region?: string;
+                difficulty?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            slug: string;
+                            title: string;
+                            summary: string;
+                            featured: boolean;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            blocks: {
+                                /** @enum {string} */
+                                type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                                heading?: string;
+                                text: string;
+                            }[];
+                            seoTitle: string | null;
+                            seoDescription: string | null;
+                            organiser: {
+                                name: string;
+                                website: string | null;
+                                contact: string | null;
+                            } | null;
+                            hero: {
+                                /** Format: uuid */
+                                id: string;
+                                role: string;
+                                reference: string | null;
+                                alt: string | null;
+                                caption: string | null;
+                                credit: string | null;
+                                illustrative: boolean;
+                            } | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPublicAdventure: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                q?: string;
+                sort?: "updated" | "title" | "featured";
+                featured?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                kind: "destination" | "route" | "experience";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            slug: string;
+                            title: string;
+                            summary: string;
+                            featured: boolean;
+                            details: {
+                                [key: string]: unknown;
+                            };
+                            universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            blocks: {
+                                /** @enum {string} */
+                                type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                                heading?: string;
+                                text: string;
+                            }[];
+                            seoTitle: string | null;
+                            seoDescription: string | null;
+                            organiser: {
+                                name: string;
+                                website: string | null;
+                                contact: string | null;
+                            } | null;
+                            hero: {
+                                /** Format: uuid */
+                                id: string;
+                                role: string;
+                                reference: string | null;
+                                alt: string | null;
+                                caption: string | null;
+                                credit: string | null;
+                                illustrative: boolean;
+                            } | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPublicAdventure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "destination" | "route" | "experience";
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "destination" | "route" | "experience";
+                        slug: string;
+                        title: string;
+                        summary: string;
+                        featured: boolean;
+                        details: {
+                            [key: string]: unknown;
+                        };
+                        universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                        blocks: {
+                            /** @enum {string} */
+                            type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                            heading?: string;
+                            text: string;
+                        }[];
+                        seoTitle: string | null;
+                        seoDescription: string | null;
+                        organiser: {
+                            name: string;
+                            website: string | null;
+                            contact: string | null;
+                        } | null;
+                        hero: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            reference: string | null;
+                            alt: string | null;
+                            caption: string | null;
+                            credit: string | null;
+                            illustrative: boolean;
+                        } | null;
+                        geometry: {
+                            /** @constant */
+                            type: "MultiLineString";
+                            coordinates: [
+                                number,
+                                number
+                            ][][];
+                        } | null;
+                        gpxMediaId: string | null;
+                        media: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            reference: string | null;
+                            alt: string | null;
+                            caption: string | null;
+                            credit: string | null;
+                            illustrative: boolean;
+                        }[];
+                        related: {
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience";
+                            slug: string;
+                            title: string;
+                        }[];
+                        recommendations: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            target: string;
+                            /** Format: uuid */
+                            targetId: string;
+                            title: string;
+                            slug: string | null;
+                            notes: string | null;
+                            variant: string | null;
+                            configuration: string | null;
+                            manufacturerSlug: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPublicAdventureSessions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                organiserId?: string;
+                locationId?: string;
+                experienceId?: string;
+                status?: "scheduled" | "open" | "cancelled" | "completed" | "postponed";
+                from?: string;
+                until?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            experienceId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            timezone: string;
+                            status: ("scheduled" | "open" | "cancelled" | "completed" | "postponed") | "full";
+                            available: number;
+                            priceMinor: number | null;
+                            currency: string | null;
+                            acceptingRequests: boolean;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPublicAdventureMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Media bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    submitAdventureEnquiry: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "interest" | "information" | "participation";
+                    /** Format: uuid */
+                    contentId?: string;
+                    /** Format: uuid */
+                    sessionId?: string;
+                    name: string;
+                    /** Format: email */
+                    email: string;
+                    phone?: string;
+                    participantCount?: number;
+                    experienceLevel?: string;
+                    message?: string;
+                    /** @constant */
+                    consentAccepted: true;
+                    consentReference: string;
+                    captchaToken: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @constant */
+                        status: "received";
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     calculatePublicCart: {
         parameters: {
             query?: never;
@@ -11839,6 +16245,176 @@ export interface operations {
             };
         };
     };
+    submitPublicServiceRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description JSON serialized PublicServiceInput */
+                    payload: string;
+                    attachments?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Persisted service request */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        reference: string;
+                        /** @constant */
+                        status: "awaiting_confirmation";
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** @enum {string} */
+                        copyStatus?: "pending" | "sent" | "failed";
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    publicServiceLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active workshops */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        address: string | null;
+                    }[];
+                };
+            };
+        };
+    };
+    publicServiceCatalogue: {
+        parameters: {
+            query: {
+                universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published configurations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        manufacturerId: string;
+                        manufacturer: string;
+                        /** Format: uuid */
+                        vehicleId: string;
+                        model: string;
+                        year: number;
+                        configuration: string;
+                    }[];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     submitWorkshopRequest: {
         parameters: {
             query?: never;
@@ -11897,6 +16473,15 @@ export interface operations {
             };
             /** @description Request rejected */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27301,6 +31886,56 @@ export interface operations {
             };
         };
     };
+    workshopIntakeAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image or PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     workshopIntakeActivity: {
         parameters: {
             query?: {
@@ -29481,6 +34116,518 @@ export interface operations {
             };
         };
     };
+    startWebsiteEmailLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Code sent */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        challengeId: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    verifyWebsiteEmailLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    challengeId: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Website session */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    websiteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verified website identity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: email */
+                        email: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    readWebsiteSavedLists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved vehicles, favorites and kits */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        accountId: string;
+                        vehicles: {
+                            id: string;
+                            /** @enum {string} */
+                            type: "motocicletă" | "scuter" | "bicicletă" | "e-bike" | "ATV" | "SSV" | "snowmobil" | "jet ski" | "ambarcațiune" | "alt";
+                            manufacturer: string;
+                            model: string;
+                            year?: string;
+                            version?: string;
+                            engine?: string;
+                            definitionId?: string;
+                            nickname?: string;
+                            mileageKm?: number;
+                            engineHours?: number;
+                            /** Format: date */
+                            purchaseDate?: string;
+                            /** Format: date */
+                            lastServiceDate?: string;
+                            image?: string;
+                            /** @enum {string} */
+                            status?: "active" | "inactive";
+                            /** Format: date-time */
+                            createdAt?: string;
+                            /** Format: date-time */
+                            updatedAt?: string;
+                        }[];
+                        favorites: string[];
+                        kits: {
+                            id: string;
+                            name: string;
+                            config: {
+                                /** @constant */
+                                version: 1;
+                                /** @enum {string} */
+                                universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                activity: string;
+                                /** @enum {string} */
+                                season: "primavara" | "vara" | "toamna" | "iarna" | "tot-anul";
+                                /** @enum {string} */
+                                experience: "incepator" | "intermediar" | "avansat";
+                                budget: number;
+                                /** @enum {string} */
+                                mode: "strict" | "target";
+                                /** @enum {string} */
+                                level: "premium" | "balanced" | "budget";
+                                sizes: {
+                                    helmet?: string;
+                                    jacket?: string;
+                                    trousers?: string;
+                                    gloves?: string;
+                                    footwear?: string;
+                                };
+                                owned: string[];
+                                enabled: string[];
+                                omitted: string[];
+                                excluded: string[];
+                                choices: {
+                                    [key: string]: {
+                                        productId: string;
+                                        variantId?: string;
+                                        /** @constant */
+                                        automatic?: true;
+                                    };
+                                };
+                                vehicleId?: string;
+                                definitionId?: string;
+                                vehicleVariantId?: string;
+                            };
+                            total: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateWebsiteSavedLists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    accountId: string;
+                    /** Format: uuid */
+                    changeId: string;
+                    changes: ({
+                        /** @constant */
+                        kind: "vehicle";
+                        item: {
+                            id: string;
+                            /** @enum {string} */
+                            type: "motocicletă" | "scuter" | "bicicletă" | "e-bike" | "ATV" | "SSV" | "snowmobil" | "jet ski" | "ambarcațiune" | "alt";
+                            manufacturer: string;
+                            model: string;
+                            year?: string;
+                            version?: string;
+                            engine?: string;
+                            definitionId?: string;
+                            nickname?: string;
+                            mileageKm?: number;
+                            engineHours?: number;
+                            /** Format: date */
+                            purchaseDate?: string;
+                            /** Format: date */
+                            lastServiceDate?: string;
+                            image?: string;
+                            /** @enum {string} */
+                            status?: "active" | "inactive";
+                            /** Format: date-time */
+                            createdAt?: string;
+                            /** Format: date-time */
+                            updatedAt?: string;
+                        };
+                        /** @constant */
+                        keepExisting?: true;
+                    } | {
+                        /** @constant */
+                        kind: "kit";
+                        item: {
+                            id: string;
+                            name: string;
+                            config: {
+                                /** @constant */
+                                version: 1;
+                                /** @enum {string} */
+                                universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                activity: string;
+                                /** @enum {string} */
+                                season: "primavara" | "vara" | "toamna" | "iarna" | "tot-anul";
+                                /** @enum {string} */
+                                experience: "incepator" | "intermediar" | "avansat";
+                                budget: number;
+                                /** @enum {string} */
+                                mode: "strict" | "target";
+                                /** @enum {string} */
+                                level: "premium" | "balanced" | "budget";
+                                sizes: {
+                                    helmet?: string;
+                                    jacket?: string;
+                                    trousers?: string;
+                                    gloves?: string;
+                                    footwear?: string;
+                                };
+                                owned: string[];
+                                enabled: string[];
+                                omitted: string[];
+                                excluded: string[];
+                                choices: {
+                                    [key: string]: {
+                                        productId: string;
+                                        variantId?: string;
+                                        /** @constant */
+                                        automatic?: true;
+                                    };
+                                };
+                                vehicleId?: string;
+                                definitionId?: string;
+                                vehicleVariantId?: string;
+                            };
+                            total: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        /** @constant */
+                        keepExisting?: true;
+                    } | {
+                        /** @constant */
+                        kind: "favorite";
+                        id: string;
+                        saved: boolean;
+                    } | {
+                        /** @constant */
+                        kind: "removeVehicle";
+                        id: string;
+                    } | {
+                        /** @constant */
+                        kind: "removeKit";
+                        id: string;
+                    })[];
+                };
+            };
+        };
+        responses: {
+            /** @description Updated saved lists */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        accountId: string;
+                        vehicles: {
+                            id: string;
+                            /** @enum {string} */
+                            type: "motocicletă" | "scuter" | "bicicletă" | "e-bike" | "ATV" | "SSV" | "snowmobil" | "jet ski" | "ambarcațiune" | "alt";
+                            manufacturer: string;
+                            model: string;
+                            year?: string;
+                            version?: string;
+                            engine?: string;
+                            definitionId?: string;
+                            nickname?: string;
+                            mileageKm?: number;
+                            engineHours?: number;
+                            /** Format: date */
+                            purchaseDate?: string;
+                            /** Format: date */
+                            lastServiceDate?: string;
+                            image?: string;
+                            /** @enum {string} */
+                            status?: "active" | "inactive";
+                            /** Format: date-time */
+                            createdAt?: string;
+                            /** Format: date-time */
+                            updatedAt?: string;
+                        }[];
+                        favorites: string[];
+                        kits: {
+                            id: string;
+                            name: string;
+                            config: {
+                                /** @constant */
+                                version: 1;
+                                /** @enum {string} */
+                                universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                activity: string;
+                                /** @enum {string} */
+                                season: "primavara" | "vara" | "toamna" | "iarna" | "tot-anul";
+                                /** @enum {string} */
+                                experience: "incepator" | "intermediar" | "avansat";
+                                budget: number;
+                                /** @enum {string} */
+                                mode: "strict" | "target";
+                                /** @enum {string} */
+                                level: "premium" | "balanced" | "budget";
+                                sizes: {
+                                    helmet?: string;
+                                    jacket?: string;
+                                    trousers?: string;
+                                    gloves?: string;
+                                    footwear?: string;
+                                };
+                                owned: string[];
+                                enabled: string[];
+                                omitted: string[];
+                                excluded: string[];
+                                choices: {
+                                    [key: string]: {
+                                        productId: string;
+                                        variantId?: string;
+                                        /** @constant */
+                                        automatic?: true;
+                                    };
+                                };
+                                vehicleId?: string;
+                                definitionId?: string;
+                                vehicleVariantId?: string;
+                            };
+                            total: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    websiteAccountLogout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     startStaffEmailLogin: {
         parameters: {
             query?: never;
@@ -29656,7 +34803,12 @@ export interface operations {
     };
     listStaffLocations: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                offset?: number;
+                q?: string;
+                includeInactive?: "0" | "1";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -29671,8 +34823,19 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: components["schemas"]["Location"][];
+                        limit: number;
+                        offset: number;
                         hasMore: boolean;
                     };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Request rejected */
@@ -29707,6 +34870,8 @@ export interface operations {
                 "application/json": {
                     slug?: string;
                     name: string;
+                    address?: string | null;
+                    serviceBookingEnabled?: boolean;
                     capabilities: ("showroom" | "retail" | "workshop" | "warehouse" | "collection")[];
                 };
             };
@@ -29741,6 +34906,142 @@ export interface operations {
             };
             /** @description Request rejected */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getStaffLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateStaffLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    address?: string | null;
+                    serviceBookingEnabled?: boolean;
+                    capabilities: ("showroom" | "retail" | "workshop" | "warehouse" | "collection")[];
+                    revision: number;
+                    active: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Location updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Location"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -29915,6 +35216,15 @@ export interface operations {
             };
             /** @description Request rejected */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };

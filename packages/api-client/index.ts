@@ -1,4 +1,4 @@
-import type { operations } from '../contracts/api';
+import type { components, operations } from '../contracts/api';
 
 type Request = operations['submitRequest']['requestBody']['content']['application/json'];
 type VehicleAccessories = operations['publicVehicleAccessories'];
@@ -28,7 +28,7 @@ export function apiTransport(baseUrl: string, timeout = 8000) {
   return async function send<T>(path: string, init: RequestInit, options: Options): Promise<T> {
     const headers = new Headers(init.headers);
     headers.set('accept', 'application/json');
-    if (init.body) headers.set('content-type', 'application/json');
+    if (typeof init.body === 'string' && !headers.has('content-type')) headers.set('content-type', 'application/json');
     if (options.requestId) headers.set('x-request-id', options.requestId);
     const deadline = AbortSignal.timeout(timeout);
     const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
@@ -54,6 +54,30 @@ export function createPublicClient(baseUrl: string) {
       const headers = new Headers();
       if (options.idempotencyKey) headers.set('idempotency-key', options.idempotencyKey);
       return send<Receipt>('/v1/requests', { method: 'POST', headers, body: JSON.stringify(payload) }, options);
+    },
+  };
+}
+
+export type PublicServiceInput = components['schemas']['PublicServiceInput'];
+export type PublicServiceReceipt = operations['submitPublicServiceRequest']['responses'][201]['content']['application/json'];
+export type PublicServiceVariant = operations['publicServiceCatalogue']['responses'][200]['content']['application/json'][number];
+export type PublicServiceLocation = operations['publicServiceLocations']['responses'][200]['content']['application/json'][number];
+
+export function createPublicServiceClient(baseUrl: string) {
+  const send = apiTransport(baseUrl, 75000);
+  const path = '/v1/public/workshop/service-requests';
+  return {
+    locations(options: Options = {}) {
+      return send<PublicServiceLocation[]>(path + '/locations', {}, options);
+    },
+    catalogue(universe: PublicServiceInput['universe'], options: Options = {}) {
+      return send<PublicServiceVariant[]>(path + '/catalogue?' + new URLSearchParams({ universe }), {}, options);
+    },
+    submit(body: ReadableStream<Uint8Array>, contentType: string, idempotencyKey: string, token?: string) {
+      const headers = new Headers({ 'content-type': contentType, 'idempotency-key': idempotencyKey });
+      if (token) headers.set('authorization', 'Bearer ' + token);
+      const request: RequestInit & { duplex: 'half' } = { method: 'POST', body, duplex: 'half', headers };
+      return send<PublicServiceReceipt>(path, request, {});
     },
   };
 }
