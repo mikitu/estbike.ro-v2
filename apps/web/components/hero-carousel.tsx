@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ArrowLink, Photo } from "./visuals";
 
 export type HeroSlide = {
@@ -14,14 +15,56 @@ export type HeroSlide = {
   secondary: { label: string; href: string };
 };
 
+const autoplayDelay = 8_000;
+
 export function HeroCarousel({ slides }: { slides: readonly [HeroSlide, ...HeroSlide[]] }) {
   const [{ active, previous }, setSlide] = useState<{ active: number; previous: number | null }>({
     active: 0,
     previous: null,
   });
 
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [canAutoplay, setCanAutoplay] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateAutoplay = () => setCanAutoplay(!motion.matches && !document.hidden);
+    updateAutoplay();
+    motion.addEventListener("change", updateAutoplay);
+    document.addEventListener("visibilitychange", updateAutoplay);
+    return () => {
+      motion.removeEventListener("change", updateAutoplay);
+      document.removeEventListener("visibilitychange", updateAutoplay);
+    };
+  }, []);
+
+  const rotating = playing && canAutoplay && !hovered && slides.length > 1;
+
+  useEffect(() => {
+    if (!rotating) return;
+    const timer = window.setTimeout(() => {
+      setSlide({ active: (active + 1) % slides.length, previous: active });
+    }, autoplayDelay);
+    return () => window.clearTimeout(timer);
+  }, [active, rotating, slides.length]);
+
   return (
-    <section className="hero hero-band" aria-label="Est Bike Adventure">
+    <section
+      className="hero hero-band"
+      aria-label="Est Bike Adventure"
+      onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={event => { if (event.target.matches(":focus-visible")) setPlaying(false); }}
+    >
+      <button
+        className="hero-playback"
+        type="button"
+        aria-label={playing ? "Oprește redarea automată" : "Pornește redarea automată"}
+        onClick={() => setPlaying(current => !current)}
+      >
+        {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+      </button>
       {slides.map((slide, index) => (
         <div
           key={slide.id}
@@ -41,7 +84,7 @@ export function HeroCarousel({ slides }: { slides: readonly [HeroSlide, ...HeroS
           <div className="hero-shade" />
         </div>
       ))}
-      <div className="hero-copy" aria-live="polite">
+      <div className="hero-copy" aria-live={rotating ? "off" : "polite"}>
         {slides.map((slide, index) => (
           <div
             key={slide.id}

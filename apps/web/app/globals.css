@@ -140,6 +140,13 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
 .hero-indicators button::before { content: ""; width: calc(9 * var(--u)); aspect-ratio: 1; border-radius: 50%; background: #a5a7a8; }
 .hero-indicators button[aria-pressed="true"]::before { background: var(--primary); }
 
+.hero-playback { position: absolute; z-index: 3; left: calc(50% + 72px); bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.hero-playback svg { box-sizing: content-box; padding: 5px; border-radius: 50%; background: #101214bf; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-playback { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-scene[data-entering] {
     mask-image:
