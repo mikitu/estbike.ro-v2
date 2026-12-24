@@ -1,3 +1,5 @@
+import { AdventureDetail, AdventureLanding } from "../../../components/adventure/hub";
+import { adventureRead, browseHref, detailHref, localAdventurePreview } from "../../../lib/adventure-hub";
 import { clubPath } from "../../../lib/club/navigation";
 import { editorialQuery, type SearchParams } from "../../../lib/editorial/query";
 import { kitPath } from "../../../lib/kit/config";
@@ -6,7 +8,7 @@ import { editorialRepository } from "../../../lib/repository-editorial";
 import { productHref } from "../../../lib/shop/types";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ArrowLink, Photo } from "../../../components/visuals";
 import { adventureSeasons, universeHref, universes } from "../../../lib/adventure";
 import { articles, catalogueSearch, discover, features, priceInLei, productImage, products, shop, stores } from "../../../lib/home";
@@ -69,7 +71,7 @@ const entries: DetailEntry[] = [
     ...landing.routes.items.map((route) => {
       const example = route.publicationStatus === "prototype";
       const cycling = route.cycling ? " " + route.cycling.discipline + " · " + route.cycling.surface + "." : "";
-      const image = route.cycling || route.offRoad || route.winter ? "imaginea generată" : "imaginea";
+
       const offRoad = route.offRoad ? " Teren: " + route.offRoad.terrain + ". Vehicule vizate: " + route.offRoad.vehicleTypes.join(", ") + "." : "";
       const access = route.offRoad?.access === "unverified"
         ? " Accesul motorizat și restricțiile locale sunt neverificate. Fișa ilustrează un concept editorial."
@@ -90,7 +92,7 @@ const entries: DetailEntry[] = [
         eyebrow: route.region + (example ? prototypeLabel : ""),
         text: route.marine
           ? route.description + " " + marineDestinationDetails(route.marine)
-          : route.description + cycling + offRoad + winterContext + (example ? " Distanța de " + route.distanceKm + " km, gradul de dificultate și " + image + " sunt orientative." : "") + access + winterAccess,
+          : route.description + cycling + offRoad + winterContext + (example ? " Imagine ilustrativă." : "") + access + winterAccess,
         file: route.image,
         fileAlt: route.imageAlt,
         links: [
@@ -182,6 +184,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DiscoverPage({ params, searchParams }: PageProps & {searchParams:SearchParams}) {
   const { slug } = await params;
+  if (localAdventurePreview() && slug === "adventure-map") {
+    redirect(editorialHref("/adventure-map",{universe:editorialQuery(await searchParams).universe}));
+  }
+  if (localAdventurePreview() && slug.startsWith("trasee-") && slug !== "trasee-snow") {
+    const universe=universeLandings.find(item=>item.routes.directorySlug===slug)?.id;
+    if (universe) redirect(browseHref({universe,kind:universe==="marine"?"destination":"route"}));
+  }
+  if (localAdventurePreview() && slug.startsWith("traseu-")) {
+    const concept=universeLandings.flatMap(item=>item.routes.items).find(item=>routeDetailSlug(item.slug)===slug);
+    const aliases:Record<string,string>={transalpina:"pasul-urdele",transfagarasan:"lacul-balea","maramures-adventure":"pasul-prislop",
+      "piatra-craiului-mtb":"zarnesti","transbucegi-road":"cabana-dichiu","cicloturul-apusenilor":"padis","delta-dunarii-bike":"sfantu-gheorghe-delta",
+      "valea-doftanei-off-road":"valea-doftanei","muntii-bucegi-atv":"busteni","padurea-calimani":"vatra-dornei","tara-lapusului-adventure":"targu-lapus",
+      "marine-delta-dunarii":"sulina","marine-lacul-bicaz":"lacul-izvorul-muntelui","marine-lacul-colibita":"lacul-colibita","marine-marea-neagra":"constanta"};
+    if (concept) redirect(detailHref("destination",aliases[concept.slug]??concept.slug));
+  }
+  if (slug === "trasee-snow") return <AdventureLanding universe="snow" scoped/>;
+  const snowConcept = universeLandings.find(item=>item.id==="snow")?.routes.items.find(item=>routeDetailSlug(item.slug)===slug);
+  if (snowConcept) {
+    const destination=await adventureRead(client=>client.detail("destination",snowConcept.slug));
+    if (destination.data) return <AdventureDetail item={destination.data}/>;
+  }
   if (slug === "adventure-club") permanentRedirect(editorialHref(clubPath, { universe:editorialQuery(await searchParams).universe }));
   if (slug === "evenimente") permanentRedirect("/evenimente");
   if (slug === "articole") permanentRedirect(journalPath);

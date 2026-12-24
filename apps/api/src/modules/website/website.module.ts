@@ -1,7 +1,7 @@
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
-import { demoContentEnabled } from '../../core/config';
+import { developmentDemoContentEnabled } from '../../core/config';
 import { page, pageQuery } from '../../core/commercial';
 import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
@@ -51,7 +51,7 @@ class Website {
   constructor(private readonly database: Database) {}
 
   private check() {
-    if (!demoContentEnabled()) throw new NotFoundException('Website bootstrap content unavailable');
+    if (!developmentDemoContentEnabled()) throw new NotFoundException('Website bootstrap content unavailable');
   }
 
   async pages(query: unknown) {

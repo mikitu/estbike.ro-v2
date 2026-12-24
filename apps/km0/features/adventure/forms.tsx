@@ -1,0 +1,267 @@
+import type { ReactNode } from "react";
+import { AdventureTrack } from "./track";
+import { CataloguePicker } from "../../components/catalogue-picker";
+import { RecommendationTarget } from "./recommendation-target";
+import { ActionLink } from "../../components/actions";
+import { Feedback, SectionHeader, ValueList } from "../../components/management";
+import { Field, SelectField, TextField } from "../../components/operations";
+import { MutationForm } from "../../components/mutation-form";
+import { mutate } from "./actions";
+import { type AdventureOrganiser,type AdventureRecord,type AdventureSession,type AdventureWrite, publicationLabels,statusLabels,universeLabels,pathForRecord } from "./config";
+
+type Option = {id:string;name:string};
+type EditorProps = { path:string; canManage:boolean; canPublish:boolean };
+export const adventureAsset = (reference: string|null, id: string) => reference?.startsWith("/assets/") && process.env.ESTBIKE_SITE_BASE_URL
+  ? new URL(reference,process.env.ESTBIKE_SITE_BASE_URL).href : reference ?? "/adventure-media/"+id;
+
+export const RomanianDate = (value: string | null | undefined) => value ? new Intl.DateTimeFormat("ro-RO",{
+  timeZone:"Europe/Bucharest",dateStyle:"medium",timeStyle:"short",
+}).format(new Date(value)) : "—";
+const string = (value: unknown) => typeof value === "string" || typeof value === "number" ? String(value) : undefined;
+const check = (name:string,label:string,checked=false) => <label className="adventure-check"><input type="checkbox" name={name} defaultChecked={checked}/>{label}</label>;
+const grid = (children: ReactNode) => <div className="adventure-fields">{children}</div>;
+const revision = (value: number | undefined) => value && <input type="hidden" name="revision" value={value}/>;
+const input = (data: Record<string,unknown>,name:string,label:string,type="text") =>
+  <Field name={name} label={label} value={string(data[name])} optional type={type}/>;
+const textarea = (data: Record<string,unknown>,name:string,label:string) =>
+  <TextField name={name} label={label} value={string(data[name])} optional max={12000}/>;
+
+export function Options({name,label,items,value,required=false}:{name:string;label:string;items:Option[];value?:string;required?:boolean}) {
+  return <label>{label}<select name={name} defaultValue={value ?? ""} data-searchable-select required={required}>
+    <option value="">Alege</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>;
+}
+
+export function RecordEditor({record,kind,path,canManage,canPublish,organisers,tab}: EditorProps & {
+  record?:AdventureRecord; kind:AdventureWrite["kind"]; organisers:Option[]; tab:string;
+}) {
+  const data = record?.details ?? {};
+  const blocks = Object.fromEntries(record?.blocks.map(block=>[block.type,block.text]) ?? []);
+  const tabs = [
+    ["general","Prezentare generală"],["editorial","Conținut editorial"],
+    ...(kind==="destination"?[["localizare","Localizare și puncte de interes"]]:[]),
+    ...(kind==="route"?[["traseu","Caracteristici traseu"],["gpx","Hartă și GPX"],["acces","Acces, restricții și dovezi"]]:[]),
+    ...(kind==="experience"?[["conditii","Condiții de participare"],["sesiuni","Sesiuni și solicitări"]]:[]),
+    ["asocieri","Asocieri"],["media","Galerie media"],["recomandari","Recomandări"],["publicare","SEO și publicare"],["istoric","Istoric și audit"],
+  ];
+  if (!record && !canManage) return <Feedback title="Acces restricționat">Ai nevoie de dreptul de administrare pentru a crea o fișă.</Feedback>;
+  const groups: Record<string,ReactNode> = {
+    general:grid(<>
+      <Field name="title" label="Denumire" value={record?.title}/><Field name="slug" label="Adresă URL" value={record?.slug}/>
+      {input(data,"subtitle","Subtitlu")}{check("featured","Conținut recomandat",record?.featured)}
+      <TextField name="summary" label="Descriere scurtă" value={record?.summary} max={12000}/>
+      <fieldset className="adventure-choices"><legend>Universuri</legend>{Object.entries(universeLabels).map(([id,label])=>
+        <label key={id} className="adventure-check"><input type="checkbox" name="universe" value={id}
+          defaultChecked={record?.universes.includes(id as AdventureWrite["universes"][number])}/>{label}</label>)}</fieldset>
+      <TextField name="disciplines" label="Discipline din catalog (univers / disciplină, câte una pe rând)" optional
+        value={record?.disciplines.map(item=>item.universe+" / "+item.discipline).join("\n")}/>
+    </>),
+    editorial:grid(<>{Object.entries({introduction:"Introducere",highlights:"Repere",expectations:"Ce vei face",practical:"Informații practice",
+      safety:"Informații de siguranță",equipment:"Echipament recomandat",faq:"Întrebări frecvente",related:"Conținut asociat"}).map(([name,label])=>
+      <TextField key={name} name={name==="safety"?"blockSafety":name} label={label} value={blocks[name]} optional max={12000}/>)}</>),
+    localizare:grid(<>{input(data,"countryCode","Cod țară ISO")}{input(data,"region","Regiune")}{input(data,"locality","Localitate")}
+      {input(data.position as Record<string,unknown> ?? {},"latitude","Latitudine")}{input(data.position as Record<string,unknown> ?? {},"longitude","Longitudine")}
+      {input(data,"sortOrder","Ordine de afișare","number")}
+      <TextField name="points" label="Puncte de interes (denumire | descriere, câte unul pe rând)" optional
+        value={Array.isArray(data.points)?data.points.map(point=>[point.name,point.description].filter(Boolean).join(" | ")).join("\n"):undefined}/></>),
+    traseu:grid(<>{input(data,"activity","Activitate")}
+      <Options name="routeType" label="Tip traseu" value={string(data.type)} items={[{id:"loop",name:"Circuit"},{id:"point_to_point",name:"Punct la punct"},{id:"out_and_back",name:"Dus–întors"}]}/>
+      {input(data,"difficulty","Dificultate")}{input(data,"assessmentSource","Sursa evaluării")}
+      {input(data,"distanceMeters","Distanță (m)","number")}{input(data,"durationMinutes","Durată (min)","number")}
+      {input(data,"elevationGainMeters","Urcare (m)","number")}{input(data,"elevationLossMeters","Coborâre (m)","number")}</>),
+    conditii:grid(<>{input({experienceType:data.type},"experienceType","Tip experiență")}{input(data,"participationLevel","Nivel de participare")}
+      {input(data,"minimumAge","Vârstă minimă","number")}{input(data,"durationMinutes","Durată (min)","number")}
+      {input(data,"minimumParticipants","Număr minim de participanți","number")}{input(data,"maximumParticipants","Număr maxim de participanți","number")}
+      <SelectField name="operationalStatus" label="Stare operațională" options={["planning","active","paused","ended"]} labels={statusLabels} value={string(data.operationalStatus)??"planning"}/>
+      <SelectField name="mode" label="Mod de participare" options={["interest","information","participation","external"]} labels={statusLabels} value={string(data.mode)??"interest"}/>
+      <SelectField name="pricing" label="Mod de tarifare" options={["unannounced","free","indicative","on_request"]} labels={statusLabels} value={string(data.pricing)??"unannounced"}/>
+      {input({price:typeof (data.indicativePrice as {amountMinor?:number}|undefined)?.amountMinor==="number"?(data.indicativePrice as {amountMinor:number}).amountMinor/100:undefined},"price","Preț orientativ")}
+      {input(data.indicativePrice as Record<string,unknown> ?? {},"currency","Monedă (ISO)")}
+      {textarea(data,"eligibility","Eligibilitate")}{textarea(data,"safety","Condiții de siguranță")}{textarea(data,"cancellation","Condiții de anulare")}
+      {textarea(data,"schedule","Program")}{textarea(data,"meetingInstructions","Instrucțiuni de întâlnire")}</>),
+    asocieri:<>{kind==="experience"&&grid(<><CataloguePicker kind="adventureOrganiser" combobox required={false}
+      name="organiserId" label="Organizator principal" selected={record?.organiserId?{id:record.organiserId,label:record.organiser??"Organizator"}:undefined}/>
+      {[...(record?.supportingOrganisers ?? []),""].map((id,index)=><CataloguePicker key={id||index} combobox required={false}
+        kind="adventureOrganiser" name="supportingOrganiser" label="Organizator de sprijin"
+        selected={id?{id,label:organisers.find(item=>item.id===id)?.name??"Organizator asociat"}:undefined}/>)}</>)}
+      {(["destination","route","related"] as const).filter(role=>role==="related"||kind==="experience"||(kind==="route"&&role==="destination")).map(role=>
+        <div key={role} className="adventure-fields">
+          {record?.links.filter(link=>link.role===role).map(link=><CataloguePicker key={link.id} combobox required={false}
+            kind={{destination:"adventureDestination",route:"adventureRoute",experience:"adventureExperience"}[link.kind] as
+              "adventureDestination"|"adventureRoute"|"adventureExperience"} name={"link-"+role} scope={record.id}
+            label={role==="related"?"Conținut asociat":role==="route"?"Traseu asociat":"Destinație asociată"} selected={{id:link.id,label:link.title}}/>)}
+          {(role==="related"?["destination","route","experience"] as const:[role]).map(target=><CataloguePicker key={target} combobox required={false}
+            kind={({destination:"adventureDestination",route:"adventureRoute",experience:"adventureExperience"} as const)[target]}
+            name={"link-"+role} scope={record?.id} label={{destination:"Adaugă o destinație",route:"Adaugă un traseu",experience:"Adaugă o experiență"}[target]}/>)}
+        </div>)}
+      {record?.linkedFrom.map(link=><p key={link.id}><ActionLink href={pathForRecord(link.kind,link.id)}>{link.title}</ActionLink></p>)}</>,
+    publicare:grid(<>{input({seoTitle:record?.seoTitle},"seoTitle","Titlu SEO")}{input({seoDescription:record?.seoDescription},"seoDescription","Descriere SEO")}</>),
+  };
+  if (!record) return <MutationForm action={mutate.bind(null,"record",path,undefined)} title="Creează fișa" heading={false} cancelHref={path}>
+    <input type="hidden" name="kind" value={kind}/>{groups.general}
+  </MutationForm>;
+  const selected = tabs.some(([id])=>id===tab)?tab:"general";
+  return <div className="adventure-stack">
+    <SectionHeader title={record.title} description={publicationLabels[record.publication]+(record.isDemo?" · Date demonstrative":"")}/>
+    <nav className="adventure-tabs" aria-label="Secțiunile fișei">{tabs.map(([id,label])=><a className="km0-action" aria-current={selected===id?"page":undefined}
+      key={id} href={path+"/"+record.id+"?tab="+id}>{label}</a>)}</nav>
+    {groups[selected] && canManage && <MutationForm action={mutate.bind(null,"record",path,record.id)} title="Salvează modificările" heading={false} cancelHref={path}>
+      <input type="hidden" name="kind" value={kind}/>{revision(record.revision)}
+      {Object.entries(groups).filter(([name])=>tabs.some(([id])=>id===name)).map(([name,fields])=>
+        <div key={name} hidden={name!==selected}><fieldset disabled={!canManage}>{fields}</fieldset></div>)}
+    </MutationForm>}
+    {groups[selected] && !canManage && <div className="summary-card"><fieldset disabled>{groups[selected]}</fieldset></div>}
+    {selected==="gpx"&&<Gpx record={record} path={path} canManage={canManage} canPublish={canPublish}/>}
+    {selected==="acces"&&<Access record={record} path={path} canPublish={canPublish}/>}
+    {selected==="publicare"&&<Publication record={record} path={path} canPublish={canPublish}/>}
+    {selected==="media"&&<Media record={record} path={path} canManage={canManage} canPublish={canPublish}/>}
+    {selected==="recomandari"&&<Recommendations record={record} path={path} canManage={canManage}/>}
+    {selected==="sesiuni"&&<div className="adventure-actions"><ActionLink href={"/operatiuni/adventure-calendar?experienceId="+record.id}>Vezi sesiunile</ActionLink>
+      {canManage&&<ActionLink primary href={"/operatiuni/adventure-calendar/nou?experienceId="+record.id}>Adaugă o sesiune</ActionLink>}</div>}
+    {selected==="istoric"&&<div className="summary-card">
+      {record.history.length ? <ValueList fields={record.history.map(item=>[RomanianDate(item.at),item.actor+" · "+item.action])}/>:
+        <Feedback title="Istoric indisponibil">Nu există încă evenimente de audit pentru această fișă.</Feedback>}
+    </div>}
+  </div>;
+}
+
+function Publication({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> & {record:AdventureRecord}) {
+  const transitions = {draft:["review","archived"],review:["draft","published","archived"],published:["review","archived"],archived:["draft"]} as const;
+  return <><div className="summary-card"><SectionHeader title="Pregătire pentru publicare"/>
+    {record.issues.length?<ul>{record.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>:<p>Toate verificările automate sunt îndeplinite.</p>}</div>
+    {canPublish&&<MutationForm action={mutate.bind(null,"publish",path,record.id)} title="Actualizează starea" heading={false}>
+      {revision(record.revision)}<SelectField name="publication" label="Schimbă starea editorială" options={transitions[record.publication]} labels={publicationLabels}/>
+    </MutationForm>}</>;
+}
+
+function Gpx({record,path,canManage,canPublish}: EditorProps & {record:AdventureRecord}) {
+  const current = record.versions[0];
+  return <><div className="summary-card"><SectionHeader title="Geometria versiunii curente"/>
+    {current?.geometry?<AdventureTrack segments={current.geometry.coordinates} label="Geometria înregistrată în fișierul GPX" colour="#e13b2d"/>:
+      <p>Încarcă un fișier GPX pentru a vedea geometria traseului.</p>}
+    {record.versions.map(version=><p key={version.id}>Versiunea {version.version} · {version.source} · {version.approvedAt?"Aprobată":"În evaluare"}
+      {version.mediaId&&<> · <a href={"/adventure-media/"+version.mediaId}>Descarcă GPX</a></>}</p>)}
+  </div>{current&&!current.approvedAt&&canPublish&&<MutationForm action={mutate.bind(null,"approve",path,record.id)} title="Aprobă versiunea curentă" heading={false}>
+    <input type="hidden" name="version" value={current.id}/>
+  </MutationForm>}
+  {canManage&&<MutationForm action={mutate.bind(null,"gpx",path,record.id)} title="Încarcă GPX" heading="Versiune GPX nouă">
+    {revision(record.revision)}{grid(<><Field name="source" label="Sursa fișierului"/><label>Fișier GPX<input type="file" name="file" accept=".gpx,application/gpx+xml" required/></label></>)}
+  </MutationForm>}</>;
+}
+
+function Access({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> & {record:AdventureRecord}) {
+  const version = record.versionId;
+  return <><div className="summary-card"><SectionHeader title="Acces și verificare"/>
+    <ValueList fields={[["Acces",statusLabels[(record.access??"unknown") as keyof typeof statusLabels]],["Verificare",statusLabels[(record.verification??"pending") as keyof typeof statusLabels]]]}/>
+    {record.verifications.map(item=><p key={item.id}>{statusLabels[item.result as keyof typeof statusLabels]} · {item.source_name} · Expiră {RomanianDate(item.valid_until)}
+      {item.route_version_id!==version?" · Versiune anterioară":""}{item.source_url&&<> · <a href={item.source_url}>Sursă</a></>}
+      {item.reference&&<> · {item.reference}</>}{item.notes&&<> · {item.notes}</>}{item.withdrawn_at&&<> · Retrasă: {item.withdrawal_reason}</>}</p>)}
+    {record.restrictions.map(item=><p key={item.id}>{item.description} · {item.source_reference}{item.route_version_id!==version?" · Versiune anterioară":""}</p>)}
+  </div>
+  {canPublish&&record.verifications.some(item=>!item.withdrawn_at)&&<MutationForm action={mutate.bind(null,"withdraw",path,record.id)}
+    heading="Retrage o dovadă" title="Retrage dovada" confirmation="Retragi această dovadă din evaluarea accesului?">
+    {grid(<><Options name="verification" label="Dovadă" required items={record.verifications.filter(item=>!item.withdrawn_at).map(item=>({
+      id:item.id,name:item.source_name+" · "+item.result+" · "+RomanianDate(item.valid_until),
+    }))}/><TextField name="reason" label="Motivul retragerii"/></>)}
+  </MutationForm>}
+  {version&&canPublish&&<>
+    <MutationForm action={mutate.bind(null,"evidence",path,record.id)} title="Înregistrează verificarea" heading="Dovadă de acces">
+      <input type="hidden" name="version" value={version}/>
+      {grid(<><SelectField name="result" label="Rezultat" options={["permitted","restricted","prohibited","unknown"]} labels={statusLabels}/>
+      <Field name="type" label="Tip de verificare"/><Field name="sourceName" label="Autoritatea sau sursa"/>
+      <Field name="sourceUrl" label="Adresă HTTPS a sursei" optional/><Field name="reference" label="Referință documentară" optional/>
+      <Options name="evidenceMediaId" label="Document din galerie" items={record.media.filter(m=>m.role==="evidence").map(m=>({id:m.id,name:m.caption??m.provenance}))}/>
+      <Field name="validUntil" label="Expiră la (ISO 8601 cu fus orar)"/><TextField name="notes" label="Notițe" optional/></>)}
+    </MutationForm>
+    <MutationForm action={mutate.bind(null,"restriction",path,record.id)} title="Adaugă restricția" heading="Restricție">
+      <input type="hidden" name="version" value={version}/>
+      {grid(<><SelectField name="restriction" label="Tip" options={["motorised","protected","private","seasonal","temporary","permit","activity"]}
+        labels={{motorised:"Acces motorizat",protected:"Arie protejată",private:"Proprietate privată",seasonal:"Sezonieră",temporary:"Temporară",permit:"Permis",activity:"Activitate"}}/>
+      <Field name="activity" label="Activitate" optional/><Field name="segment" label="Segment" optional/>
+      <Field name="from" label="Început (ISO 8601 cu fus orar)" optional/><Field name="until" label="Sfârșit (ISO 8601 cu fus orar)" optional/>
+      <Field name="recurringRule" label="Regulă sezonieră" optional/><Field name="source" label="Sursă"/>
+      <TextField name="description" label="Descriere"/></>)}
+    </MutationForm></>}
+  </>;
+}
+
+function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path"|"canManage"|"canPublish"> & {record:AdventureRecord}) {
+  return <><div className="summary-card"><SectionHeader title="Materiale asociate"/>
+    {record.media.length?record.media.map(item=><div key={item.id}><p><a href={adventureAsset(item.reference,item.id)}>
+      {item.caption??item.alt??item.provenance}</a> · {({cleared:"Drepturi confirmate",pending:"Drepturi în evaluare",restricted:"Utilizare restricționată"} as Record<string,string>)[item.rights]}
+      {item.illustrative?" · Ilustrație":""}</p>
+      {canPublish&&<details><summary>Editează drepturile și metadatele</summary>
+        <MutationForm action={mutate.bind(null,"media-edit",path,record.id)} title="Salvează materialul" heading={false}>
+          <input type="hidden" name="asset" value={item.id}/>
+          {grid(<><SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value={item.rights}
+            labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>
+          <Field name="caption" label="Legendă" value={item.caption??undefined} optional/><Field name="alt" label="Text alternativ" value={item.alt??undefined} optional/>
+          <Field name="credit" label="Credit" value={item.credit??undefined} optional/></>)}
+        </MutationForm></details>}
+      </div>):<p>Adaugă o imagine, o referință video sau o dovadă documentară.</p>}</div>
+    {canManage&&<MutationForm action={mutate.bind(null,"media",path,record.id)} title="Asociază materialul" heading={false}>
+      {grid(<><SelectField name="role" label="Rol" options={["hero","gallery","video","evidence"]} labels={{hero:"Imagine principală",gallery:"Galerie",video:"Video",evidence:"Dovadă"}}/>
+        <Field name="reference" label="Referință HTTPS" optional/><label>Fișier local<input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf"/></label>
+        <Field name="caption" label="Legendă" optional/><Field name="alt" label="Text alternativ" optional/><Field name="credit" label="Credit" optional/>
+        <Field name="provenance" label="Proveniență"/><Field name="position" label="Ordine" type="number" optional/>
+        <SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value="pending"
+          labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>{check("illustrative","Imagine ilustrativă")}</>)}
+    </MutationForm>}</>;
+}
+
+function Recommendations({record,path,canManage}: Pick<EditorProps,"path"|"canManage"> & {record:AdventureRecord}) {
+  const roles={required:"Obligatoriu",recommended:"Recomandat",optional:"Opțional",vehicle:"Vehicul",service:"Pregătire în service"};
+  return <><div className="summary-card"><SectionHeader title="Recomandări editoriale"/>
+    {record.recommendations.map(item=><p key={item.id}>{item.title} · {roles[item.role as keyof typeof roles]}{item.notes?" · "+item.notes:""}</p>)}
+    {!record.recommendations.length&&<p>Adaugă o referință din catalog.</p>}</div>
+    {canManage&&<MutationForm action={mutate.bind(null,"recommendation",path,record.id)} title="Adaugă recomandarea" heading={false}>
+      {grid(<><SelectField name="role" label="Rol" options={["required","recommended","optional","vehicle","service"]} labels={roles}/>
+        <RecommendationTarget/><TextField name="notes" label="Context editorial" optional/></>)}
+    </MutationForm>}</>;
+}
+
+export function OrganiserEditor({record,path,canManage,canPublish}:EditorProps & {record?:AdventureOrganiser}) {
+  if ((!record&&!canManage)||(record&&(!canManage||!canPublish))) return <Feedback title="Acces restricționat">{record?.name}</Feedback>;
+  const profile=record?.profile??{};
+  return <MutationForm action={mutate.bind(null,"organiser",path,record?.id)} title={record?"Salvează organizatorul":"Creează organizatorul"}
+    heading={record?.name??false} cancelHref={path}>
+    {revision(record?.revision)}
+    {grid(<><Field name="name" label="Denumire" value={record?.name}/>
+      <SelectField name="kind" label="Tip" options={["estbike","guide","club","provider"]} value={record?.kind}
+        labels={{estbike:"EST BIKE",guide:"Ghid",club:"Club",provider:"Furnizor de activități"}}/>
+      <Field name="partnerId" label="ID partener existent" value={record?.partnerId??undefined} optional/>
+      {input(profile,"website","Site web")}{input(profile,"publicContact","Contact public")}{input(profile,"internalContact","Contact intern")}
+      {textarea(profile,"description","Descriere")}{textarea(profile,"notes","Notițe interne")}
+      {canPublish&&check("verified","Organizator verificat",record?.verified)}
+      <SelectField name="relationship" label="Relație" options={canPublish?["prospective","active","inactive"]:["prospective"]}
+        value={record?.relationship??"prospective"} labels={statusLabels}/></>)}
+    {record?.experiences.map(item=><p key={item.id}><ActionLink href={pathForRecord("experience",item.id)}>{item.title}</ActionLink></p>)}
+  </MutationForm>;
+}
+
+export function SessionEditor({record,path,canManage,experience,locations}:Pick<EditorProps,"path"|"canManage"> & {
+  record?:AdventureSession; experience?:Option; locations:Option[];
+}) {
+  if (!canManage) return null;
+  return <MutationForm action={mutate.bind(null,"session",path,record?.id)} title={record?"Salvează sesiunea":"Creează sesiunea"} heading={false} cancelHref={path}>
+    {revision(record?.revision)}
+    {grid(<>{record?<input type="hidden" name="experienceId" value={record.experience_id}/>:
+      <CataloguePicker kind="adventureExperience" combobox name="experienceId" label="Experiență"
+        selected={experience?{id:experience.id,label:experience.name}:undefined}/>}
+      <CataloguePicker kind="adventureOrganiser" combobox required={false} name="organiserId" label="Organizator al sesiunii"
+        selected={record?.organiser_id?{id:record.organiser_id,label:record.organiser??"Organizator"}:undefined}/>
+      <Options name="locationId" label="Locație" items={locations} value={record?.location_id??undefined}/>
+      <Field name="meetingPoint" label="Punct de întâlnire" value={record?.meeting_point??undefined} optional/>
+      <Field name="startsAt" label="Început (ISO 8601 cu fus orar)" value={record?.starts_at}/>
+      <Field name="endsAt" label="Sfârșit (ISO 8601 cu fus orar)" value={record?.ends_at}/>
+      <Field name="timezone" label="Fus orar" value={record?.timezone??"Europe/Bucharest"}/>
+      <Field name="capacity" label="Capacitate" type="number" value={string(record?.capacity)}/>
+      <Field name="minimumParticipants" label="Participanți minim" type="number" value={string(record?.minimum_participants)} optional/>
+      <Field name="opensAt" label="Deschide înscrierile (ISO 8601)" value={record?.opens_at??undefined} optional/>
+      <Field name="closesAt" label="Închide înscrierile (ISO 8601)" value={record?.closes_at??undefined} optional/>
+      <Field name="price" label="Preț" value={record?.price_minor==null?undefined:String(record.price_minor/100)} optional/>
+      <Field name="currency" label="Monedă (ISO)" value={record?.currency??undefined} optional/>
+      <SelectField name="status" label="Stare" options={record?["scheduled","open","postponed","cancelled","completed"]:["scheduled","open"]}
+        labels={statusLabels} value={record?.status??"scheduled"}/>
+      <TextField name="cancellationReason" label="Motiv anulare" value={record?.cancellation_reason??undefined} optional/></>)}
+  </MutationForm>;
+}

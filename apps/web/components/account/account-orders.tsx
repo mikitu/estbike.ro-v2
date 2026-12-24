@@ -9,8 +9,8 @@ const dateFormat=new Intl.DateTimeFormat("ro-RO",{dateStyle:"medium"});
 
 export function AccountOrders(){
   const {ready,orders}=useShop();
-  return <section className="personal-panel">
-    <h2>Comenzi demonstrative</h2>
+  return <section className="site-panel personal-panel">
+    <h2 className="site-section-title">Comenzi demonstrative</h2>
     <p>Istoricul simulărilor din acest browser.</p>
     {!ready?<p role="status">Se încarcă istoricul…</p>:orders.length===0?<p>Nu ai simulat încă nicio comandă.</p>:
       <ul className="personal-orders">{[...orders].reverse().map(order=>{

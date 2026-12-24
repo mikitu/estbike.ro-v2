@@ -1,0 +1,88 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private AWS media storage for the EST BIKE KM0 API
+Parameters:
+  ApiTaskRoleArn:
+    Type: String
+    AllowedPattern: 'arn:[a-z0-9-]+:iam::[0-9]{12}:role/[a-zA-Z0-9+=,.@_/-]+'
+    Description: IAM role ARN of the running ECS API task
+  Km0Origin:
+    Type: String
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+'
+    Description: Exact HTTPS browser origin for KM0 uploads
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub 'estbike-km0-media-${AWS::AccountId}-${AWS::Region}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref Km0Origin]
+            AllowedMethods: [POST]
+            AllowedHeaders: [Content-Type]
+            MaxAge: 300
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpirePendingUploads
+            Prefix: pending/
+            Status: Enabled
+            ExpirationInDays: 1
+  MediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowApiMediaObjects
+            Effect: Allow
+            Principal:
+              AWS: !Ref ApiTaskRoleArn
+            Action: [s3:GetObject, s3:PutObject]
+            Resource:
+              - !Sub '${MediaBucket.Arn}/pending/*'
+              - !Sub '${MediaBucket.Arn}/products/*'
+              - !Sub '${MediaBucket.Arn}/showroom/*'
+              - !Sub '${MediaBucket.Arn}/workshop/private-certifications/*'
+          - Sid: AllowApiServiceRequestAttachments
+            Effect: Allow
+            Principal:
+              AWS: !Ref ApiTaskRoleArn
+            Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+            Resource: !Sub '${MediaBucket.Arn}/workshop/private-service-requests/*'
+          - Sid: AllowApiAdventureMedia
+            Effect: Allow
+            Principal:
+              AWS: !Ref ApiTaskRoleArn
+            Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+            Resource: !Sub '${MediaBucket.Arn}/adventure/*'
+          - Sid: AllowApiReadStaticImages
+            Effect: Allow
+            Principal:
+              AWS: !Ref ApiTaskRoleArn
+            Action: s3:GetObject
+            Resource: !Sub '${MediaBucket.Arn}/assets/*'
+          - Sid: DenyPlainHttp
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt MediaBucket.Arn, !Sub '${MediaBucket.Arn}/*']
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+Outputs:
+  MediaBucketName:
+    Value: !Ref MediaBucket

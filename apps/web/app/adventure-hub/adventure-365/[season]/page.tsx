@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdventureSeason } from "../../../../components/adventure/discovery";
+import { adventureRead, localAdventurePreview } from "../../../../lib/adventure-hub";
 import { EditorialCard } from "../../../../components/editorial";
 import { EventRows, HubHero } from "../../../../components/hub/discovery";
 import { ProductCarousel } from "../../../../components/product-carousel";
@@ -31,6 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SeasonPage({ params }: Props) {
   const season = editorialRepository.season((await params).season);
   if (!season) notFound();
+  if (localAdventurePreview()) {
+    const result=await adventureRead(client=>client.detail("season",season.slug));
+    return result.data?<AdventureSeason item={result.data}/>:<main className="hub-shell"><p role="status">Colecția este temporar indisponibilă.</p></main>;
+  }
   const recommended = universes.filter(universe => season.universes.some(id => id === universe.slug));
   const articles = filterArticles({ season: season.slug }).slice(0, 4);
   const destinations = recommended.flatMap(item => editorialRepository.destinations(item.slug).slice(0, 2));

@@ -1,4 +1,5 @@
 import { Leaf, Snowflake, Sun } from "lucide-react";
+import { adventureRead, localAdventurePreview, mediaHref } from "../lib/adventure-hub";
 import { adventureSeasons } from "../lib/adventure";
 import { seasonPath } from "../lib/editorial/links";
 import { ArrowLink, Photo } from "./visuals";
@@ -13,7 +14,9 @@ function AutumnLeaf() {
 
 const seasonIcons = { sprout: Leaf, sun: Sun, leaf: AutumnLeaf, snowflake: Snowflake };
 
-export function Adventure365() {
+export async function Adventure365() {
+  const demo = localAdventurePreview();
+  const records = demo ? await adventureRead(client=>client.browse({kind:"season",limit:4})) : undefined;
   return (
     <section className="season-section" id="adventure-365" aria-labelledby="seasons-title">
       <div className="seasons-copy">
@@ -24,13 +27,15 @@ export function Adventure365() {
       <ul className="season-grid">
         {adventureSeasons.map((season) => {
           const Icon = seasonIcons[season.icon];
+          const record = records?.data?.items.find(item=>item.slug===season.slug);
+          if (demo && !record) return null;
           return (
             <li key={season.slug}>
               <ArrowLink href={seasonPath(season.slug)} className="season-card">
-                <Photo file={season.image} sizes="(max-width: 640px) 46vw, (max-width: 900px) 200px, 19vw" />
+                <Photo file={season.image} src={record?.hero?mediaHref(record.hero):undefined} alt={record?.hero?.alt??""} sizes="(max-width: 640px) 46vw, (max-width: 900px) 200px, 19vw" />
                 <span className="season-card-copy">
-                  <strong><Icon aria-hidden="true" />{season.title}</strong>
-                  <span>{season.label}</span>
+                  <strong><Icon aria-hidden="true" />{record?.title.split(" — ")[0]??season.title}</strong>
+                  <span>{record?.title.split(" — ")[1]??season.label}</span>
                 </span>
               </ArrowLink>
             </li>

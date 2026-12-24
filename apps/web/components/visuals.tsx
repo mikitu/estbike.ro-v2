@@ -18,10 +18,12 @@ export function Brand() {
   );
 }
 
-export function Photo({ file, sizes, preload = false, className = "", alt = "" }: {
-  file: string; sizes: string; preload?: boolean; className?: string; alt?: string;
+export function Photo({ file, src, sizes, preload = false, className = "", alt = "" }: {
+  file?: string; src?: string; sizes: string; preload?: boolean; className?: string; alt?: string;
 }) {
-  return <Image className={"photo " + className} src={asset(file)} alt={alt} fill sizes={sizes} quality={85} preload={preload} />;
+  const source = src ?? (file ? asset(file) : undefined);
+  if (!source) return null;
+  return <Image unoptimized={Boolean(src)} className={"photo " + className} src={source} alt={alt} fill sizes={sizes} quality={85} preload={preload} />;
 }
 
 export function ArrowLink({ href, children, className = "" }: {

@@ -6,6 +6,8 @@ import { universes } from "../../lib/adventure";
 import { segmentsLabel,vehicleModelPath,vehiclesPath } from "../../lib/vehicles/config";
 import { vehicleRepository } from "../../lib/vehicles/data";
 import { mainVariant,techFields } from "../../lib/vehicles/query";
+import { SavedListsStatus } from "../account/account-list-sync";
+import { PersonalArea } from "../account/personal-area";
 import { useShop } from "../shop/shop-provider";
 import { Photo } from "../visuals";
 import { CommercialAction } from "./actions";
@@ -28,20 +30,31 @@ export function CompareTray({hideEmpty=false}:{hideEmpty?:boolean}={}){
 }
 
 export function SavedVehicles({comparison=false}:{comparison?:boolean}){
-  const {vehicleComparison,favorites,toggleVehicleComparison}=useShop();
+  const {vehicleComparison,favorites,favoritesReady,toggleVehicleComparison}=useShop();
   const models=resolve(comparison?vehicleComparison:favorites.filter(id=>id.startsWith("vehicle:")).map(id=>id.slice("vehicle:".length)));
   const [highlight,setHighlight]=useState(false);
   const common=[["An model",(n:number)=>models[n].definition.year],["Segment",(n:number)=>segmentsLabel(models[n].definition.universe,models[n].definition.segment)],["Disponibilitate",(n:number)=>statusLabel(mainVariant(models[n].listing))]] as const;
 
+  if (!comparison) return <PersonalArea pathname="/vehicule/favorite" title="Vehicule favorite"
+    description="Datele și imaginile modelelor sunt demonstrative."
+    actions={<Link className="site-action" href="/favorite">Produse favorite</Link>}>
+    <SavedListsStatus />
+    {favoritesReady && (models.length > 0 ? <ul className="vehicle-grid">{models.map(item => <li key={item.definition.id}><VehicleCard entry={item} /></li>)}</ul>
+      : <section className="site-panel personal-panel personal-access">
+        <span className="personal-icon"><Bike aria-hidden="true" /></span>
+        <h2 className="site-section-title">Niciun vehicul favorit</h2>
+        <Link className="site-action site-action-primary" href={vehiclesPath}>Explorează modelele</Link>
+      </section>)}
+    <CompareTray />
+  </PersonalArea>;
+
   return <main id="continut" className="vehicle-page vehicle-wrap vehicle-secondary">
     <Link className="vehicle-text" href={vehiclesPath}>← Toate vehiculele</Link>
-    <h1 className="vehicle-title">{comparison?"Compară vehicule":"Vehicule favorite"}</h1>
+    <h1 className="vehicle-title">Compară vehicule</h1>
     <p className="vehicle-note">Date și imagini demonstrative.</p>
-    {!models.length&&<section className="vehicle-panel vehicle-empty"><h2>{comparison?"Nu ai ales vehicule de comparat":"Nu ai salvat vehicule"}</h2>
+    {!models.length&&<section className="vehicle-panel vehicle-empty"><h2>Nu ai ales vehicule de comparat</h2>
       <Link className="vehicle-button primary" href={vehiclesPath}>Explorează modelele</Link></section>}
-    {!comparison&&models.length>0&&<ul className="vehicle-grid">{models.map(item=><li key={item.definition.id}><VehicleCard entry={item} /></li>)}</ul>}
-    {!comparison&&<CompareTray />}
-    {comparison&&models.length>0&&<>
+    {models.length>0&&<>
       <label className="vehicle-highlight"><input type="checkbox" checked={highlight} onChange={event=>setHighlight(event.target.checked)} />Evidențiază diferențele</label>
       <div className="vehicle-comparison" tabIndex={0} aria-label="Tabel comparație vehicule">
         <table><thead><tr><th scope="col">Model</th>{models.map(entry=><th scope="col" key={entry.definition.id}><Link href={vehicleModelPath(entry.brand.slug,entry.definition.slug)}><span className="vehicle-comparison-photo"><Photo file={entry.definition.image} sizes="28vw" /></span>{titleFor(entry)}</Link>

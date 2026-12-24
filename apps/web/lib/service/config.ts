@@ -50,6 +50,10 @@ export const serviceCategories = [
   { id: "sezonier", title: "Pregătire sezonieră", description: "Iarnă / vară, depozitare, verificări dedicate", image: "seasonal", icon: "snow" },
 ] as const;
 
+export type ServiceCategoryId = (typeof serviceCategories)[number]["id"];
+export const serviceCataloguePath = servicePath + "/servicii";
+export const serviceCategoryHref = (id: ServiceCategoryId) => serviceCataloguePath + "/" + id;
+
 export const serviceParts = ["piese-consumabile", "accesorii", "iluminare", "trolii", "anvelope", "suspensie"];
 export const specialistParts = new Set(["piese-consumabile", "anvelope", "suspensie"]);
 
