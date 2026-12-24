@@ -65,25 +65,28 @@ export function HeroCarousel({ slides }: { slides: readonly [HeroSlide, ...HeroS
       >
         {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
       </button>
-      {slides.map((slide, index) => (
-        <div
-          key={slide.id}
-          className="hero-scene"
-          data-scene={slide.id}
-          data-state={index === active ? "active" : index === previous ? "previous" : undefined}
-          data-entering={index === active && previous !== null ? "" : undefined}
-          aria-hidden="true"
-        >
-          <div className="hero-visual">
-            <Photo
-              file={slide.image}
-              sizes={index === 0 ? "(max-width: 640px) 700px, (max-width: 1825px) 100vw, 1825px" : "(max-width: 640px) 700px, 100vw"}
-              preload={index === 0}
-            />
+      <div className="hero-artwork" aria-hidden="true">
+        {slides.map((slide, index) => (
+          <div
+            key={slide.id}
+            className="hero-scene"
+            data-scene={slide.id}
+            data-state={index === active ? "active" : index === previous ? "previous" : undefined}
+            data-entering={index === active && previous !== null ? "" : undefined}
+          >
+            <div className="hero-panorama">
+              <div className="hero-visual">
+                <Photo
+                  file={slide.image}
+                  sizes={index === 0 ? "(max-width: 640px) 700px, (max-width: 1825px) 100vw, 1825px" : "(max-width: 640px) 700px, 100vw"}
+                  preload={index === 0}
+                />
+              </div>
+              <div className="hero-shade" />
+            </div>
           </div>
-          <div className="hero-shade" />
-        </div>
-      ))}
+        ))}
+      </div>
       <div className="hero-copy" aria-live={rotating ? "off" : "polite"}>
         {slides.map((slide, index) => (
           <div

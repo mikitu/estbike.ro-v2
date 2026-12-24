@@ -116,11 +116,12 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
 .eyebrow { display: flex; gap: calc(8 * var(--u)); align-items: center; text-transform: uppercase; font-style: italic; font-weight: 700; font-size: calc(15 * var(--u)); letter-spacing: .025em; }
 .eyebrow::before { content: ""; display: block; flex: none; background: var(--primary); width: calc(6 * var(--u)); height: calc(13 * var(--u)); transform: skewX(-20deg); }
 .hero { position: relative; min-height: calc(260 * var(--u)); isolation: isolate; overflow: clip; background: var(--ink); }
-.hero-scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; isolation: isolate; }
+.hero-artwork { position: absolute; inset: 0; container-type: size; pointer-events: none; }
+.hero-scene { position: absolute; inset: 0; opacity: 0; isolation: isolate; }
 .hero-scene[data-state] { opacity: 1; }
 .hero-scene[data-state="previous"] { z-index: 1; }
 .hero-scene[data-state="active"] { z-index: 2; }
-.hero-visual { position: absolute; inset: 0; }
+.hero-panorama, .hero-visual { position: absolute; inset: 0; }
 .hero-visual .photo { object-position: center; }
 .hero-scene[data-scene="piese"] .photo { object-position: center 70%; }
 .hero-scene[data-scene="comunitate"] .photo { object-position: center 26%; }
@@ -179,12 +180,22 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-scene[data-entering] {
+    --hero-cut-angle: 20deg;
+    /* Allow for the horizontal shift at the top and bottom of the skewed mask. */
+    --hero-mask-bleed: calc(1px + 50cqh * tan(var(--hero-cut-angle)));
+    inset-inline: calc(-1 * var(--hero-mask-bleed));
+    transform: skewX(calc(-1 * var(--hero-cut-angle)));
     mask-image:
       linear-gradient(#000 0 0), linear-gradient(#000 0 0), linear-gradient(#000 0 0),
       linear-gradient(#000 0 0), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
     mask-position: 0% top, 20% bottom, 40% top, 60% bottom, 80% top, 100% bottom;
     mask-repeat: no-repeat;
     animation: hero-reveal 720ms cubic-bezier(.25,.75,.25,1);
+  }
+
+  .hero-scene[data-entering] .hero-panorama {
+    inset-inline: var(--hero-mask-bleed);
+    transform: skewX(var(--hero-cut-angle));
   }
 
   @keyframes hero-reveal {
@@ -204,8 +215,8 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
     --hero-blend: 84px;
     --hero-panorama-height: calc(var(--wide-content-max) / 3);
   }
-  .hero-scene[data-scene="orice-anotimp"]::before,
-  .hero-scene[data-scene="orice-anotimp"]::after {
+  .hero-scene[data-scene="orice-anotimp"] .hero-panorama::before,
+  .hero-scene[data-scene="orice-anotimp"] .hero-panorama::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -213,13 +224,13 @@ select { border: 1px solid var(--select-border); border-radius: .3rem; padding: 
     background-repeat: no-repeat;
     background-size: max(100%, var(--hero-extension-width)) var(--hero-panorama-height);
   }
-  .hero-scene[data-scene="orice-anotimp"]::before {
+  .hero-scene[data-scene="orice-anotimp"] .hero-panorama::before {
     --hero-extension-width: 1092px;
     left: 0;
     background-image: url("/assets/hero/aventura-extensie-munte.webp");
     background-position: right center;
   }
-  .hero-scene[data-scene="orice-anotimp"]::after {
+  .hero-scene[data-scene="orice-anotimp"] .hero-panorama::after {
     --hero-extension-width: 1067px;
     right: 0;
     background-image: url("/assets/hero/aventura-extensie-apa.webp");
