@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialCard } from "../../../components/editorial";
+import { AdventureEditorialCard, EditorialCard } from "../../../components/editorial";
 import { CategoryNavigation, EditorialSearch, HubHero, UniverseNavigation } from "../../../components/hub/discovery";
 import { ArrowLink } from "../../../components/visuals";
 import { editorialHref, hubPath, journalPath } from "../../../lib/editorial/links";
 import { editorialQuery, type SearchParams } from "../../../lib/editorial/query";
+import { adventureRead, localAdventurePreview } from "../../../lib/adventure-hub";
+import { editorialCategories } from "../../../lib/editorial/types";
 import { websiteListing } from "../../../lib/website-api";
 import { filterArticles } from "../../../lib/repository-editorial";
 
@@ -18,14 +20,19 @@ export const metadata: Metadata = {
 export default async function JournalPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const query = editorialQuery(params);
-  const remote = await websiteListing<{items: ReturnType<typeof filterArticles>; total: number; totalPages: number;
+  const demo=localAdventurePreview();
+  const pageSize=12;
+  const category=Object.entries(editorialCategories).find(([,value])=>value.id===query.category)?.[0];
+  const remoteDemo=demo ? await adventureRead(client=>client.browse({kind:"article",universe:query.universe,
+    q:query.search,category,season:query.season,sort:query.sort==="noi"?"updated":"featured",limit:pageSize,
+    offset:(Math.min(query.page??1,1000)-1)*pageSize})) : undefined;
+  const remote = demo ? undefined : await websiteListing<{items: ReturnType<typeof filterArticles>; total: number; totalPages: number;
     query: {page: number}}>(journalPath, params);
-  const articles = remote ? [] : filterArticles(query);
-  const pageSize = 12;
-  const total = remote?.total ?? articles.length;
-  const pages = remote?.totalPages ?? Math.max(1, Math.ceil(articles.length / pageSize));
-  const page = remote?.query.page ?? Math.min(query.page ?? 1, pages);
-  return <main className="hub-page hub-listing" id="continut" data-listing-source={remote?"api":"fixture"}>
+  const articles = demo || remote ? [] : filterArticles(query);
+  const total = remoteDemo?.data?.total ?? remote?.total ?? articles.length;
+  const pages = remote?.totalPages ?? Math.max(1, Math.ceil(total / pageSize));
+  const page = remote?.query.page ?? (demo ? query.page??1 : Math.min(query.page ?? 1, pages));
+  return <main className="hub-page hub-listing" id="continut" data-listing-source={(demo||remote)?"api":"fixture"}>
     <HubHero compact title="Adventure Journal" description="Articole, review-uri, ghiduri și povești din lumea aventurii." />
     <div className="hub-shell">
       <nav className="hub-breadcrumbs" aria-label="Navigare contextuală"><Link href={hubPath}>Adventure Hub</Link><span aria-current="page">Articole</span></nav>
@@ -35,8 +42,8 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
       <section aria-labelledby="article-results">
         <h2 id="article-results" className="eyebrow">{query.search ? "Rezultate pentru „" + query.search + "”" : "Toate articolele"}</h2>
         <p className="hub-result-count" role="status">{total} {total === 1 ? "articol" : "articole"} · Conținut demonstrativ</p>
-        {total ? <div className="hub-article-grid">
-          {(remote?.items ?? articles.slice((page - 1) * pageSize, page * pageSize)).map(article => (
+        {demo&&remoteDemo?.unavailable?<p role="status">Articolele sunt temporar indisponibile.</p>:total ? <div className="hub-article-grid">
+          {demo?remoteDemo?.data?.items.map(item=><AdventureEditorialCard key={item.id} item={item} query={{universe:query.universe}}/>):(remote?.items ?? articles.slice((page - 1) * pageSize, page * pageSize)).map(article => (
             <EditorialCard key={article.slug} article={article} presentation="journal" query={{ universe: query.universe }} />
           ))}
         </div> : <div className="hub-empty"><p>Niciun articol nu corespunde filtrelor.</p><ArrowLink href={journalPath}>Șterge filtrele</ArrowLink></div>}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdventureArticle } from "../../../../components/adventure/discovery";
+import { adventureRead, localAdventurePreview, mediaHref } from "../../../../lib/adventure-hub";
 import { EditorialCard } from "../../../../components/editorial";
 import { ArticleControls } from "../../../../components/hub/article-controls";
 import { ProductCarousel } from "../../../../components/product-carousel";
@@ -25,7 +27,13 @@ export function generateStaticParams() {
   return editorialRepository.all().map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const article = editorialRepository.get((await params).slug);
+  const {slug}=await params;
+  if (localAdventurePreview()) {
+    const demo=await adventureRead(client=>client.detail("article",slug));
+    if (demo.data) return {title:demo.data.seoTitle??demo.data.title,description:demo.data.seoDescription??demo.data.summary,
+      robots:{index:false,follow:false},openGraph:{images:demo.data.hero?[mediaHref(demo.data.hero)]:[]}};
+  }
+  const article = editorialRepository.get(slug);
   if (!article) notFound();
   return {
     title: article.title, description: article.summary, alternates: { canonical: articlePath(article.slug) },
@@ -34,7 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticlePage({ params, searchParams }: Props) {
-  const article = editorialRepository.get((await params).slug);
+  const {slug}=await params;
+  if (localAdventurePreview()) {
+    const demo=await adventureRead(client=>client.detail("article",slug));
+    if (demo.data) return <AdventureArticle item={demo.data}/>;
+    if (demo.unavailable) return <main className="hub-shell"><p role="status">Articolul este temporar indisponibil.</p></main>;
+  }
+  const article = editorialRepository.get(slug);
   if (!article) notFound();
   const selected = editorialQuery(await searchParams).universe;
   const universe = universes.find(item => item.slug === (selected && article.universes.includes(selected) ? selected : article.universes[0]))!;

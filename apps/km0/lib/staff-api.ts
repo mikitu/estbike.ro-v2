@@ -37,6 +37,11 @@ export function createKm0Api(baseUrl: string, token: string) {
   }
 
   return {
+    adventureMedia(id: string) {
+      return fetch(new URL("/v1/staff/adventure/media/" + encodeURIComponent(id),baseUrl),{
+        headers:{ authorization:"Bearer " + token },cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000),
+      });
+    },
     certificationFile(id: string) {
       return fetch(baseUrl + "/v1/staff/workshop/certification-files/" + encodeURIComponent(id), {
         headers: { authorization: "Bearer " + token }, cache: "no-store", redirect: "error",

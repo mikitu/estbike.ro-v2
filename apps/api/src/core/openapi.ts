@@ -295,9 +295,9 @@ export const openapi = {
     '/v1/staff/adventure/enquiries/{id}/attendance': { post:adventureWrite('recordAdventureAttendance','post',adventure.attendanceInput,recordPath,readAdventureEnquiries) },
     '/v1/public/adventure/content': { get:adventureGet('getPublicAdventureLanding',z.object({destinations:adventurePublicPage,routes:adventurePublicPage,experiences:adventurePublicPage}),adventureParams(adventure.publicQuery)) },
     '/v1/public/adventure/browse': { get:adventureGet('browsePublicAdventure',adventurePublicPage,adventureParams(adventure.browseQuery)) },
-    '/v1/public/adventure/content/{kind}': { get:adventureGet('listPublicAdventure',adventurePublicPage,[kindPath,...adventureParams(adventure.publicQuery)]) },
-    '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,[kindPath,manufacturerSlug]) },
-    '/v1/public/adventure/sessions': { get:adventureGet('listPublicAdventureSessions',adventure.results(adventure.publicSession),adventureParams(adventure.sessionQuery)) },
+    '/v1/public/adventure/content/{kind}': { get:adventureGet('listPublicAdventure',adventurePublicPage,[adventurePath('kind',adventure.publicKind),...adventureParams(adventure.publicQuery)]) },
+    '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,[adventurePath('kind',adventure.publicKind),manufacturerSlug]) },
+    '/v1/public/adventure/sessions': { get:adventureGet('listPublicAdventureSessions',adventure.results(adventure.publicSession),adventureParams(adventure.publicSessionQuery)) },
     '/v1/public/adventure/media/{id}': { get:adventureMedia('getPublicAdventureMedia',false) },
     '/v1/public/adventure/enquiries': { post:adventureWrite('submitAdventureEnquiry','post',adventure.enquiryInput,[{name:'Idempotency-Key',in:'header',required:true,schema:uuid}]) },
     '/v1/public/cart/calculate': {

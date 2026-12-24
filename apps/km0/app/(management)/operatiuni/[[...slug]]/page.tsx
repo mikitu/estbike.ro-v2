@@ -1,3 +1,5 @@
+import { AdventureWorkspace } from "../../../../features/adventure/workspace";
+import { sections as adventureSections, type AdventureSection } from "../../../../features/adventure/config";
 import { TechnicalTeam } from "../../../../features/workshop/team";
 import { Parts, ServiceHistory } from "../../../../features/workshop/parts-history";
 import { Quotations } from "../../../../features/workshop/quotations";
@@ -59,7 +61,8 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   const options = { ...session, path, id, query };
   let content;
   try {
-    if (isWebsiteSection(section)) content = await WebsiteContent({ ...options, section });
+    if (section in adventureSections) content = await AdventureWorkspace({ ...options, section:section as AdventureSection });
+    else if (isWebsiteSection(section)) content = await WebsiteContent({ ...options, section });
     else switch (section) {
       case "dashboard":
       case "rapoarte":
@@ -157,6 +160,6 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   };
   const subHeadings: Record<string, string> = { "regula-noua": "Regulă de preț nouă", ajustare: "Ajustare de stoc", "depozit-nou": "Depozit nou" };
   const heading = id === "nou" ? createHeadings[section] : id ? subHeadings[id] : undefined;
-  const directory = ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
+  const directory = section in adventureSections || ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
   return <Shell principal={session.principal} active={section} heading={heading} customHeading={directory || section === "produse"}>{!directory && query.salvat === "1" && <p className="notice" role="status">Modificarea a fost salvată.</p>}{content}</Shell>;
 }

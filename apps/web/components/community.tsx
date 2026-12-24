@@ -3,16 +3,19 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { clubPath } from "../lib/club/navigation";
 import { asset, discover, features } from "../lib/home";
+import { adventureRead, localAdventurePreview } from "../lib/adventure-hub";
 import { kitHref } from "../lib/kit/config";
 import { garagePath } from "../lib/service/config";
 import { ExperienceBanner } from "./experience-banner";
 
-export function RideTogether() {
+export async function RideTogether() {
+  const result=localAdventurePreview()?await adventureRead(client=>client.sessions({events:"true",status:"open",limit:1})):undefined;
+  const activity=result?.data?.items[0];
   return (
     <ExperienceBanner actionIcon={<CalendarDays size={18} aria-hidden="true" />} content={{
       eyebrow: "Ride Together",
       heading: ["Comunitate,", "evenimente, ture"],
-      description: ["Hai cu noi la următoarea aventură!"],
+      description: [activity?`În calendarul demonstrativ: ${activity.title}.`:"Hai cu noi la următoarea aventură!"],
       image: "community/ride-together.webp",
       imageAlt: "",
       action: { label: "Vezi calendarul de evenimente", href: "/evenimente" },

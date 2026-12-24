@@ -3,6 +3,7 @@ import { canonicalId, pageQuery, slug } from '../../core/commercial';
 import { universe } from '../vehicles/showroom-contract';
 
 export const kind = z.enum(['destination', 'route', 'experience']);
+export const publicKind = z.enum([...kind.options, 'article', 'season']);
 export const publication = z.enum(['draft', 'review', 'published', 'archived']);
 export const sessionStatus = z.enum(['scheduled', 'open', 'cancelled', 'completed', 'postponed']);
 export const enquiryStatus = z.enum(['new', 'review', 'waiting', 'closed']);
@@ -168,6 +169,7 @@ export const recommendationRow = z.object({
   id: z.uuid(), role: z.string(), target: z.string(), targetId: z.uuid(), title: z.string(),
   slug: z.string().nullable(), notes: z.string().nullable(), variant: z.string().nullable(),
   configuration: z.string().nullable(), manufacturerSlug: z.string().nullable(),
+  demoProduct: z.object({ image:z.string().nullable(),alt:z.string().nullable(),priceMinor:z.number().nullable(),currency:z.string().nullable() }).nullable(),
 });
 const linkRow = z.object({ id: z.uuid(), title: z.string(), kind, role: z.string() });
 export const geometry = z.object({ type: z.literal('MultiLineString'), coordinates: z.array(z.array(z.tuple([z.number(),z.number()]))) });
@@ -187,15 +189,17 @@ export const staffContentDetail = contentRow.extend({
 });
 
 export const publicContentRow = contentRow.pick({ id:true,kind:true,slug:true,title:true,summary:true,featured:true,details:true,universes:true }).extend({
+  kind: publicKind, isDemo: z.boolean(), position: position.nullable(),
   blocks: common.blocks.unwrap(), seoTitle: z.string().nullable(), seoDescription: z.string().nullable(),
   organiser: z.object({ name: z.string(), website: z.string().nullable(), contact: z.string().nullable() }).nullable(),
   hero: publicMedia.nullable(),
 });
 export const publicContentDetail = publicContentRow.extend({
   geometry: geometry.nullable(), gpxMediaId: z.uuid().nullable(), media: z.array(publicMedia),
-  related: z.array(z.object({ kind,slug,title:z.string() })), recommendations: z.array(recommendationRow),
+  related: z.array(z.object({ kind: publicKind,slug,title:z.string() })), recommendations: z.array(recommendationRow),
 });
 export const publicSession = sessionRow.pick({ id:true,experienceId:true,title:true,startsAt:true,endsAt:true,timezone:true,status:true }).extend({
+  slug, isDemo:z.boolean(), position:position.nullable(), hero:publicMedia.nullable(),
   available:z.number(), priceMinor:z.number().nullable(), currency:z.string().nullable(), acceptingRequests:z.boolean(),
 });
 export const organiserDetail = organiserRow.extend({
@@ -217,5 +221,8 @@ export const sessionDetail = z.object({
   organiser:z.string().nullable(), location:z.string().nullable(),
 });
 export const browseQuery = publicQuery.extend({
-  kind:kind.optional(), activity:short.optional(), region:short.optional(), difficulty:short.optional(),
+  kind:publicKind.optional(), activity:short.optional(), region:short.optional(), difficulty:short.optional(),
+  category:short.optional(), season:slug.optional(),
 });
+
+export const publicSessionQuery = sessionQuery.extend({ events: z.enum(['true']).optional() });

@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowDownToLine, ArrowRight, Bike, CalendarDays, Clock3, Compass, List, Map, MapPin, Mountain, Search, ShieldCheck, Snowflake, Users, Waves, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PublicAdventureCard, PublicAdventureRecord, PublicAdventureSession } from "../../../../packages/api-client/adventure";
 import { asset, shop } from "../../lib/home";
 import { universes, type UniverseId } from "../../lib/adventure";
-import { adventureFilters, adventureKinds, adventureRead, adventureUniverseNames, adventureUniverseDetails, browseHref, detailHref, mediaHref, roDate } from "../../lib/adventure-hub";
+import { adventureFilters, adventureKinds, adventureRead, adventureUniverseNames, adventureUniverseDetails, browseHref, detailHref, mediaHref, roDate, sessionState, localAdventurePreview } from "../../lib/adventure-hub";
 import { AdventureEnquiryForm } from "./enquiry";
+import { kitHref } from "../../lib/kit/config";
 import { AdventureTrack } from "./track";
 import "./hub.css";
 
@@ -14,14 +16,14 @@ const icons={moto:Compass,velo:Bike,"atv-ssv":Mountain,snow:Snowflake,marine:Wav
 const privacyHref=shop+"/politica-de-confidentialitate-gdpr";
 const captchaKey=()=>process.env.RECAPTCHA_SITE_KEY??process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY??"";
 
-function Button({href,children,primary=false}:{href:string;children:ReactNode;primary?:boolean}) {
+export function Button({href,children,primary=false}:{href:string;children:ReactNode;primary?:boolean}) {
   return <Link className={"ah-button"+(primary?" ah-primary":"")} href={href}>{children}<ArrowRight aria-hidden="true"/></Link>;
 }
-function Section({title,href,link,children}:{title:string;href?:string;link?:string;children:ReactNode}) {
+export function Section({title,href,link,children}:{title:string;href?:string;link?:string;children:ReactNode}) {
   return <section className="ah-section"><div className="ah-heading"><h2>{title}</h2>
     {href&&<Link href={href}>{link??"Vezi toate"} <ArrowRight aria-hidden="true"/></Link>}</div>{children}</section>;
 }
-function Hero({eyebrow,title,summary,image,children,compact=false}:{eyebrow:string;title:string;summary:string;image?:string;children?:ReactNode;compact?:boolean}) {
+export function Hero({eyebrow,title,summary,image,children,compact=false}:{eyebrow:string;title:string;summary:string;image?:string;children?:ReactNode;compact?:boolean}) {
   return <header className={"ah-hero"+(compact?" ah-hero-compact":"")} style={image?{backgroundImage:`linear-gradient(90deg, #0b1016 0%, #0b1016d9 22%, #0b101631 68%), linear-gradient(0deg,#0b1016,transparent 42%), url(${JSON.stringify(image)})`}:undefined}>
     <div className="ah-shell ah-hero-content"><p className="ah-kicker">{eyebrow}</p><h1>{title}</h1><p>{summary}</p>
       {children&&<div className="ah-actions">{children}</div>}</div>
@@ -48,13 +50,13 @@ function Cover({item}:{item:PublicAdventureCard}) {
     {item.hero?.illustrative&&<span className="ah-illustrative">Imagine ilustrativă</span>}
   </div>:<div className="ah-cover ah-placeholder" aria-hidden="true"><Mountain/></div>;
 }
-function Card({item,dominant=false,compact=false}:{item:PublicAdventureCard;dominant?:boolean;compact?:boolean}) {
+export function Card({item,dominant=false,compact=false}:{item:PublicAdventureCard;dominant?:boolean;compact?:boolean}) {
   const d=item.details;
   const price=item.kind==="experience"?experiencePrice(d):undefined;
   const Icon=item.kind==="destination"?MapPin:item.kind==="route"?Map:Users;
   return <Link href={detailHref(item.kind,item.slug)} className={"ah-card"+(dominant?" ah-card-lead":"")+(compact?" ah-card-compact":"")}>
     <Cover item={item}/><div className="ah-card-body"><span className="ah-tag"><Icon aria-hidden="true"/>{adventureKinds[item.kind]}</span>
-      <h3>{item.title}</h3>
+      <h3>{item.title}</h3>{item.isDemo&&item.kind==="route"&&<span>Traseu demonstrativ</span>}
       {(typeof d.region==="string"||typeof d.distanceMeters==="number"||typeof d.durationMinutes==="number")&&<div className="ah-meta">
         {typeof d.region==="string"&&<span><MapPin/>{d.region}</span>}
         {typeof d.distanceMeters==="number"&&<span><Map/>{(d.distanceMeters/1000).toLocaleString("ro-RO")} km</span>}
@@ -85,13 +87,14 @@ function Empty({unavailable,children}:{unavailable?:boolean;children:ReactNode})
 export async function AdventureLanding({universe,scoped=false}:{universe?:UniverseId;scoped?:boolean}) {
   const result=await adventureRead(client=>client.landing({universe,limit:6,sort:"featured"}));
   const data=result.data;
+  const demo=data?.destinations.items.some(item=>item.isDemo) ?? localAdventurePreview();
   const winter=universe==="snow";
   const local=scoped&&winter;
   const experiences=data?.experiences.items??[];
   const upcoming=experiences[0];
   const destination=data?.destinations.items[0];
   return <main className="ah" id="continut">
-    <Hero eyebrow={local?"Universul SNOW":"EST BIKE"} title={local?"Trasee & experiențe SNOW":"Adventure Hub"}
+    <Hero eyebrow={demo?"Previzualizare demonstrativă":local?"Universul SNOW":"EST BIKE"} title={local?"Trasee & experiențe SNOW":"Adventure Hub"}
       summary={local?"Descoperă destinații de iarnă, trasee documentate și experiențe cu snowmobilul. Găsește informațiile și echipamentul pentru următoarea ieșire.":
         "Destinații, trasee și experiențe pe două, patru sau mai multe roți, pe zăpadă sau pe apă. Inspiră-te și planifică următoarea aventură."}
       image={asset(universe?heroAssets[universe]:"hero/adventure-hub-hero.webp")}>
@@ -102,7 +105,7 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
       {destination&&!local&&<Link href={detailHref("destination",destination.slug)} className="ah-next"><MapPin/><span>Următoarea descoperire<strong>{destination.title}</strong></span><ArrowRight/></Link>}
     </Hero>
     <div className="ah-shell ah-stack">
-      {local?<div className="ah-values">{[[Compass,"Destinații de iarnă"],[Map,"Trasee verificate"],[Users,"Experiențe ghidate"],[ShieldCheck,"Echipament de sezon"]].map(([Symbol,title])=>{
+      {local?<div className="ah-values">{[[Compass,"Destinații de iarnă"],[Map,demo?"Trasee demonstrative":"Trasee verificate"],[Users,"Experiențe ghidate"],[ShieldCheck,"Echipament de sezon"]].map(([Symbol,title])=>{
         const Icon=Symbol as typeof Compass;
         return <div key={String(title)}><Icon/>{String(title)}</div>;
       })}</div>:<Universes selected={universe}/>}
@@ -116,11 +119,11 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
             {experiences.slice(1,4).map(item=><Card key={item.id} item={item} compact/>)}</div></div>:
             <Empty unavailable={result.unavailable}>Nu sunt experiențe publicate pentru această selecție. Te poți înscrie pe lista de interes.</Empty>}
         </Section>
-        {local&&<section className="ah-panel"><h2>Trasee verificate</h2><p>Traseele sunt disponibile când versiunea curentă și dovezile de acces sunt validate.</p>
+        {local&&!demo&&<section className="ah-panel"><h2>Trasee verificate</h2><p>Traseele sunt disponibile când versiunea curentă și dovezile de acces sunt validate.</p>
           <Button href={browseHref({kind:"route",universe})}>Vezi traseele SNOW</Button></section>}
       </div>
-      {!local&&<div className="ah-feature">
-        <Section title="Trasee verificate" href={browseHref({kind:"route",universe})} link="Vezi toate traseele">
+      {(!local||demo)&&<div className="ah-feature">
+        <Section title={demo?"Trasee demonstrative":"Trasee verificate"} href={browseHref({kind:"route",universe})} link="Vezi toate traseele">
           {data?.routes.items.length?<div className="ah-grid">{data.routes.items.slice(0,2).map(item=><Card key={item.id} item={item} compact/>)}</div>:
             <Empty unavailable={result.unavailable}>Traseele apar aici după verificarea accesului.</Empty>}
         </Section>
@@ -133,27 +136,30 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
           <h2><Wrench/>Pregătește-ți vehiculul</h2><p>Verificări și service pentru următoarea aventură.</p><Button href="/service">Vezi serviciile</Button></div>}
         <div className="ah-panel ah-promo" style={{backgroundImage:`linear-gradient(90deg,#11171cf5,#11171c45),url(${asset("club/adventure-club-hero.webp")})`}}>
           <h2><Users/>Adventure Club</h2><p>Descoperă comunitatea EST BIKE Adventure.</p><Button href="/adventure-club">Explorează clubul</Button></div>
-        {local&&<Button primary href="#solicitare">Anunță-mă când apar experiențe</Button>}
+        {local&&!demo&&<Button primary href="#solicitare">Anunță-mă când apar experiențe</Button>}
       </div>
-      <AdventureEnquiryForm context={{kind:"interest"}} captchaKey={captchaKey()} privacyHref={privacyHref}/>
+      {!demo&&<AdventureEnquiryForm context={{kind:"interest"}} captchaKey={captchaKey()} privacyHref={privacyHref}/>}
       <div className="ah-actions"><Button href="/adventure-hub/articole">Adventure Journal</Button>
-        <Button href="/adventure-hub/adventure-365">Adventure 365</Button></div>
+        <Button href="/adventure-hub/adventure-365">Adventure 365</Button><Button href="/evenimente">Ride Together</Button><Button href="/adventure-map">Adventure Map</Button></div>
     </div>
   </main>;
 }
 
 export async function AdventureBrowse({raw}:{raw:Record<string,string|string[]|undefined>}) {
   const {filters,state,view,page,limit}=adventureFilters(raw);
-  const result=await adventureRead(client=>client.browse(filters));
+  const demo=localAdventurePreview();
+  if (view==="map"&&demo) redirect("/adventure-map"+(state.universe?"?univers="+state.universe:""));
+  const result=await adventureRead(client=>client.browse(view==="map"?{...filters,kind:"route"}:filters));
   const matches=result.data;
   const total=matches?.total??0;
   const pages=Math.max(1,Math.ceil(total/limit));
-  const maps=view==="map"&&matches?.items.length?await adventureRead(async client=>Promise.all(matches.items.map(item=>client.detail("route",item.slug)))):undefined;
+  const maps=view==="map"&&matches?.items.length
+    ? await adventureRead(client=>Promise.all(matches.items.map(item=>client.detail("route",item.slug)))) : undefined;
   const set=(change:Record<string,string|undefined>)=>browseHref({...state,page:String(page),...change});
   const nextPage=(value:number)=>set({page:String(value)});
   return <main className="ah" id="continut">
     <Hero compact eyebrow="Adventure Hub" title="Trasee & experiențe"
-      summary="Descoperă destinații, trasee verificate și experiențe organizate în toate universurile EST BIKE."
+      summary="Descoperă destinații, trasee și experiențe organizate în toate universurile EST BIKE."
       image={asset(filters.universe?heroAssets[filters.universe]:"hero/adventure-hub-hero.webp")}/>
     <div className="ah-shell ah-stack">
       <Universes selected={filters.universe} compact browse/>
@@ -178,16 +184,16 @@ export async function AdventureBrowse({raw}:{raw:Record<string,string|string[]|u
             <p aria-live="polite">{matches?total.toLocaleString("ro-RO")+" rezultate":"Rezultate"}</p>
             <nav aria-label="Mod de afișare" className="ah-actions">
               {([["cards","Carduri",Compass],["list","Listă",List],["map","Hartă",Map]] as const).map(([key,label,Icon])=>
-                <Link className={"ah-button"+(view===key?" ah-primary":"")} href={set({view:key,page:undefined})} aria-current={view===key?"page":undefined} key={key}>
+                <Link className={"ah-button"+(view===key?" ah-primary":"")} href={demo&&key==="map"?"/adventure-map"+(state.universe?"?univers="+state.universe:""):set({view:key,page:undefined})} aria-current={view===key?"page":undefined} key={key}>
                   <Icon/>{label}</Link>)}
             </nav>
           </div>
           {!matches?.items.length?<Empty unavailable={result.unavailable}>Nu există rezultate pentru filtrele selectate.</Empty>:
-            view==="map"?<div className="ah-grid ah-grid-two">{maps?.data?.map(item=><section className="ah-panel" key={item.id}>
+              view==="map"?<div className="ah-grid ah-grid-two">{maps?.data?.map(item=><section className="ah-panel" key={item.id}>
               <h2>{item.title}</h2>{item.geometry&&<AdventureTrack segments={item.geometry.coordinates} label={"Geometria traseului "+item.title} colour="#c21d23"/>}
               <Button href={detailHref(item.kind,item.slug)}>Detalii traseu</Button></section>)}
               {maps?.unavailable&&<Empty unavailable>Geometria nu a putut fi încărcată.</Empty>}</div>:
-              <div className={view==="list"?"ah-list":"ah-grid ah-grid-three"}>{matches.items.map(item=><Card key={item.id} item={item} compact={view==="list"}/>)}</div>}
+            <div className={view==="list"?"ah-list":"ah-grid ah-grid-three"}>{matches.items.map(item=><Card key={item.id} item={item} compact={view==="list"}/>)}</div>}
           {total>0&&<nav className="ah-pagination" aria-label="Paginare rezultate">
             <span>{Math.min((page-1)*limit+1,total)}–{Math.min(page*limit,total)} din {total}</span>
             {page>1&&<Link href={nextPage(page-1)} className="ah-button">Anterior</Link>}
@@ -218,31 +224,40 @@ function Details({item}:{item:PublicAdventureRecord}) {
     {item.media.filter(media=>media.role==="video"&&media.reference).map(media=><Button key={media.id} href={media.reference!}>{media.caption??"Vezi materialul video"}</Button>)}
   </Section>}</>;
 }
-function Recommendations({item}:{item:PublicAdventureRecord}) {
+export function Recommendations({item}:{item:PublicAdventureRecord}) {
   const byTarget=(vehicle:boolean)=>item.recommendations.filter(row=>(row.target==="vehicle"||row.target==="configuration")===vehicle);
   return <>{[false,true].map(vehicle=>{
     const rows=byTarget(vehicle);
     if (!rows.length) return null;
     return <Section key={String(vehicle)} title={vehicle?"Vehicule recomandate":"Echipament recomandat"}><div className="ah-grid ah-grid-four">{rows.map(row=>{
-      const href=vehicle&&row.slug&&row.manufacturerSlug?"/vehicule/"+row.manufacturerSlug+"/"+row.slug:
+      const href=row.demoProduct?undefined:vehicle&&row.slug&&row.manufacturerSlug?"/vehicule/"+row.manufacturerSlug+"/"+row.slug:
         !vehicle&&row.target!=="category"&&row.slug?"/produse/"+row.slug:undefined;
-      return <article className="ah-panel" key={row.id}><h3>{row.title}</h3>
+      return <article className="ah-panel" key={row.id}>
+        {row.demoProduct?.image&&<div className="ah-equipment-photo" role="img" aria-label={row.demoProduct.alt??row.title}
+          style={{backgroundImage:`url(${JSON.stringify(asset(row.demoProduct.image))})`}}/>}
+        <h3>{row.title}</h3>
+        {row.demoProduct&&<p>Referință editorială · Produs demonstrativ</p>}
+        {row.demoProduct?.priceMinor!=null&&row.demoProduct.currency&&<p>{money(row.demoProduct.priceMinor,row.demoProduct.currency)} · Preț demo</p>}
         {(row.variant||row.configuration)&&<p>{row.variant??row.configuration}</p>}{row.notes&&<p>{row.notes}</p>}
         {href&&<Button href={href}>Vezi în catalog</Button>}</article>;
     })}</div></Section>;
   })}</>;
 }
 
-function Related({item}:{item:PublicAdventureRecord}) {
-  return <>{(["route","experience","destination"] as const).map(kind=>{
+export function Related({item}:{item:PublicAdventureRecord}) {
+  return <>{(["route","experience","destination","article","season"] as const).map(kind=>{
     const links=item.related.filter(row=>row.kind===kind);
-    return links.length>0&&<Section key={kind} title={{route:"Trasee asociate",experience:"Experiențe asociate",destination:"Destinații de explorat"}[kind]}
+    return links.length>0&&<Section key={kind} title={{route:"Trasee asociate",experience:"Experiențe asociate",destination:"Destinații de explorat",article:"Continuă lectura",season:"Colecții Adventure 365"}[kind]}
       href={browseHref({kind,universe:item.universes[0]})}><div className="ah-grid ah-grid-three">{links.map((row,index)=><Link
       className="ah-panel ah-related" key={row.slug+index} href={detailHref(row.kind,row.slug)}>{row.title}<ArrowRight/></Link>)}</div></Section>;
   })}</>;
 }
 
 function RouteDetail({item}:{item:PublicAdventureRecord}) {
+  if (item.isDemo) return <section className="ah-panel"><h2>Traseu demonstrativ</h2>
+    <p>Itinerar fictiv. Punctul afișat pe hartă identifică destinația asociată.</p>
+    <Button href="/adventure-map?tip=route">Vezi reperele pe Adventure Map</Button>
+  </section>;
   const d=item.details;
   const fields=[
     ["Tip traseu",({loop:"Circuit",point_to_point:"Punct la punct",out_and_back:"Dus–întors"} as Record<string,string>)[String(d.type)]],
@@ -280,13 +295,13 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
       <section className="ah-panel"><h2>Organizator</h2><p>{item.organiser?.name}</p>
         {conditions.length>0&&<dl className="ah-facts">{conditions.map(([label,value])=><div key={String(label)}><dt>{String(label)}</dt><dd>{String(value)}</dd></div>)}</dl>}
       </section>
-      <Section title="Sesiuni disponibile">{sessions.length?<div className="ah-grid ah-grid-two">{sessions.map(session=><article className="ah-panel" key={session.id}>
-        <h3><CalendarDays/>{roDate(session.startsAt,session.timezone)}</h3><p>{session.acceptingRequests?session.available+" locuri disponibile":
+      <Section title={item.isDemo?"Sesiuni demonstrative":"Sesiuni disponibile"}>{sessions.length?<div className="ah-grid ah-grid-two">{sessions.map(session=><article className="ah-panel" key={session.id}>
+        <h3><CalendarDays/>{roDate(session.startsAt,session.timezone)}</h3><p>{session.isDemo?sessionState[session.status]:session.acceptingRequests?session.available+" locuri disponibile":
           session.status==="full"?"Capacitate completă":"Înscrierile nu sunt deschise"}</p>
-        {session.priceMinor!==null&&session.currency&&<p className="ah-price">{money(session.priceMinor,session.currency)}</p>}</article>)}</div>:
+        {session.priceMinor!==null&&session.currency&&<p className="ah-price">{money(session.priceMinor,session.currency)}{session.isDemo&&" · Tarif demonstrativ"}</p>}</article>)}</div>:
         <Empty unavailable={unavailable}>Nu sunt date confirmate momentan.</Empty>}</Section>
     </div>
-    {mode==="external"?<section className="ah-panel" id="solicitare"><h2>Contactează organizatorul</h2>
+    {item.isDemo?<section className="ah-panel" id="solicitare"><h2>Participare demonstrativă</h2><p>Calendarul prezintă exemple de sesiuni și capacitate.</p><Button href="/evenimente">Vezi calendarul Ride Together</Button></section>:mode==="external"?<section className="ah-panel" id="solicitare"><h2>Contactează organizatorul</h2>
       {item.organiser?.contact&&<p>{item.organiser.contact}</p>}{item.organiser?.website&&<Button href={item.organiser.website}>Site-ul organizatorului</Button>}</section>:
       <AdventureEnquiryForm context={{kind:mode,contentId:item.id}} sessions={participation} captchaKey={captchaKey()} privacyHref={privacyHref}/>}
   </div>;
@@ -299,11 +314,11 @@ export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
   return <main className="ah" id="continut">
     <nav className="ah-shell ah-breadcrumb" aria-label="Navigare"><Link href="/adventure-hub">Adventure Hub</Link><span>/</span>
       <Link href={browseHref({kind:item.kind,universe:item.universes[0]})}>{adventureKinds[item.kind]}</Link><span>/</span><span>{item.title}</span></nav>
-    <Hero compact eyebrow={item.kind==="route"?"Traseu verificat":adventureKinds[item.kind]} title={item.title} summary={item.summary}
-      image={mediaImage(item)??asset(item.universes[0]?heroAssets[item.universes[0]]:"hero/adventure-hub-hero.webp")}>
-      {item.kind==="experience"&&<Button primary href="#solicitare">{item.details.mode==="participation"?"Solicită participarea":"Detalii și contact"}</Button>}
+    <Hero compact eyebrow={item.isDemo?adventureKinds[item.kind]+" · Demonstrație":item.kind==="route"?"Traseu verificat":adventureKinds[item.kind]} title={item.title} summary={item.summary}
+      image={mediaImage(item)??(!item.isDemo?asset(item.universes[0]?heroAssets[item.universes[0]]:"hero/adventure-hub-hero.webp"):undefined)}>
+      {item.kind==="experience"&&<Button primary href="#solicitare">{item.isDemo?"Vezi detaliile sesiunilor":item.details.mode==="participation"?"Solicită participarea":"Detalii și contact"}</Button>}
       {item.kind==="destination"&&<Button primary href="#explorare">Explorează destinația</Button>}
-      {(!item.hero||item.hero.illustrative)&&<span className="ah-tag">Imagine ilustrativă</span>}
+      {item.hero?.illustrative&&<span className="ah-tag">Imagine ilustrativă</span>}
     </Hero>
     <div className="ah-shell ah-stack" id="explorare">
       {item.kind==="route"&&<RouteDetail item={item}/>}
@@ -313,7 +328,9 @@ export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
         <article className="ah-panel" key={index}><h3><MapPin/>{point.name}</h3>{point.description&&<p>{point.description}</p>}</article>
       )}</div></Section>}
       <Related item={item}/><Recommendations item={item}/>
-      {item.kind==="destination"&&<AdventureEnquiryForm context={{kind:"interest",contentId:item.id}} captchaKey={captchaKey()} privacyHref={privacyHref}/>}
+      {item.isDemo&&<div className="ah-actions"><Button href={kitHref({univers:item.universes[0],sursa:"adventure_hub"})}>Configurează echipamentul</Button>
+        <Button href="/adventure-map">Adventure Map</Button></div>}
+      {item.kind==="destination"&&!item.isDemo&&<AdventureEnquiryForm context={{kind:"interest",contentId:item.id}} captchaKey={captchaKey()} privacyHref={privacyHref}/>}
     </div>
   </main>;
 }

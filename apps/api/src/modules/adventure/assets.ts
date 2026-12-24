@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { developmentDemoContentEnabled } from '../../core/config';
+import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import { storage } from '../catalogue/product-storage';
 import { checkRevision, lockContent } from './content.repository';
@@ -145,12 +145,12 @@ export class AdventureAssets {
   async deliver(id: string, publicOnly: boolean, response: AssetResponse) {
     const { rows: [row] } = await this.db.pool.query<{ bucket: string; object_key: string; mime: string; role: string }>(`
       SELECT m.bucket,m.object_key,m.mime,m.role FROM adventure_media m JOIN adventure_content c ON c.id=m.content_id
-      LEFT JOIN adventure_public_content visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
+      LEFT JOIN adventure_web_content($4) visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
       WHERE m.id=$1 AND m.object_key IS NOT NULL AND ($2 OR NOT c.is_demo) AND
       (NOT $3 OR (visible.id IS NOT NULL AND
         ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
-         (m.role='gpx' AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id)))))`,
-    [id,!publicOnly && developmentDemoContentEnabled(),publicOnly]);
+         (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id)))))`,
+    [id,publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(),publicOnly,adventureWebDemoEnabled()]);
     if (!row) throw new NotFoundException();
     const client = storage();
     try {
