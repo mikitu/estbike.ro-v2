@@ -15,7 +15,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata> {
   const result=await load(kind,slug);
   const item=result.data;
   return item?{title:item.seoTitle??item.title,description:item.seoDescription??item.summary,
-    alternates:{canonical:detailHref(item.kind,item.slug)}}:{title:"Adventure Hub"};
+    alternates:{canonical:detailHref(item.kind,item.slug)},robots:item.isDemo?{index:false,follow:false}:undefined}:{title:"Adventure Hub"};
 }
 export default async function DetailPage({params}:Props) {
   const {kind,slug}=await params;

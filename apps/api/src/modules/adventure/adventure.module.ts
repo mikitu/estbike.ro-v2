@@ -213,17 +213,17 @@ class AdventurePublicController {
 
   @Get('content/:kind')
   list(@Param('kind') kind: string,@Query() query: unknown) {
-    return this.content.list(validate(contract.kind,kind),validate(contract.publicQuery,query),true);
+    return this.content.list(validate(contract.publicKind,kind),validate(contract.publicQuery,query),true);
   }
 
   @Get('content/:kind/:slug')
   detail(@Param('kind') kind: string,@Param('slug') value: string) {
-    return this.content.publicDetail(validate(contract.kind,kind),validate(slug,value));
+    return this.content.publicDetail(validate(contract.publicKind,kind),validate(slug,value));
   }
 
   @Get('sessions')
   sessions(@Query() query: unknown) {
-    return this.operations.sessions(validate(contract.sessionQuery,query),true);
+    return this.operations.sessions(validate(contract.publicSessionQuery,query),true);
   }
 
   @Get('media/:id')

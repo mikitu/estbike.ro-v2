@@ -3,9 +3,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { developmentDemoContentEnabled } from '../../core/config';
+import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
-import { checkRevision, lockContent, paged } from './content.repository';
+import { publicHero, publicPosition, checkRevision, lockContent, paged } from './content.repository';
 import type * as contract from './contracts';
 
 type Session = z.infer<typeof contract.sessionInput>;
@@ -61,10 +61,11 @@ export class AdventureOperations {
     });
   }
 
-  sessions(filters: z.infer<typeof contract.sessionQuery>, publicOnly = false) {
-    const source = publicOnly ? 'adventure_public_content' : 'adventure_content';
-    const projection = publicOnly ? `greatest(s.capacity-cap.confirmed,0) AS available,
-      (s.status='open' AND cap.confirmed<s.capacity AND (s.opens_at IS NULL OR s.opens_at<=now())
+  sessions(filters: z.infer<typeof contract.publicSessionQuery>, publicOnly = false) {
+    const source = publicOnly ? 'adventure_web_content($1)' : 'adventure_content';
+    const projection = publicOnly ? `c.slug,c.is_demo AS "isDemo",${publicPosition('$1')} AS position,${publicHero} AS hero,
+      greatest(s.capacity-cap.confirmed,0) AS available,
+      (NOT c.is_demo AND s.status='open' AND cap.confirmed<s.capacity AND (s.opens_at IS NULL OR s.opens_at<=now())
         AND (s.closes_at IS NULL OR s.closes_at>now()) AND coalesce(c.details->>'mode'='participation'
         AND c.details->>'operationalStatus'='active' AND c.details ?& ARRAY['eligibility','safety','cancellation'],false)) AS "acceptingRequests"` :
       `s.capacity,cap.confirmed,s.revision,loc.name AS location,coalesce(o.name,parent_org.name) AS organiser,
@@ -84,10 +85,11 @@ export class AdventureOperations {
       AND ($3::uuid IS NULL OR coalesce(s.organiser_id,c.organiser_id)=$3) AND ($4::uuid IS NULL OR s.location_id=$4)
       AND ($5::uuid IS NULL OR s.experience_id=$5) AND ($6::text IS NULL OR s.status=$6)
       AND ($7::timestamptz IS NULL OR s.ends_at>$7) AND ($8::timestamptz IS NULL OR s.starts_at<$8)
-      ${publicOnly ? `AND s.starts_at>now() AND s.status IN ('scheduled','open')
-        AND (s.organiser_id IS NULL OR (o.verified AND o.relationship='active' AND NOT o.is_demo))` : ''}`,
-    [!publicOnly && developmentDemoContentEnabled(),filters.universe ?? null,filters.organiserId ?? null,filters.locationId ?? null,
-      filters.experienceId ?? null,filters.status ?? null,filters.from ?? null,filters.until ?? null],filters,'"startsAt"');
+      ${publicOnly ? `AND (NOT $9 OR (c.is_demo AND s.demo_event))
+        AND ((c.is_demo AND $1) OR (s.starts_at>now() AND s.status IN ('scheduled','open')
+        AND (s.organiser_id IS NULL OR (o.verified AND o.relationship='active' AND NOT o.is_demo))))` : 'AND NOT $9'}`,
+    [publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(),filters.universe ?? null,filters.organiserId ?? null,filters.locationId ?? null,
+      filters.experienceId ?? null,filters.status ?? null,filters.from ?? null,filters.until ?? null,filters.events === 'true'],filters,'"startsAt"');
   }
 
   async session(id: string) {

@@ -1,3 +1,4 @@
+import { sections as adventureSections } from "../features/adventure/config";
 import { hasAllPermissions, type Principal } from "./access";
 
 type Entry = { id: string; label: string; permissions?: readonly string[]; children?: readonly Entry[]; partial?: boolean };
@@ -44,6 +45,8 @@ export const navigation: ReadonlyArray<{ id: string; label: string; entries: rea
     section("harta", "Adventure Map", ["catalogue.bootstrap.read"], true), section("ride", "Ride Together", ["catalogue.bootstrap.read"], true), section("club", "Adventure Club", ["catalogue.bootstrap.read"], true),
     section("kit", "Build Your Kit", ["catalogue.bootstrap.read"], true), section("media", "Bibliotecă media", ["catalogue.bootstrap.read"], true),
   ] },
+  { id: "adventure", label: "Adventure Hub", entries: Object.entries(adventureSections).map(([id,label]) =>
+    section(id,label,[id==="adventure-solicitari"?"adventure.enquiries":"adventure.read"])) },
   { id: "analiza", label: "Analiză", entries: [
     section("rapoarte", "Rapoarte și statistici", reportPermissions, true), section("performanta-vanzari", "Performanță comercială", ["sales.enquiries.read","reports.read"]),
     section("performanta-service", "Performanță service", [...workshopPermissions,"reports.read"]), section("performanta-catalog", "Performanță catalog", ["products.read"], true),

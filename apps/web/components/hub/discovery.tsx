@@ -20,14 +20,15 @@ const timestamp = (date: string) => new Date(date + "T12:00:00Z");
 const eventMonth = new Intl.DateTimeFormat("ro-RO", { month: "short", timeZone: "UTC" });
 export const fullEventDate = new Intl.DateTimeFormat("ro-RO", { dateStyle: "long", timeZone: "UTC" });
 
-export function HubHero({ compact = false, title, image = "hero/adventure-hub-hero.webp", description }: {
+export function HubHero({ compact = false, title, image = "hero/adventure-hub-hero.webp", imageSrc, description }: {
   compact?: boolean;
   title?: string;
   image?: string;
+  imageSrc?: string;
   description?: string;
 }) {
   return <section className="hub-hero" data-compact={compact}>
-    <Photo file={image} sizes="100vw" preload />
+    <Photo file={image} src={imageSrc} sizes="100vw" preload />
     <div className="hub-shell">
       <h1>{title ?? <>Adventure <em>Hub</em></>}</h1>
       <p>{description ?? "Explorează. Descoperă. Trăiește aventura."}</p>

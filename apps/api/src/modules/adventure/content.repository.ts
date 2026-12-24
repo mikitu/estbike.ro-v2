@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { developmentDemoContentEnabled } from '../../core/config';
+import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import * as contract from './contracts';
 
@@ -25,13 +25,23 @@ const contentFields = `c.id, c.kind, c.slug, c.title, c.summary, c.publication, 
   (SELECT min(starts_at) FROM adventure_sessions WHERE experience_id=c.id
     AND status IN ('scheduled','open') AND starts_at >= now()) AS "nextSession"`;
 const joins = `LEFT JOIN adventure_organisers o ON o.id=c.organiser_id LEFT JOIN adventure_route_access a ON a.id=c.id`;
+export function publicPosition(demoParameter: string) {
+  return `coalesce(c.details->'position', (SELECT d.details->'position'
+    FROM adventure_links l JOIN adventure_web_content(${demoParameter}) d ON d.id=l.target_id
+    WHERE l.source_id=c.id AND l.role='destination' AND d.details ? 'position'
+    ORDER BY d.slug LIMIT 1))`;
+}
+
+export const publicHero = `(SELECT jsonb_build_object('id',m.id,'role',m.role,'reference',m.reference,'alt',m.alt,'caption',m.caption,
+    'credit',m.credit,'illustrative',m.illustrative) FROM adventure_media m WHERE m.content_id=c.id AND m.role='hero' AND m.rights='cleared')`;
+
 const publicFields = `c.id, c.kind, c.slug, c.title, c.summary, c.featured, c.blocks, c.details - 'meetingInstructions' AS details,
-  c.seo_title AS "seoTitle", c.seo_description AS "seoDescription",
-  (SELECT jsonb_build_object('id',m.id,'role',m.role,'reference',m.reference,'alt',m.alt,'caption',m.caption,
-    'credit',m.credit,'illustrative',m.illustrative) FROM adventure_media m WHERE m.content_id=c.id AND m.role='hero' AND m.rights='cleared') AS hero,
+  c.seo_title AS "seoTitle", c.seo_description AS "seoDescription", c.is_demo AS "isDemo",
+  ${publicHero} AS hero,
   ARRAY(SELECT universe FROM adventure_universes WHERE content_id=c.id ORDER BY universe) AS universes,
   CASE WHEN o.verified AND o.relationship='active' AND NOT o.is_demo THEN
-    jsonb_build_object('name',o.name,'website',o.profile->'website','contact',o.profile->'publicContact') END AS organiser`;
+    jsonb_build_object('name',o.name,'website',o.profile->'website','contact',o.profile->'publicContact')
+    WHEN c.is_demo AND o.is_demo THEN jsonb_build_object('name',o.name,'website',NULL,'contact',NULL) END AS organiser`;
 
 const issueSelect = `ARRAY_REMOVE(ARRAY[
   CASE WHEN NOT EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id) THEN 'Adaugă cel puțin un univers.' END,
@@ -86,33 +96,36 @@ export function checkRevision(expected: number | undefined, actual: number) {
 export class AdventureContent {
   constructor(private readonly db: Database) {}
 
-  list(kind: Kind, filters: Filters, publicOnly = false) {
+  list(kind: z.infer<typeof contract.publicKind>, filters: Filters, publicOnly = false) {
     const order = { title: 'title', featured: 'featured DESC,title', updated: '"updatedAt" DESC' }[filters.sort];
-    const source = publicOnly ? 'adventure_public_content' : 'adventure_content';
-    const projection = publicOnly ? `${publicFields}, c.updated_at AS "updatedAt"` : contentFields;
+    const source = publicOnly ? 'adventure_web_content($1)' : 'adventure_content';
+    const projection = publicOnly ? `${publicFields}, ${publicPosition("$1")} AS position, c.updated_at AS "updatedAt"` : contentFields;
     return paged<Row>(this.db.pool, `SELECT ${projection} FROM ${source} c ${joins}
       WHERE (NOT c.is_demo OR $1) AND c.kind=$2 AND ($3::text IS NULL OR c.publication=$3)
       AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
       AND ($5::text IS NULL OR strpos(lower(c.title || ' ' || c.slug || ' ' || coalesce(c.details->>'region','')),lower($5))>0)
       AND ($6::boolean IS NULL OR c.featured=$6)`,
-    [!publicOnly && developmentDemoContentEnabled(), kind, filters.publication ?? null, filters.universe ?? null, filters.q ?? null,
+    [publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(), kind, filters.publication ?? null, filters.universe ?? null, filters.q ?? null,
       filters.featured === undefined ? null : filters.featured === 'true'], filters, order);
   }
 
   browse(filters: z.infer<typeof contract.browseQuery>) {
     const order = { title: 'title', featured: 'featured DESC,title', updated: '"updatedAt" DESC' }[filters.sort];
-    return paged<z.infer<typeof contract.publicContentRow>>(this.db.pool, `SELECT ${publicFields},c.updated_at AS "updatedAt"
-      FROM adventure_public_content c ${joins} WHERE ($1::text IS NULL OR c.kind=$1)
+    return paged<z.infer<typeof contract.publicContentRow>>(this.db.pool, `SELECT ${publicFields},${publicPosition("$8")} AS position,c.updated_at AS "updatedAt"
+      FROM adventure_web_content($8) c ${joins} WHERE ($1::text IS NULL OR c.kind=$1)
       AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$2))
       AND ($3::text IS NULL OR strpos(lower(concat_ws(' ',c.title,c.summary,c.slug,c.details->>'region')),lower($3))>0)
       AND ($4::text IS NULL OR lower(c.details->>'activity')=lower($4))
       AND ($5::text IS NULL OR lower(c.details->>'region')=lower($5)
-        OR EXISTS (SELECT 1 FROM adventure_links l JOIN adventure_public_content d ON d.id=l.target_id
+        OR EXISTS (SELECT 1 FROM adventure_links l JOIN adventure_web_content($8) d ON d.id=l.target_id
           WHERE l.source_id=c.id AND l.role='destination' AND lower(d.details->>'region')=lower($5)))
       AND ($6::text IS NULL OR lower(c.details->>'difficulty')=lower($6))
-      AND ($7::boolean IS NULL OR c.featured=$7)`,
+      AND ($7::boolean IS NULL OR c.featured=$7) AND ($1 IS NOT NULL OR c.kind<>'season')
+      AND ($9::text IS NULL OR c.details->>'category'=$9)
+      AND ($10::text IS NULL OR EXISTS (SELECT 1 FROM adventure_links l JOIN adventure_web_content($8) season ON season.id=l.source_id
+        WHERE l.target_id=c.id AND season.kind='season' AND season.slug=$10))`,
     [filters.kind ?? null, filters.universe ?? null, filters.q ?? null, filters.activity ?? null,
-      filters.region ?? null, filters.difficulty ?? null, filters.featured === undefined ? null : filters.featured === 'true'],filters,order);
+      filters.region ?? null, filters.difficulty ?? null, filters.featured === undefined ? null : filters.featured === 'true', adventureWebDemoEnabled(), filters.category ?? null, filters.season ?? null],filters,order);
   }
 
   async get(id: string) {
@@ -120,9 +133,9 @@ export class AdventureContent {
       SELECT ${contentFields}, c.blocks, c.seo_title AS "seoTitle", c.seo_description AS "seoDescription",
         ${issueSelect} AS issues,
         coalesce((SELECT jsonb_agg(jsonb_build_object('id', l.target_id, 'title', t.title, 'kind', t.kind, 'role', l.role)
-          ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.target_id WHERE l.source_id=c.id AND ($1 OR NOT t.is_demo)), '[]') AS links,
+          ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.target_id WHERE l.source_id=c.id AND t.kind IN ('destination','route','experience') AND ($1 OR NOT t.is_demo)), '[]') AS links,
         coalesce((SELECT jsonb_agg(jsonb_build_object('id', l.source_id, 'title', t.title, 'kind', t.kind, 'role', l.role)
-          ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.source_id WHERE l.target_id=c.id AND ($1 OR NOT t.is_demo)), '[]') AS "linkedFrom",
+          ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.source_id WHERE l.target_id=c.id AND t.kind IN ('destination','route','experience') AND ($1 OR NOT t.is_demo)), '[]') AS "linkedFrom",
         coalesce((SELECT jsonb_agg(jsonb_build_object('universe', d.universe, 'discipline', d.discipline))
           FROM adventure_disciplines d WHERE d.content_id=c.id), '[]') AS disciplines,
         ARRAY(SELECT organiser_id FROM adventure_supporting_organisers WHERE experience_id=c.id) AS "supportingOrganisers",
@@ -142,17 +155,19 @@ export class AdventureContent {
     return { ...row, recommendations: await this.recommendations(id, false) };
   }
 
-  async publicDetail(kind: Kind, slug: string) {
+  async publicDetail(kind: z.infer<typeof contract.publicKind>, slug: string) {
     const { rows: [row] } = await this.db.pool.query(`SELECT ${publicFields},
-      CASE WHEN c.kind='route' THEN v.geometry END AS geometry, v.gpx_media_id AS "gpxMediaId",
+      ${publicPosition("$3")} AS position,
+      CASE WHEN c.kind='route' AND NOT c.is_demo THEN v.geometry END AS geometry,
+      CASE WHEN NOT c.is_demo THEN v.gpx_media_id END AS "gpxMediaId",
       coalesce((SELECT jsonb_agg(jsonb_build_object('id',m.id,'role',m.role,'reference',m.reference,'alt',m.alt,
         'caption',m.caption,'credit',m.credit,'illustrative',m.illustrative) ORDER BY m.position,m.id)
         FROM adventure_media m WHERE m.content_id=c.id AND m.role IN ('hero','gallery','video') AND m.rights='cleared'), '[]') AS media,
       coalesce((SELECT jsonb_agg(jsonb_build_object('kind',t.kind,'slug',t.slug,'title',t.title) ORDER BY t.title)
-        FROM adventure_links l JOIN adventure_public_content t ON t.id=CASE WHEN l.source_id=c.id THEN l.target_id ELSE l.source_id END
+        FROM adventure_links l JOIN adventure_web_content($3) t ON t.id=CASE WHEN l.source_id=c.id THEN l.target_id ELSE l.source_id END
         WHERE c.id IN (l.source_id,l.target_id)), '[]') AS related
-      FROM adventure_public_content c ${joins} LEFT JOIN adventure_route_versions v ON v.id=a.version_id
-      WHERE c.kind=$1 AND c.slug=$2`, [kind, slug]);
+      FROM adventure_web_content($3) c ${joins} LEFT JOIN adventure_route_versions v ON v.id=a.version_id
+      WHERE c.kind=$1 AND c.slug=$2`, [kind, slug, adventureWebDemoEnabled()]);
     if (!row) throw new NotFoundException();
     return { ...row, recommendations: await this.recommendations(row.id, true) };
   }
@@ -232,7 +247,7 @@ export class AdventureContent {
     return paged<z.infer<typeof contract.reviewRow>>(this.db.pool, `
       SELECT * FROM (SELECT c.id,c.kind,c.title,c.publication,${issueSelect} ||
         CASE WHEN a.expires_at <= now()+interval '30 days' THEN ARRAY['Dovada de acces expiră în următoarele 30 de zile.'] ELSE ARRAY[]::text[] END AS issues
-      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.publication <> 'archived'
+      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.kind IN ('destination','route','experience') AND c.publication <> 'archived'
       AND ($2::text IS NULL OR c.kind=$2) AND ($3::text IS NULL OR c.publication=$3)
       AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
       AND ($5::text IS NULL OR strpos(lower(c.title),lower($5))>0)) queue
@@ -278,18 +293,27 @@ export class AdventureContent {
         WHEN r.category_id IS NOT NULL THEN 'category' WHEN r.configuration_id IS NOT NULL THEN 'configuration' ELSE 'vehicle' END AS target,
       coalesce(r.product_id,r.variant_id,r.category_id,r.vehicle_id,r.configuration_id) AS "targetId",
       coalesce(p.name,category.name,v.model) AS title, coalesce(p.slug,category.slug,v.slug) AS slug,
-      pv.label AS variant, vv.label AS configuration, manufacturer.slug AS "manufacturerSlug"
+      pv.label AS variant, vv.label AS configuration, manufacturer.slug AS "manufacturerSlug",
+      CASE WHEN preview.canonical_id IS NOT NULL THEN jsonb_build_object('image',preview.payload->>'primaryImage',
+        'alt',preview.payload->>'imageAltText','priceMinor',p.demo_price_minor,'currency',p.demo_currency) END AS "demoProduct"
       FROM adventure_recommendations r
       LEFT JOIN product_variants pv ON pv.id=r.variant_id
       LEFT JOIN products p ON p.id=coalesce(r.product_id,pv.product_id)
       LEFT JOIN product_categories category ON category.id=r.category_id
+      LEFT JOIN adventure_content owner ON owner.id=r.content_id
+      LEFT JOIN frontend_demo_records preview ON $3 AND owner.dataset='adventure-demo-v1' AND owner.is_demo
+        AND p.is_demo AND preview.collection='local-hidden-products' AND preview.source_key=p.slug AND preview.canonical_id=p.id
       LEFT JOIN vehicle_variants vv ON vv.id=r.configuration_id
       LEFT JOIN vehicles v ON v.id=coalesce(r.vehicle_id,vv.vehicle_id)
       LEFT JOIN manufacturers manufacturer ON manufacturer.id=v.manufacturer_id
-      WHERE r.content_id=$1 AND (NOT $2 OR
+      WHERE r.content_id=$1 AND (NOT $2 OR preview.canonical_id IS NOT NULL OR
        (p.published_at IS NOT NULL AND NOT p.is_demo AND (pv.id IS NULL OR (NOT pv.is_demo))) OR
+       ($3 AND r.product_id IS NOT NULL AND p.is_demo AND (p.published_at IS NOT NULL OR EXISTS (
+          SELECT 1 FROM frontend_demo_records d JOIN website_demo_bindings w
+            ON w.collection=d.collection AND w.source_key=d.source_key
+          WHERE d.collection='products' AND d.canonical_id=p.id AND w.section='detail'))) OR
        (v.published_at IS NOT NULL AND NOT v.is_demo AND manufacturer.published_at IS NOT NULL AND (vv.id IS NULL OR NOT vv.is_demo)) OR (category.id IS NOT NULL AND NOT category.is_demo))
-      ORDER BY r.role,title,r.id`, [id,publicOnly]);
+      ORDER BY r.role,title,r.id`, [id,publicOnly,adventureWebDemoEnabled()]);
     return rows;
   }
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Clock3, Gauge, Info, MapPin, Route, Waves } from "lucide-react";
 import { routeDetailSlug, type AdventureRoute } from "../lib/adventure-routes";
+import { adventureRead, browseHref, detailHref, localAdventurePreview, mediaHref } from "../lib/adventure-hub";
+import type { UniverseId } from "../lib/adventure";
 import { discover } from "../lib/home";
 import type { LandingLink } from "../lib/universe-landing";
 import { ArrowLink, Photo } from "./visuals";
@@ -12,20 +14,31 @@ function gpxLabel(route: AdventureRoute) {
   return "GPX în pregătire";
 }
 
-export function UniverseRoutes({ title, items, browse, note = "Imagini ilustrative" }: {
+export async function UniverseRoutes({ universe, title, items, browse, note = "Imagini ilustrative" }: {
+  universe: UniverseId;
   title: string;
   items: readonly AdventureRoute[];
   browse: LandingLink;
   note?: string;
 }) {
+  const demo = localAdventurePreview();
+  const kind = universe === "marine" ? "destination" : "route";
+  const records = demo ? await adventureRead(client=>client.browse({kind,universe,limit:4,sort:"featured"})) : undefined;
   return (
     <section className="shell universe-routes" id="trasee" aria-labelledby="universe-routes-title">
       <div className="section-head">
         <h2 className="eyebrow" id="universe-routes-title">{title}</h2>
-        <ArrowLink href={browse.href}>{browse.label}</ArrowLink>
+        <ArrowLink href={demo?browseHref({kind,universe}):browse.href}>{browse.label}</ArrowLink>
       </div>
       <ul className="universe-route-grid" aria-describedby="route-note">
-        {items.map((route) => {
+        {demo ? records?.data?.items.map(item=><li key={item.id}>
+          <Link className="universe-route-card" href={detailHref(item.kind,item.slug)}>
+            {item.hero&&<Photo src={mediaHref(item.hero)} alt={item.hero.alt??""} sizes="(max-width: 640px) 45vw, 24vw"/>}
+            <div className="universe-route-copy"><h3><MapPin aria-hidden="true"/>{item.title}</h3>
+              <ul className="universe-route-facts"><li><Info aria-hidden="true"/>Fișă demonstrativă</li></ul>
+            </div>
+          </Link>
+        </li>) : items.map((route) => {
           const label = gpxLabel(route);
           return (
             <li key={route.slug}>

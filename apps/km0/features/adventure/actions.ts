@@ -1,0 +1,186 @@
+"use server";
+
+import { redirect, unstable_rethrow } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { ApiError } from "../../../../packages/api-client";
+import type { operations } from "../../../../packages/contracts/api";
+import type { MutationResult } from "../../lib/mutation";
+import { requireSession } from "../../lib/session";
+import type { AdventureWrite } from "./config";
+
+type Body<K extends keyof operations> = operations[K] extends {requestBody:{content:{"application/json":infer T}}} ? T : never;
+type Operation = "record" | "publish" | "gpx" | "approve" | "evidence" | "withdraw" | "restriction" | "media" | "media-edit" | "recommendation" |
+  "organiser" | "session" | "enquiry" | "participation" | "attendance";
+
+function text(form: FormData, name: string) {
+  const entry = form.get(name);
+  return typeof entry === "string" ? entry.trim() : "";
+}
+
+function content(form: FormData, previous: Record<string,unknown> = {}): AdventureWrite {
+  const read = (name: string) => text(form,name);
+  const optional = (name: string) => read(name) || undefined;
+  const number = (name: string) => optional(name) === undefined ? undefined : Number(read(name));
+  const jsonDefaults = Object.fromEntries(Object.entries(previous).filter(([key]) => key !== "subtitle"));
+  const kind = read("kind") as AdventureWrite["kind"];
+  const blocks = [
+    ["introduction","Introducere"],["highlights","Repere"],["expectations","Ce vei face"],["practical","Informații practice"],
+    ["safety","Siguranță"],["equipment","Echipament"],["faq","Întrebări frecvente"],["related","Conținut asociat"],
+  ] as const;
+  const common = {
+    slug:read("slug"),title:read("title"),summary:read("summary"),subtitle:optional("subtitle"),
+    universes:form.getAll("universe") as AdventureWrite["universes"],featured:form.has("featured"),
+    seoTitle:optional("seoTitle"),seoDescription:optional("seoDescription"),expectedRevision:number("revision"),
+    disciplines:read("disciplines").split("\n").filter(Boolean).map(line => {
+      const [universe,...discipline] = line.split("/");
+      return {universe:universe.trim() as AdventureWrite["universes"][number],discipline:discipline.join("/").trim()};
+    }),
+    blocks:blocks.flatMap(([type,heading]) => optional(type==="safety"?"blockSafety":type) ? [{type,heading,text:read(type==="safety"?"blockSafety":type)}] : []),
+    links:(["destination","route","related"] as const).flatMap(role => form.getAll("link-" + role)
+      .filter((value): value is string => typeof value === "string" && !!value).map(id => ({id,role}))),
+  };
+  if (kind === "destination") {
+    const latitude = number("latitude"), longitude = number("longitude");
+    return { ...common,kind,details:{ ...jsonDefaults,countryCode:optional("countryCode"),region:optional("region"),locality:optional("locality"),
+      sortOrder:number("sortOrder"),position:latitude === undefined && longitude === undefined ? undefined : {latitude:latitude!,longitude:longitude!},
+      points:read("points").split("\n").filter(Boolean).map(line => {
+        const [name,...description] = line.split("|");
+        return {name:name.trim(),description:description.join("|").trim() || undefined};
+      }),
+    } };
+  }
+  if (kind === "route") return { ...common,kind,details:{ ...jsonDefaults,activity:optional("activity"),
+    type:optional("routeType") as Extract<AdventureWrite,{kind:"route"}>["details"]["type"],
+    difficulty:optional("difficulty"),assessmentSource:optional("assessmentSource"),distanceMeters:number("distanceMeters"),
+    durationMinutes:number("durationMinutes"),elevationGainMeters:number("elevationGainMeters"),elevationLossMeters:number("elevationLossMeters"),
+  } };
+  const amount = number("price");
+  return { ...common,kind,organiserId:optional("organiserId"),supportingOrganisers:form.getAll("supportingOrganiser").filter((value):value is string=>typeof value==="string"&&!!value),
+    details:{ ...jsonDefaults,type:optional("experienceType"),participationLevel:optional("participationLevel"),
+      minimumAge:number("minimumAge"),durationMinutes:number("durationMinutes"),minimumParticipants:number("minimumParticipants"),
+      maximumParticipants:number("maximumParticipants"),eligibility:optional("eligibility"),safety:optional("safety"),
+      cancellation:optional("cancellation"),schedule:optional("schedule"),meetingInstructions:optional("meetingInstructions"),
+      operationalStatus:read("operationalStatus") as "active" | "planning" | "paused" | "ended",
+      mode:read("mode") as "interest" | "participation" | "information" | "external",
+      pricing:read("pricing") as "unannounced" | "free" | "indicative" | "on_request",
+      indicativePrice:amount === undefined ? undefined : {amountMinor:Math.round(amount*100),currency:read("currency")},
+    } };
+}
+
+export async function mutate(operation: Operation, path: string, id: string | undefined, _state: MutationResult, form: FormData): Promise<MutationResult> {
+  const { api,principal } = await requireSession();
+  const read = (key: string) => text(form,key);
+  const optional = (key: string) => read(key) || undefined;
+  const number = (key: string) => optional(key) === undefined ? undefined : Number(read(key));
+  const params = {id:id ?? ""};
+  let created: string | undefined;
+  try {
+    switch (operation) {
+      case "record": {
+        const previous = id ? (await api.get("/v1/staff/adventure/records/{id}",{params})).details : undefined;
+        const body = content(form,previous);
+        if (id) await api.patch("/v1/staff/adventure/records/{id}",{params,body});
+        else created = (await api.post("/v1/staff/adventure/records",{body})).id;
+        break;
+      }
+      case "publish":
+        await api.patch("/v1/staff/adventure/records/{id}/publication",{params,body:{
+          expectedRevision:Number(read("revision")),publication:read("publication") as Body<"publishAdventureRecord">["publication"],
+        }});
+        break;
+      case "gpx": {
+        const file = form.get("file");
+        if (!(file instanceof File) || !file.size || file.size > 90000) return {message:"Selectează un fișier GPX de maximum 90 KB."};
+        await api.post("/v1/staff/adventure/routes/{id}/versions",{params,body:{gpx:await file.text(),
+          sourceReference:read("source"),expectedRevision:Number(read("revision"))}});
+        break;
+      }
+      case "approve":
+        await api.post("/v1/staff/adventure/routes/{id}/versions/{version}/approval",{params:{...params,version:read("version")}});
+        break;
+      case "evidence":
+        await api.post("/v1/staff/adventure/routes/{id}/verifications",{params,body:{
+          versionId:read("version"),result:read("result") as Body<"verifyAdventureAccess">["result"],type:read("type"),
+          sourceName:read("sourceName"),sourceUrl:optional("sourceUrl"),reference:optional("reference"),notes:optional("notes"),validUntil:read("validUntil"),
+          evidenceMediaId:optional("evidenceMediaId"),
+        }});
+        break;
+      case "withdraw":
+        await api.patch("/v1/staff/adventure/routes/{id}/verifications/{verification}/withdrawal",{
+          params:{...params,verification:read("verification")},body:{reason:read("reason")},
+        });
+        break;
+      case "restriction":
+        await api.post("/v1/staff/adventure/routes/{id}/restrictions",{params,body:{
+          versionId:read("version"),kind:read("restriction") as Body<"restrictAdventureAccess">["kind"],activity:optional("activity"),
+          description:read("description"),sourceReference:read("source"),effectiveFrom:optional("from"),effectiveUntil:optional("until"),
+          recurringRule:optional("recurringRule"),segmentReference:optional("segment"),
+        }});
+        break;
+      case "media": {
+        const file = form.get("file");
+        const upload = file instanceof File && file.size ? file : undefined;
+        if (upload && upload.size > 67000) return {message:"Fișierul depășește 67 KB. Pentru imagini mari folosește o referință HTTPS."};
+        await api.post("/v1/staff/adventure/records/{id}/media",{params,body:{
+          role:read("role") as Body<"addAdventureMedia">["role"],reference:optional("reference"),
+          data:upload ? Buffer.from(await upload.arrayBuffer()).toString("base64") : undefined,
+          mime:upload?.type as Body<"addAdventureMedia">["mime"],provenance:read("provenance"),
+          rights:read("rights") as Body<"addAdventureMedia">["rights"],illustrative:form.has("illustrative"),
+          alt:optional("alt"),caption:optional("caption"),credit:optional("credit"),position:number("position"),
+        }});
+        break;
+      }
+      case "media-edit":
+        await api.patch("/v1/staff/adventure/records/{id}/media/{asset}",{params:{...params,asset:read("asset")},body:{
+          rights:read("rights") as Body<"updateAdventureMedia">["rights"],caption:optional("caption"),
+          alt:optional("alt"),credit:optional("credit"),
+        }});
+        break;
+      case "recommendation":
+        await api.post("/v1/staff/adventure/records/{id}/recommendations",{params,body:{
+          role:read("role") as Body<"addAdventureRecommendation">["role"],target:read("target") as Body<"addAdventureRecommendation">["target"],
+          id:read("targetId"),notes:optional("notes"),
+        }});
+        break;
+      case "organiser": {
+        const body: Body<"createAdventureOrganiser"> = {name:read("name"),kind:read("kind") as Body<"createAdventureOrganiser">["kind"],
+          partnerId:optional("partnerId"),description:optional("description"),website:optional("website"),publicContact:optional("publicContact"),
+          internalContact:optional("internalContact"),notes:optional("notes"),verified:form.has("verified"),
+          relationship:read("relationship") as Body<"createAdventureOrganiser">["relationship"],expectedRevision:number("revision")};
+        if (id) await api.patch("/v1/staff/adventure/organisers/{id}",{params,body});
+        else created = (await api.post("/v1/staff/adventure/organisers",{body})).id;
+        break;
+      }
+      case "session": {
+        const amount = number("price");
+        const body: Body<"createAdventureSession"> = {experienceId:read("experienceId"),locationId:optional("locationId"),
+          organiserId:optional("organiserId"),meetingPoint:optional("meetingPoint"),startsAt:read("startsAt"),endsAt:read("endsAt"),timezone:read("timezone"),
+          opensAt:optional("opensAt"),closesAt:optional("closesAt"),capacity:Number(read("capacity")),minimumParticipants:number("minimumParticipants"),
+          status:read("status") as Body<"createAdventureSession">["status"],expectedRevision:number("revision"),
+          cancellationReason:optional("cancellationReason"),price:amount === undefined ? undefined : {amountMinor:Math.round(amount*100),currency:read("currency")}};
+        if (id) await api.patch("/v1/staff/adventure/sessions/{id}",{params,body});
+        else created = (await api.post("/v1/staff/adventure/sessions",{body})).id;
+        break;
+      }
+      case "enquiry":
+        await api.patch("/v1/staff/adventure/enquiries/{id}",{params,body:{
+          status:optional("status") as Body<"updateAdventureEnquiry">["status"],
+          assignedTo:form.has("assignMe") ? principal.id : form.has("unassign") ? null : undefined,
+          note:optional("note"),
+        }});
+        break;
+      case "participation":
+        await api.post("/v1/staff/adventure/enquiries/{id}/participation",{params,body:{status:read("status") as Body<"changeAdventureParticipation">["status"]}});
+        break;
+      case "attendance":
+        await api.post("/v1/staff/adventure/enquiries/{id}/attendance",{params,body:{attendance:read("attendance") as Body<"recordAdventureAttendance">["attendance"]}});
+        break;
+    }
+  } catch (error) {
+    unstable_rethrow(error);
+    return {message:error instanceof ApiError ? error.validation.join(" ") || error.message : "Datele nu au putut fi salvate."};
+  }
+  revalidatePath("/operatiuni","layout");
+  if (created) redirect(path + "/" + created);
+  return {message:"Modificarea a fost salvată."};
+}

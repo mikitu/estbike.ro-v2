@@ -1,5 +1,5 @@
 import { AdventureDetail, AdventureLanding } from "../../../components/adventure/hub";
-import { adventureRead } from "../../../lib/adventure-hub";
+import { adventureRead, browseHref, detailHref, localAdventurePreview } from "../../../lib/adventure-hub";
 import { clubPath } from "../../../lib/club/navigation";
 import { editorialQuery, type SearchParams } from "../../../lib/editorial/query";
 import { kitPath } from "../../../lib/kit/config";
@@ -8,7 +8,7 @@ import { editorialRepository } from "../../../lib/repository-editorial";
 import { productHref } from "../../../lib/shop/types";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ArrowLink, Photo } from "../../../components/visuals";
 import { adventureSeasons, universeHref, universes } from "../../../lib/adventure";
 import { articles, catalogueSearch, discover, features, priceInLei, productImage, products, shop, stores } from "../../../lib/home";
@@ -184,6 +184,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DiscoverPage({ params, searchParams }: PageProps & {searchParams:SearchParams}) {
   const { slug } = await params;
+  if (localAdventurePreview() && slug === "adventure-map") {
+    redirect(editorialHref("/adventure-map",{universe:editorialQuery(await searchParams).universe}));
+  }
+  if (localAdventurePreview() && slug.startsWith("trasee-") && slug !== "trasee-snow") {
+    const universe=universeLandings.find(item=>item.routes.directorySlug===slug)?.id;
+    if (universe) redirect(browseHref({universe,kind:universe==="marine"?"destination":"route"}));
+  }
+  if (localAdventurePreview() && slug.startsWith("traseu-")) {
+    const concept=universeLandings.flatMap(item=>item.routes.items).find(item=>routeDetailSlug(item.slug)===slug);
+    const aliases:Record<string,string>={transalpina:"pasul-urdele",transfagarasan:"lacul-balea","maramures-adventure":"pasul-prislop",
+      "piatra-craiului-mtb":"zarnesti","transbucegi-road":"cabana-dichiu","cicloturul-apusenilor":"padis","delta-dunarii-bike":"sfantu-gheorghe-delta",
+      "valea-doftanei-off-road":"valea-doftanei","muntii-bucegi-atv":"busteni","padurea-calimani":"vatra-dornei","tara-lapusului-adventure":"targu-lapus",
+      "marine-delta-dunarii":"sulina","marine-lacul-bicaz":"lacul-izvorul-muntelui","marine-lacul-colibita":"lacul-colibita","marine-marea-neagra":"constanta"};
+    if (concept) redirect(detailHref("destination",aliases[concept.slug]??concept.slug));
+  }
   if (slug === "trasee-snow") return <AdventureLanding universe="snow" scoped/>;
   const snowConcept = universeLandings.find(item=>item.id==="snow")?.routes.items.find(item=>routeDetailSlug(item.slug)===slug);
   if (snowConcept) {

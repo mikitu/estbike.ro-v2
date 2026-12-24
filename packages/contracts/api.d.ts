@@ -8649,6 +8649,12 @@ export interface operations {
                             variant: string | null;
                             configuration: string | null;
                             manufacturerSlug: string | null;
+                            demoProduct: {
+                                image: string | null;
+                                alt: string | null;
+                                priceMinor: number | null;
+                                currency: string | null;
+                            } | null;
                         }[];
                         history: {
                             action: string;
@@ -11165,7 +11171,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "destination" | "route" | "experience";
+                                kind: "destination" | "route" | "experience" | "article" | "season";
                                 slug: string;
                                 title: string;
                                 summary: string;
@@ -11174,6 +11180,11 @@ export interface operations {
                                     [key: string]: unknown;
                                 };
                                 universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                isDemo: boolean;
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
                                 blocks: {
                                     /** @enum {string} */
                                     type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
@@ -11208,7 +11219,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "destination" | "route" | "experience";
+                                kind: "destination" | "route" | "experience" | "article" | "season";
                                 slug: string;
                                 title: string;
                                 summary: string;
@@ -11217,6 +11228,11 @@ export interface operations {
                                     [key: string]: unknown;
                                 };
                                 universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                isDemo: boolean;
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
                                 blocks: {
                                     /** @enum {string} */
                                     type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
@@ -11251,7 +11267,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                kind: "destination" | "route" | "experience";
+                                kind: "destination" | "route" | "experience" | "article" | "season";
                                 slug: string;
                                 title: string;
                                 summary: string;
@@ -11260,6 +11276,11 @@ export interface operations {
                                     [key: string]: unknown;
                                 };
                                 universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                isDemo: boolean;
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
                                 blocks: {
                                     /** @enum {string} */
                                     type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
@@ -11321,10 +11342,12 @@ export interface operations {
                 q?: string;
                 sort?: "updated" | "title" | "featured";
                 featured?: "true" | "false";
-                kind?: "destination" | "route" | "experience";
+                kind?: "destination" | "route" | "experience" | "article" | "season";
                 activity?: string;
                 region?: string;
                 difficulty?: string;
+                category?: string;
+                season?: string;
             };
             header?: never;
             path?: never;
@@ -11343,7 +11366,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind: "destination" | "route" | "experience";
+                            kind: "destination" | "route" | "experience" | "article" | "season";
                             slug: string;
                             title: string;
                             summary: string;
@@ -11352,6 +11375,11 @@ export interface operations {
                                 [key: string]: unknown;
                             };
                             universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            isDemo: boolean;
+                            position: {
+                                latitude: number;
+                                longitude: number;
+                            } | null;
                             blocks: {
                                 /** @enum {string} */
                                 type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
@@ -11415,7 +11443,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                kind: "destination" | "route" | "experience";
+                kind: "destination" | "route" | "experience" | "article" | "season";
             };
             cookie?: never;
         };
@@ -11432,7 +11460,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            kind: "destination" | "route" | "experience";
+                            kind: "destination" | "route" | "experience" | "article" | "season";
                             slug: string;
                             title: string;
                             summary: string;
@@ -11441,6 +11469,11 @@ export interface operations {
                                 [key: string]: unknown;
                             };
                             universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            isDemo: boolean;
+                            position: {
+                                latitude: number;
+                                longitude: number;
+                            } | null;
                             blocks: {
                                 /** @enum {string} */
                                 type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
@@ -11497,7 +11530,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "destination" | "route" | "experience";
+                kind: "destination" | "route" | "experience" | "article" | "season";
                 slug: string;
             };
             cookie?: never;
@@ -11514,7 +11547,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         /** @enum {string} */
-                        kind: "destination" | "route" | "experience";
+                        kind: "destination" | "route" | "experience" | "article" | "season";
                         slug: string;
                         title: string;
                         summary: string;
@@ -11523,6 +11556,11 @@ export interface operations {
                             [key: string]: unknown;
                         };
                         universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                        isDemo: boolean;
+                        position: {
+                            latitude: number;
+                            longitude: number;
+                        } | null;
                         blocks: {
                             /** @enum {string} */
                             type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
@@ -11567,7 +11605,7 @@ export interface operations {
                         }[];
                         related: {
                             /** @enum {string} */
-                            kind: "destination" | "route" | "experience";
+                            kind: "destination" | "route" | "experience" | "article" | "season";
                             slug: string;
                             title: string;
                         }[];
@@ -11584,6 +11622,12 @@ export interface operations {
                             variant: string | null;
                             configuration: string | null;
                             manufacturerSlug: string | null;
+                            demoProduct: {
+                                image: string | null;
+                                alt: string | null;
+                                priceMinor: number | null;
+                                currency: string | null;
+                            } | null;
                         }[];
                     };
                 };
@@ -11620,6 +11664,7 @@ export interface operations {
                 status?: "scheduled" | "open" | "cancelled" | "completed" | "postponed";
                 from?: string;
                 until?: string;
+                events?: "true";
             };
             header?: never;
             path?: never;
@@ -11646,6 +11691,22 @@ export interface operations {
                             endsAt: string;
                             timezone: string;
                             status: ("scheduled" | "open" | "cancelled" | "completed" | "postponed") | "full";
+                            slug: string;
+                            isDemo: boolean;
+                            position: {
+                                latitude: number;
+                                longitude: number;
+                            } | null;
+                            hero: {
+                                /** Format: uuid */
+                                id: string;
+                                role: string;
+                                reference: string | null;
+                                alt: string | null;
+                                caption: string | null;
+                                credit: string | null;
+                                illustrative: boolean;
+                            } | null;
                             available: number;
                             priceMinor: number | null;
                             currency: string | null;

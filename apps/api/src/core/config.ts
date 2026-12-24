@@ -78,3 +78,11 @@ export function localDemoDatabaseEnabled() {
     && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && /^\/[a-z0-9_]+_local$/.test(url.pathname)
     && !url.search && !url.hash);
 }
+
+export function adventureWebDemoEnabled() {
+  return process.env.ADVENTURE_WEB_DEMO_ENABLED === 'true'
+    && !process.env.VERCEL && !process.env.VERCEL_ENV && !process.env.VERCEL_TARGET_ENV
+    && ['127.0.0.1','localhost','::1'].includes(process.env.HOST ?? '127.0.0.1')
+    && localDemoDatabaseEnabled()
+    && URL.parse(process.env.DATABASE_URL ?? '')?.pathname === '/km0_demo_local';
+}
