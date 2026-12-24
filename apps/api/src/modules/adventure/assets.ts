@@ -1,0 +1,168 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { createHash, randomUUID } from 'node:crypto';
+import sharp from 'sharp';
+import type { z } from 'zod';
+import { Database } from '../../core/database';
+import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
+import { commercialWrite } from '../audit/commercial-write';
+import { storage } from '../catalogue/product-storage';
+import { checkRevision, lockContent } from './content.repository';
+import { parseGpx } from './gpx';
+import type * as contract from './contracts';
+
+type AssetResponse = { setHeader(name: string, value: string): void; end(bytes: Uint8Array): void };
+
+async function withUpload<T>(id: string, bytes: Buffer, mime: string, persist: (bucket: string, key: string) => Promise<T>) {
+  const client = storage();
+  const bucket = process.env.AWS_S3_BUCKET!;
+  const key = 'adventure/' + id;
+  try {
+    await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: bytes, ContentType: mime }));
+    try { return await persist(bucket,key); }
+    catch (error) {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })).catch(() => undefined);
+      throw error;
+    }
+  } finally { client.destroy(); }
+}
+
+@Injectable()
+export class AdventureAssets {
+  constructor(private readonly db: Database) {}
+
+  uploadGpx(actor: string, route: string, input: z.infer<typeof contract.gpxInput>) {
+    const geometry = parseGpx(input.gpx);
+    const bytes = Buffer.from(input.gpx);
+    const checksum = createHash('sha256').update(bytes).digest('hex');
+    const id = randomUUID();
+    const asset = randomUUID();
+    const mime = 'application/gpx+xml';
+    return withUpload(asset,bytes,mime,(bucket,key) =>
+      commercialWrite(this.db, actor,'adventure.gpx.upload',route,async db => {
+        const content = await lockContent(db,route,'route');
+        checkRevision(input.expectedRevision,content.revision);
+        await db.query(`INSERT INTO adventure_media(id,content_id,role,bucket,object_key,mime,provenance,rights,created_by)
+          VALUES ($1,$2,'gpx',$3,$4,$5,$6,'restricted',$7)`,[asset,route,bucket,key,mime,input.sourceReference,actor]);
+        await db.query(`INSERT INTO adventure_route_versions(id,route_id,version_number,gpx_media_id,geometry,checksum,source_reference,created_by,activity)
+          SELECT $1,$2,coalesce(max(version_number),0)+1,$3,$4,$5,$6,$7,
+            (SELECT details->>'activity' FROM adventure_content WHERE id=$2)
+          FROM adventure_route_versions WHERE route_id=$2`,
+        [id,route,asset,geometry,checksum,input.sourceReference,actor]);
+        await db.query(`UPDATE adventure_content SET publication=CASE WHEN publication='published' THEN 'review' ELSE publication END,
+          revision=revision+1,updated_at=now(),updated_by=$2 WHERE id=$1`,[route,actor]);
+        return { id };
+      }));
+  }
+
+  approve(actor: string, route: string, version: string) {
+    return commercialWrite(this.db,actor,'adventure.gpx.approve',route,async db => {
+      await lockContent(db,route,'route');
+      const result = await db.query(`UPDATE adventure_route_versions SET approved_by=$3,approved_at=now()
+        WHERE route_id=$1 AND id=$2 AND approved_at IS NULL AND version_number=
+          (SELECT max(version_number) FROM adventure_route_versions WHERE route_id=$1)`,[route,version,actor]);
+      if (!result.rowCount) throw new ConflictException('Selectează versiunea GPX curentă, neaprobată.');
+      return { id: version };
+    });
+  }
+
+  verify(actor: string, route: string, input: z.infer<typeof contract.verificationInput>) {
+    const id = randomUUID();
+    if (Date.parse(input.validUntil) <= Date.now()) throw new BadRequestException('Data de expirare trebuie să fie în viitor.');
+    return commercialWrite(this.db,actor,'adventure.access.verify',route,async db => {
+      await lockContent(db,route,'route');
+      if (input.evidenceMediaId) {
+        const evidence = await db.query(`SELECT id FROM adventure_media WHERE content_id=$1 AND id=$2 AND role='evidence' AND NOT illustrative`,[route,input.evidenceMediaId]);
+        if (!evidence.rowCount) throw new BadRequestException('Selectează o dovadă documentară a traseului.');
+      }
+      await db.query(`INSERT INTO adventure_route_verifications(id,route_id,route_version_id,result,verification_type,
+        source_name,source_url,reference,evidence_media_id,notes,verified_by,valid_until)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,[id,route,input.versionId,input.result,input.type,input.sourceName,
+        input.sourceUrl ?? null,input.reference ?? null,input.evidenceMediaId ?? null,input.notes ?? null,actor,input.validUntil]);
+      return { id };
+    });
+  }
+
+  restrict(actor: string, route: string, input: z.infer<typeof contract.restrictionInput>) {
+    const id = randomUUID();
+    if (input.effectiveFrom && input.effectiveUntil && Date.parse(input.effectiveUntil) <= Date.parse(input.effectiveFrom))
+      throw new BadRequestException('Verifică perioada restricției.');
+    return commercialWrite(this.db,actor,'adventure.access.restrict',route,async db => {
+      await lockContent(db,route,'route');
+      await db.query(`INSERT INTO adventure_route_restrictions(id,route_id,route_version_id,verification_id,kind,activity,
+        segment_reference,effective_from,effective_until,recurring_rule,description,source_reference)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,[id,route,input.versionId,input.verificationId ?? null,input.kind,
+        input.activity ?? null,input.segmentReference ?? null,input.effectiveFrom ?? null,input.effectiveUntil ?? null,
+        input.recurringRule ?? null,input.description,input.sourceReference]);
+      return { id };
+    });
+  }
+
+  async media(actor: string, content: string, input: z.infer<typeof contract.mediaInput>) {
+    if (input.role === 'video' && !input.reference) throw new BadRequestException('Adaugă o referință video HTTPS.');
+    const id = randomUUID();
+    const persist = (bucket: string | null, key: string | null) => commercialWrite(this.db,actor,'adventure.media.add',content,async db => {
+      await lockContent(db,content);
+      await db.query(`INSERT INTO adventure_media(id,content_id,role,bucket,object_key,mime,reference,caption,alt,credit,
+        provenance,rights,illustrative,position,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      [id,content,input.role,bucket,key,input.mime ?? null,input.reference ?? null,input.caption ?? null,input.alt ?? null,
+        input.credit ?? null,input.provenance,input.rights,input.illustrative,input.position,actor]);
+      return { id };
+    });
+    if (!input.data || !input.mime) return persist(null,null);
+    const bytes = Buffer.from(input.data,'base64');
+    if (!bytes.length || bytes.toString('base64') !== input.data) throw new BadRequestException('Fișierul media este invalid.');
+    if (input.mime === 'application/pdf') {
+      if (!bytes.subarray(0,5).equals(Buffer.from('%PDF-'))) throw new BadRequestException('Documentul PDF este invalid.');
+    } else {
+      const image = await sharp(bytes,{ limitInputPixels: 24_000_000 }).metadata().catch(() => null);
+      if (!image || input.mime !== 'image/' + image.format) throw new BadRequestException('Formatul imaginii nu corespunde fișierului.');
+    }
+    return withUpload(id,bytes,input.mime,persist);
+  }
+
+  updateMedia(actor: string, content: string, id: string, input: z.infer<typeof contract.mediaUpdate>) {
+    return commercialWrite(this.db,actor,'adventure.media.edit',content,async db => {
+      await lockContent(db,content);
+      const result = await db.query(`UPDATE adventure_media SET rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position)
+        WHERE content_id=$1 AND id=$2 AND role<>'gpx'`,
+      [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null]);
+      if (!result.rowCount) throw new NotFoundException();
+      return { id };
+    });
+  }
+
+  withdrawVerification(actor: string, route: string, id: string, reason: string) {
+    return commercialWrite(this.db,actor,'adventure.access.withdraw',route,async db => {
+      await lockContent(db,route,'route');
+      const result = await db.query(`UPDATE adventure_route_verifications SET withdrawn_at=now(),withdrawn_by=$3,withdrawal_reason=$4
+        WHERE route_id=$1 AND id=$2 AND withdrawn_at IS NULL`,[route,id,actor,reason]);
+      if (!result.rowCount) throw new NotFoundException();
+      return { id };
+    });
+  }
+
+  async deliver(id: string, publicOnly: boolean, response: AssetResponse) {
+    const { rows: [row] } = await this.db.pool.query<{ bucket: string; object_key: string; mime: string; role: string }>(`
+      SELECT m.bucket,m.object_key,m.mime,m.role FROM adventure_media m JOIN adventure_content c ON c.id=m.content_id
+      LEFT JOIN adventure_web_content($4) visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
+      WHERE m.id=$1 AND m.object_key IS NOT NULL AND ($2 OR NOT c.is_demo) AND
+      (NOT $3 OR (visible.id IS NOT NULL AND
+        ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
+         (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id)))))`,
+    [id,publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(),publicOnly,adventureWebDemoEnabled()]);
+    if (!row) throw new NotFoundException();
+    const client = storage();
+    try {
+      const file = await client.send(new GetObjectCommand({ Bucket: row.bucket, Key: row.object_key }));
+      if (!file.Body) throw new NotFoundException();
+      response.setHeader('Content-Type',row.mime);
+      response.setHeader('X-Content-Type-Options','nosniff');
+      response.setHeader('Cache-Control','private, no-store');
+      if (row.role === 'gpx' || row.mime === 'application/pdf') {
+        response.setHeader('Content-Disposition',row.role === 'gpx' ? 'attachment; filename="traseu.gpx"' : 'attachment; filename="dovada.pdf"');
+      }
+      response.end(await file.Body.transformToByteArray());
+    } finally { client.destroy(); }
+  }
+}

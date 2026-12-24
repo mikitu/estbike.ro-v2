@@ -37,16 +37,18 @@ export function ProductCarousel({ items, trackId = "product-track", verification
           <li key={product.slug} className={verification?.[product.slug] ? "product-with-verification" : undefined}>
             <Link className="product-card" href={productHref(product.slug)}>
               <span className="product-photo">
-                <Photo file={productImage(product)} sizes="(max-width: 850px) 150px, 14vw" />
+                {(!product.catalogueOnly || product.image) && <Photo file={productImage(product)} sizes="(max-width: 850px) 150px, 14vw" />}
               </span>
               {product.badge && <span className="product-badge">{product.badge}</span>}
               <span className="product-name">{product.name}</span>
-              <span className="product-rating" aria-label={product.rating + " din 5 stele, " + product.reviews + " recenzii demonstrative"}>
-                <span className="rating-stars" aria-hidden="true">
-                  <span>★★★★★</span><span style={{ width: product.rating * 20 + "%" }}>★★★★★</span>
-                </span>{" "}<span aria-hidden="true">({product.reviews})</span>
-              </span>
-              <strong>{priceInLei(product.price)}</strong>
+              {product.catalogueOnly ? <span>Stoc necunoscut</span> : <>
+                <span className="product-rating" aria-label={product.rating + " din 5 stele, " + product.reviews + " recenzii demonstrative"}>
+                  <span className="rating-stars" aria-hidden="true">
+                    <span>★★★★★</span><span style={{ width: product.rating * 20 + "%" }}>★★★★★</span>
+                  </span>{" "}<span aria-hidden="true">({product.reviews})</span>
+                </span>
+                <strong>{priceInLei(product.price)}</strong>
+              </>}
             </Link>
             {verification?.[product.slug] && <Link className="product-verification" href={verification[product.slug].href} aria-label={verification[product.slug].label + " pentru " + product.name} title={verification[product.slug].label}><ShieldCheck aria-hidden="true" /></Link>}
           </li>

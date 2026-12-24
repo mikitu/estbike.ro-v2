@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Bookmark, Check, CircleAlert, Plus, Share2, ShoppingCart } from "lucide-react";
+import { ArrowRight, Bookmark, Check, CircleAlert, Share2, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getVehicleUniverse } from "../../lib/garage/helpers";
 import { activities, approximateTolerance, kitLevels, kitSeasons, kitTemplates, savedKitsPath, validUniverse, type Level } from "../../lib/kit/config";
@@ -16,7 +16,7 @@ import { formatMoney } from "../../lib/shop/types";
 import { useGarageData } from "../service/garage-store";
 import { KitConfiguration } from "./configuration";
 import { ConfirmBasket, KitConsultation, KitDialog, ReplaceProduct } from "./dialogs";
-import { KitAlternative, KitBenefits, KitCard, KitComparison, KitConsultationBanner, KitHero, Segment, type Results } from "./presentation";
+import { KitAlternative, KitCard, KitComparison, KitHero, Segment, type Results } from "./presentation";
 
 type Params = { [key: string]: string | undefined };
 type Dialog = "save" | "share" | "basket" | "consult" | "replace";
@@ -156,7 +156,7 @@ export function KitBuilder({ params }: { params: Params }) {
     if(saveKit({id,name,config:frozen(),total:result.total,updatedAt:new Date().toISOString()})){
       setSavingId(id);setNotice("Kit-ul a fost salvat.");setDialog(undefined);
       trackKit("saved",config.universe,entry);
-    }else setNotice("Kit-ul nu a putut fi salvat în acest browser.");
+    }else setNotice("Kit-ul nu a putut fi salvat.");
   }
   function applyAlternative() {
     if(Object.values(config.choices).some(item=>!item.automatic)&&!window.confirm("Înlocuiești produsele selectate manual cu această alternativă?"))return;
@@ -164,11 +164,11 @@ export function KitBuilder({ params }: { params: Params }) {
     trackKit("alternative",config.universe,entry);
   }
 
-  const alternativesPanel=<><div className="kit-alternative-heading"><h2 className="kit-title">Alternative pentru kit-ul tău</h2>
+  const alternativesPanel=<><div className="kit-alternative-heading"><h2 className="site-section-title">Alternative pentru kit-ul tău</h2>
     <Segment model="Nivel de echipare">{kitLevels.map(([id,label])=><button type="button" key={id} aria-pressed={level===id} onClick={()=>setLevel(id)}>{label}</button>)}</Segment></div>
     <KitAlternative activity={activity} reference={result} result={alternative} level={level} image={alternativeImages[config.universe][level]} onApply={applyAlternative} /></>;
 
-  const summary=<section className="kit-summary kit-panel" aria-label="Total și acțiuni kit">
+  const summary=<section className="kit-summary site-panel" aria-label="Total și acțiuni kit">
     <div className="kit-total" aria-live="polite"><h3>Total kit</h3><strong>{formatMoney(result.total)}</strong><small>{result.included.some(item=>item.candidate?.product.variants.length&&!item.variant)?"Estimare până la alegerea variantelor":"Produse și prețuri demo"}</small></div>
     <ul className="kit-indicators">
       <li>{result.missing.length?<CircleAlert className="kit-warning" aria-hidden="true" />:<Check aria-hidden="true" />}{result.missing.length ? result.missing.length+" sloturi obligatorii necompletate" : "Sloturile obligatorii sunt acoperite"}</li>
@@ -180,25 +180,24 @@ export function KitBuilder({ params }: { params: Params }) {
       {result.items.some(item=>item.issue)&&<li className="kit-warning"><CircleAlert aria-hidden="true" />Verifică sloturile marcate în kit.</li>}
     </ul>
     <div className="kit-summary-actions">
-      <button className="kit-button primary" type="button" disabled={Boolean(basketError)} onClick={()=>setDialog("basket")}><ShoppingCart aria-hidden="true" />Adaugă kit-ul în coș<ArrowRight aria-hidden="true" /></button>
+      <button className="site-action site-action-primary" type="button" disabled={Boolean(basketError)} onClick={()=>setDialog("basket")}><ShoppingCart aria-hidden="true" />Adaugă kit-ul în coș<ArrowRight aria-hidden="true" /></button>
       {basketError&&<small className="kit-warning">{basketError}</small>}
       {result.included.filter(item=>item.issue&&item.candidate?.fit).map(item=><Link className="kit-text" key={item.slot.id}
         href={serviceHref("compatibilitate",{garaj:activeVehicle?.id,vehicul:vehicle?.type,produs:item.candidate?.product.slug})}>Verifică potrivirea · {item.slot.label}</Link>)}
-      <div><button className="kit-button outline" type="button" onClick={()=>setDialog("save")}><Bookmark aria-hidden="true" />Salvează kit-ul</button>
-      <button className="kit-button outline" type="button" onClick={()=>setDialog("share")}><Share2 aria-hidden="true" />Distribuie</button></div>
+      <div><button className="site-action" type="button" disabled={!storage.ready} onClick={()=>setDialog("save")}><Bookmark aria-hidden="true" />Salvează kit-ul</button>
+      <button className="site-action" type="button" onClick={()=>setDialog("share")}><Share2 aria-hidden="true" />Distribuie</button></div>
     </div>
   </section>;
 
   return <main id="continut" className="kit-page"><KitHero />
-    <div className="kit-wrap">
-      <div className="kit-columns">
+    <div className="shell kit-columns">
         <KitConfiguration key={editing.universe} value={editing} vehicles={vehicles} manualVehicle={manual} publicVehicle={publicDraft}
           onChange={edit} onManual={setManual} onGenerate={generate} onReset={()=>{
             if(!window.confirm("Resetezi configurația curentă?"))return;
             const reset=defaultConfig();setSavingId(undefined);commit(reset,null);setTab("recommended");setNotice("Configurația a fost resetată.");
           }} />
         <section className="kit-results" aria-labelledby="kit-result-title">
-          <header className="kit-results-heading"><h2 className="kit-title" id="kit-result-title">Kit-ul tău de aventură</h2>
+          <header className="kit-results-heading"><h2 className="site-section-title" id="kit-result-title">Kitul tău</h2>
             <div className="kit-segment" role="tablist" aria-label="Afișare kit" onKeyDown={event=>{
               const index=navTabs.findIndex(([id])=>id===tab);
               const last=navTabs.length-1;
@@ -209,32 +208,32 @@ export function KitBuilder({ params }: { params: Params }) {
               event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.click();
             }}>{navTabs.map(([id,label])=><button key={id} id={"kit-tab-"+id} aria-controls={"kit-panel-"+id} type="button"
               role="tab" aria-selected={tab===id} tabIndex={tab===id?0:-1} onClick={()=>{setTab(id);if(id==="compare")trackKit("compared",config.universe,entry);}}>{label}</button>)}</div></header>
-          {(notice||editPending||sharedInvalid||(params.salvat&&!saved))&&<p className="kit-notice" role="status">{editPending ? "Ai preferințe noi. Generează kit-ul pentru a le aplica." : notice || (sharedInvalid?"Linkul distribuit nu conține o configurație validă.":"Kit-ul salvat nu este disponibil în acest browser.")}</p>}
+          {(notice||editPending||sharedInvalid||(storage.ready&&params.salvat&&!saved))&&<p className="kit-notice" role="status">{editPending ? "Ai preferințe noi. Generează kit-ul pentru a le aplica." : notice || (sharedInvalid?"Linkul distribuit nu conține o configurație validă.":"Kit-ul salvat nu a fost găsit.")}</p>}
           {saved&&<p className="kit-notice">{saved.name} · {saved.total!==result.total?"Total anterior "+formatMoney(saved.total)+". Prețurile au fost recalculate.":"Prețurile, stocurile și variantele au fost reverificate în catalogul demo."}</p>}
           {navTabs.map(([id])=><div key={id} id={"kit-panel-"+id} role="tabpanel" aria-labelledby={"kit-tab-"+id} hidden={tab!==id} className="kit-tabpanel">
           {tab===id&&id==="recommended"&&<>
             <ul className="kit-card-grid">{result.items.map(item=><li key={item.slot.id}><KitCard item={item} onChange={()=>{setSelectedSlot(item.slot.id);setDialog("replace");}} onOwned={()=>toggleOwned(item)} onRemove={!item.owned&&item.candidate&&(!item.slot.required||item.manual)?()=>remove(item):undefined} /></li>)}</ul>
-            <div className="kit-under-products"><details><summary><Plus aria-hidden="true" />Echipament opțional</summary>
-              <div className="kit-optional">{kitTemplates[config.universe].filter(slot=>!slot.required).map(slot=><button className="kit-button outline" key={slot.id} type="button" onClick={()=>{setSelectedSlot(slot.id);setDialog("replace");}}>{slot.label}</button>)}</div>
-            </details><Link href={savedKitsPath}>Kit-urile mele</Link><button type="button" className="kit-text" onClick={()=>setDialog("consult")}>Cere ajutorul unui specialist</button></div>
+            <details className="kit-expander kit-optional-controls"><summary>Echipament opțional</summary>
+              <div className="kit-optional">{kitTemplates[config.universe].filter(slot=>!slot.required).map(slot=><button className="site-action" key={slot.id} type="button" onClick={()=>{setSelectedSlot(slot.id);setDialog("replace");}}>{slot.label}</button>)}</div>
+            </details>
           </>}
           {tab===id&&id==="alternatives"&&alternativesPanel}
           {tab===id&&id==="compare"&&<KitComparison current={result} alternatives={alternatives} />}
           </div>)}
-          {summary}<KitBenefits />
+          {summary}
+          <div className="kit-under-products">
+            <Link className="arrow-link" href={savedKitsPath}>Kit-urile mele</Link>
+            <button type="button" className="arrow-link" onClick={()=>setDialog("consult")}>Cere ajutorul unui specialist</button>
+          </div>
         </section>
-      </div>
-      {tab!=="alternatives"&&<section className="kit-alternatives">{alternativesPanel}</section>}
-      <section className="kit-why"><h2 className="kit-title">De ce să folosești Build Your Kit?</h2><KitBenefits why /></section>
     </div>
-    <KitConsultationBanner onConsult={()=>setDialog("consult")} />
     {dialog==="replace"&&switching&&<ReplaceProduct key={switching.slot.id} item={switching} options={candidatesFor(switching.slot,config,vehicle)}
       total={result.total} vehicle={activeVehicle} save={changeProduct} close={()=>setDialog(undefined)} />}
     {dialog==="basket"&&<ConfirmBasket config={frozen()} vehicle={vehicle} update={next=>{commit(next);trackKit("added",config.universe,entry);}} close={()=>setDialog(undefined)} />}
     {dialog==="consult"&&<KitConsultation config={config} vehicle={vehicle} items={result.items} close={()=>setDialog(undefined)} onSubmit={()=>trackKit("consultation",config.universe,entry)} />}
     {dialog==="save"&&<KitDialog title="Salvează kit-ul" close={()=>setDialog(undefined)}><form className="kit-dialog-form" onSubmit={save}>
       <label>Nume kit<input name="name" maxLength={70} defaultValue={storage.saved.find(item=>item.id===savingId)?.name??saved?.name??"Kit "+activity} required /></label>
-      <p>Kit-ul se salvează în acest browser.</p><button className="kit-button primary" type="submit">Salvează</button>
+      <p>{storage.synced ? "Kit-ul se salvează în contul EST BIKE." : "Kit-ul se salvează în acest browser."}</p><button className="site-action site-action-primary" type="submit">Salvează</button>
     </form></KitDialog>}
     {dialog==="share"&&<ShareDialog config={frozen()} close={()=>setDialog(undefined)} />}
   </main>;
@@ -249,11 +248,11 @@ function ShareDialog({ config, close }: { config:KitConfig;close:()=>void }) {
     <p>Linkul include preferințele, produsele și variantele. Destinatarul poate adapta configurația.</p>
     <label>Link de distribuire<input readOnly value={href} onFocus={event=>event.target.select()} /></label>
     <div className="kit-dialog-actions">
-      <button type="button" className="kit-button primary" onClick={async()=>{
+      <button type="button" className="site-action site-action-primary" onClick={async()=>{
         try{await navigator.clipboard.writeText(href);setMessage("Link copiat.");trackKit("shared",config.universe);}
         catch{setMessage("Selectează linkul și copiază-l manual.");}
       }}>Copiază linkul</button>
-      {typeof navigator.share==="function"&&<button type="button" className="kit-button outline" onClick={async()=>{
+      {typeof navigator.share==="function"&&<button type="button" className="site-action" onClick={async()=>{
         try{await navigator.share({title:"Build Your Kit",url:href});trackKit("shared",config.universe);}
         catch{setMessage("Poți distribui linkul prin copiere.");}
       }}>Distribuie din dispozitiv</button>}

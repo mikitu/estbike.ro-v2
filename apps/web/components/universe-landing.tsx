@@ -7,6 +7,7 @@ import { ExperienceBanner } from "./experience-banner";
 import { UniverseCard } from "./universe-card";
 import { UniverseRoutes } from "./universe-routes";
 import { vehicleLink,vehicleNav,vehicleSegments,vehiclesPath } from "../lib/vehicles/config";
+import { adventureRead, detailHref, localAdventurePreview } from "../lib/adventure-hub";
 import { kitHref } from "../lib/kit/config";
 import { serviceHref } from "../lib/service/config";
 import { ArrowLink, Photo } from "./visuals";
@@ -47,7 +48,10 @@ export function UniverseDisciplineGrid({ id, disciplines, disciplineLabel = "Sti
   );
 }
 
-export function UniverseLanding({ content, beforeDisciplines }: { content: Content; beforeDisciplines?: ReactNode }) {
+export async function UniverseLanding({ content, beforeDisciplines }: { content: Content; beforeDisciplines?: ReactNode }) {
+  const demo = localAdventurePreview();
+  const entry = demo ? await adventureRead(client=>client.browse({kind:"experience",universe:content.id,limit:1,sort:"featured"})) : undefined;
+  const experience = entry?.data?.items[0];
   return (
     <main id="continut" className="universe-landing" data-universe={content.id}>
       <UniverseHero id={content.id} title={content.title} hero={content.hero} />
@@ -62,14 +66,15 @@ export function UniverseLanding({ content, beforeDisciplines }: { content: Conte
       />
       <div className="shell universe-kit-link"><ArrowLink href={vehicleLink({univers:content.id})}>Descoperă vehiculele</ArrowLink><ArrowLink href={vehicleLink({univers:content.id,sursa:"universe_page"},vehiclesPath+"/marci")}>Mărci de vehicule</ArrowLink><ArrowLink href={kitHref({ univers: content.id, sursa: "universe_page" })}>Configurează-ți echipamentul</ArrowLink></div>
       <AdventurePicks {...content.picks} note="Date demonstrative · Imagini ilustrative" />
-      <UniverseRoutes {...content.routes} />
-      <AdventureHub
+      <UniverseRoutes universe={content.id} {...content.routes} />
+      <AdventureHub universe={content.id}
         title={content.editorial.title}
         description={content.editorial.description}
         items={content.editorial.items}
         browseHref={content.editorial.browse.href}
       />
-      <ExperienceBanner content={content.experience} className="universe-experience" />
+      <ExperienceBanner content={experience?{...content.experience,heading:content.experience.heading,
+        description:[experience.title,experience.summary],action:{href:detailHref(experience.kind,experience.slug),label:"Vezi experiența demonstrativă"}}:content.experience} className="universe-experience" />
     </main>
   );
 }

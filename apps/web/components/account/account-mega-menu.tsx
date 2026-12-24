@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, UserRound } from "lucide-react";
 import { useEffect } from "react";
-import { accountCurrent, accountFeatures, accountLinks, accountLogin, accountQuickLinks, accountRegistration, demoGarageProfile, trackAccount } from "../../lib/account-navigation";
+import { accountCurrent, accountFeatures, accountLinks, accountPath, accountQuickLinks, trackAccount } from "../../lib/account-navigation";
 import { clubHref } from "../../lib/club/navigation";
 import { useClub } from "../../lib/club/store";
 import { garagePath } from "../../lib/service/config";
@@ -12,18 +12,16 @@ import { AccountNavigationLinks } from "./account-links";
 import { useMediaQuery } from "../use-media-query";
 import { Photo } from "../visuals";
 
-function AccountIntroduction({demo}:{demo:boolean}){
+function AccountIntroduction(){
   return <div className="account-intro">
     <Photo file="account/account-menu-hero.webp" sizes="(max-width: 640px) 95vw, 760px" />
     <span className="account-avatar"><UserRound aria-hidden="true" /></span>
     <div>
       <h2>Contul meu EST BIKE</h2>
-      {demo&&<p className="account-demo">Salut, {demoGarageProfile.firstName}! · {demoGarageProfile.label}</p>}
       <p>Gestionează vehiculele, comenzile, aventurile și preferințele tale.</p>
-      {!demo&&<div className="account-auth-actions">
-        <a href={accountLogin} onClick={()=>trackAccount("login")}>Intră în cont</a>
-        <a href={accountRegistration} onClick={()=>trackAccount("register")}>Creează un cont</a>
-      </div>}
+      <div className="account-auth-actions">
+        <Link className="site-action site-action-primary" href={accountPath} onClick={()=>trackAccount("dashboard")}>Deschide contul</Link>
+      </div>
     </div>
   </div>;
 }
@@ -44,8 +42,7 @@ function AccountFeatureGrid({pathname,demo,activeMember}:{pathname:string;demo:b
         </div>
       </>;
       return <li key={key}>
-        {key==="settings"?<a href={href} className="account-feature" onClick={()=>trackAccount("feature",key)}>{content}</a>:
-          <Link href={destination} className="account-feature" aria-current={current} onClick={()=>trackAccount("feature",key)}>{content}</Link>}
+        <Link href={destination} className="account-feature" aria-current={current} onClick={()=>trackAccount("feature",key)}>{content}</Link>
       </li>;
     })}
   </ul>;
@@ -55,7 +52,7 @@ function AccountContent({pathname}:{pathname:string}){
   const demo=pathname===garagePath||pathname.startsWith(garagePath+"/");
   const activeMember=useClub().membership?.status==="active";
   return <div className="account-menu-content">
-    <div className="account-menu-main"><AccountIntroduction demo={demo} /><AccountFeatureGrid pathname={pathname} demo={demo} activeMember={activeMember} /></div>
+    <div className="account-menu-main"><AccountIntroduction /><AccountFeatureGrid pathname={pathname} demo={demo} activeMember={activeMember} /></div>
     <nav className="account-quick-nav" aria-label="Acces rapid la cont">
       <AccountNavigationLinks items={activeMember?[...accountQuickLinks,"rewards"]:accountQuickLinks} pathname={pathname} onSelect={key=>trackAccount("quick-link",key)} />
     </nav>

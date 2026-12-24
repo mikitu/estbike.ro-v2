@@ -561,3 +561,27 @@ select { min-height: var(--km0-control); padding: var(--km0-space-2) var(--km0-s
 }
 .km0-form-grid > :is(p, details, .showroom-spec-grid), .km0-form-grid > label:has(textarea) { grid-column: 1 / -1; }
 .panel :is(.km0-field, .km0-form-grid) :is(select, textarea) { min-width: 0; width: 100%; }
+.adventure-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+.adventure-filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
+.adventure-filters > * { min-width: min(160px, 100%); }
+.adventure-filters > label { display: grid; gap: 8px; }
+.adventure-stack > *, .adventure-registry { min-width: 0; }
+.adventure-fields, .adventure-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; align-items: start; }
+.adventure-fields fieldset { min-width: 0; }
+.adventure-stack fieldset[disabled] { opacity: .8; }
+.adventure-tabs, .adventure-actions, .adventure-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adventure-tabs [aria-current="page"] { border-color: var(--accent); }
+.adventure-check { display: flex !important; gap: 8px; align-items: center; }
+.adventure-check input { width: auto; height: auto; min-height: 0; }
+.adventure-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; }
+.adventure-metrics > div { display: grid; gap: 8px; align-content: start; }
+.adventure-metrics strong { font-size: 1.65rem; }
+.adventure-panels ul { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.adventure-panels li p { margin: 4px 0 0; }
+.adventure-registry > .table-card { border: 0; box-shadow: none; }
+.adventure-calendar { display: grid; grid-template-columns: repeat(7, minmax(115px, 1fr)); overflow-x: auto; }
+.adventure-calendar section { padding: 12px; min-height: 112px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.adventure-calendar h3 { margin: 0 0 8px; font-size: .875rem; }
+.adventure-calendar .km0-action { white-space: normal; text-align: left; }
+.adventure-record-title { display: flex; align-items: center; gap: 12px; min-width: 180px; }
+.adventure-thumbnail { display: inline-grid; place-items: center; flex: 0 0 72px; height: 48px; border-radius: 6px; background: var(--paper) center/cover; color: var(--muted); overflow: hidden; }

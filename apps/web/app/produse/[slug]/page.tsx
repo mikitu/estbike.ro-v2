@@ -17,30 +17,35 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = sectionPayload<ShopProduct>(await websitePage(productHref(slug)), "detail")
-    ?? catalogueRepository.getBySlug(slug);
+  const remote = await websitePage(productHref(slug));
+  if (remote?.data?.hiddenFromStorefront) notFound();
+  const product = sectionPayload<ShopProduct>(remote, "detail") ?? catalogueRepository.getBySlug(slug);
   if (!product) notFound();
   return {
-    title: product.name + " · Produs demonstrativ",
+    title: product.name + (product.catalogueOnly ? " · Previzualizare catalog" : " · Produs demonstrativ"),
     description: product.shortDescription,
     alternates: { canonical: productHref(product.slug) },
     robots: { index: false, follow: false },
     openGraph: {
       title: product.name,
       description: product.shortDescription,
-      images: [{ url: "/assets/" + product.primaryImage, alt: product.imageAltText }],
+      images: product.primaryImage ? [{ url: "/assets/" + product.primaryImage, alt: product.imageAltText }] : [],
     },
   };
 }
 
-function recommendationItems(ids: string[], records?: RecommendedProduct[]) {
-  const byId = new Map(records?.map(item=>[item.id,item]));
-  return ids.map(id=>records?byId.get(id):catalogueRepository.getById(id)).filter((item): item is RecommendedProduct => Boolean(item)).map(toCarouselProduct);
+function recommendationItems(ids: string[], records?: RecommendedProduct[], catalogueOnly?: boolean) {
+  const byKey = new Map(records?.flatMap(item => [[item.id, item], [item.slug, item]] as const));
+  return ids.flatMap(id => {
+    const product = records ? byKey.get(id) : catalogueRepository.getById(id);
+    return product ? [toCarouselProduct({ ...product, catalogueOnly: catalogueOnly || product.catalogueOnly })] : [];
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const remote = await websitePage(productHref(slug));
+  if (remote?.data?.hiddenFromStorefront) notFound();
   const imported = sectionPayload<ShopProduct>(remote, "detail");
   const product = imported ?? catalogueRepository.getBySlug(slug);
   if (!product) notFound();
@@ -59,8 +64,8 @@ export default async function ProductPage({ params }: Props) {
       </nav>
       <ProductDetail product={product} brand={sectionPayload<{name:string}>(remote,"product-brand")?.name??findBrand(product.brandId)} />
       <ProductInformation product={product} />
-      <RelatedCarousel title="Produse similare" items={recommendationItems(product.relatedProductIds,recommended)} />
-      <RelatedCarousel title="Completează-ți echipamentul" items={recommendationItems(product.complementaryProductIds,recommended)} />
+      <RelatedCarousel title="Produse similare" items={recommendationItems(product.relatedProductIds,recommended,product.catalogueOnly)} />
+      <RelatedCarousel title="Completează-ți echipamentul" items={recommendationItems(product.complementaryProductIds,recommended,product.catalogueOnly)} />
       <RecentlyViewed current={toCarouselProduct(product)} />
     </main>
   );

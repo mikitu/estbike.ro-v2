@@ -1,17 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { universes, type UniverseId } from "../../lib/adventure";
 import { stores } from "../../lib/business";
-import { serviceCategories, serviceVehicles, type ServiceVehicleType } from "../../lib/service/config";
-import { serviceRequestRepository, validPreferredDate, validServicePhone } from "../../lib/service/requests";
+import { serviceVehicles, type ServiceVehicleType } from "../../lib/service/config";
+import { serviceRequestRepository, validServicePhone } from "../../lib/service/requests";
 import { normalizeSearch, productHref, type Compatibility } from "../../lib/shop/types";
 import type { VehicleSnapshot } from "../../lib/service/requests";
 import { evaluateCompatibility } from "../../lib/shop/compatibility";
-import { saveGarageAppointment, useGarageVehicles } from "./garage-store";
+import { useGarageVehicles } from "./garage-store";
 import { emptyVehicle, VehicleFields, vehicleSnapshot, type VehicleFieldsValue } from "./vehicle-fields";
 
 export type MatchProduct = {
@@ -23,9 +22,9 @@ export type MatchProduct = {
   specialist: boolean;
   compatibility: readonly Compatibility[];
 };
-export type FormKind = "programare" | "cerere-produs" | "compatibilitate" | "feedback";
+export type FormKind = "cerere-produs" | "compatibilitate" | "feedback";
 const buttons: Record<FormKind, string> = {
-  programare: "Solicită programarea", "cerere-produs": "Trimite cererea", compatibilitate: "Solicită verificarea", feedback: "Trimite feedbackul",
+  "cerere-produs": "Trimite cererea", compatibilitate: "Solicită verificarea", feedback: "Trimite feedbackul",
 };
 
 function Field({ name, label, type = "text", required = false, initial }: {
@@ -51,37 +50,9 @@ function LocationField() {
   </div>;
 }
 
-function RegistrationPreview() {
-  const [url, setUrl] = useState("");
-  const [error, setError] = useState("");
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
-  return <div className="svc-field svc-field-full svc-attachment">
-    <label htmlFor="svc-registration">Fotografie de test a documentului (opțional)</label>
-    <input id="svc-registration" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="svc-file-help" onChange={event => {
-      const picked = event.currentTarget.files?.[0];
-      if (!picked) { setUrl(""); setError(""); return; }
-      const accepted = ["image/jpeg", "image/png", "image/webp"].includes(picked.type) && picked.size > 0 && picked.size <= 5 * 1024 * 1024;
-      if (!accepted) {
-        event.currentTarget.value = "";
-        setUrl("");
-        setError("Alege o imagine JPG, PNG sau WebP de maximum 5 MB.");
-        return;
-      }
-      setError("");
-      setUrl(URL.createObjectURL(picked));
-    }} />
-    <small id="svc-file-help">Folosește o imagine de test. Previzualizarea apare doar în acest formular.</small>
-    {error && <p role="alert">{error}</p>}
-    {url && <Image unoptimized src={url} alt="Previzualizarea locală a imaginii selectate" width={260} height={160} onError={() => {
-      setUrl("");
-      setError("Imaginea nu poate fi afișată. Verifică fișierul și încearcă din nou.");
-    }} />}
-  </div>;
-}
-
 export function ServiceRequestForm({ kind, initial = {}, products = [], today }: {
   kind: FormKind;
-  initial?: { vehicle?: ServiceVehicleType; date?: string; category?: string; garage?: string; product?: string; definition?: VehicleSnapshot };
+  initial?: { vehicle?: ServiceVehicleType; garage?: string; product?: string; definition?: VehicleSnapshot };
   products?: readonly MatchProduct[];
   today: string;
 }) {
@@ -104,7 +75,6 @@ export function ServiceRequestForm({ kind, initial = {}, products = [], today }:
   const match = evaluateCompatibility(vehicleSnapshot(current), selectedProduct?.compatibility ?? [], selectedProduct?.specialist ?? false);
   const verifiedMatch = match.verified;
   const compatibilityStatus = match.status === "review" ? "Necesită confirmarea unui specialist" : match.label;
-  const [appointmentSaved, setAppointmentSaved] = useState(false);
   const requiresContact = kind !== "feedback";
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -134,14 +104,6 @@ export function ServiceRequestForm({ kind, initial = {}, products = [], today }:
       const rating = get("rating");
       if (!["1", "2", "3", "4", "5"].includes(rating)) return fail("Alege o evaluare.");
       serviceRequestRepository.simulate({ kind: "feedback", workshopLocationId: location, rating, description, phone: phone || undefined });
-    } else if (snapshot && kind === "programare") {
-      const preferredDate = get("date");
-      if (!validPreferredDate(preferredDate)) return fail("Alege o dată preferată începând de astăzi.");
-      const categoryId = get("category");
-      if (![...serviceCategories.map(item => item.id), "alta"].includes(categoryId)) return fail("Alege categoria lucrării.");
-      if (!description) return fail("Descrie pe scurt lucrarea solicitată.");
-      const result = serviceRequestRepository.simulate({ kind: "appointment", vehicle: snapshot, vehicleId: saved?.id, categoryId, description, notes, preferredDate, workshopLocationId: location, contact });
-      setAppointmentSaved(saveGarageAppointment({ status: result.status, vehicle: snapshot, vehicleId: saved?.id, categoryId, preferredDate, workshopLocationId: location }));
     } else if (snapshot && kind === "cerere-produs") {
       if (!description) return fail("Descrie produsul sau piesa pe care o cauți.");
       serviceRequestRepository.simulate({ kind: "product", vehicle: snapshot, productId: selectedProduct?.id, sku: get("code") || selectedProduct?.sku, description, notes, contact });
@@ -154,8 +116,7 @@ export function ServiceRequestForm({ kind, initial = {}, products = [], today }:
 
   if (confirmed) return <section className="svc-form-panel svc-confirm" tabIndex={-1} ref={node => node?.focus()} role="status" aria-label="Confirmare demonstrativă">
     <CheckCircle2 aria-hidden="true" /><h2>{kind === "feedback" ? "Feedback simulat" : "Solicitare simulată"}</h2>
-    <p>{kind === "programare" ? "În fluxul real, recepția service te-ar contacta pentru a stabili programarea. Data aleasă este o preferință." : "Acesta este mesajul de confirmare pentru fluxul demonstrativ."}</p>
-    {kind === "programare" && (appointmentSaved ? <p><Link href="/my-garage/programari">Vezi solicitarea în My Garage</Link></p> : <p>Browserul nu a permis salvarea solicitării în My Garage.</p>)}
+    <p>Acesta este mesajul de confirmare pentru fluxul demonstrativ.</p>
     <Link href="/service">Înapoi la Service</Link>
   </section>;
 
@@ -177,29 +138,6 @@ export function ServiceRequestForm({ kind, initial = {}, products = [], today }:
         setVehicle(item ?? emptyVehicle);
       }} onChange={next => { setVehicle(next); setGarage(""); }} />
     </fieldset>}
-
-    {kind === "programare" && <>
-      <fieldset className="svc-form-panel svc-form-grid" id="lucrare">
-        <legend>Lucrare solicitată</legend>
-        <div className="svc-field svc-field-full"><label htmlFor="svc-job">Categorie service</label>
-          <select id="svc-job" name="category" defaultValue={initial.category ?? ""} required>
-            <option value="">Alege categoria</option>
-            {serviceCategories.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-            <option value="alta">Altă lucrare</option>
-          </select>
-        </div>
-        <TextField name="description" label="Descrierea lucrării" required />
-        <TextField name="notes" label="Observații suplimentare (opțional)" />
-      </fieldset>
-      <fieldset className="svc-form-panel svc-form-grid"><legend>Dată și locație</legend>
-        <div className="svc-field"><label htmlFor="svc-date">Data preferată</label>
-          <input id="svc-date" type="date" name="date" defaultValue={initial.date} min={today} required />
-          <small>Data rămâne o preferință până la confirmarea echipei.</small>
-        </div>
-        <LocationField />
-        <RegistrationPreview />
-      </fieldset>
-    </>}
 
     {kind === "cerere-produs" && <fieldset className="svc-form-panel svc-form-grid"><legend>Produsul căutat</legend>
       {selectedProduct && <p className="svc-field-full"><Link href={productHref(selectedProduct.slug)}>{selectedProduct.name}</Link> · {selectedProduct.sku}</p>}

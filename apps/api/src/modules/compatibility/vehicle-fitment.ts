@@ -6,7 +6,7 @@ import {
 import type { PoolClient } from 'pg';
 import type { z } from 'zod';
 import { canonicalId, pageQuery, rethrowWrite } from '../../core/commercial';
-import { demoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
+import { awsDemoCatalogueEnabled, demoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
 import { writeAudit } from '../audit/audit';
@@ -205,7 +205,8 @@ export class VehicleFitment {
       const first=rows[0];
       if (first.id!==input.expectedRevision || first.verification_status!=='pending'||!first.fitment_details)
         throw new ConflictException('Only the current pending revision can be reviewed');
-      const simulation=Boolean(model.demo && first.fitment_details.demoScenario && localDemoDatabaseEnabled());
+      const simulation=Boolean(model.demo && first.fitment_details.demoScenario
+        && (localDemoDatabaseEnabled() || awsDemoCatalogueEnabled()));
       if (first.fitment_details.demoScenario && !simulation)
         throw new ConflictException('Demo reviews require a local development database');
       const product=await productRecord(db,first.product_id,first.product_variant_id,first.fitment_details.requiredComponentIds);

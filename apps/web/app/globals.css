@@ -11,6 +11,13 @@
   --on-primary: #fff;
   --paper: #f5f5f5;
   --muted: #b9bbbc;
+  --accent-readable: #fa7276;
+  --panel-surface: #171b1e;
+  --panel-border: #383e44;
+  --panel-radius: 8px;
+  --control-radius: 5px;
+  --panel-padding: clamp(14px, 1.5vw, 22px);
+  --workspace-gap: clamp(14px, 1.6vw, 26px);
   --select-color-scheme: dark;
   --select-surface: var(--graphite);
   --select-text: var(--paper);
@@ -35,6 +42,29 @@ h1, h2, h3, p { margin: 0; }
 select { border: 1px solid var(--select-border); border-radius: .3rem; padding: .4rem .6rem; background: var(--select-surface); color: var(--select-text); }
 .shell { width: 92%; max-width: 1770px; margin-inline: auto; }
 .photo { object-fit: cover; }
+.site-panel { background: var(--panel-surface); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); min-width: 0; }
+.site-page-title { font: italic 800 clamp(37px, 4vw, 66px)/.94 var(--display); text-transform: uppercase; }
+.site-section-title { font: italic 800 clamp(21px, 2vw, 30px)/1 var(--display); text-transform: uppercase; }
+.site-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 1px solid var(--select-border);
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--paper);
+  font-weight: 700;
+  text-align: center;
+}
+.site-action:hover { border-color: var(--accent-readable); }
+.site-action-primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.site-action-primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+.site-action:disabled { opacity: .65; cursor: wait; }
+.site-action svg { width: 17px; height: 17px; flex: none; }
 .skip-link { position: fixed; z-index: 20; top: .6rem; left: .6rem; padding: .7rem; background: var(--primary); color: var(--on-primary); transform: translateY(-150%); opacity: 0; }
 .skip-link:focus { transform: none; opacity: 1; }
 .arrow-link { display: inline-flex; align-items: center; gap: calc(7 * var(--u)); font-weight: 700; }

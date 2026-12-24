@@ -25,7 +25,10 @@ export type Compatibility = {
 export type ShopVariant = {
   id: string;
   sku: string;
+  supplierSku?: string;
+  gtin?: string;
   size?: string;
+  sizeLabel?: string;
   colour?: string;
   price: number;
   stockQuantity: number;
@@ -82,6 +85,7 @@ export type ShopProduct = {
   updatedAt: string;
   publicationStatus: "prototype";
   isDemo: true;
+  catalogueOnly?: boolean;
   requiresFitCheck?: boolean;
 };
 

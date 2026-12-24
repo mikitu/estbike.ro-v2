@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CheckCircle2, X } from "lucide-react";
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useAccountLists } from "../../lib/account-lists";
 import {
   addProduct, clearBasket, dismissShopNotice, getServerShopSnapshot, getShopSnapshot,
   removeLine, resolveBasket, setQuantity, subscribe, toggleFavorite, toggleVehicleComparison,
@@ -11,14 +12,18 @@ import "./shop-basket.css";
 
 export function useShop() {
   const state = useSyncExternalStore(subscribe, getShopSnapshot, getServerShopSnapshot);
+  const account = useAccountLists();
+  const favorites = account.lists?.favorites ?? (account.status === "guest" ? state.favorites : []);
+  const favoritesReady = Boolean(account.lists || (account.status === "guest" && state.ready));
   const basket = useMemo(() => resolveBasket(state.selections), [state.selections]);
 
   return {
     ready: state.ready,
     basket,
     basketCount: basket.reduce((count, line) => count + line.quantity, 0),
-    favorites: state.favorites,
-    isFavorite: (id: string) => state.favorites.includes(id),
+    favorites,
+    favoritesReady,
+    isFavorite: (id: string) => favorites.includes(id),
     toggleFavorite,
     vehicleComparison: state.vehicleComparison,
     toggleVehicleComparison,

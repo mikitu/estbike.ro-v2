@@ -1,4 +1,4 @@
-import { editorialHref, hubPath } from "./editorial/links";
+import { editorialHref, journalPath } from "./editorial/links";
 import type { Metadata } from "next";
 import { universeHref, type UniverseId } from "./adventure";
 import { atvRoutes, marineDestinations, motoRoutes, snowRoutes, veloRoutes, type AdventureRoute } from "./adventure-routes";
@@ -98,7 +98,7 @@ export const motoLanding = {
     title: "Adventure Hub — MOTO",
     description: "Teste, ghiduri, trasee și povești din universul moto.",
     items: motoArticles,
-    browse: { label: "Explorează toate articolele", href: editorialHref(hubPath, { universe: "moto" }) },
+    browse: { label: "Explorează toate articolele", href: editorialHref(journalPath, { universe: "moto" }) },
   },
   experience: {
     eyebrow: "MOTO Experience",
@@ -170,7 +170,7 @@ export const veloLanding = {
     title: "Adventure Hub — Biciclete",
     description: "Teste, ghiduri, trasee și povești din lumea ciclismului.",
     items: veloArticles,
-    browse: { label: "Explorează toate articolele", href: editorialHref(hubPath, { universe: "velo" }) },
+    browse: { label: "Explorează toate articolele", href: editorialHref(journalPath, { universe: "velo" }) },
   },
   experience: {
     eyebrow: "Experiențe pe bicicletă",
@@ -246,7 +246,7 @@ export const atvLanding = {
     title: "Adventure Hub — ATV & SSV",
     description: "Teste, ghiduri, trasee și povești din universul ATV & SSV.",
     items: atvArticles,
-    browse: { label: "Explorează toate articolele", href: editorialHref(hubPath, { universe: "atv-ssv" }) },
+    browse: { label: "Explorează toate articolele", href: editorialHref(journalPath, { universe: "atv-ssv" }) },
   },
   experience: {
     eyebrow: "ATV & SSV Experience",
@@ -311,7 +311,7 @@ export const snowLanding = {
   },
   routes: {
     title: "Trasee & Experiențe SNOW",
-    description: "Concepte de destinații de iarnă, cu date orientative și imagini generate. Publicarea traseelor depinde de verificarea accesului motorizat, a restricțiilor sezoniere, a condițiilor de zăpadă și a informațiilor privind riscul de avalanșă.",
+    description: "Concepte de destinații de iarnă cu imagini ilustrative. Publicarea traseelor depinde de verificarea accesului motorizat, a restricțiilor sezoniere, a condițiilor de zăpadă și a informațiilor privind riscul de avalanșă.",
     items: snowRoutes,
     browse: { label: "Explorează toate traseele", href: discover("trasee-snow") },
     note: "Destinații demonstrative · Imagini ilustrative · Acces motorizat și condiții de iarnă neverificate",
@@ -320,7 +320,7 @@ export const snowLanding = {
     title: "Adventure Hub — SNOW",
     description: "Teste, ghiduri, trasee și povești din universul snow.",
     items: snowArticles,
-    browse: { label: "Explorează toate articolele", href: editorialHref(hubPath, { universe: "snow" }) },
+    browse: { label: "Explorează toate articolele", href: editorialHref(journalPath, { universe: "snow" }) },
   },
   experience: {
     eyebrow: "SNOW Experience",
@@ -392,7 +392,7 @@ export const marineLanding = {
     title: "Adventure Hub — MARINE",
     description: "Teste, ghiduri, destinații și povești din universul marine.",
     items: marineArticles,
-    browse: { label: "Explorează toate articolele", href: editorialHref(hubPath, { universe: "marine" }) },
+    browse: { label: "Explorează toate articolele", href: editorialHref(journalPath, { universe: "marine" }) },
   },
   experience: {
     eyebrow: "Marine Experience",

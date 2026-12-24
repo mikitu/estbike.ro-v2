@@ -1,0 +1,319 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { Pool, PoolClient } from 'pg';
+import type { z } from 'zod';
+import { Database } from '../../core/database';
+import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
+import { commercialWrite } from '../audit/commercial-write';
+import * as contract from './contracts';
+
+type Kind = z.infer<typeof contract.kind>;
+type Content = z.infer<typeof contract.contentInput>;
+type Filters = z.infer<typeof contract.contentQuery>;
+type Row = z.infer<typeof contract.contentRow>;
+
+const contentFields = `c.id, c.kind, c.slug, c.title, c.summary, c.publication, c.featured, c.revision, c.details,
+  c.is_demo AS "isDemo", c.updated_at AS "updatedAt", c.organiser_id AS "organiserId", o.name AS organiser,
+  a.access, a.verification, a.version_id AS "versionId",
+  (SELECT jsonb_build_object('id',m.id,'reference',m.reference,'alt',m.alt) FROM adventure_media m
+    WHERE m.content_id=c.id AND m.role='hero') AS hero,
+  ARRAY(SELECT universe FROM adventure_universes WHERE content_id=c.id ORDER BY universe) AS universes,
+  (SELECT count(*)::int FROM adventure_links l JOIN adventure_content target ON target.id=l.source_id
+   WHERE l.target_id=c.id AND l.role='destination' AND l.source_kind='route' AND (NOT target.is_demo OR $1)) AS "routeCount",
+  (SELECT count(*)::int FROM adventure_links l JOIN adventure_content target ON target.id=l.source_id
+   WHERE l.target_id=c.id AND l.role='destination' AND l.source_kind='experience' AND (NOT target.is_demo OR $1)) AS "experienceCount",
+  (SELECT min(starts_at) FROM adventure_sessions WHERE experience_id=c.id
+    AND status IN ('scheduled','open') AND starts_at >= now()) AS "nextSession"`;
+const joins = `LEFT JOIN adventure_organisers o ON o.id=c.organiser_id LEFT JOIN adventure_route_access a ON a.id=c.id`;
+export function publicPosition(demoParameter: string) {
+  return `coalesce(c.details->'position', (SELECT d.details->'position'
+    FROM adventure_links l JOIN adventure_web_content(${demoParameter}) d ON d.id=l.target_id
+    WHERE l.source_id=c.id AND l.role='destination' AND d.details ? 'position'
+    ORDER BY d.slug LIMIT 1))`;
+}
+
+export const publicHero = `(SELECT jsonb_build_object('id',m.id,'role',m.role,'reference',m.reference,'alt',m.alt,'caption',m.caption,
+    'credit',m.credit,'illustrative',m.illustrative) FROM adventure_media m WHERE m.content_id=c.id AND m.role='hero' AND m.rights='cleared')`;
+
+const publicFields = `c.id, c.kind, c.slug, c.title, c.summary, c.featured, c.blocks, c.details - 'meetingInstructions' AS details,
+  c.seo_title AS "seoTitle", c.seo_description AS "seoDescription", c.is_demo AS "isDemo",
+  ${publicHero} AS hero,
+  ARRAY(SELECT universe FROM adventure_universes WHERE content_id=c.id ORDER BY universe) AS universes,
+  CASE WHEN o.verified AND o.relationship='active' AND NOT o.is_demo THEN
+    jsonb_build_object('name',o.name,'website',o.profile->'website','contact',o.profile->'publicContact')
+    WHEN c.is_demo AND o.is_demo THEN jsonb_build_object('name',o.name,'website',NULL,'contact',NULL) END AS organiser`;
+
+const issueSelect = `ARRAY_REMOVE(ARRAY[
+  CASE WHEN NOT EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id) THEN 'Adaugă cel puțin un univers.' END,
+  CASE WHEN c.kind IN ('route','experience') AND NOT EXISTS
+    (SELECT 1 FROM adventure_links l JOIN adventure_content d ON d.id=l.target_id
+     WHERE l.source_id=c.id AND l.role='destination' AND (c.is_demo OR NOT d.is_demo))
+    THEN 'Asociază o destinație.' END,
+  CASE WHEN c.kind='route' AND c.details->>'activity' IS NULL THEN 'Configurează activitatea traseului.' END,
+  CASE WHEN c.kind='route' AND a.version_id IS NOT NULL AND NOT a.activity_matches THEN 'Încarcă o versiune GPX pentru activitatea actuală.' END,
+  CASE WHEN c.kind='route' AND a.version_id IS NULL THEN 'Încarcă o versiune GPX.' END,
+  CASE WHEN c.kind='route' AND a.version_id IS NOT NULL AND a.approved_at IS NULL THEN 'Aprobă versiunea GPX curentă.' END,
+  CASE WHEN c.kind='route' AND a.verification='conflicting' THEN 'Rezolvă contradicțiile dintre dovezile de acces.' END,
+  CASE WHEN c.kind='route' AND a.access IS DISTINCT FROM 'permitted' THEN 'Înregistrează accesul permis pentru versiunea curentă și rezolvă restricțiile active.' END,
+  CASE WHEN c.kind='experience' AND NOT coalesce(o.verified AND o.relationship='active' AND (c.is_demo OR NOT o.is_demo),false)
+    THEN 'Asociază un organizator verificat cu relație activă.' END,
+  CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'eligibility' IS NULL
+    THEN 'Completează condițiile de eligibilitate.' END,
+  CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'safety' IS NULL
+    THEN 'Completează condițiile de siguranță.' END,
+  CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'cancellation' IS NULL
+    THEN 'Completează condițiile de anulare.' END,
+  CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'operationalStatus' IS DISTINCT FROM 'active'
+    THEN 'Activează experiența pentru cereri de participare.' END,
+  CASE WHEN c.kind='experience' AND c.details->>'mode'='external' AND o.profile->>'website' IS NULL AND o.profile->>'publicContact' IS NULL
+    THEN 'Adaugă o cale publică de contact pentru organizator.' END,
+  CASE WHEN EXISTS(SELECT 1 FROM adventure_media m WHERE m.content_id=c.id AND m.role IN ('hero','gallery','video') AND m.rights<>'cleared')
+    THEN 'Rezolvă drepturile de utilizare ale materialelor editoriale.' END
+], NULL)`;
+
+export async function paged<T>(db: Pool, sql: string, parameters: unknown[], filters: { limit: number; offset: number }, order: string) {
+  const index = parameters.length;
+  const { rows: [result] } = await db.query<{ items: T[]; total: number }>(`
+    WITH filtered AS (${sql}), selected AS (
+      SELECT * FROM filtered ORDER BY ${order}, id LIMIT $${index + 1} OFFSET $${index + 2}
+    )
+    SELECT coalesce((SELECT jsonb_agg(to_jsonb(selected) ORDER BY ${order}, id) FROM selected), '[]') AS items,
+      (SELECT count(*)::int FROM filtered) AS total`, [...parameters, filters.limit, filters.offset]);
+  return { ...result, limit: filters.limit, offset: filters.offset, hasMore: filters.offset + result.items.length < result.total };
+}
+
+export async function lockContent(db: PoolClient, id: string, expectedKind?: Kind) {
+  const { rows: [row] } = await db.query<{ kind: Kind; publication: z.infer<typeof contract.publication>; revision: number; is_demo: boolean }>(
+    'SELECT kind, publication, revision, is_demo FROM adventure_content WHERE id=$1 FOR UPDATE', [id]);
+  if (!row || (expectedKind && row.kind !== expectedKind) || (row.is_demo && !developmentDemoContentEnabled())) throw new NotFoundException();
+  return row;
+}
+export function checkRevision(expected: number | undefined, actual: number) {
+  if (expected !== actual) throw new ConflictException('Fișa a fost modificată. Reîncarcă înainte de salvare.');
+}
+
+@Injectable()
+export class AdventureContent {
+  constructor(private readonly db: Database) {}
+
+  list(kind: z.infer<typeof contract.publicKind>, filters: Filters, publicOnly = false) {
+    const order = { title: 'title', featured: 'featured DESC,title', updated: '"updatedAt" DESC' }[filters.sort];
+    const source = publicOnly ? 'adventure_web_content($1)' : 'adventure_content';
+    const projection = publicOnly ? `${publicFields}, ${publicPosition("$1")} AS position, c.updated_at AS "updatedAt"` : contentFields;
+    return paged<Row>(this.db.pool, `SELECT ${projection} FROM ${source} c ${joins}
+      WHERE (NOT c.is_demo OR $1) AND c.kind=$2 AND ($3::text IS NULL OR c.publication=$3)
+      AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
+      AND ($5::text IS NULL OR strpos(lower(c.title || ' ' || c.slug || ' ' || coalesce(c.details->>'region','')),lower($5))>0)
+      AND ($6::boolean IS NULL OR c.featured=$6)`,
+    [publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(), kind, filters.publication ?? null, filters.universe ?? null, filters.q ?? null,
+      filters.featured === undefined ? null : filters.featured === 'true'], filters, order);
+  }
+
+  browse(filters: z.infer<typeof contract.browseQuery>) {
+    const order = { title: 'title', featured: 'featured DESC,title', updated: '"updatedAt" DESC' }[filters.sort];
+    return paged<z.infer<typeof contract.publicContentRow>>(this.db.pool, `SELECT ${publicFields},${publicPosition("$8")} AS position,c.updated_at AS "updatedAt"
+      FROM adventure_web_content($8) c ${joins} WHERE ($1::text IS NULL OR c.kind=$1)
+      AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$2))
+      AND ($3::text IS NULL OR strpos(lower(concat_ws(' ',c.title,c.summary,c.slug,c.details->>'region')),lower($3))>0)
+      AND ($4::text IS NULL OR lower(c.details->>'activity')=lower($4))
+      AND ($5::text IS NULL OR lower(c.details->>'region')=lower($5)
+        OR EXISTS (SELECT 1 FROM adventure_links l JOIN adventure_web_content($8) d ON d.id=l.target_id
+          WHERE l.source_id=c.id AND l.role='destination' AND lower(d.details->>'region')=lower($5)))
+      AND ($6::text IS NULL OR lower(c.details->>'difficulty')=lower($6))
+      AND ($7::boolean IS NULL OR c.featured=$7) AND ($1 IS NOT NULL OR c.kind<>'season')
+      AND ($9::text IS NULL OR c.details->>'category'=$9)
+      AND ($10::text IS NULL OR EXISTS (SELECT 1 FROM adventure_links l JOIN adventure_web_content($8) season ON season.id=l.source_id
+        WHERE l.target_id=c.id AND season.kind='season' AND season.slug=$10))`,
+    [filters.kind ?? null, filters.universe ?? null, filters.q ?? null, filters.activity ?? null,
+      filters.region ?? null, filters.difficulty ?? null, filters.featured === undefined ? null : filters.featured === 'true', adventureWebDemoEnabled(), filters.category ?? null, filters.season ?? null],filters,order);
+  }
+
+  async get(id: string) {
+    const { rows: [row] } = await this.db.pool.query< Row >(`
+      SELECT ${contentFields}, c.blocks, c.seo_title AS "seoTitle", c.seo_description AS "seoDescription",
+        ${issueSelect} AS issues,
+        coalesce((SELECT jsonb_agg(jsonb_build_object('id', l.target_id, 'title', t.title, 'kind', t.kind, 'role', l.role)
+          ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.target_id WHERE l.source_id=c.id AND t.kind IN ('destination','route','experience') AND ($1 OR NOT t.is_demo)), '[]') AS links,
+        coalesce((SELECT jsonb_agg(jsonb_build_object('id', l.source_id, 'title', t.title, 'kind', t.kind, 'role', l.role)
+          ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.source_id WHERE l.target_id=c.id AND t.kind IN ('destination','route','experience') AND ($1 OR NOT t.is_demo)), '[]') AS "linkedFrom",
+        coalesce((SELECT jsonb_agg(jsonb_build_object('universe', d.universe, 'discipline', d.discipline))
+          FROM adventure_disciplines d WHERE d.content_id=c.id), '[]') AS disciplines,
+        ARRAY(SELECT organiser_id FROM adventure_supporting_organisers WHERE experience_id=c.id) AS "supportingOrganisers",
+        coalesce((SELECT jsonb_agg(jsonb_build_object('id',m.id,'role',m.role,'rights',m.rights,'reference',m.reference,
+          'caption',m.caption,'alt',m.alt,'credit',m.credit,'illustrative',m.illustrative,'provenance',m.provenance) ORDER BY m.position,m.id)
+          FROM adventure_media m WHERE m.content_id=c.id AND m.role <> 'gpx'), '[]') AS media,
+        coalesce((SELECT jsonb_agg(jsonb_build_object('id',v.id,'version',v.version_number,'geometry',CASE WHEN v.id=a.version_id THEN v.geometry END,
+          'source',v.source_reference,'approvedAt',v.approved_at,'mediaId',v.gpx_media_id) ORDER BY v.version_number DESC)
+          FROM adventure_route_versions v WHERE v.route_id=c.id), '[]') AS versions,
+        coalesce((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.verified_at DESC) FROM adventure_route_verifications v WHERE v.route_id=c.id), '[]') AS verifications,
+        coalesce((SELECT jsonb_agg(to_jsonb(r) ORDER BY r.id) FROM adventure_route_restrictions r WHERE r.route_id=c.id), '[]') AS restrictions,
+        coalesce((SELECT jsonb_agg(jsonb_build_object('action',action,'actor',s.display_name,'at',recorded_at) ORDER BY recorded_at DESC)
+          FROM (SELECT action,actor_id,recorded_at FROM audit_events WHERE resource_id=c.id::text ORDER BY recorded_at DESC LIMIT 50) history
+          JOIN staff_accounts s ON s.id=history.actor_id), '[]') AS history
+      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.id=$2`, [developmentDemoContentEnabled(), id]);
+    if (!row) throw new NotFoundException();
+    return { ...row, recommendations: await this.recommendations(id, false) };
+  }
+
+  async publicDetail(kind: z.infer<typeof contract.publicKind>, slug: string) {
+    const { rows: [row] } = await this.db.pool.query(`SELECT ${publicFields},
+      ${publicPosition("$3")} AS position,
+      CASE WHEN c.kind='route' AND NOT c.is_demo THEN v.geometry END AS geometry,
+      CASE WHEN NOT c.is_demo THEN v.gpx_media_id END AS "gpxMediaId",
+      coalesce((SELECT jsonb_agg(jsonb_build_object('id',m.id,'role',m.role,'reference',m.reference,'alt',m.alt,
+        'caption',m.caption,'credit',m.credit,'illustrative',m.illustrative) ORDER BY m.position,m.id)
+        FROM adventure_media m WHERE m.content_id=c.id AND m.role IN ('hero','gallery','video') AND m.rights='cleared'), '[]') AS media,
+      coalesce((SELECT jsonb_agg(jsonb_build_object('kind',t.kind,'slug',t.slug,'title',t.title) ORDER BY t.title)
+        FROM adventure_links l JOIN adventure_web_content($3) t ON t.id=CASE WHEN l.source_id=c.id THEN l.target_id ELSE l.source_id END
+        WHERE c.id IN (l.source_id,l.target_id)), '[]') AS related
+      FROM adventure_web_content($3) c ${joins} LEFT JOIN adventure_route_versions v ON v.id=a.version_id
+      WHERE c.kind=$1 AND c.slug=$2`, [kind, slug, adventureWebDemoEnabled()]);
+    if (!row) throw new NotFoundException();
+    return { ...row, recommendations: await this.recommendations(row.id, true) };
+  }
+
+  async save(actor: string, input: Content, existing?: string) {
+    const id = existing ?? randomUUID();
+    return commercialWrite(this.db, actor, existing ? 'adventure.content.edit' : 'adventure.content.create', id, async db => {
+      const previous = existing ? await lockContent(db, existing, input.kind) : null;
+      if (previous) checkRevision(input.expectedRevision, previous.revision);
+      if (input.links.some(link => link.id === id || (link.role === 'destination' && input.kind === 'destination')
+        || (link.role === 'route' && input.kind !== 'experience'))) throw new BadRequestException('Verifică rolurile fișelor asociate.');
+      const organiser = input.kind === 'experience' ? input.organiserId ?? null : null;
+      const details = { ...input.details, subtitle: input.subtitle };
+      if (organiser) {
+        const exists = await db.query('SELECT 1 FROM adventure_organisers WHERE id=$1 AND (NOT is_demo OR $2)',[organiser,previous?.is_demo ?? false]);
+        if (!exists.rowCount) throw new BadRequestException('Alege un organizator disponibil pentru această experiență.');
+      }
+      if (input.kind === 'route' && input.details.difficulty && !input.details.assessmentSource)
+        throw new BadRequestException('Adaugă sursa evaluării dificultății.');
+      if (input.kind === 'experience' && input.details.pricing === 'indicative' && !input.details.indicativePrice)
+        throw new BadRequestException('Completează prețul orientativ și moneda.');
+      const fields = [input.slug, input.title, input.summary, JSON.stringify(input.blocks), details, organiser,
+        input.featured, input.seoTitle ?? null, input.seoDescription ?? null, actor];
+      if (previous) {
+        // Published edits return to review. Current route evidence is version-specific.
+        await db.query(`UPDATE adventure_content SET slug=$2,title=$3,summary=$4,blocks=$5,details=$6,organiser_id=$7,
+          featured=$8,seo_title=$9,seo_description=$10,updated_by=$11,updated_at=now(),revision=revision+1,
+          publication=CASE WHEN publication='published' THEN 'review' ELSE publication END
+          WHERE id=$1`, [id, ...fields]);
+      } else {
+        await db.query(`INSERT INTO adventure_content (id,slug,title,summary,blocks,details,organiser_id,featured,
+          seo_title,seo_description,updated_by,created_by,kind) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12)`, [id, ...fields, input.kind]);
+      }
+      await db.query('DELETE FROM adventure_universes WHERE content_id=$1', [id]);
+      await db.query('INSERT INTO adventure_universes SELECT $1, unnest($2::text[])', [id, [...new Set(input.universes)]]);
+      for (const entry of input.disciplines) {
+        const { rowCount } = await db.query(`INSERT INTO adventure_disciplines
+          SELECT $1,$2,$3 WHERE EXISTS (SELECT 1 FROM vehicles WHERE universe=$2 AND discipline=$3 AND (NOT is_demo OR $4))
+          ON CONFLICT DO NOTHING`, [id, entry.universe, entry.discipline, previous?.is_demo ?? false]);
+        if (!rowCount) throw new BadRequestException('Disciplina trebuie să existe în catalogul universului selectat.');
+      }
+      await db.query('DELETE FROM adventure_links WHERE source_id=$1', [id]);
+      for (const link of input.links) {
+        const { rowCount } = await db.query(`INSERT INTO adventure_links
+          SELECT $1,$2,c.id,c.kind,$4 FROM adventure_content c WHERE c.id=$3 AND (NOT c.is_demo OR $5)
+            AND ($4='related' OR c.kind=$4) ON CONFLICT DO NOTHING`,
+        [id,input.kind,link.id,link.role,previous?.is_demo ?? false]);
+        if (!rowCount) throw new BadRequestException('Verifică elementele asociate.');
+      }
+      await db.query('DELETE FROM adventure_supporting_organisers WHERE experience_id=$1', [id]);
+      if (input.kind === 'experience') await db.query(`INSERT INTO adventure_supporting_organisers (experience_id,organiser_id)
+        SELECT $1,unnest($2::uuid[])`, [id,[...new Set(input.supportingOrganisers)]]);
+      return { id };
+    });
+  }
+
+  changePublication(actor: string, id: string, input: z.infer<typeof contract.lifecycleInput>) {
+    return commercialWrite(this.db, actor, 'adventure.publication.' + input.publication, id, async db => {
+      const current = await lockContent(db, id);
+      checkRevision(input.expectedRevision, current.revision);
+      const transitions = { draft: ['review','archived'], review: ['draft','published','archived'],
+        published: ['review','archived'], archived: ['draft'] };
+      if (!transitions[current.publication].includes(input.publication)) throw new ConflictException('Tranziție editorială indisponibilă.');
+      if (input.publication === 'published') {
+        const { rows: [row] } = await db.query<{ issues: string[] }>(`SELECT ${issueSelect} AS issues
+          FROM adventure_content c ${joins} WHERE c.id=$1`, [id]);
+        if (row.issues.length) throw new ConflictException(row.issues);
+      }
+      await db.query(`UPDATE adventure_content SET publication=$2,updated_by=$3,updated_at=now(),revision=revision+1,
+        published_at=CASE WHEN $2='published' THEN now() ELSE published_at END,
+        archived_at=CASE WHEN $2='archived' THEN now() ELSE NULL END WHERE id=$1`, [id,input.publication,actor]);
+      return { id };
+    });
+  }
+
+  review(filters: z.infer<typeof contract.reviewQuery>) {
+    return paged<z.infer<typeof contract.reviewRow>>(this.db.pool, `
+      SELECT * FROM (SELECT c.id,c.kind,c.title,c.publication,${issueSelect} ||
+        CASE WHEN a.expires_at <= now()+interval '30 days' THEN ARRAY['Dovada de acces expiră în următoarele 30 de zile.'] ELSE ARRAY[]::text[] END AS issues
+      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.kind IN ('destination','route','experience') AND c.publication <> 'archived'
+      AND ($2::text IS NULL OR c.kind=$2) AND ($3::text IS NULL OR c.publication=$3)
+      AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
+      AND ($5::text IS NULL OR strpos(lower(c.title),lower($5))>0)) queue
+      WHERE (publication IN ('draft','review') OR cardinality(issues)>0)
+      AND ($6::text IS NULL OR strpos(lower(array_to_string(issues,' ')),lower($6))>0)`,
+    [developmentDemoContentEnabled(), filters.kind ?? null, filters.publication ?? null, filters.universe ?? null, filters.q ?? null, filters.issue ?? null], filters, 'title');
+  }
+
+  async dashboard(universe: string | undefined, enquiries: boolean) {
+    const { rows: [row] } = await this.db.pool.query(`WITH items AS (
+      SELECT c.*, a.access, a.verification, a.expires_at, ${issueSelect} AS issues
+      FROM adventure_content c ${joins} WHERE ($1 OR NOT c.is_demo) AND
+      ($2::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$2))
+    ) SELECT
+      count(*) FILTER (WHERE kind='destination' AND publication='published')::int AS destinations,
+      count(*) FILTER (WHERE kind='route' AND publication='published')::int AS routes,
+      count(*) FILTER (WHERE kind='experience' AND publication='published')::int AS experiences,
+      count(*) FILTER (WHERE kind='route' AND publication<>'archived' AND (access<>'permitted' OR verification<>'verified'))::int AS "routesToVerify",
+      count(*) FILTER (WHERE publication<>'archived' AND expires_at <= now()+interval '30 days')::int AS expiring,
+      count(*) FILTER (WHERE kind='experience' AND publication<>'archived' AND cardinality(issues)>0)::int AS "experiencesIncomplete",
+      (SELECT count(*)::int FROM adventure_sessions s JOIN items i ON i.id=s.experience_id
+        WHERE s.starts_at>now() AND s.status IN ('scheduled','open')) AS sessions,
+      CASE WHEN $3 THEN (SELECT count(*)::int FROM adventure_enquiries e LEFT JOIN items i ON i.id=e.content_id
+        WHERE (i.id IS NOT NULL OR (e.content_id IS NULL AND $2 IS NULL)) AND e.status<>'closed') END AS enquiries FROM items`,
+    [developmentDemoContentEnabled(), universe ?? null, enquiries]);
+    return row;
+  }
+
+  recommend(actor: string, id: string, input: z.infer<typeof contract.recommendationInput>) {
+    const column = { product:'product_id', variant:'variant_id', category:'category_id', vehicle:'vehicle_id', configuration:'configuration_id' }[input.target];
+    return commercialWrite(this.db, actor, 'adventure.recommendation.add', id, async db => {
+      await lockContent(db,id);
+      const recommendation = randomUUID();
+      await db.query(`INSERT INTO adventure_recommendations (id,content_id,role,${column},notes) VALUES ($1,$2,$3,$4,$5)`,
+        [recommendation,id,input.role,input.id,input.notes ?? null]);
+      return { id: recommendation };
+    });
+  }
+
+  async recommendations(id: string, publicOnly: boolean) {
+    const { rows } = await this.db.pool.query(`SELECT r.id,r.role,r.notes,
+      CASE WHEN r.variant_id IS NOT NULL THEN 'variant' WHEN r.product_id IS NOT NULL THEN 'product'
+        WHEN r.category_id IS NOT NULL THEN 'category' WHEN r.configuration_id IS NOT NULL THEN 'configuration' ELSE 'vehicle' END AS target,
+      coalesce(r.product_id,r.variant_id,r.category_id,r.vehicle_id,r.configuration_id) AS "targetId",
+      coalesce(p.name,category.name,v.model) AS title, coalesce(p.slug,category.slug,v.slug) AS slug,
+      pv.label AS variant, vv.label AS configuration, manufacturer.slug AS "manufacturerSlug",
+      CASE WHEN preview.canonical_id IS NOT NULL THEN jsonb_build_object('image',preview.payload->>'primaryImage',
+        'alt',preview.payload->>'imageAltText','priceMinor',p.demo_price_minor,'currency',p.demo_currency) END AS "demoProduct"
+      FROM adventure_recommendations r
+      LEFT JOIN product_variants pv ON pv.id=r.variant_id
+      LEFT JOIN products p ON p.id=coalesce(r.product_id,pv.product_id)
+      LEFT JOIN product_categories category ON category.id=r.category_id
+      LEFT JOIN adventure_content owner ON owner.id=r.content_id
+      LEFT JOIN frontend_demo_records preview ON $3 AND owner.dataset='adventure-demo-v1' AND owner.is_demo
+        AND p.is_demo AND preview.collection='local-hidden-products' AND preview.source_key=p.slug AND preview.canonical_id=p.id
+      LEFT JOIN vehicle_variants vv ON vv.id=r.configuration_id
+      LEFT JOIN vehicles v ON v.id=coalesce(r.vehicle_id,vv.vehicle_id)
+      LEFT JOIN manufacturers manufacturer ON manufacturer.id=v.manufacturer_id
+      WHERE r.content_id=$1 AND (NOT $2 OR preview.canonical_id IS NOT NULL OR
+       (p.published_at IS NOT NULL AND NOT p.is_demo AND (pv.id IS NULL OR (NOT pv.is_demo))) OR
+       ($3 AND r.product_id IS NOT NULL AND p.is_demo AND (p.published_at IS NOT NULL OR EXISTS (
+          SELECT 1 FROM frontend_demo_records d JOIN website_demo_bindings w
+            ON w.collection=d.collection AND w.source_key=d.source_key
+          WHERE d.collection='products' AND d.canonical_id=p.id AND w.section='detail'))) OR
+       (v.published_at IS NOT NULL AND NOT v.is_demo AND manufacturer.published_at IS NOT NULL AND (vv.id IS NULL OR NOT vv.is_demo)) OR (category.id IS NOT NULL AND NOT category.is_demo))
+      ORDER BY r.role,title,r.id`, [id,publicOnly,adventureWebDemoEnabled()]);
+    return rows;
+  }
+}

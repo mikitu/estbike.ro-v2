@@ -8,7 +8,7 @@ import { garagePath, serviceHref, requiresFitCheck } from "../../lib/service/con
 import { Check, Heart, RotateCcw, ShieldCheck, ShoppingCart, Truck, BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { availabilityLabels, formatMoney, type ShopProduct } from "../../lib/shop/types";
+import { availabilityLabels, formatMoney, type ShopProduct, type ShopVariant } from "../../lib/shop/types";
 import { Photo } from "../visuals";
 import { QuantitySelector } from "./basket-common";
 import { CatalogueRating } from "./catalogue-product-card";
@@ -16,21 +16,36 @@ import { ProductGallery } from "./product-gallery";
 import { useShop } from "./shop-provider";
 
 export function ProductDetail({ product, brand }: { product: ShopProduct; brand: string }) {
+  const catalogueOnly = product.catalogueOnly === true;
   const [size, setSize] = useState("");
   const [colour, setColour] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const guide = useRef<HTMLDialogElement>(null);
-  const { addProduct, isFavorite, toggleFavorite } = useShop();
-  const variant = product.variants.find((item) => item.size === size && item.colour === colour);
+  const { addProduct, isFavorite, toggleFavorite, favoritesReady } = useShop();
+  const selectedColour = colour || (catalogueOnly ? product.colours[0] ?? "" : "");
+  const optionSize = (item: ShopVariant) => catalogueOnly ? item.sizeLabel ?? item.size : item.size;
+  const sizeOptions = catalogueOnly && product.variants.some((item) => item.sizeLabel)
+    ? [...new Set(product.variants.flatMap((item) => {
+      const label = optionSize(item);
+      return label ? [label] : [];
+    }))]
+    : product.sizes;
+  const variant = product.variants.find((item) => catalogueOnly
+    ? (optionSize(item) ?? "") === size && (item.colour ?? "") === selectedColour
+    : optionSize(item) === size && item.colour === selectedColour);
   const availability = variant?.availability ?? product.availability;
   const maximum = variant?.stockQuantity ?? (product.variants.length ? 1 : product.stockQuantity);
   const currentPrice = variant?.price ?? product.price;
   const original = product.originalPrice ? product.originalPrice + currentPrice - product.price : undefined;
-  const variantImage = product.variantImages[colour];
+  const variantImage = product.variantImages[selectedColour];
   const images = variantImage && variantImage !== product.primaryImage
-    ? [{ src: variantImage, alt: product.imageAltText + ", " + colour }]
+    ? [
+        product.galleryImages.find(({ src }) => src === variantImage) ?? { src: variantImage, alt: product.name + ", " + selectedColour },
+        ...product.galleryImages.filter(({ src }) => src !== product.primaryImage && src !== variantImage),
+      ]
     : product.galleryImages;
+  const keyFacts = Object.entries(product.specifications);
   const favorite = isFavorite(product.id);
   const specialist = requiresFitCheck(product);
   const vehicle = vehicleRepository.byShopProduct(product.id);
@@ -46,28 +61,30 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
             <span>{brand}</span>
           </div>
           <h1 id="detail-title">{product.name}</h1>
-          <p className="shop-detail-rating"><CatalogueRating rating={product.averageRating} reviews={product.reviewCount} /> <span>recenzii demo</span></p>
+          {!catalogueOnly && <p className="shop-detail-rating"><CatalogueRating rating={product.averageRating} reviews={product.reviewCount} /> <span>recenzii demo</span></p>}
           <div className="shop-detail-priceline">
-            <div>
+            {!catalogueOnly && <div>
               {original && <del>{formatMoney(original)}</del>}
               <strong>{formatMoney(currentPrice)}</strong>
-            </div>
-            <span className="shop-detail-availability" data-stock={availability}><i aria-hidden="true" />{availabilityLabels[availability]}</span>
+            </div>}
+            <span className="shop-detail-availability" data-stock={catalogueOnly ? "unavailable" : availability}><i aria-hidden="true" />{catalogueOnly ? "Stoc necunoscut" : availabilityLabels[availability]}</span>
           </div>
-          <p className="shop-detail-demo">Date și imagini demonstrative</p>
+          <p className="shop-detail-demo">{catalogueOnly ? "Previzualizare locală de catalog" : "Date și imagini demonstrative"}</p>
           <ul className="shop-detail-keyfacts">
-            {Object.entries(product.specifications).map(([label, value]) => <li key={label}><Check size={15} aria-hidden="true" /><span>{label + " · " + value}</span></li>)}
+            {(catalogueOnly ? keyFacts.slice(0, 5) : keyFacts).map(([label, value]) => <li key={label}><Check size={15} aria-hidden="true" /><span>{label + " · " + value}</span></li>)}
           </ul>
-          <p className="shop-detail-sku">Cod produs <strong>{variant?.sku ?? product.sku}</strong></p>
+          <p className="shop-detail-sku">Cod produs <strong>{variant?.supplierSku ?? variant?.sku ?? product.sku}</strong></p>
+          {variant?.gtin && <p className="shop-detail-sku">EAN <strong>{variant.gtin}</strong></p>}
           <form onSubmit={(event) => {
             event.preventDefault();
+            if (catalogueOnly) return;
             if (product.variants.length && !variant) {
               setError("Alege mărimea și culoarea înainte de a adăuga produsul.");
               return;
             }
             if (addProduct(product, variant, quantity)) setError("");
           }}>
-            {product.sizes.length > 0 && <div className="shop-detail-size-row">
+            {sizeOptions.length > 0 && <div className="shop-detail-size-row">
               <div className="shop-detail-size-field">
                 <label htmlFor="shop-product-size">Mărime</label>
                 <select id="shop-product-size" value={size} onChange={(event) => {
@@ -76,55 +93,62 @@ export function ProductDetail({ product, brand }: { product: ShopProduct; brand:
                   setError("");
                 }}>
                   <option value="">Alege mărimea</option>
-                  {product.sizes.map((value) => <option key={value} value={value}
-                    disabled={!product.variants.some((item) => item.size === value && (!colour || item.colour === colour) && item.stockQuantity > 0)}>{value}</option>)}
+                  {sizeOptions.map((value) => <option key={value} value={value}
+                    disabled={!product.variants.some((item) => optionSize(item) === value && (!selectedColour || item.colour === selectedColour) && (catalogueOnly || item.stockQuantity > 0))}>{value}</option>)}
                 </select>
               </div>
               <button className="shop-detail-guide" type="button" onClick={() => guide.current?.showModal()}>Ghid mărimi</button>
             </div>}
             {product.colours.length > 0 && <fieldset className="shop-detail-colours">
-              <legend>Culoare{colour && " · " + colour}</legend>
-              <div>{product.colours.map((value) => <button type="button" key={value} aria-label={value} aria-pressed={value === colour}
-                title={value} disabled={!product.variants.some((item) => item.colour === value && (!size || item.size === size) && item.stockQuantity > 0)}
-                onClick={() => { setColour(value); setQuantity(1); setError(""); }}>
+              <legend>Culoare{selectedColour && " · " + selectedColour}</legend>
+              <div>{product.colours.map((value) => <button type="button" key={value} aria-label={value} aria-pressed={value === selectedColour}
+                title={value} disabled={!product.variants.some((item) => item.colour === value && (catalogueOnly || ((!size || item.size === size) && item.stockQuantity > 0)))}
+                onClick={() => {
+                  if (catalogueOnly && size && !product.variants.some((item) => item.colour === value && optionSize(item) === size)) setSize("");
+                  setColour(value);
+                  setQuantity(1);
+                  setError("");
+                }}>
                 {product.variantImages[value] ? <Photo file={product.variantImages[value]} sizes="56px" /> : value}
               </button>)}</div>
             </fieldset>}
             <div className="shop-detail-actions">
-              {vehicle ? <Link className="shop-detail-add" href={vehicleModelPath(vehicle.brand.slug,vehicle.definition.slug)}>Vezi vehiculul în showroom</Link> :
+              {catalogueOnly ? <button type="button" className="shop-detail-add" disabled>Cumpărare indisponibilă</button> :
+                vehicle ? <Link className="shop-detail-add" href={vehicleModelPath(vehicle.brand.slug,vehicle.definition.slug)}>Vezi vehiculul în showroom</Link> :
                 specialist ? <Link className="shop-detail-add" href={serviceHref("compatibilitate", { produs: product.slug })}>Verifică compatibilitatea</Link> : <>
                 <QuantitySelector quantity={quantity} maximum={Math.max(1, maximum)} onChange={setQuantity} />
                 <button type="submit" className="shop-detail-add" disabled={maximum < 1}><ShoppingCart aria-hidden="true" size={19} />Adaugă în coș</button>
               </>}
-              <button type="button" className="shop-detail-wishlist" aria-pressed={favorite}
+              <button type="button" className="shop-detail-wishlist" aria-pressed={favorite} disabled={!favoritesReady}
                 aria-label={favorite ? "Elimină din favorite" : "Adaugă la favorite"} onClick={() => toggleFavorite(product.id)}><Heart aria-hidden="true" size={20} /></button>
             </div>
             {error && <p role="alert" className="shop-detail-error">{error}</p>}
           </form>
           {equipmentKitCategories.has(product.categoryId) && <p className="shop-detail-demo"><Link href={kitHref({ univers: product.universeIds[0], productId: product.id, variantId: variant?.id, sursa: "product_detail" })}>Completează-ți echipamentul</Link></p>}
-          {specialist && <p className="shop-detail-demo">Piesa necesită confirmarea unui specialist înainte de cumpărare.</p>}
+          {!catalogueOnly && specialist && <p className="shop-detail-demo">Piesa necesită confirmarea unui specialist înainte de cumpărare.</p>}
           <p className="shop-detail-demo"><Link href={serviceHref("cerere-produs", { produs: product.slug })}>Întreabă despre produs</Link></p>
           <dialog className="shop-detail-size-dialog" aria-labelledby="size-guide-title" ref={guide}>
             <h2 id="size-guide-title">Ghid mărimi demonstrativ</h2>
             <p>Mărimile din prototip sunt orientative. Pentru o alegere reală, urmează tabelul oficial al producătorului și probează echipamentul.</p>
-            <ul>{product.sizes.map((value) => <li key={value}>{value}</li>)}</ul>
+            <ul>{sizeOptions.map((value) => <li key={value}>{value}</li>)}</ul>
             <button type="button" onClick={() => guide.current?.close()}>Închide</button>
           </dialog>
         </section>
       </div>
-      <ul className="shop-detail-benefits" aria-label="Servicii prezentate în prototip">
+      {!catalogueOnly && <ul className="shop-detail-benefits" aria-label="Servicii prezentate în prototip">
         <li><Truck aria-hidden="true" />Livrare în România</li>
         <li><RotateCcw aria-hidden="true" />Retur demonstrativ</li>
         <li><ShieldCheck aria-hidden="true" />Plată simulată</li>
         <li><BadgeCheck aria-hidden="true" />Suport specializat</li>
-      </ul>
+      </ul>}
     </>
   );
 }
 
-const tabs = ["Descriere", "Specificații", "Recenzii", "Întrebări"] as const;
+const informationTabs = ["Descriere", "Specificații", "Recenzii", "Întrebări"] as const;
 
 export function ProductInformation({ product }: { product: ShopProduct }) {
+  const tabs = product.catalogueOnly ? informationTabs.slice(0, 2) : informationTabs;
   const [active, setActive] = useState(0);
   const controls = useRef<(HTMLButtonElement | null)[]>([]);
   return (
@@ -151,13 +175,15 @@ export function ProductInformation({ product }: { product: ShopProduct }) {
         {product.descriptionBanner && <Photo file={product.descriptionBanner} sizes="570px" />}
       </div>
       <div role="tabpanel" id="shop-panel-1" aria-labelledby="shop-tab-1" tabIndex={0} hidden={active !== 1}>
-        <p>Toate specificațiile afișate sunt demonstrative.</p>
+        {!product.catalogueOnly && <p>Toate specificațiile afișate sunt demonstrative.</p>}
         <dl>{Object.entries(product.specifications).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        {!product.catalogueOnly && <>
         <h3>Compatibilitate cu vehicule</h3>
         {product.compatibility.length ? <ul>{product.compatibility.map((fit) => (
           <li key={fit.model}>{fit.vehicleType + " " + fit.manufacturer + " " + fit.model + ", " + fit.year + (fit.isFictional ? " · Exemplu fictiv" : " · Verificat la " + fit.verifiedAt)}</li>
         ))}</ul> : <p>Compatibilitate necunoscută. Verifică modelul și recomandările producătorului.</p>}
         <Link href={garagePath}>My Garage</Link> · <Link href={serviceHref("compatibilitate", { produs: product.slug })}>Solicită verificarea</Link>
+        </>}
       </div>
       <div role="tabpanel" id="shop-panel-2" aria-labelledby="shop-tab-2" tabIndex={0} hidden={active !== 2}>
         <p>Recenzii, autori și evaluări fictive.</p>

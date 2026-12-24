@@ -1,3 +1,5 @@
+import { AdventureSchedule } from "../../components/adventure/discovery";
+import { localAdventurePreview } from "../../lib/adventure-hub";
 import { clubHref } from "../../lib/club/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
 export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const { universe } = editorialQuery(params);
+  if (localAdventurePreview()) return <AdventureSchedule universe={universe}/>;
   const remote = await websiteListing<{items: typeof demoEvents; selected: (typeof demoEvents)[number] | null}>("/evenimente", params);
   const selected = remote ? remote.selected : demoEvents.find(item => item.slug === params.previzualizare);
   const events = remote?.items ?? demoEvents.filter(item => !universe || item.universes.includes(universe) || item.universes.length === 0);

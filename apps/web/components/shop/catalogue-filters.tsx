@@ -97,7 +97,7 @@ function PriceRange({ query, bounds, apply }: {
 function FilterContents({ groups, query, bounds, route, onUpdate }: {
   groups: FacetGroup[];
   query: CatalogueQuery;
-  bounds: readonly [number, number];
+  bounds: readonly [number, number] | null;
   route: CatalogueRoute;
   onUpdate: (next: (previous: CatalogueQuery) => CatalogueQuery) => void;
 }) {
@@ -113,7 +113,7 @@ function FilterContents({ groups, query, bounds, route, onUpdate }: {
   const showAdvanced = query.discounted && route !== "/oferte" || query.rating !== null || advanced.some(({ key }) => query.choices[key].length > 0);
   return <>
     {groups.filter(({ key }) => primary.has(key) && key !== "disponibilitate").map(choiceGroup)}
-    <PriceRange key={String(query.min) + "-" + query.max} query={query} bounds={bounds} apply={(min, max) => onUpdate((previous) => ({ ...previous, min, max }))} />
+    {bounds && <PriceRange key={String(query.min) + "-" + query.max} query={query} bounds={bounds} apply={(min, max) => onUpdate((previous) => ({ ...previous, min, max }))} />}
     {groups.filter(({ key }) => key === "disponibilitate").map(choiceGroup)}
     <details className="catalogue-advanced-filters" open={showAdvanced || undefined}>
       <summary>Mai multe filtre <ChevronDown aria-hidden="true" /></summary>
@@ -137,7 +137,7 @@ function FilterContents({ groups, query, bounds, route, onUpdate }: {
 export function CatalogueFilters({ groups, query, bounds, route }: {
   groups: FacetGroup[];
   query: CatalogueQuery;
-  bounds: readonly [number, number];
+  bounds: readonly [number, number] | null;
   route: CatalogueRoute;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);

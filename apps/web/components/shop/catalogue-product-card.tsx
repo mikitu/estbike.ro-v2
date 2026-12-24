@@ -21,7 +21,7 @@ export function CatalogueRating({ rating, reviews }: { rating: number; reviews: 
 }
 
 export function ShopProductCard({ product }: { product: ShopProduct }) {
-  const { addProduct, isFavorite, toggleFavorite, ready } = useShop();
+  const { addProduct, isFavorite, toggleFavorite, favoritesReady, ready } = useShop();
   const href = productHref(product.slug);
   const favorite = isFavorite(product.id);
   const badge = product.discountPercentage > 0 ? "−" + product.discountPercentage + "%" : product.isBestseller ? "BESTSELLER" : product.isNew ? "NOU" : null;
@@ -34,16 +34,18 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
     <article className="catalogue-card">
       <Link href={href} className="catalogue-card-link">
         <span className="catalogue-card-image">
-          <Photo file={product.primaryImage} sizes="(max-width: 639px) 45vw, (max-width: 1000px) 31vw, 20vw" alt={product.imageAltText} />
+          {product.primaryImage
+            ? <Photo file={product.primaryImage} sizes="(max-width: 639px) 45vw, (max-width: 1000px) 31vw, 20vw" alt={product.imageAltText} />
+            : <span className="catalogue-card-image-empty">Fotografie indisponibilă</span>}
         </span>
         <div className="catalogue-card-content">
           <h3>{product.name}</h3>
-          <CatalogueRating rating={product.averageRating} reviews={product.reviewCount} />
-          <div className="catalogue-card-price">
+          {!product.catalogueOnly && <CatalogueRating rating={product.averageRating} reviews={product.reviewCount} />}
+          {!product.catalogueOnly && <div className="catalogue-card-price">
             {product.originalPrice && product.originalPrice > product.price ? <s>{formatMoney(product.originalPrice)}</s> : null}
             <strong>{formatMoney(product.price)}</strong>
-          </div>
-          <p data-stock={product.availability} className="catalogue-card-stock"><Circle aria-hidden="true" />{availabilityLabels[product.availability]}</p>
+          </div>}
+          <p data-stock={product.availability} className="catalogue-card-stock"><Circle aria-hidden="true" />{product.catalogueOnly ? "Stoc necunoscut" : availabilityLabels[product.availability]}</p>
         </div>
       </Link>
       {badge && <span className="catalogue-card-badge">{badge}</span>}
@@ -53,9 +55,9 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
         aria-label={(favorite ? "Elimină din favorite " : "Adaugă la favorite ") + product.name}
         aria-pressed={favorite}
         onClick={() => toggleFavorite(product.id)}
-        disabled={!ready}
+        disabled={!favoritesReady}
       ><Heart aria-hidden="true" fill={favorite ? "currentColor" : "none"} /></button>
-      {vehicle ? (
+      {!product.catalogueOnly && (vehicle ? (
         <Link href={vehicleModelPath(vehicle.brand.slug,vehicle.definition.slug)} className="catalogue-card-cart" aria-label={"Vezi în showroom "+product.name}><ArrowRight aria-hidden="true" /></Link>
       ) : specialist ? (
         <Link href={serviceHref("compatibilitate", { produs: product.slug })} className="catalogue-card-cart" aria-label={"Verifică compatibilitatea pentru " + product.name}><ShieldCheck aria-hidden="true" /></Link>
@@ -66,7 +68,7 @@ export function ShopProductCard({ product }: { product: ShopProduct }) {
           type="button" className="catalogue-card-cart" aria-label={cartLabel + product.name}
           onClick={() => addProduct(product, product.variants[0])} disabled={!ready}
         ><ShoppingCart aria-hidden="true" /></button>
-      ))}
+      )))}
     </article>
   );
 }

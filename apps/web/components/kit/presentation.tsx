@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Box, Check, Clock3, Headphones, Heart, Layers3, RefreshCcw, ShieldCheck, Target, Truck, Wrench } from "lucide-react";
+import { ArrowRight, Check, Heart, RefreshCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { kitLevels, type Level } from "../../lib/kit/config";
 import { itemName, itemPrice, type calculateKit, type KitItem } from "../../lib/kit/recommend";
@@ -12,7 +12,7 @@ import { Photo } from "../visuals";
 
 export type Results = ReturnType<typeof calculateKit>;
 export function KitCard({ item, onChange, onOwned, onRemove }: { item: KitItem; onChange: () => void; onOwned: () => void; onRemove?: () => void }) {
-  const { isFavorite,toggleFavorite,ready } = useShop();
+  const { isFavorite,toggleFavorite,favoritesReady } = useShop();
   const product = item.candidate?.product;
   const favorite = product ? isFavorite(product.id) : false;
   const image = item.variant?.image ?? product?.primaryImage;
@@ -25,7 +25,7 @@ export function KitCard({ item, onChange, onOwned, onRemove }: { item: KitItem; 
         {product.reviewCount > 0 && <CatalogueRating rating={product.averageRating} reviews={product.reviewCount} />}
       </Link>
       {product.isBestseller && <span className="kit-product-badge">Bestseller</span>}
-      <button type="button" className="kit-heart" onClick={()=>toggleFavorite(product.id)} disabled={!ready} aria-pressed={favorite}
+      <button type="button" className="kit-heart" onClick={()=>toggleFavorite(product.id)} disabled={!favoritesReady} aria-pressed={favorite}
         aria-label={(favorite ? "Elimină din favorite " : "Adaugă la favorite ") + product.name}><Heart fill={favorite?"currentColor":"none"} aria-hidden="true" /></button>
       <strong className="kit-card-price">{formatMoney(itemPrice(item))}</strong>
       <p className="kit-card-note">{item.variant ? [item.variant.size,item.variant.colour].filter(Boolean).join(" · ") : product.variants.length ? "Alege mărimea și culoarea" : available ? availabilityLabels[available] : ""}</p>
@@ -54,13 +54,13 @@ export function KitAlternative({ result, reference, level, image, activity, onAp
   result: Results; reference: Results; level: Level; image: string; activity: string; onApply: () => void;
 }) {
   const difference = result.total - reference.total;
-  return <div className="kit-alternative kit-panel">
+  return <div className="kit-alternative site-panel">
     <div className="kit-alternative-intro"><Photo file={image} sizes="(max-width: 680px) 88vw, 35vw" /><div><h3>{levelDetails[level][0]}<br />{activity}</h3><p>{levelDetails[level][1]}</p></div></div>
     <ul className="kit-thumbs">{result.included.slice(0,5).map(({slot,candidate}) => candidate && <li key={slot.id}><Photo file={candidate.product.primaryImage} alt={candidate.product.name} sizes="(max-width: 680px) 18vw, 9vw" /></li>)}</ul>
     <div className="kit-alternative-total"><strong>{formatMoney(result.total)}</strong>
       <small>{difference === 0 ? "Același total" : (difference > 0 ? "+" : "−") + formatMoney(Math.abs(difference)) + " față de kit-ul curent"}</small>
       {result.missing.length > 0 && <small>Selecție incompletă</small>}
-      <button className="kit-button primary" type="button" onClick={onApply}>Vezi kit-ul <ArrowRight aria-hidden="true" /></button></div>
+      <button className="site-action site-action-primary" type="button" onClick={onApply}>Vezi kit-ul <ArrowRight aria-hidden="true" /></button></div>
   </div>;
 }
 
@@ -83,27 +83,10 @@ export function KitComparison({ current, alternatives }: { current: Results; alt
   </div>;
 }
 
-const shopBenefits = [[ShieldCheck,"Consultanță","specializată"],[Truck,"Livrare","în România"],[Box,"Retur","condițiile magazinului"],[BadgeCheck,"Branduri","din catalog"],[Wrench,"Verificarea","compatibilității"]] as const;
-const whyBenefits = [[Target,"Personalizat","Pe stilul tău de riding."],[Layers3,"Alegere informată","Opțiuni în funcție de activitate."],[Clock3,"Economisești timp","Echipamentul într-un singur loc."],[Headphones,"Consultanță specializată","Poți cere ajutorul echipei EST BIKE."]] as const;
-
-export function KitBenefits({ why = false }: { why?: boolean }) {
-  const items=why?whyBenefits:shopBenefits;
-  return <ul className={why?"kit-why-list":"kit-benefits"}>{items.map(([Icon,title,description])=><li key={title}><Icon aria-hidden="true" /><div><strong>{title}</strong><span>{description}</span></div></li>)}</ul>;
-}
-
 export function KitHero() {
-  return <section className="kit-hero">
-    <Photo file="hero/build-your-kit-hero.webp" sizes="100vw" preload alt="Motocicletă cu bagaje, cască și cizme pe o creastă de munte la apus" />
-    <div className="kit-wrap"><p className="eyebrow">Build Your Kit</p><h1>Echipamentul<br />potrivit pentru<br />aventura ta.</h1>
-      <span className="kit-brush" aria-hidden="true" /><p>Configurează un kit complet, adaptat stilului tău de riding, sezonului și bugetului. Simplu, rapid, personalizat.</p></div>
-  </section>;
-}
-
-export function KitConsultationBanner({ onConsult }: { onConsult: () => void }) {
-  return <section className="kit-closing"><Photo file="hero/adventure-hub-hero.webp" sizes="100vw" />
-    <div className="kit-wrap"><h2>Ai nevoie de ajutor<br />în alegerea kit-ului?</h2>
-      <p>Discută cu specialiștii noștri și primești recomandări personalizate pentru următoarea ta aventură.</p>
-      <button className="button button-outline" type="button" onClick={onConsult}><Headphones aria-hidden="true" />Consultanță specializată<ArrowRight aria-hidden="true" /></button>
-    </div>
+  return <section className="shell site-panel personal-heading personal-heading-visual kit-hero">
+    <Photo file="hero/build-your-kit-hero.webp" sizes="92vw" preload />
+    <h1 className="site-page-title">Build Your Kit</h1>
+    <p>Alege echipamentul în funcție de activitate, sezon și buget.</p>
   </section>;
 }

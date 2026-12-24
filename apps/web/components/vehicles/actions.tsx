@@ -16,10 +16,10 @@ import { useShop } from "../shop/shop-provider";
 
 
 export function VehicleFavorite({ entry, labelled = false }: {entry:VehicleEntry;labelled?:boolean}){
-  const { ready,isFavorite,toggleFavorite }=useShop();
+  const { favoritesReady,isFavorite,toggleFavorite }=useShop();
   const key="vehicle:"+entry.definition.id;
   return <button className={labelled?"vd-interaction":"vehicle-heart"} aria-label={(isFavorite(key)?"Elimină din favorite ":"Salvează ")+titleFor(entry)} type="button"
-    aria-pressed={isFavorite(key)} disabled={!ready} onClick={()=>{toggleFavorite(key);trackVehicle("favorite",{model:entry.definition.id,universe:entry.definition.universe});}}><Heart aria-hidden="true" fill={isFavorite(key)?"currentColor":"none"} />{labelled&&(isFavorite(key)?"Salvat":"Salvează")}</button>;
+    aria-pressed={isFavorite(key)} disabled={!favoritesReady} onClick={()=>{toggleFavorite(key);trackVehicle("favorite",{model:entry.definition.id,universe:entry.definition.universe});}}><Heart aria-hidden="true" fill={isFavorite(key)?"currentColor":"none"} />{labelled&&(isFavorite(key)?"Salvat":"Salvează")}</button>;
 }
 export function VehicleCompare({ entry, inline = false }: {entry:VehicleEntry;inline?:boolean}){
   const {ready,vehicleComparison,toggleVehicleComparison}=useShop();

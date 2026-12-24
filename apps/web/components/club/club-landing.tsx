@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Mountain, Ticket, Trophy, UserRound } from "lucide-react";
+import { adventureRead, detailHref, localAdventurePreview, mediaHref, sessionState } from "../../lib/adventure-hub";
 import { universes, type UniverseId } from "../../lib/adventure";
 import { closingPillars, communityGallery, membershipBenefits, rewardExamples, valuePropositions } from "../../lib/club/content";
 import { clubHref } from "../../lib/club/navigation";
@@ -39,7 +40,20 @@ export function CommunityGallery({all=false,universe}:{all?:boolean;universe?:Un
   </ul>;
 }
 
-function ClubUpcomingEvents({universe}:{universe?:UniverseId}){
+async function ClubUpcomingEvents({universe}:{universe?:UniverseId}){
+  if (localAdventurePreview()) {
+    const result=await adventureRead(client=>client.sessions({events:"true",universe,status:"open",from:new Date().toISOString(),limit:3}));
+    return <section className="club-events-section">
+      <header><ClubTitle>Evenimente în curând</ClubTitle><ArrowLink href={editorialHref("/evenimente",{universe})}>Vezi toate evenimentele</ArrowLink></header>
+      <p className="club-caption">Calendar demonstrativ Ride Together.</p>
+      {result.data?.items.length?<ul className="club-event-grid">{result.data.items.map(item=><li key={item.id}>
+        <Link href={detailHref("experience",item.slug)}>
+          <div className="club-event-photo">{item.hero&&<Photo src={mediaHref(item.hero)} alt={item.hero.alt??""} sizes="(max-width:640px) 45vw,18vw"/>}
+            <time dateTime={item.startsAt}>{eventCalendar.format(new Date(item.startsAt))}</time></div>
+          <div className="club-event-copy"><h3>{item.title}</h3><p>{sessionState[item.status]}</p></div>
+        </Link></li>)}</ul>:<p className="club-empty">Nu sunt sesiuni viitoare disponibile pentru această selecție.</p>}
+    </section>;
+  }
   const today=new Date().toISOString().slice(0,10);
   const upcoming=demoEvents.filter(item=>item.date>=today&&(!universe||item.universes.includes(universe))).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
   return <section className="club-events-section">
