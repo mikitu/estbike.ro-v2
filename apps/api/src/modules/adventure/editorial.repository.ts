@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { createHash, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { z } from 'zod';
-import { demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
+import { demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled, publishedEditorialDemoEnabled } from '../../core/config';
 import { Database } from '../../core/database';
 import { writeAudit } from '../audit/audit';
 import { commercialWrite } from '../audit/commercial-write';
@@ -283,7 +283,7 @@ export class AdventureEditorial {
   constructor(private readonly db:Database) {}
 
   list(filter:Query, staff=false) {
-    const demo = staff ? demoContentEnabled() : localDemoDatabaseEnabled();
+    const demo = staff ? demoContentEnabled() : publishedEditorialDemoEnabled();
     return paged<Card>(this.db.pool,`SELECT ${cardFields}${staff ? ','+stateFields : ''}
       FROM adventure_articles a JOIN adventure_article_revisions r ON r.article_id=a.id
         AND r.number=${staff ? 'coalesce(a.working_revision,a.published_revision)' : 'a.published_revision'}
@@ -307,7 +307,7 @@ export class AdventureEditorial {
   async redirect(slug:string) {
     const {rows:[target]} = await this.db.pool.query<{slug:string}>(`SELECT a.slug FROM adventure_article_slugs h
       JOIN adventure_articles a ON a.id=h.article_id WHERE h.slug=$1 AND a.slug<>h.slug
-      AND a.published_revision IS NOT NULL AND a.archived_at IS NULL AND ($2 OR NOT a.is_demo)`,[slug,localDemoDatabaseEnabled()]);
+      AND a.published_revision IS NOT NULL AND a.archived_at IS NULL AND ($2 OR NOT a.is_demo)`,[slug,publishedEditorialDemoEnabled()]);
     return {slug:target?.slug??null};
   }
 
@@ -470,7 +470,7 @@ export class AdventureEditorial {
 
   async detail(key:string,preview=false,number?:number) {
     const db = this.db.pool;
-    const demo = preview ? demoContentEnabled() : localDemoDatabaseEnabled();
+    const demo = preview ? demoContentEnabled() : publishedEditorialDemoEnabled();
     const {rows:[row]} = await db.query<Card & {content:Doc}>(`SELECT ${cardFields},r.number AS revision,r.document||jsonb_build_object('blocks',${blocks}) AS content
       FROM adventure_articles a JOIN adventure_article_revisions r ON r.article_id=a.id
       AND r.number=${preview ? 'coalesce($3::int,a.working_revision,a.published_revision)' : 'a.published_revision'}
@@ -480,7 +480,7 @@ export class AdventureEditorial {
     const {content,...card} = row;
     const visible = {...content,blocks:content.blocks.filter(block=>!block.hidden)};
     const refs = references(visible);
-    const [options,media] = await Promise.all([resolveReferences(db,refs,row.isDemo),resolveMedia(db,refs,row.isDemo,preview)]);
+    const [options,media] = await Promise.all([resolveReferences(db,refs,row.isDemo && (preview || localDemoDatabaseEnabled())),resolveMedia(db,refs,row.isDemo,preview)]);
     const example=await exampleFor(db,visible,row.isDemo);
     const collection=visible.blocks.find(block=>block.type==='route-collection');
     const visibleOptions = options.filter(option=>{

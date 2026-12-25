@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ArticlePage({ params, searchParams }: Props) {
   const {slug}=await params;
   const {article: published} = await loadArticle(slug);
-  if (published) return <main id="continut"><EditorialArticle data={published}/></main>;
+  if (published) return <main><EditorialArticle data={published}/></main>;
   if (localAdventurePreview()) {
     const demo=await adventureRead(client=>client.detail("article",slug));
     if (demo.data) return <AdventureArticle item={demo.data}/>;
