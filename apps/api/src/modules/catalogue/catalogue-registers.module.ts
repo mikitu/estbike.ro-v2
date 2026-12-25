@@ -118,7 +118,7 @@ class CatalogueRegisters {
       q: z.string().trim().max(120).optional(), supplierId: canonicalId.optional(), sourceId: canonicalId.optional(),
     }), query);
     return searchPage(this.database, { q: q ?? '', limit: String(limit), offset: String(offset) },
-      `SELECT b.id, s.name AS supplier, b.staged_at AS "stagedAt", b.review_status AS status,
+      `SELECT b.id, s.name AS supplier, b.staged_at AS "stagedAt", b.review_status AS status, b.applied_at AS "appliedAt",
          (SELECT count(*)::int FROM supplier_import_rows r WHERE r.batch_id = b.id) AS "rowCount"
        FROM supplier_import_batches b JOIN supplier_catalogue_sources c ON b.source_id = c.id
        JOIN suppliers s ON c.supplier_id = s.id

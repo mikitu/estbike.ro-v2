@@ -91,7 +91,7 @@ export function vehicleListing(ctx: VehicleContext, params: Params, brand?: Vehi
         .sort((left, right) => left.localeCompare(right, 'ro', { numeric: true }));
       return values.length ? [facet(key, label, values.map(id => [id, id + (unit ? ' ' + unit : '')]), item => String(item.definition.specs[key] ?? ''))] : [];
     }),
-    facet('an', 'An model', [...new Set(entries.map(item => item.definition.year))].sort().reverse().map(year => [year, year]), item => item.definition.year),
+    facet('an', 'An model', [...new Set(entries.flatMap(item => item.listing.variants.map(v=>v.year)))].sort().reverse().map(year => [year, year]), item => item.listing.variants.map(v=>v.year)),
     facet('stoc', 'Disponibilitate', present(vehicleStatuses, item => mainVariant(item.listing).availability), item => mainVariant(item.listing).availability),
     facet('locatie', 'Locație', vehicleLocations, item => [...mainVariant(item.listing).locationIds]),
   ];

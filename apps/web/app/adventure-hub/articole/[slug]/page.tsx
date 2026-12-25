@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditorialArticle } from "../../../../components/editorial/article";
+import { loadArticle } from "../../../../lib/editorial/api";
 import { notFound } from "next/navigation";
 import { AdventureArticle } from "../../../../components/adventure/discovery";
 import { adventureRead, localAdventurePreview, mediaHref } from "../../../../lib/adventure-hub";
@@ -28,6 +30,13 @@ export function generateStaticParams() {
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const {slug}=await params;
+  const {article: published} = await loadArticle(slug);
+  if (published) {
+    const {document} = published;
+    return {title:document.seoTitle??document.title,description:document.seoDescription??document.summary,
+      alternates:{canonical:articlePath(published.slug)},robots:{index:!published.isDemo,follow:!published.isDemo},
+      openGraph:{type:"article",images:published.hero?[published.hero.href]:[]}};
+  }
   if (localAdventurePreview()) {
     const demo=await adventureRead(client=>client.detail("article",slug));
     if (demo.data) return {title:demo.data.seoTitle??demo.data.title,description:demo.data.seoDescription??demo.data.summary,
@@ -43,6 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params, searchParams }: Props) {
   const {slug}=await params;
+  const {article: published} = await loadArticle(slug);
+  if (published) return <main id="continut"><EditorialArticle data={published}/></main>;
   if (localAdventurePreview()) {
     const demo=await adventureRead(client=>client.detail("article",slug));
     if (demo.data) return <AdventureArticle item={demo.data}/>;

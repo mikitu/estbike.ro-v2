@@ -64,7 +64,7 @@ export function parseVehicleQuery(params:VehicleSearchParams, ctx:VehicleContext
   return { universe, currency:currency==="RON"||currency==="EUR"?currency:universe==="velo"?"RON":"EUR",
     search,brands:brand?[]:multi(params.marca,entries.map(item=>item.brand.slug)),
     types:multi(params.tip,vehicleTypes[universe].map(([id])=>id)),segments:multi(params.segment,vehicleSegments[universe].map(([id])=>id)),
-    statuses:multi(params.stoc,vehicleStatuses.map(([id])=>id)),locations:multi(params.locatie,vehicleLocations.map(([id])=>id)),years:multi(params.an,entries.map(item=>item.definition.year)),
+    statuses:multi(params.stoc,vehicleStatuses.map(([id])=>id)),locations:multi(params.locatie,vehicleLocations.map(([id])=>id)),years:multi(params.an,entries.flatMap(item=>item.listing.variants.map(v=>v.year))),
     technical:attributes,min:min!==undefined&&max!==undefined?Math.min(min,max):min,max:min!==undefined&&max!==undefined?Math.max(min,max):max,
     sort:usableSort&&vehicleSort.some(([id])=>id===requestedSort)?requestedSort:"relevanta",
     view:only(params.vedere)==="lista"?"list":"grid",page:Math.max(1,Math.min(100,Number.parseInt(only(params.pagina),10)||1)),
@@ -82,7 +82,7 @@ export function filterVehicles(query:VehicleQuery,ctx:VehicleContext,ignored?:st
     const match=query.search?terms.every(term=>normalizeSearch([definition.model,definition.slug,brand.name,definition.segment,definition.typeId].join(" ")).includes(term)):true;
     const allowed=(name:string,values:string[],value:string)=>ignored===name||!values.length||values.includes(value);
     return match&&allowed("marca",query.brands,brand.id)&&allowed("tip",query.types,definition.typeId)&&allowed("segment",query.segments,definition.segment)
-      &&allowed("stoc",query.statuses,variant.availability)&&allowed("an",query.years,definition.year)
+      &&allowed("stoc",query.statuses,variant.availability)&&listing.variants.some(v=>allowed("an",query.years,v.year))
       &&(ignored==="locatie"||!query.locations.length||variant.locationIds.some(id=>query.locations.includes(id)))
       &&(query.min===undefined||amount!==undefined&&amount>=query.min*100)&&(query.max===undefined||amount!==undefined&&amount<=query.max*100)
       &&Object.entries(query.technical).every(([key,value])=>allowed(key,value,String(definition.specs[key]??""))

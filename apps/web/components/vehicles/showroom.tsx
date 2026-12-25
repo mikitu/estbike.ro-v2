@@ -118,7 +118,7 @@ export async function VehicleCatalogue({query:initialQuery,brand,supplied}:{quer
             :<div className="vehicle-panel vehicle-empty"><h3>Niciun model pentru această selecție</h3><p>Schimbă filtrele sau caută după numele modelului.</p><Link className="vehicle-button outline" href={vehicleLink({univers:query.universe},path)}>Resetează filtrele</Link></div>}
           <CompareTray hideEmpty={Boolean(brand)} />
           <div className="vehicle-results-footer">
-            <p className="vehicle-note">Modele, specificații, stocuri, fotografii și curs valutar demonstrative.</p>
+            <p className="vehicle-note">{remote ? "Fotografiile pot fi ilustrative. Confirmă echiparea și disponibilitatea cu echipa EST BIKE." : "Modele, specificații, stocuri, fotografii și curs valutar demonstrative."}</p>
             {total>0&&pages>1&&<nav aria-label="Pagini vehicule">{page>1&&<Link href={paramsFor(page-1)} scroll={false}>Înapoi</Link>}<span>Pagina {page} din {pages}</span>
               {page<pages&&<Link href={paramsFor(page+1)} scroll={false}>Pagina următoare <ArrowRight aria-hidden="true" /></Link>}</nav>}
             <div><Link href={vehicleLink({univers:query.universe,moneda:query.currency,tip:isScooterCatalogue(query)?"scuter":undefined},vehiclesPath+"/marci")}>Vezi mărcile</Link><Link href={vehiclesPath+"/favorite"}>Vehicule favorite</Link></div>

@@ -1,0 +1,68 @@
+.nea-archive {
+  max-width: 1100px;
+  padding-block: clamp(18px, 3vw, 44px);
+}
+
+.nea-archive-header {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  overflow: hidden;
+  border-color: var(--primary);
+  background: #0b0f12;
+}
+
+.nea-archive-portrait {
+  position: relative;
+  min-height: 220px;
+  mask-image: linear-gradient(to right, #000 90%, transparent);
+}
+
+.nea-archive-portrait img { object-fit: cover; object-position: center 35%; }
+
+.nea-archive-intro {
+  align-self: center;
+  padding: clamp(16px, 2.4vw, 34px);
+}
+
+.nea-archive-intro h1 { margin-top: 6px; }
+
+.nea-archive-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.nea-archive-message,
+.nea-archive-tip { padding: var(--panel-padding); }
+
+.nea-archive-message { margin-top: 18px; }
+
+.nea-archive-tip-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.nea-archive-tip-header p { color: var(--accent-readable); font-weight: 700; }
+
+.nea-archive-tip h2 {
+  margin-block: 5px;
+  font: italic 800 clamp(24px, 3vw, 34px)/1.05 var(--display);
+}
+
+.nea-archive-content { max-width: 76ch; white-space: pre-line; overflow-wrap: anywhere; }
+
+.nea-archive-pagination { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+@media (width <= 600px) {
+  .nea-archive-header { grid-template-columns: minmax(0, 1fr); }
+  .nea-archive-portrait {
+    min-height: 0;
+    aspect-ratio: 429 / 255;
+    mask-image: linear-gradient(to bottom, #000 88%, transparent);
+  }
+  .nea-archive-intro { padding-top: 0; }
+}

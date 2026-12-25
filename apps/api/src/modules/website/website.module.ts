@@ -1,3 +1,4 @@
+import { publishedShowroom } from './published-showroom';
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
@@ -7,7 +8,7 @@ import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
 import { directoryListing, editorialListing, first } from './browse';
 import { shopListing, vehicleListing } from './listings';
-import type { Params, Universe, VehicleBrand, VehicleDefinition, VehicleListing } from './models';
+import type { Options, Params, Universe, UniverseId, VehicleBrand, VehicleDefinition, VehicleListing, VehicleEntry } from './models';
 import type { ShopProduct } from './shop-types';
 import { importedProducts } from './storefront-products';
 import type { VehicleContext } from './vehicle-query';
@@ -64,7 +65,6 @@ class Website {
   }
 
   async content(raw: Params) {
-    this.check();
     const path = normalizePath(raw.path);
     const { path: _sourcePath, ...params } = raw;
     void _sourcePath;
@@ -72,6 +72,19 @@ class Website {
       Array.isArray(value) ? value.length > 40 || value.some(item => typeof item !== 'string' || item.length > 1800) :
         typeof value !== 'string' || value.length > 1800)) throw new BadRequestException('Invalid website filters');
 
+    const match = /^\/vehicule\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path);
+    if (match && match[1] !== 'marca') {
+      const [model] = await publishedShowroom(this.database, [match[1],match[2]]);
+      if (model) return {
+        path,template:'app/vehicule/[brandSlug]/[modelSlug]/page.tsx',kind:'showroom',redirectTo:null,data:{},
+        sections:[
+          {section:'detail',collection:'vehicles',key:model.definition.id,payload:model.definition},
+          {section:'manufacturer',collection:'manufacturers',key:model.brand.id,payload:model.brand},
+          {section:'vehicle-listing',collection:'vehicle-listings',key:model.listing.id,payload:{listing:model.listing}},
+        ],listing:null,isDemo:false,
+      };
+    }
+    if (!developmentDemoContentEnabled()) return this.publishedVehicleListing(path,params);
     const template = /^\/comanda-confirmata\/[\w-]+$/.test(path) ? '/comanda-confirmata/[orderId]'
       : /^\/my-garage\/vehicule\/[\w-]+\/editare$/.test(path) ? '/my-garage/vehicule/[id]/editare'
         : /^\/my-garage\/vehicule\/[\w-]+$/.test(path) ? '/my-garage/vehicule/[id]' : null;
@@ -81,7 +94,9 @@ class Website {
     if (!entry) throw new NotFoundException('Website page not found');
 
     const { rows: sections } = await this.database.pool.query(
-      `SELECT b.section, b.collection, b.source_key AS key, r.payload
+      `SELECT b.section, b.collection, b.source_key AS key,
+         CASE WHEN b.section='detail' AND r.collection='vehicles' AND r.canonical_id IS NOT NULL
+         THEN r.payload || jsonb_build_object('canonicalId',r.canonical_id) ELSE r.payload END AS payload
        FROM website_demo_bindings b JOIN frontend_demo_records r
          ON r.collection = b.collection AND r.source_key = b.source_key
        JOIN frontend_demo_collections c ON c.name = r.collection AND c.audience = 'public'
@@ -112,6 +127,44 @@ class Website {
       }
     }
     return { ...entry, path, sections, listing: listing ?? null, isDemo: true };
+  }
+
+  private async publishedVehicleListing(path: string, params: Params) {
+    const slug = /^\/vehicule\/marca\/([a-z0-9-]+)$/.exec(path)?.[1];
+    if (path !== '/vehicule' && !slug) throw new NotFoundException('Website bootstrap content unavailable');
+    const all = await publishedShowroom(this.database);
+    const brands = [...new Map(all.map(item => [item.brand.slug,item.brand])).values()];
+    const brand = brands.find(item => item.slug === slug);
+    if (slug && !brand) throw new NotFoundException('Manufacturer not found');
+    const universes: Universe[] = [
+      {slug:'moto', name:'Motociclete', shortName:'Moto'},
+      {slug:'velo', name:'Biciclete', shortName:'Velo'},
+      {slug:'atv-ssv', name:'ATV și SSV', shortName:'ATV & SSV'},
+      {slug:'snow', name:'Snowmobile', shortName:'Snow'},
+      {slug:'marine', name:'Ambarcațiuni', shortName:'Marine'},
+    ];
+    const choices = (select: (item: VehicleDefinition) => readonly [string,string]): Record<UniverseId,Options> => {
+      const options: Record<UniverseId,Options> = {moto:[],velo:[],'atv-ssv':[],snow:[],marine:[]};
+      for (const {slug} of universes) {
+        options[slug] = [...new Map(all.filter(item => item.definition.universe === slug)
+          .map(item => select(item.definition)).filter(([id]) => id))];
+      }
+      return options;
+    };
+    const listing = vehicleListing({
+      all,brands,universes,
+      vehicleTypes:choices(item => [item.typeId,item.type]),
+      vehicleSegments:choices(item => [item.segment,item.segment]),
+      vehicleStatuses:[['confirm','Confirmă disponibilitatea']],
+      vehicleLocations:[],
+      rate:{units:1,scale:1},
+    },params,brand);
+    return {path,template:slug?'app/vehicule/marca/[brandSlug]/page.tsx':'app/vehicule/page.tsx',
+      kind:'showroom',redirectTo:null,data:{},
+      sections:brand?[{section:'manufacturer',collection:'manufacturers',key:brand.id,payload:brand}]:[],
+      listing:{...listing,universeCounts:Object.fromEntries(universes.map(({slug}) => [
+        slug,all.filter(item => item.definition.universe===slug).length,
+      ]))},isDemo:false};
   }
 
   private async listing(entry: PageRow, params: Params) {
@@ -155,7 +208,7 @@ class Website {
     const brandIndex = new Map(brands.map(item => [item.id, item]));
     const listingIndex = new Map(records<{universe: string; listing: VehicleListing}>('vehicle-listings')
       .map(publicListing).map(item => [item.universe + '/' + item.listing.definitionId, item.listing]));
-    const all = records<VehicleDefinition>('vehicles').map(definition => ({
+    const all: VehicleEntry[] = records<VehicleDefinition>('vehicles').map(definition => ({
       definition, brand: brandIndex.get(definition.brandId)!, listing: listingIndex.get(definition.universe + '/' + definition.id)!,
     }));
     if (entry.kind === 'shop') {
@@ -171,6 +224,13 @@ class Website {
       entry.path, params, entry.data.category);
       const query = first(params, 'q')?.trim().slice(0, 120) ?? '';
       return { ...listing, ...(entry.path === '/cautare' && { discovery: searchWebsite(config.get('search#globalSearchIndex'), query, brands, all, products) }) };
+    }
+    if (entry.path === '/vehicule') {
+      const published = await publishedShowroom(this.database);
+      const universesWithModels = new Set(published.map(item=>item.definition.universe));
+      const remaining = all.filter(item=>!universesWithModels.has(item.definition.universe));
+      all.splice(0,all.length,...published,...remaining);
+      brands.splice(0,brands.length,...new Map(all.map(item=>[item.brand.id,item.brand])).values());
     }
     const context: VehicleContext = {
       all, brands, universes, vehicleTypes: config.get('vehicles/config#vehicleTypes'),

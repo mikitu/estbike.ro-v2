@@ -8,6 +8,8 @@ export type AdventureSection = keyof typeof sections;
 
 export const sections = {
   "adventure-hub": "Adventure Hub",
+  "adventure-articole": "Articole & Ghiduri",
+  "adventure-sfaturi": "Sfaturi Nea Gică",
   "adventure-destinatii": "Destinații",
   "adventure-trasee": "Trasee",
   "adventure-experiente": "Experiențe",

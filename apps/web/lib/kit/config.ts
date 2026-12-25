@@ -54,7 +54,7 @@ export const kitRules = {
   optionalActivity: { mtb: ["goggles"], road: ["light"], gravel: ["backpack"], "e-bike": ["light"], utility: ["winch"], wakeboard: ["gloves"], sup: ["drybag"] } as Record<string, string[]>,
   optionalSeason: { iarna: ["heat"], toamna: ["light"], primavara: [], vara: [], "tot-anul": [] } as Record<KitSeason, readonly string[]>,
 };
-export function kitHref(params: { univers?: UniverseId; activitate?: string; sezon?: string; vehicleId?: string; vehicleDefinitionId?: string; vehicleVariantId?: string; productId?: string; variantId?: string; sursa?: string } = {}) {
+export function kitHref(params: { univers?: UniverseId; activitate?: string; sezon?: string; vehicleId?: string; vehicleDefinitionId?: string; vehicleVariantId?: string; productId?: string; variantId?: string; sursa?: string; articol?: string; categorie?: string } = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);
   return kitPath + (query.size ? "?" + query : "");
