@@ -3,9 +3,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
+import { adventureWebDemoEnabled, demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import { publicHero, publicPosition, checkRevision, lockContent, paged } from './content.repository';
+import { eventContentSource, eventIntakeEligible, eventOrganiserEligible } from './public-events';
 import type * as contract from './contracts';
 
 type Session = z.infer<typeof contract.sessionInput>;
@@ -27,7 +28,7 @@ export class AdventureOperations {
   organisers(filters: z.infer<typeof contract.organiserQuery>) {
     return paged<z.infer<typeof contract.organiserRow>>(this.db.pool,`SELECT id,name,kind,verified,relationship,revision
       FROM adventure_organisers WHERE ($1 OR NOT is_demo) AND ($2::text IS NULL OR strpos(lower(name),lower($2))>0)`,
-    [developmentDemoContentEnabled(),filters.q ?? null],filters,'name');
+    [demoContentEnabled(),filters.q ?? null],filters,'name');
   }
 
   async organiser(id: string) {
@@ -36,7 +37,7 @@ export class AdventureOperations {
       coalesce((SELECT jsonb_agg(jsonb_build_object('id',c.id,'title',c.title)) FROM adventure_content c
         WHERE ($2 OR NOT c.is_demo) AND (c.organiser_id=o.id OR EXISTS
           (SELECT 1 FROM adventure_supporting_organisers WHERE experience_id=c.id AND organiser_id=o.id))), '[]') AS experiences
-      FROM adventure_organisers o WHERE o.id=$1 AND ($2 OR NOT o.is_demo)`, [id,developmentDemoContentEnabled()]);
+      FROM adventure_organisers o WHERE o.id=$1 AND ($2 OR NOT o.is_demo)`, [id,demoContentEnabled()]);
     if (!row) throw new NotFoundException();
     return row;
   }
@@ -88,8 +89,55 @@ export class AdventureOperations {
       ${publicOnly ? `AND (NOT $9 OR (c.is_demo AND s.demo_event))
         AND ((c.is_demo AND $1) OR (s.starts_at>now() AND s.status IN ('scheduled','open')
         AND (s.organiser_id IS NULL OR (o.verified AND o.relationship='active' AND NOT o.is_demo))))` : 'AND NOT $9'}`,
-    [publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(),filters.universe ?? null,filters.organiserId ?? null,filters.locationId ?? null,
+    [publicOnly ? adventureWebDemoEnabled() : demoContentEnabled(),filters.universe ?? null,filters.organiserId ?? null,filters.locationId ?? null,
       filters.experienceId ?? null,filters.status ?? null,filters.from ?? null,filters.until ?? null,filters.events === 'true'],filters,'"startsAt"');
+  }
+
+  events(filters: z.infer<typeof contract.eventQuery>) {
+    const source = eventContentSource('$1');
+    return paged<z.infer<typeof contract.publicEvent>>(this.db.pool, `SELECT
+      coalesce(s.id,c.id) AS id,c.id AS "experienceId",c.slug,c.title,c.summary,c.featured,c.is_demo AS "isDemo",
+      c.details->>'type' AS "eventType",
+      ARRAY(SELECT universe FROM adventure_universes WHERE content_id=c.id ORDER BY universe) AS universes,
+      ${publicHero} AS hero,
+      CASE WHEN d.slug IS NOT NULL THEN jsonb_build_object('slug',d.slug,'title',d.title,'region',d.region) END AS destination,
+      coalesce(loc.name,d.title) AS location, s.meeting_point AS "meetingPoint",s.starts_at AS "startsAt",
+      state.participation,
+      CASE WHEN s.id IS NOT NULL THEN jsonb_build_object(
+        'id',s.id,'experienceId',c.id,'title',c.title,'startsAt',s.starts_at,'endsAt',s.ends_at,'timezone',s.timezone,
+        'status',CASE WHEN state.participation='full' THEN 'full' ELSE s.status END,
+        'capacity',s.capacity,'confirmed',cap.confirmed,'available',greatest(s.capacity-cap.confirmed,0),
+        'acceptingRequests',state.participation='open','opensAt',CASE WHEN s.opens_at>now() THEN s.opens_at END,'priceMinor',s.price_minor,'currency',s.currency
+      ) END AS session
+      FROM ${source} c
+      LEFT JOIN adventure_sessions s ON s.experience_id=c.id
+      LEFT JOIN adventure_session_capacity cap ON cap.id=s.id
+      LEFT JOIN business_locations loc ON loc.id=s.location_id
+      LEFT JOIN adventure_organisers o ON o.id=s.organiser_id
+      LEFT JOIN LATERAL (
+        SELECT target.slug,target.title,target.details->>'region' AS region FROM adventure_links l
+        JOIN ${source} target ON target.id=l.target_id
+        WHERE l.source_id=c.id AND l.role='destination' AND (c.is_demo OR NOT target.is_demo)
+        ORDER BY target.title,target.id LIMIT 1
+      ) d ON true
+      CROSS JOIN LATERAL (SELECT CASE
+        WHEN s.status='cancelled' THEN 'cancelled'
+        WHEN s.status='completed' OR s.ends_at<=now() THEN 'completed'
+        WHEN s.status='postponed' THEN 'postponed'
+        WHEN c.details->>'mode'='interest' THEN 'interest'
+        WHEN c.details->>'mode' IS DISTINCT FROM 'participation' THEN 'information'
+        WHEN s.id IS NULL THEN 'closed'
+        WHEN s.starts_at<=now() OR s.closes_at<=now() OR NOT coalesce(${eventIntakeEligible},false) THEN 'closed'
+        WHEN cap.confirmed>=s.capacity THEN 'full'
+        WHEN s.status='scheduled' OR s.opens_at>now() THEN 'upcoming'
+        ELSE 'open' END AS participation) state
+      WHERE c.kind='experience' AND ($4::uuid IS NULL OR c.id=$4) AND ${eventOrganiserEligible}
+      AND ((s.id IS NOT NULL
+        AND ($2::date IS NULL OR s.ends_at>($2::date::timestamp AT TIME ZONE 'Europe/Bucharest'))
+        AND ($3::date IS NULL OR s.starts_at<($3::date::timestamp AT TIME ZONE 'Europe/Bucharest')))
+        OR ($5 AND s.id IS NULL))`,
+    [localDemoDatabaseEnabled(),filters.from??null,filters.until??null,filters.experienceId??null,filters.includeUndated==='true'],
+    filters,'"startsAt" NULLS LAST');
   }
 
   async session(id: string) {
@@ -101,7 +149,7 @@ export class AdventureOperations {
       JOIN adventure_session_capacity cap ON cap.id=s.id LEFT JOIN business_locations loc ON loc.id=s.location_id
       LEFT JOIN adventure_organisers o ON o.id=s.organiser_id
       LEFT JOIN adventure_organisers parent_org ON parent_org.id=c.organiser_id
-      WHERE s.id=$1 AND ($2 OR NOT c.is_demo)`,[id,developmentDemoContentEnabled()]);
+      WHERE s.id=$1 AND ($2 OR NOT c.is_demo)`,[id,demoContentEnabled()]);
     if (!row) throw new NotFoundException();
     return row;
   }
@@ -223,7 +271,7 @@ export class AdventureOperations {
       AND ($4::text IS NULL OR p.status=$4) AND ($5::uuid IS NULL OR e.session_id=$5)
       AND ($6::text IS NULL OR strpos(lower(concat_ws(' ',e.name,e.email,e.id,e.session_id,c.title)),lower($6))>0)
       AND ($7::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=$7))`,
-    [developmentDemoContentEnabled(),filters.status ?? null,filters.kind ?? null,filters.participation ?? null,
+    [demoContentEnabled(),filters.status ?? null,filters.kind ?? null,filters.participation ?? null,
       filters.sessionId ?? null,filters.q ?? null,filters.universe ?? null],filters,'"createdAt" DESC');
   }
 
@@ -234,7 +282,7 @@ export class AdventureOperations {
       coalesce((SELECT jsonb_agg(jsonb_build_object('body',n.body,'author',s.display_name,'at',n.created_at) ORDER BY n.created_at DESC)
        FROM adventure_enquiry_notes n JOIN staff_accounts s ON s.id=n.actor_id WHERE n.enquiry_id=e.id), '[]') AS notes
       FROM adventure_enquiries e LEFT JOIN adventure_content c ON c.id=e.content_id LEFT JOIN adventure_participations p ON p.enquiry_id=e.id
-      WHERE e.id=$1 AND ($2 OR NOT coalesce(c.is_demo,false))`,[id,developmentDemoContentEnabled()]);
+      WHERE e.id=$1 AND ($2 OR NOT coalesce(c.is_demo,false))`,[id,demoContentEnabled()]);
     if (!row) throw new NotFoundException();
     return row;
   }

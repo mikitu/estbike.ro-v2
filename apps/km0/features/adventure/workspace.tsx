@@ -1,3 +1,5 @@
+import { DailyTipsWorkspace } from "../daily-tips/workspace";
+import { EditorialWorkspace } from "../editorial/workspace";
 import { CalendarDays, ChevronRight, Compass, Image as ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { operations } from "../../../../packages/contracts/api";
@@ -40,6 +42,8 @@ function Registry({path,query,page,columns,rows,emptyHint}:{
 }
 
 export async function AdventureWorkspace(props:Props) {
+  if (props.section === "adventure-articole") return EditorialWorkspace(props);
+  if (props.section === "adventure-sfaturi") return DailyTipsWorkspace(props);
   const { api,principal,path,id,query,section } = props;
   const canManage=principal.permissions.includes("adventure.manage");
   const canPublish=principal.permissions.includes("adventure.publish");

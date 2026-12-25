@@ -202,6 +202,25 @@ export const publicSession = sessionRow.pick({ id:true,experienceId:true,title:t
   slug, isDemo:z.boolean(), position:position.nullable(), hero:publicMedia.nullable(),
   available:z.number(), priceMinor:z.number().nullable(), currency:z.string().nullable(), acceptingRequests:z.boolean(),
 });
+export const eventQuery = pageQuery.extend({
+  from: z.iso.date().optional(), until: z.iso.date().optional(),
+  includeUndated: z.enum(['true','false']).optional(),
+  experienceId: canonicalId.optional(),
+});
+export const eventParticipation = z.enum([
+  'open','upcoming','full','closed','cancelled','completed','postponed','interest','information',
+]);
+export const publicEvent = publicContentRow.pick({
+  slug:true,title:true,summary:true,featured:true,universes:true,isDemo:true,hero:true,
+}).extend({
+  id:z.uuid(), experienceId:z.uuid(), eventType:z.string().nullable(),
+  destination:z.object({slug:z.string(),title:z.string(),region:z.string().nullable()}).nullable(),
+  location:z.string().nullable(), meetingPoint:z.string().nullable(),
+  participation:eventParticipation,
+  session:publicSession.extend({
+    capacity:z.number().int(), confirmed:z.number().int(), opensAt:when.nullable(),
+  }).nullable(),
+});
 export const organiserDetail = organiserRow.extend({
   profile:z.record(z.string(),z.unknown()), partnerId:z.uuid().nullable(),
   experiences:z.array(z.object({id:z.uuid(),title:z.string()})),

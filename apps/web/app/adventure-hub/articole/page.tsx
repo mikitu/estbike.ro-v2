@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EditorialArticleCard } from "../../../components/editorial/article";
+import { articleFilters, loadArticles } from "../../../lib/editorial/api";
 import { AdventureEditorialCard, EditorialCard } from "../../../components/editorial";
 import { CategoryNavigation, EditorialSearch, HubHero, UniverseNavigation } from "../../../components/hub/discovery";
 import { ArrowLink } from "../../../components/visuals";
@@ -22,17 +24,22 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
   const query = editorialQuery(params);
   const demo=localAdventurePreview();
   const pageSize=12;
+  const requestedPage = Math.min(query.page??1,1000);
+  const publishedPage = demo ? undefined : await loadArticles({
+    ...articleFilters(query),limit:pageSize,offset:(requestedPage-1)*pageSize,
+  });
+  const published = publishedPage?.total ? publishedPage : undefined;
   const category=Object.entries(editorialCategories).find(([,value])=>value.id===query.category)?.[0];
   const remoteDemo=demo ? await adventureRead(client=>client.browse({kind:"article",universe:query.universe,
     q:query.search,category,season:query.season,sort:query.sort==="noi"?"updated":"featured",limit:pageSize,
     offset:(Math.min(query.page??1,1000)-1)*pageSize})) : undefined;
-  const remote = demo ? undefined : await websiteListing<{items: ReturnType<typeof filterArticles>; total: number; totalPages: number;
+  const remote = demo || published ? undefined : await websiteListing<{items: ReturnType<typeof filterArticles>; total: number; totalPages: number;
     query: {page: number}}>(journalPath, params);
-  const articles = demo || remote ? [] : filterArticles(query);
-  const total = remoteDemo?.data?.total ?? remote?.total ?? articles.length;
+  const articles = demo || remote || published ? [] : filterArticles(query);
+  const total = published?.total ?? remoteDemo?.data?.total ?? remote?.total ?? articles.length;
   const pages = remote?.totalPages ?? Math.max(1, Math.ceil(total / pageSize));
-  const page = remote?.query.page ?? (demo ? query.page??1 : Math.min(query.page ?? 1, pages));
-  return <main className="hub-page hub-listing" id="continut" data-listing-source={(demo||remote)?"api":"fixture"}>
+  const page = (published ? requestedPage : undefined) ?? remote?.query.page ?? (demo ? query.page??1 : Math.min(query.page ?? 1, pages));
+  return <main className="hub-page hub-listing" id="continut" data-listing-source={(demo||remote||published)?"api":"fixture"}>
     <HubHero compact title="Adventure Journal" description="Articole, review-uri, ghiduri și povești din lumea aventurii." />
     <div className="hub-shell">
       <nav className="hub-breadcrumbs" aria-label="Navigare contextuală"><Link href={hubPath}>Adventure Hub</Link><span aria-current="page">Articole</span></nav>
@@ -41,9 +48,9 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
       <EditorialSearch key={JSON.stringify(query)} query={query} />
       <section aria-labelledby="article-results">
         <h2 id="article-results" className="eyebrow">{query.search ? "Rezultate pentru „" + query.search + "”" : "Toate articolele"}</h2>
-        <p className="hub-result-count" role="status">{total} {total === 1 ? "articol" : "articole"} · Conținut demonstrativ</p>
+        <p className="hub-result-count" role="status">{total} {total === 1 ? "articol" : "articole"}{!published&&" · Conținut demonstrativ"}</p>
         {demo&&remoteDemo?.unavailable?<p role="status">Articolele sunt temporar indisponibile.</p>:total ? <div className="hub-article-grid">
-          {demo?remoteDemo?.data?.items.map(item=><AdventureEditorialCard key={item.id} item={item} query={{universe:query.universe}}/>):(remote?.items ?? articles.slice((page - 1) * pageSize, page * pageSize)).map(article => (
+          {published?published.items.map(item=><EditorialArticleCard key={item.id} item={item}/>):demo?remoteDemo?.data?.items.map(item=><AdventureEditorialCard key={item.id} item={item} query={{universe:query.universe}}/>):(remote?.items ?? articles.slice((page - 1) * pageSize, page * pageSize)).map(article => (
             <EditorialCard key={article.slug} article={article} presentation="journal" query={{ universe: query.universe }} />
           ))}
         </div> : <div className="hub-empty"><p>Niciun articol nu corespunde filtrelor.</p><ArrowLink href={journalPath}>Șterge filtrele</ArrowLink></div>}

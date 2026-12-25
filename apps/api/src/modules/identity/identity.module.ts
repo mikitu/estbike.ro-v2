@@ -1,3 +1,4 @@
+import { WebsitePreparations } from './website-preparations';
 import { Controller, Get, HttpCode, Module, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { Database } from '../../core/database';
 import { writeAudit } from '../audit/audit';
@@ -46,7 +47,7 @@ class StaffSessionController {
   }
 }
 
-@Module({ controllers: [StaffSessionController, StaffEmailLoginController, WebsiteAccountController, WebsiteListsController], providers: [SessionGuard, StaffEmailLogin, WebsiteAccounts, WebsiteLists], exports: [SessionGuard, WebsiteAccounts] })
+@Module({ controllers: [WebsitePreparations, StaffSessionController, StaffEmailLoginController, WebsiteAccountController, WebsiteListsController], providers: [SessionGuard, StaffEmailLogin, WebsiteAccounts, WebsiteLists], exports: [SessionGuard, WebsiteAccounts] })
 export class IdentityModule {
   constructor() {
     emailLoginConfig();

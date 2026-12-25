@@ -1,3 +1,6 @@
+import { preparationRequest, preparationResponse } from '../modules/identity/website-preparations';
+import * as editorial from '../modules/adventure/editorial.contract';
+import * as tips from '../modules/adventure/daily-tips.contract';
 import * as adventure from '../modules/adventure/contracts';
 import * as service from '../modules/workshop/public-service-contract';
 import * as technicalTeam from '../modules/workshop/team-contract';
@@ -270,6 +273,48 @@ export const openapi = {
     description: 'Quotes use canonical variant prices and approved policies. Checkout must recalculate and obtain confirmation if the calculation changes. The trusted NestJS checkout provider alone can reserve usage and then confirm it for an order or release it after failure, cancellation or expiry. Confirmed allocations are retained for returns.',
   }],
   paths: {
+    '/v1/public/adventure/daily-tips': {get:adventureGet('listPublishedDailyTips',tips.publicPage,adventureParams(tips.publicQuery))},
+    '/v1/staff/adventure/daily-tips': {
+      get:adventureGet('listDailyTips',tips.staffPage,adventureParams(tips.staffQuery),readAdventure),
+      post:adventureWrite('createDailyTip','post',tips.fields,[],manageAdventure),
+    },
+    '/v1/staff/adventure/daily-tips/{id}': {
+      get:adventureGet('getDailyTip',tips.staffTip,recordPath,readAdventure),
+      patch:adventureWrite('editDailyTip','patch',tips.edit,recordPath,manageAdventure),
+    },
+    '/v1/staff/adventure/daily-tips/{id}/schedule': {
+      patch:adventureWrite('scheduleDailyTip','patch',tips.schedule,recordPath,publishAdventure),
+    },
+    '/v1/staff/adventure/daily-tips/{id}/lifecycle': {
+      patch:adventureWrite('advanceDailyTip','patch',tips.lifecycle,recordPath,
+        publishAdventure+' for publish and withdraw, '+manageAdventure+' for submit, return and revise'),
+    },
+    '/v1/staff/adventure/editorial/registry': {get:adventureGet('listEditorialRegistry',editorial.staffPage,adventureParams(editorial.query),readAdventure)},
+    '/v1/staff/adventure/editorial/contract': {get:adventureGet('getEditorialContract',editorial.requirements,[],readAdventure)},
+    '/v1/staff/adventure/editorial/references': {get:adventureGet('listEditorialReferences',adventure.results(editorial.refOption),adventureParams(editorial.refQuery),readAdventure)},
+    '/v1/staff/adventure/editorial/articles': {post:adventureWrite('createEditorialArticle','post',editorial.create,[],manageAdventure)},
+    '/v1/staff/adventure/editorial/import': {post:{
+      ...adventureWrite('importEditorialArticle','post',editorial.manifest,[query('dryRun',{enum:['true','false']})],manageAdventure),
+      responses:{201:response(schema(editorial.importResult),'Import result'),400:error,401:error,403:error,409:error},
+    }},
+    '/v1/staff/adventure/editorial/articles/{id}': {
+      get:adventureGet('getEditorialArticle',editorial.staffDetail,recordPath,readAdventure),
+      patch:adventureWrite('editEditorialArticle','patch',editorial.edit,recordPath,manageAdventure),
+    },
+    '/v1/staff/adventure/editorial/articles/{id}/preview': {get:adventureGet('previewEditorialArticle',editorial.detail,
+      [...recordPath,query('revision',{type:'integer',minimum:1})],readAdventure)},
+    '/v1/staff/adventure/editorial/articles/{id}/lifecycle': {
+      patch:adventureWrite('advanceEditorialArticle','patch',editorial.lifecycle,recordPath,manageAdventure+' or '+publishAdventure+' depending on action'),
+    },
+    '/v1/staff/adventure/editorial/articles/{id}/media': {
+      post:adventureWrite('addEditorialMedia','post',adventure.mediaInput,recordPath,manageAdventure),
+    },
+    '/v1/staff/adventure/editorial/articles/{id}/media/{asset}': {
+      patch:adventureWrite('updateEditorialMedia','patch',adventure.mediaUpdate,[id,adventurePath('asset')],publishAdventure),
+    },
+    '/v1/public/adventure/articles': {get:adventureGet('listEditorialArticles',editorial.publicPage,adventureParams(editorial.query))},
+    '/v1/public/adventure/articles/redirects/{slug}': {get:adventureGet('resolveEditorialRedirect',editorial.redirectResult,[manufacturerSlug])},
+    '/v1/public/adventure/articles/{slug}': {get:adventureGet('getPublishedEditorialArticle',editorial.detail,[manufacturerSlug])},
     '/v1/staff/adventure/content/{kind}': { get:adventureGet('listAdventureRecords',adventure.results(adventure.contentRow),[kindPath,...adventureParams(adventure.contentQuery)],readAdventure) },
     '/v1/staff/adventure/records': { post:adventureWrite('createAdventureRecord','post',adventure.contentInput,[],manageAdventure) },
     '/v1/staff/adventure/records/{id}': { get:adventureGet('getAdventureRecord',adventure.staffContentDetail,recordPath,readAdventure), patch:adventureWrite('updateAdventureRecord','patch',adventure.contentInput,recordPath,manageAdventure) },
@@ -297,6 +342,8 @@ export const openapi = {
     '/v1/public/adventure/browse': { get:adventureGet('browsePublicAdventure',adventurePublicPage,adventureParams(adventure.browseQuery)) },
     '/v1/public/adventure/content/{kind}': { get:adventureGet('listPublicAdventure',adventurePublicPage,[adventurePath('kind',adventure.publicKind),...adventureParams(adventure.publicQuery)]) },
     '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,[adventurePath('kind',adventure.publicKind),manufacturerSlug]) },
+    '/v1/public/adventure/events': { get:adventureGet('listRideTogetherEvents',adventure.results(adventure.publicEvent),adventureParams(adventure.eventQuery)) },
+    '/v1/public/adventure/events/{slug}': { get:adventureGet('getRideTogetherExperience',adventure.publicContentDetail,[manufacturerSlug]) },
     '/v1/public/adventure/sessions': { get:adventureGet('listPublicAdventureSessions',adventure.results(adventure.publicSession),adventureParams(adventure.publicSessionQuery)) },
     '/v1/public/adventure/media/{id}': { get:adventureMedia('getPublicAdventureMedia',false) },
     '/v1/public/adventure/enquiries': { post:adventureWrite('submitAdventureEnquiry','post',adventure.enquiryInput,[{name:'Idempotency-Key',in:'header',required:true,schema:uuid}]) },
@@ -1070,6 +1117,11 @@ export const openapi = {
       get: { operationId: 'websiteAccount', tags: ['Website account'], security: [{ websiteSession: [] }],
         responses: { 200: response(schema(websiteIdentity.websiteAccount), 'Verified website identity'), 401: error } },
     },
+    '/v1/account/preparation': {
+      post: { operationId:'websitePreparation', tags:['Website account'],security:[{ websiteSession:[] }],
+        description:'Read progress for a published checklist or replace it with a version-checked snapshot. Send empty states to reset.',
+        requestBody:body(schema(preparationRequest)),responses:{200:response(schema(preparationResponse),'Personal progress'),400:error,401:error,404:error,409:error} },
+    },
     '/v1/account/saved': {
       get: { operationId: 'readWebsiteSavedLists', tags: ['Website account'], security: [{ websiteSession: [] }],
         responses: { 200: response(schema(savedLists), 'Saved vehicles, favorites and kits'), 401: error } },
@@ -1217,7 +1269,7 @@ export const openapi = {
         payload: { type: 'object', additionalProperties: true }, canonicalId: nullableString, isDemo: { const: true } }),
       SupplierDirectoryRow: object({ id: uuid, code: string, name: string, sourceId: uuid, profile: schema(supplierProfile), version }),
       CatalogueOption: object({ id: uuid, label: string }),
-      ImportListRow: object({ id: uuid, supplier: string, stagedAt: timestamp, status: { enum: ['staged', 'reviewed'] }, rowCount: { type: 'integer' } }),
+      ImportListRow: object({ id: uuid, supplier: string, stagedAt: timestamp, appliedAt: nullableDate, status: { enum: ['staged', 'reviewed'] }, rowCount: { type: 'integer' } }),
       ExchangeRateRow: object({ id: uuid, baseCurrency: string, quoteCurrency: string, rate: string, effectiveDate: date, source: string }),
       PricingRuleRow: object({ id: uuid, code: string, type: { enum: ['markup', 'gross_margin'] }, basisPoints: { type: 'integer' } }),
       ProductCompatibilityRule: fitmentRule, ProductCompatibilityPage: fitmentPage,

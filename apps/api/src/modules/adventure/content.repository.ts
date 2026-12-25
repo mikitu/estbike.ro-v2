@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
+import { adventureWebDemoEnabled, demoContentEnabled, developmentDemoContentEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import * as contract from './contracts';
 
@@ -105,7 +105,7 @@ export class AdventureContent {
       AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
       AND ($5::text IS NULL OR strpos(lower(c.title || ' ' || c.slug || ' ' || coalesce(c.details->>'region','')),lower($5))>0)
       AND ($6::boolean IS NULL OR c.featured=$6)`,
-    [publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(), kind, filters.publication ?? null, filters.universe ?? null, filters.q ?? null,
+    [publicOnly ? adventureWebDemoEnabled() : demoContentEnabled(), kind, filters.publication ?? null, filters.universe ?? null, filters.q ?? null,
       filters.featured === undefined ? null : filters.featured === 'true'], filters, order);
   }
 
@@ -150,7 +150,7 @@ export class AdventureContent {
         coalesce((SELECT jsonb_agg(jsonb_build_object('action',action,'actor',s.display_name,'at',recorded_at) ORDER BY recorded_at DESC)
           FROM (SELECT action,actor_id,recorded_at FROM audit_events WHERE resource_id=c.id::text ORDER BY recorded_at DESC LIMIT 50) history
           JOIN staff_accounts s ON s.id=history.actor_id), '[]') AS history
-      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.id=$2`, [developmentDemoContentEnabled(), id]);
+      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.id=$2`, [demoContentEnabled(), id]);
     if (!row) throw new NotFoundException();
     return { ...row, recommendations: await this.recommendations(id, false) };
   }
@@ -253,7 +253,7 @@ export class AdventureContent {
       AND ($5::text IS NULL OR strpos(lower(c.title),lower($5))>0)) queue
       WHERE (publication IN ('draft','review') OR cardinality(issues)>0)
       AND ($6::text IS NULL OR strpos(lower(array_to_string(issues,' ')),lower($6))>0)`,
-    [developmentDemoContentEnabled(), filters.kind ?? null, filters.publication ?? null, filters.universe ?? null, filters.q ?? null, filters.issue ?? null], filters, 'title');
+    [demoContentEnabled(), filters.kind ?? null, filters.publication ?? null, filters.universe ?? null, filters.q ?? null, filters.issue ?? null], filters, 'title');
   }
 
   async dashboard(universe: string | undefined, enquiries: boolean) {
@@ -272,7 +272,7 @@ export class AdventureContent {
         WHERE s.starts_at>now() AND s.status IN ('scheduled','open')) AS sessions,
       CASE WHEN $3 THEN (SELECT count(*)::int FROM adventure_enquiries e LEFT JOIN items i ON i.id=e.content_id
         WHERE (i.id IS NOT NULL OR (e.content_id IS NULL AND $2 IS NULL)) AND e.status<>'closed') END AS enquiries FROM items`,
-    [developmentDemoContentEnabled(), universe ?? null, enquiries]);
+    [demoContentEnabled(), universe ?? null, enquiries]);
     return row;
   }
 

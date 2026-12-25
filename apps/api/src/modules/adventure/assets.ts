@@ -2,14 +2,24 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import type { PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { adventureWebDemoEnabled, developmentDemoContentEnabled } from '../../core/config';
+import { demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import { storage } from '../catalogue/product-storage';
 import { checkRevision, lockContent } from './content.repository';
 import { parseGpx } from './gpx';
 import type * as contract from './contracts';
+
+import { eventContentSource } from './public-events';
+
+async function lockAssetOwner(db:PoolClient, id:string, article:boolean) {
+  if (!article) return lockContent(db,id);
+  const {rowCount} = await db.query('SELECT id FROM adventure_articles WHERE id=$1 AND ($2 OR NOT is_demo) FOR UPDATE',
+    [id,developmentDemoContentEnabled()]);
+  if (!rowCount) throw new NotFoundException();
+}
 
 type AssetResponse = { setHeader(name: string, value: string): void; end(bytes: Uint8Array): void };
 
@@ -98,14 +108,17 @@ export class AdventureAssets {
     });
   }
 
-  async media(actor: string, content: string, input: z.infer<typeof contract.mediaInput>) {
+  async media(actor: string, content: string, input: z.infer<typeof contract.mediaInput>,article=false) {
+    if (article && input.role === 'evidence') throw new BadRequestException('Alege un fișier media editorial.');
     if (input.role === 'video' && !input.reference) throw new BadRequestException('Adaugă o referință video HTTPS.');
     const id = randomUUID();
     const persist = (bucket: string | null, key: string | null) => commercialWrite(this.db,actor,'adventure.media.add',content,async db => {
-      await lockContent(db,content);
-      await db.query(`INSERT INTO adventure_media(id,content_id,role,bucket,object_key,mime,reference,caption,alt,credit,
+      await lockAssetOwner(db,content,article);
+      const owner = article ? 'article_id' : 'content_id';
+      const role = article && input.role === 'hero' ? 'gallery' : input.role;
+      await db.query(`INSERT INTO adventure_media(id,${owner},role,bucket,object_key,mime,reference,caption,alt,credit,
         provenance,rights,illustrative,position,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-      [id,content,input.role,bucket,key,input.mime ?? null,input.reference ?? null,input.caption ?? null,input.alt ?? null,
+      [id,content,role,bucket,key,input.mime ?? null,input.reference ?? null,input.caption ?? null,input.alt ?? null,
         input.credit ?? null,input.provenance,input.rights,input.illustrative,input.position,actor]);
       return { id };
     });
@@ -121,11 +134,12 @@ export class AdventureAssets {
     return withUpload(id,bytes,input.mime,persist);
   }
 
-  updateMedia(actor: string, content: string, id: string, input: z.infer<typeof contract.mediaUpdate>) {
+  updateMedia(actor: string, content: string, id: string, input: z.infer<typeof contract.mediaUpdate>,article=false) {
     return commercialWrite(this.db,actor,'adventure.media.edit',content,async db => {
-      await lockContent(db,content);
+      await lockAssetOwner(db,content,article);
+      const owner = article ? 'article_id' : 'content_id';
       const result = await db.query(`UPDATE adventure_media SET rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position)
-        WHERE content_id=$1 AND id=$2 AND role<>'gpx'`,
+        WHERE ${owner}=$1 AND id=$2 AND role<>'gpx'`,
       [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null]);
       if (!result.rowCount) throw new NotFoundException();
       return { id };
@@ -144,13 +158,22 @@ export class AdventureAssets {
 
   async deliver(id: string, publicOnly: boolean, response: AssetResponse) {
     const { rows: [row] } = await this.db.pool.query<{ bucket: string; object_key: string; mime: string; role: string }>(`
-      SELECT m.bucket,m.object_key,m.mime,m.role FROM adventure_media m JOIN adventure_content c ON c.id=m.content_id
-      LEFT JOIN adventure_web_content($4) visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
-      WHERE m.id=$1 AND m.object_key IS NOT NULL AND ($2 OR NOT c.is_demo) AND
-      (NOT $3 OR (visible.id IS NOT NULL AND
-        ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
-         (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id)))))`,
-    [id,publicOnly ? adventureWebDemoEnabled() : developmentDemoContentEnabled(),publicOnly,adventureWebDemoEnabled()]);
+      SELECT m.bucket,m.object_key,m.mime,m.role FROM adventure_media m LEFT JOIN adventure_content c ON c.id=m.content_id
+      LEFT JOIN adventure_articles owner ON owner.id=m.article_id
+      LEFT JOIN ${eventContentSource('$4')} visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
+      WHERE m.id=$1 AND m.object_key IS NOT NULL AND (
+        (NOT $3 AND ($2 OR NOT coalesce(c.is_demo,owner.is_demo))) OR
+        ($3 AND (
+          (m.role IN ('hero','gallery') AND m.rights='cleared' AND EXISTS (
+            SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
+            WHERE rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision
+              AND article.archived_at IS NULL AND ($4 OR NOT article.is_demo)
+          )) OR (visible.id IS NOT NULL AND
+            ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
+             (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id))))
+        ))
+      )`,
+    [id,!publicOnly && demoContentEnabled(),publicOnly,publicOnly && localDemoDatabaseEnabled()]);
     if (!row) throw new NotFoundException();
     const client = storage();
     try {

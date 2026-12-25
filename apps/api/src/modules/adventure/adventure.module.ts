@@ -6,6 +6,10 @@ import { requirePermission, SessionGuard, type SessionRequest } from '../identit
 import { WebsiteAccounts, sessionHash } from '../identity/website-account';
 import { universe } from '../vehicles/showroom-contract';
 import { ServiceCaptcha } from '../workshop/service-captcha';
+import { editorialControllers } from './editorial.controller';
+import { AdventureEditorial } from './editorial.repository';
+import { dailyTipsControllers } from './daily-tips.controller';
+import { DailyTips } from './daily-tips.repository';
 import { AdventureAssets } from './assets';
 import { AdventureContent } from './content.repository';
 import { AdventureOperations } from './operations.repository';
@@ -221,6 +225,16 @@ class AdventurePublicController {
     return this.content.publicDetail(validate(contract.publicKind,kind),validate(slug,value));
   }
 
+  @Get('events')
+  events(@Query() query: unknown) {
+    return this.operations.events(validate(contract.eventQuery,query));
+  }
+
+  @Get('events/:slug')
+  event(@Param('slug') value: string) {
+    return this.content.publicDetail('experience',validate(slug,value));
+  }
+
   @Get('sessions')
   sessions(@Query() query: unknown) {
     return this.operations.sessions(validate(contract.publicSessionQuery,query),true);
@@ -246,7 +260,7 @@ class AdventurePublicController {
 
 @Module({
   imports: [IdentityModule],
-  controllers: [AdventureStaffController,AdventurePublicController],
-  providers: [AdventureContent,AdventureAssets,AdventureOperations,ServiceCaptcha],
+  controllers: [AdventureStaffController,AdventurePublicController,...editorialControllers,...dailyTipsControllers],
+  providers: [DailyTips,AdventureEditorial,AdventureContent,AdventureAssets,AdventureOperations,ServiceCaptcha],
 })
 export class AdventureModule {}
