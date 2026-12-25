@@ -46,7 +46,7 @@
     & .prep-entry button {padding:0 .1em}
     & label {gap:.58em;align-items:start;min-height:1.25em}
     & input {accent-color:#6cc51e}
-    & .prep-kit {margin-top:.8vw;display:grid;grid-template-columns:42% 1fr;gap:.65em .8em}
+    & .prep-kit {margin-top:calc(.8 * var(--ed-layout-unit,1vw));display:grid;grid-template-columns:42% 1fr;gap:.65em .8em}
     & .prep-kit>div {display:contents}
     & .prep-kit h2 {grid-column:span 2;grid-row:1}
     & .prep-kit img {position:static;grid-row:2/4;z-index:0;mask-image:none;border-radius:5px;height:0;min-height:100%}
@@ -63,10 +63,10 @@
 @media(min-width:901px){
   .ed-article[data-journal][data-compact]:has(.ed-gear) {
     & .ed-shell {width:min(95%,1780px)}
-    & .ed-hero h1 {font-size:3.85vw;max-width:42vw}
-    & .ed-hero-inner {min-height:25.3vw}
-    & .ed-layout {grid-template-columns:minmax(0,70.5fr) minmax(0,29.5fr);gap:1.7vw}
-    & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) {grid-template-columns:49% 1fr;gap:1.4vw}
+    & .ed-hero h1 {font-size:calc(3.85 * var(--ed-layout-unit,1vw));max-width:calc(42 * var(--ed-layout-unit,1vw))}
+    & .ed-hero-inner {min-height:calc(25.3 * var(--ed-layout-unit,1vw))}
+    & .ed-layout {grid-template-columns:minmax(0,70.5fr) minmax(0,29.5fr);gap:calc(1.7 * var(--ed-layout-unit,1vw))}
+    & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) {grid-template-columns:49% 1fr;gap:calc(1.4 * var(--ed-layout-unit,1vw))}
     & .ed-toc nav a {padding-block:.23em}
   }
 }
@@ -98,42 +98,42 @@
     & .ed-sidebar {position:sticky;top:var(--header-height,64px);align-self:start}
     & .ed-heading {font-size:1.68em}
     & .ed-sidebar .ed-heading {font-size:1.37em}
-    & .ed-highlights {padding-block:.67vw}
+    & .ed-highlights {padding-block:calc(.67 * var(--ed-layout-unit,1vw))}
     & .ed-highlights svg {width:2.65em;height:2.55em}
     & .ed-prose {font-size:1.065em}
     & .ed-shop h3 {font-style:italic;font-size:1.23em}
     & .ed-shop p {font-size:.89em;margin:0 0 .3em}
-    & .ed-section[data-banner] {min-height:5.6vw}
+    & .ed-section[data-banner] {min-height:calc(5.6 * var(--ed-layout-unit,1vw))}
     & .ed-body>.ed-related {width:100%}
-    & .ed-related-card a {min-height:10vw}
+    & .ed-related-card a {min-height:calc(10 * var(--ed-layout-unit,1vw))}
     & .ed-related-card h3 {font-size:1.38em}
     & .ed-deck {font-size:1.11em}
-    & .ed-sidebar {gap:.77vw}
-    & .ed-hero-copy {padding-top:.45vw}
+    & .ed-sidebar {gap:calc(.77 * var(--ed-layout-unit,1vw))}
+    & .ed-hero-copy {padding-top:calc(.45 * var(--ed-layout-unit,1vw))}
     & .ed-deck {margin-block:.4em}
-    & .ed-hero h1[data-lines] {font-size:4.02vw}
-    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:35vw}
+    & .ed-hero h1[data-lines] {font-size:calc(4.02 * var(--ed-layout-unit,1vw))}
+    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:calc(35 * var(--ed-layout-unit,1vw))}
     & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) img {aspect-ratio:2.45!important}
     & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) figure {margin-top:-1.5em}
     &[data-collection=compact] {
-      --space:.71vw;
+      --space:calc(.71 * var(--ed-layout-unit,1vw));
       & .ed-section:has(.ed-split[data-media-side=right])>.ed-heading {max-width:none}
       & .ed-split[data-media-side=right] figure {margin-top:0;width:44%}
       & .ed-split[data-media-side=right] figure img {aspect-ratio:2.85!important}
-      & .ed-hero h1[data-lines] {font-size:4.16vw}
-      & .ed-layout {grid-template-columns:minmax(0,70fr) minmax(0,30fr);gap:1.8vw}
-      & .ed-itineraries a {min-height:6.6vw}
+      & .ed-hero h1[data-lines] {font-size:calc(4.16 * var(--ed-layout-unit,1vw))}
+      & .ed-layout {grid-template-columns:minmax(0,70fr) minmax(0,30fr);gap:calc(1.8 * var(--ed-layout-unit,1vw))}
+      & .ed-itineraries a {min-height:calc(6.6 * var(--ed-layout-unit,1vw))}
       & .ed-itineraries h3 {font-size:1.25em}
       & .ed-compare {margin-top:.85em}
       & .ed-process p {line-height:1.13}
       & .ed-shop .ed-module-body p {display:none}
-      & .ed-sidebar [data-block=cta] .ed-callout {min-height:11vw}
+      & .ed-sidebar [data-block=cta] .ed-callout {min-height:calc(11 * var(--ed-layout-unit,1vw))}
     }
   }
   .ed-article[data-journal][data-compact][data-editorial-template=vehicle-review]:has(.ed-hero[data-sized]) {
-    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:35vw;font-size:1.1em}
-    & .ed-hero h1[data-lines] {font-size:4vw}
-    & .ed-hero:has(h1[data-lines]) .ed-hero-inner {min-height:25vw}
+    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:calc(35 * var(--ed-layout-unit,1vw));font-size:1.1em}
+    & .ed-hero h1[data-lines] {font-size:calc(4 * var(--ed-layout-unit,1vw))}
+    & .ed-hero:has(h1[data-lines]) .ed-hero-inner {min-height:calc(25 * var(--ed-layout-unit,1vw))}
     & .ed-hero:has(h1[data-lines]):before {background:linear-gradient(90deg,#090d10 28%,#090d10dc 35%,transparent 53%)}
     & .ed-sidebar [data-block=cta] .ed-callout img {background:#10151a}
     & .ed-sidebar .ed-heading {font-size:1.26em}
