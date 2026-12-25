@@ -86,9 +86,3 @@ export function adventureWebDemoEnabled() {
     && localDemoDatabaseEnabled()
     && URL.parse(process.env.DATABASE_URL ?? '')?.pathname === '/km0_demo_local';
 }
-
-
-export function publishedEditorialDemoEnabled() {
-  return localDemoDatabaseEnabled() ||
-    (deploymentEnvironment() === 'production' && process.env.ADVENTURE_PUBLISHED_EDITORIAL_DEMO_ENABLED === 'true');
-}

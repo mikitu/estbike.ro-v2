@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import type { PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled, publishedEditorialDemoEnabled } from '../../core/config';
+import { demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import { storage } from '../catalogue/product-storage';
 import { checkRevision, lockContent } from './content.repository';
@@ -161,20 +161,16 @@ export class AdventureAssets {
       SELECT m.bucket,m.object_key,m.mime,m.role FROM adventure_media m LEFT JOIN adventure_content c ON c.id=m.content_id
       LEFT JOIN adventure_articles owner ON owner.id=m.article_id
       LEFT JOIN ${eventContentSource('$4')} visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
-      WHERE m.id=$1 AND m.object_key IS NOT NULL AND (
-        (NOT $3 AND ($2 OR NOT coalesce(c.is_demo,owner.is_demo))) OR
-        ($3 AND (
-          (m.role IN ('hero','gallery') AND m.rights='cleared' AND EXISTS (
-             SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
-             WHERE rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision
-             AND article.archived_at IS NULL AND ($5 OR NOT article.is_demo)
-             AND (article.is_demo OR NOT coalesce(c.is_demo,owner.is_demo))
-          )) OR (visible.id IS NOT NULL AND
-            ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
-             (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id))))
-        ))
-      )`,
-    [id,!publicOnly && demoContentEnabled(),publicOnly,publicOnly && localDemoDatabaseEnabled(),publicOnly && publishedEditorialDemoEnabled()]);
+      WHERE m.id=$1 AND m.object_key IS NOT NULL AND ($2 OR $4 OR NOT coalesce(c.is_demo,owner.is_demo)) AND
+      (NOT $3 OR (m.role IN ('hero','gallery') AND m.rights='cleared' AND EXISTS (
+         SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
+         WHERE rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision
+         AND article.archived_at IS NULL AND ($4 OR NOT article.is_demo)
+         AND (article.is_demo OR NOT coalesce(c.is_demo,owner.is_demo))
+       )) OR (visible.id IS NOT NULL AND
+        ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
+         (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id)))))`,
+    [id,!publicOnly && demoContentEnabled(),publicOnly,publicOnly && localDemoDatabaseEnabled()]);
     if (!row) throw new NotFoundException();
     const client = storage();
     try {

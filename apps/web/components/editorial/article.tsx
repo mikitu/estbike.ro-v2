@@ -577,7 +577,7 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
 export function EditorialArticleCard({item,assetHref=(url)=>url}:{item:ArticleCard;assetHref?:(url:string)=>string}) {
   return <article className="ed-related-card"><a href={articlePath(item.slug)}>
     {item.hero && <img src={assetHref(item.hero.href)} alt="" loading="lazy" decoding="async"/>}
-    <div><span className="ed-badge">{editorialCategory[item.category]}{item.isDemo && " · Demo"}</span>
+    <div><span className="ed-badge">{editorialCategory[item.category]}</span>
       <h3>{item.title}</h3><p><Clock3 size={14} aria-hidden="true"/>{item.minutes} min citire</p>
     </div><span className="ed-related-arrow" aria-hidden="true"><ArrowRight size={18}/></span>
   </a></article>;
@@ -656,7 +656,6 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
           <span aria-hidden="true">›</span><span aria-current="page">{doc.title}</span>
         </nav>
         <div className="ed-hero-copy">
-          {data.isDemo && <span className="ed-badge">Previzualizare editorială · Demo</span>}
           <div className="ed-tags"><span className="ed-badge">{editorialCategory[doc.category]}</span>
             <a href={universeHref(data.primaryUniverse)}>{data.primaryUniverse==="velo"?"BICICLETE":universeNames[data.primaryUniverse]}</a>
             {doc.tags.map(tag=><span key={tag}>{tag}</span>)}
