@@ -230,14 +230,18 @@ export const publicArticleHero = `(SELECT jsonb_strip_nulls(to_jsonb(hero)) FROM
   SELECT ${mediaFields} FROM adventure_media m WHERE m.id=nullif(r.document#>>'{hero,mediaRef}','')::uuid AND m.rights='cleared'
   AND m.role IN ('hero','gallery')) hero)`;
 
-export async function resolveMedia(db: Connection, refs: Ref[], demo: boolean, preview: boolean) {
+export async function resolveMedia(db: Connection, refs: Ref[], demo: boolean, preview: boolean, articleId: string | null = null) {
   const ids = refs.filter(ref=>ref.kind === 'media').map(ref=>ref.id);
   if (!ids.length) return [];
   const { rows } = await db.query<Media>(`SELECT jsonb_strip_nulls(to_jsonb(asset)) AS asset FROM (
     SELECT ${mediaFields} FROM adventure_media m LEFT JOIN adventure_content c ON c.id=m.content_id
     LEFT JOIN adventure_articles a ON a.id=m.article_id WHERE m.id=ANY($1::uuid[]) AND m.role IN ('hero','gallery')
-      AND ($2 OR NOT coalesce(c.is_demo,a.is_demo)) AND ($3 OR m.rights='cleared')
-    ) asset`,[ids,demo,preview]);
+      AND ($2 OR NOT coalesce(c.is_demo,a.is_demo) OR (NOT $3 AND EXISTS (
+        SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
+        WHERE rel.article_id=$4 AND rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision
+          AND article.archived_at IS NULL AND NOT article.is_demo
+      ))) AND ($3 OR m.rights='cleared')
+    ) asset`,[ids,demo,preview,articleId]);
   return rows.map(row=>(row as unknown as {asset:Media}).asset);
 }
 

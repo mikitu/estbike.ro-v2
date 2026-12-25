@@ -480,7 +480,7 @@ export class AdventureEditorial {
     const {content,...card} = row;
     const visible = {...content,blocks:content.blocks.filter(block=>!block.hidden)};
     const refs = references(visible);
-    const [options,media] = await Promise.all([resolveReferences(db,refs,row.isDemo),resolveMedia(db,refs,row.isDemo,preview)]);
+    const [options,media] = await Promise.all([resolveReferences(db,refs,row.isDemo),resolveMedia(db,refs,row.isDemo,preview,preview ? null : card.id)]);
     const example=await exampleFor(db,visible,row.isDemo);
     const collection=visible.blocks.find(block=>block.type==='route-collection');
     const visibleOptions = options.filter(option=>{
