@@ -1,6 +1,6 @@
 .ed-article[data-journal][data-compact]:has([data-presentation=use-cases]) {
   & .ed-comparisons[data-presentation=use-cases] {
-    gap:1.2vw;
+    gap:calc(1.2 * var(--ed-layout-unit,1vw));
     & .ed-module {background:#03070a}
     & .ed-image img {aspect-ratio:1.65!important}
     & .ed-module-body {position:relative;padding:.45em .8em .62em}
@@ -52,7 +52,7 @@
 }
 @media(min-width:901px){
   .ed-article[data-journal][data-compact]:is(:has([data-presentation=use-cases]),[data-collection]:has(.prep-side)) {
-    --space:.81vw;
+    --space:calc(.81 * var(--ed-layout-unit,1vw));
     & .ed-breadcrumb {min-height:1.35em}
     & .ed-sidebar .ed-toc {padding-block:.46em}
     & .ed-sidebar .ed-toc nav a {white-space:normal}
@@ -62,7 +62,7 @@
     & .ed-section[data-block=products] .ed-shop .ed-product-image img {height:4.15em}
     & .ed-shop h3 {font-size:1.12em}
     & .ed-shop .ed-discovery-action {font-size:.84em}
-    & .ed-section[data-block=products] .ed-shop {padding-inline:2.1vw}
+    & .ed-section[data-block=products] .ed-shop {padding-inline:calc(2.1 * var(--ed-layout-unit,1vw))}
     & .ed-section[data-block=products] .ed-gallery-strip>button:disabled {visibility:visible;opacity:.88}
     & .ed-guide-table .ed-table :is(th,td) {line-height:1.02;padding-block:.21em}
     & .ed-guide-table .ed-table th {font-size:1.08em}
@@ -73,12 +73,12 @@
     & .ed-comparisons[data-presentation=use-cases] .ed-module-body>p {font-size:1.02em}
     & .ed-hero .ed-meta {padding-bottom:.28em}
     & .ed-shell {width:min(95%,1780px)}
-    & .ed-hero-inner {min-height:24vw;padding-block:.24vw}
-    & .ed-hero h1[data-lines] {max-width:46vw;font-size:4.17vw;line-height:.91}
-    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:37vw;line-height:1.2;margin:.52em 0}
+    & .ed-hero-inner {min-height:calc(24 * var(--ed-layout-unit,1vw));padding-block:calc(.24 * var(--ed-layout-unit,1vw))}
+    & .ed-hero h1[data-lines] {max-width:calc(46 * var(--ed-layout-unit,1vw));font-size:calc(4.17 * var(--ed-layout-unit,1vw));line-height:.91}
+    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:calc(37 * var(--ed-layout-unit,1vw));line-height:1.2;margin:.52em 0}
     & .ed-hero:before {background:linear-gradient(90deg,#03070a 6%,#03070ae8 27%,#03070ab8 35%,transparent 53%)}
-    & .ed-layout {grid-template-columns:minmax(0,70fr) minmax(0,30fr);gap:2vw;padding-top:1vw}
-    & .ed-sidebar {position:static;gap:.83vw}
+    & .ed-layout {grid-template-columns:minmax(0,70fr) minmax(0,30fr);gap:calc(2 * var(--ed-layout-unit,1vw));padding-top:var(--ed-layout-unit,1vw)}
+    & .ed-sidebar {position:static;gap:calc(.83 * var(--ed-layout-unit,1vw))}
     & .ed-sidebar .ed-toc nav a {padding-block:.21em;font-size:1em}
     & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) {grid-template-columns:48% 1fr}
     & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) img {aspect-ratio:2.54!important}
@@ -87,25 +87,25 @@
     & .ed-features {grid-template-columns:repeat(6,minmax(0,1fr))}
     & .ed-heading {font-size:1.73em}
     & .ed-sidebar .ed-heading {font-size:1.33em}
-    & .ed-sidebar .ed-section[data-block=cta] {min-height:10.55vw}
+    & .ed-sidebar .ed-section[data-block=cta] {min-height:calc(10.55 * var(--ed-layout-unit,1vw))}
     & .ed-sidebar [data-block=cta] .ed-callout {height:100%}
-    & .ed-highlights {padding-block:.63vw}
+    & .ed-highlights {padding-block:calc(.63 * var(--ed-layout-unit,1vw))}
     & .ed-highlights strong {font:italic 700 1.16em/1.1 var(--ed-display)}
     & .ed-shop .ed-product-image img {mix-blend-mode:multiply}
-    & .ed-section[data-banner] {min-height:5vw;align-items:center}
+    & .ed-section[data-banner] {min-height:calc(5 * var(--ed-layout-unit,1vw));align-items:center}
     &:is(:has(.ed-matrix),[data-collection]) {
-      & .ed-hero-inner {min-height:22.3vw}
+      & .ed-hero-inner {min-height:calc(22.3 * var(--ed-layout-unit,1vw))}
       & .ed-hero-copy {max-inline-size:57%}
-      & .ed-hero h1[data-lines] {font-size:4.16vw;max-width:53vw}
-      & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:41vw}
+      & .ed-hero h1[data-lines] {font-size:calc(4.16 * var(--ed-layout-unit,1vw));max-width:calc(53 * var(--ed-layout-unit,1vw))}
+      & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:calc(41 * var(--ed-layout-unit,1vw))}
       & .ed-section[data-block=introduction] .ed-heading {max-width:57%;font-size:1.59em;letter-spacing:-.015em}
       & .ed-section[data-block=introduction] .ed-split[data-media-side=right] figure {width:46%;margin-top:-1.65em}
       & .ed-split[data-media-side=right] figure img {aspect-ratio:2.45!important;object-position:50% 32%}
       & .ed-sidebar .ed-toc nav a {padding-block:.29em}
       & .prep-side[data-compact] .prep-entry {padding-block:.36em;font-size:1em}
-      & .ed-sidebar .ed-section[data-block=cta] {min-height:12vw}
+      & .ed-sidebar .ed-section[data-block=cta] {min-height:calc(12 * var(--ed-layout-unit,1vw))}
     }
-    & .ed-itineraries a {grid-template-columns:40% minmax(0,1fr) 3.2em;min-height:7.75vw}
+    & .ed-itineraries a {grid-template-columns:40% minmax(0,1fr) 3.2em;min-height:calc(7.75 * var(--ed-layout-unit,1vw))}
     & .ed-itineraries a>div {padding:.35em 0}
     & .ed-itineraries p {font-size:.92em;margin:.25em 0 .45em;line-height:1.12}
     & .ed-itineraries a>svg {align-self:center}
@@ -113,11 +113,11 @@
     & .ed-compare :is(th,td) {padding:.36em .62em;font-size:1.07em}
     &[data-collection] {
       & .ed-related {width:115%}
-      & .ed-sidebar .ed-section[data-block=cta] {min-height:10vw}
+      & .ed-sidebar .ed-section[data-block=cta] {min-height:calc(10 * var(--ed-layout-unit,1vw))}
       & .ed-sidebar .ed-section[data-block=cta] p {font-size:.92em}
       & .prep-side[data-compact] .prep-entry {padding-block:.18em}
       & .ed-sidebar .ed-toc nav a {padding-block:.17em}
-      & .ed-sidebar [data-block=collection-map] svg {max-height:17.8vw}
+      & .ed-sidebar [data-block=collection-map] svg {max-height:calc(17.8 * var(--ed-layout-unit,1vw))}
       & .ed-itineraries h3 {display:flex;align-items:center;gap:.3em}
       & .ed-itineraries h3 svg {width:1.04em;height:1.04em;color:var(--ed-accent)}
       & .ed-itineraries span svg {color:#ffba49}
