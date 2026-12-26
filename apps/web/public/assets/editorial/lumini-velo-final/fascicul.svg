@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+    <title>Lumeni, lux și distribuția fasciculului</title><desc>Două fascicule schematice cu același flux total și ecrane la aceeași distanță. Fasciculul îngust concentrează lumina, cel lat acoperă mai multă suprafață.</desc>
+    <style>text{font-family:Arial,sans-serif} .heading{font-weight:700;fill:#fff} .label{fill:#f5f5f5} .quiet{fill:#c3c6c9}</style>
+    <rect width="1200" height="675" rx="24" fill="#111519"/>
+    <rect x="55" y="25" width="44" height="7" rx="3.5" fill="#ff3941"/>
+
+    <defs>
+      <linearGradient id="narrow"><stop stop-color="#ffd48a" stop-opacity=".22"/><stop offset="1" stop-color="#ffd48a" stop-opacity=".88"/></linearGradient>
+      <linearGradient id="wide"><stop stop-color="#ffd48a" stop-opacity=".15"/><stop offset="1" stop-color="#ffd48a" stop-opacity=".45"/></linearGradient>
+    </defs>
+    <text x="54" y="82" font-size="49" class="heading">Același flux luminos, două forme</text>
+    <text x="56" y="143" font-size="38" class="quiet">Ecrane la aceeași distanță</text>
+    <rect x="55" y="186" width="527" height="333" rx="21" fill="#1d2227"/>
+    <rect x="617" y="186" width="527" height="333" rx="21" fill="#1d2227"/>
+    <text x="84" y="250" font-size="42" class="heading">Fascicul îngust</text>
+    <text x="646" y="250" font-size="42" class="heading">Fascicul lat</text>
+    <path d="M166 369 L503 329 L503 405 Z" fill="url(#narrow)"/>
+    <path d="M728 369 L1065 285 L1065 449 Z" fill="url(#wide)"/>
+    <rect x="90" y="348" width="84" height="41" rx="10" fill="#aeb3b9"/>
+    <rect x="652" y="348" width="84" height="41" rx="10" fill="#aeb3b9"/>
+    <path d="M504 285v164 M1066 285v164" stroke="#dcdfe2" stroke-width="5" opacity=".8"/>
+    <path d="M504 329v76" stroke="#ffdd96" stroke-width="15"/>
+    <path d="M1066 285v164" stroke="#e9af54" stroke-width="11" opacity=".58"/>
+    <text x="84" y="478" font-size="36" class="label">Lumină concentrată</text>
+    <text x="646" y="478" font-size="36" class="label">Suprafață mai mare</text>
+    <text x="55" y="584" font-size="41" class="heading">Lumeni · fluxul total</text>
+    <text x="55" y="637" font-size="41" class="heading">Lux · lumina pe suprafața măsurată</text>
+</svg>

@@ -22,16 +22,28 @@ export async function UniverseRoutes({ universe, title, items, browse, note = "I
   note?: string;
 }) {
   const demo = localAdventurePreview();
+  const discovery = universe === "velo" ? await adventureRead(client => client.discovery({ universe, kind: "route", limit: 4 })) : undefined;
   const kind = universe === "marine" ? "destination" : "route";
-  const records = demo ? await adventureRead(client=>client.browse({kind,universe,limit:4,sort:"featured"})) : undefined;
+  const records = demo && !discovery ? await adventureRead(client=>client.browse({kind,universe,limit:4,sort:"featured"})) : undefined;
   return (
     <section className="shell universe-routes" id="trasee" aria-labelledby="universe-routes-title">
       <div className="section-head">
         <h2 className="eyebrow" id="universe-routes-title">{title}</h2>
-        <ArrowLink href={demo?browseHref({kind,universe}):browse.href}>{browse.label}</ArrowLink>
+        <ArrowLink href={demo && !discovery ? browseHref({kind,universe}) : browse.href}>{browse.label}</ArrowLink>
       </div>
-      <ul className="universe-route-grid" aria-describedby="route-note">
-        {demo ? records?.data?.items.map(item=><li key={item.id}>
+      <ul className="universe-route-grid" aria-describedby={discovery ? undefined : "route-note"}>
+        {discovery ? discovery.data?.items.map(item => <li key={item.id}>
+          <Link className="universe-route-card" href={detailHref("route", item.slug)}>
+            {item.hero && <Photo src={mediaHref(item.hero)} alt={item.hero.alt ?? ""} sizes="(max-width: 640px) 45vw, 24vw" />}
+            <div className="universe-route-copy">
+              <h3><MapPin aria-hidden="true" />{item.title}</h3>
+              <ul className="universe-route-facts">
+                {item.editorialConcept && <li><Info aria-hidden="true" />Idee de tură</li>}
+                {item.region && <li>{item.region}</li>}
+              </ul>
+            </div>
+          </Link>
+        </li>) : demo ? records?.data?.items.map(item=><li key={item.id}>
           <Link className="universe-route-card" href={detailHref(item.kind,item.slug)}>
             {item.hero&&<Photo src={mediaHref(item.hero)} alt={item.hero.alt??""} sizes="(max-width: 640px) 45vw, 24vw"/>}
             <div className="universe-route-copy"><h3><MapPin aria-hidden="true"/>{item.title}</h3>
@@ -62,7 +74,7 @@ export async function UniverseRoutes({ universe, title, items, browse, note = "I
           );
         })}
       </ul>
-      <p className="route-note" id="route-note">{note}</p>
+      {!discovery && <p className="route-note" id="route-note">{note}</p>}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowDownToLine, ArrowRight, Bike, CalendarDays, Clock3, Compass, List, Map, MapPin, Mountain, Search, ShieldCheck, Snowflake, Users, Waves, Wrench } from "lucide-react";
+import { ArrowRight, Bike, CalendarDays, Clock3, Compass, List, Map, MapPin, Mountain, Search, ShieldCheck, Snowflake, Users, Waves, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PublicAdventureCard, PublicAdventureRecord, PublicAdventureSession } from "../../../../packages/api-client/adventure";
 import { asset, shop } from "../../lib/home";
@@ -11,6 +11,7 @@ import { queryHref, ridePath } from "../../lib/ride-together";
 import { AdventureEnquiryForm } from "./enquiry";
 import { kitHref } from "../../lib/kit/config";
 import { AdventureTrack } from "./track";
+import { AdventureGuides, AdventurePreparation, RouteOverview } from "./route-detail";
 import "./hub.css";
 
 const heroAssets={moto:"hero/moto-hero.webp",velo:"hero/velo-hero.webp","atv-ssv":"hero/atv-ssv-hero.webp",snow:"hero/snow-hero.webp",marine:"hero/marine-hero.webp"} as const;
@@ -257,33 +258,6 @@ export function Related({item}:{item:PublicAdventureRecord}) {
   })}</>;
 }
 
-function RouteDetail({item}:{item:PublicAdventureRecord}) {
-  if (item.isDemo) return <section className="ah-panel"><h2>Traseu demonstrativ</h2>
-    <p>Itinerar fictiv. Punctul afișat pe hartă identifică destinația asociată.</p>
-    <Button href="/adventure-map?tip=route">Vezi reperele pe Adventure Map</Button>
-  </section>;
-  const d=item.details;
-  const fields=[
-    ["Tip traseu",({loop:"Circuit",point_to_point:"Punct la punct",out_and_back:"Dus–întors"} as Record<string,string>)[String(d.type)]],
-    ["Activitate",d.activity],["Dificultate",d.difficulty],
-    ["Distanță",typeof d.distanceMeters==="number"?(d.distanceMeters/1000).toLocaleString("ro-RO")+" km":undefined],
-    ["Durată",typeof d.durationMinutes==="number"?d.durationMinutes+" min":undefined],
-    ["Urcare",typeof d.elevationGainMeters==="number"?d.elevationGainMeters+" m":undefined],
-  ].filter(([,value])=>value!=null);
-  return <><div className="ah-feature">
-    <div className="ah-panel ah-map"><h2>Geometria traseului</h2>
-      {item.geometry&&<AdventureTrack segments={item.geometry.coordinates} label={"Geometria traseului "+item.title} colour="#c21d23"/>}
-    </div>
-    <div className="ah-panel"><h2>Rezumat traseu</h2><p className="ah-tag"><ShieldCheck/>Acces verificat</p>
-      {fields.length>0&&<dl className="ah-facts">{fields.map(([label,value])=><div key={String(label)}><dt>{String(label)}</dt><dd>{String(value)}</dd></div>)}</dl>}
-      {item.gpxMediaId&&<a className="ah-button ah-primary" href={"/adventure-media/"+item.gpxMediaId}><ArrowDownToLine/>Descarcă traseul GPX</a>}
-    </div>
-  </div><Section title="Acces și restricții"><div className="ah-panel">
-    <p>Verificarea se aplică versiunii publicate a traseului. Consultă condițiile locale, vremea și eventualele restricții înainte de plecare.</p>
-    {typeof d.assessmentSource==="string"&&<p>Sursa evaluării dificultății: {d.assessmentSource}</p>}
-  </div></Section></>;
-}
-
 function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecord;sessions:PublicAdventureSession[];unavailable?:boolean}) {
   const d=item.details;
   const mode=d.mode==="participation"?"participation":d.mode==="interest"?"interest":d.mode==="external"?"external":"information";
@@ -296,9 +270,9 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
   ].filter(([,value])=>value!=null);
   return <div className="ah-experience-layout">
     <div className="ah-stack">
-      <section className="ah-panel"><h2>Organizator</h2><p>{item.organiser?.name}</p>
+      {(item.organiser||conditions.length>0)&&<section className="ah-panel"><h2>{item.organiser?"Organizator":"Detalii"}</h2>{item.organiser&&<p>{item.organiser.name}</p>}
         {conditions.length>0&&<dl className="ah-facts">{conditions.map(([label,value])=><div key={String(label)}><dt>{String(label)}</dt><dd>{String(value)}</dd></div>)}</dl>}
-      </section>
+      </section>}
       <Section title={item.isDemo?"Sesiuni demonstrative":"Sesiuni disponibile"}>{sessions.length?<div className="ah-grid ah-grid-two">{sessions.map(session=><article className="ah-panel" key={session.id}>
         <h3><CalendarDays/>{roDate(session.startsAt,session.timezone)}</h3><p>{session.isDemo?sessionState[session.status]:session.acceptingRequests?session.available+" locuri disponibile":
           session.status==="full"?"Capacitate completă":"Înscrierile nu sunt deschise"}</p>
@@ -312,26 +286,39 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
 }
 
 export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
-  const sessionResult=item.kind==="experience"?await adventureRead(client=>client.sessions({experienceId:item.id,limit:100})):undefined;
+  const operational=item.kind==="experience"&&!item.editorialConcept;
+  const sessionResult=operational?await adventureRead(client=>client.sessions({experienceId:item.id,limit:100})):undefined;
   const points=Array.isArray(item.details.points)?item.details.points.filter((row):row is {name:string;description?:string}=>
     !!row&&typeof row==="object"&&typeof row.name==="string"):[];
-  return <main className="ah" id="continut">
+  const velo=item.universes.includes("velo")&&(item.kind==="route"||item.kind==="experience");
+  const overviewHref=velo?"/descopera/trasee-velo":browseHref({kind:item.kind,universe:item.universes[0]});
+  const pointLinks=points.length?points:item.editorialConcept?(item.linkedDestinations??[]).flatMap(destination=>destination.points):[];
+  return <main className={"ah"+(velo?" ah-velo-detail":"")} id="continut">
     <nav className="ah-shell ah-breadcrumb" aria-label="Navigare"><Link href="/adventure-hub">Adventure Hub</Link><span>/</span>
-      <Link href={browseHref({kind:item.kind,universe:item.universes[0]})}>{adventureKinds[item.kind]}</Link><span>/</span><span>{item.title}</span></nav>
-    <Hero compact eyebrow={item.isDemo?adventureKinds[item.kind]+" · Demonstrație":item.kind==="route"?"Traseu verificat":adventureKinds[item.kind]} title={item.title} summary={item.summary}
+      <Link href={overviewHref}>{velo?"Trasee & experiențe VELO":adventureKinds[item.kind]}</Link><span>/</span><span>{item.title}</span></nav>
+    <Hero compact={!velo} eyebrow={item.isDemo?adventureKinds[item.kind]+" · Demonstrație":item.editorialConcept?(item.kind==="route"?"Idee de tură":"Propunere de experiență"):item.kind==="route"&&item.geometry?"Traseu verificat":adventureKinds[item.kind]} title={item.title} summary={item.summary}
       image={mediaImage(item)??(!item.isDemo?asset(item.universes[0]?heroAssets[item.universes[0]]:"hero/adventure-hub-hero.webp"):undefined)}>
-      {item.kind==="experience"&&<Button primary href="#solicitare">{item.isDemo?"Vezi detaliile sesiunilor":item.details.mode==="participation"?"Solicită participarea":"Detalii și contact"}</Button>}
+      {operational&&<Button primary href="#solicitare">{item.isDemo?"Vezi detaliile sesiunilor":item.details.mode==="participation"?"Solicită participarea":"Detalii și contact"}</Button>}
       {item.kind==="destination"&&<Button primary href="#explorare">Explorează destinația</Button>}
-      {(item.hero?.illustrative||(!item.isDemo&&!item.hero))&&<span className="ah-tag">Imagine ilustrativă</span>}
+      {(item.hero?.illustrative||(!item.isDemo&&!item.hero))&&<span className={velo?"ah-route-caption":"ah-tag"}>Imagine ilustrativă</span>}
     </Hero>
     <div className="ah-shell ah-stack" id="explorare">
-      {item.kind==="route"&&<RouteDetail item={item}/>}
-      {item.kind==="experience"&&<ExperienceDetail item={item} sessions={sessionResult?.data?.items??[]} unavailable={sessionResult?.unavailable}/>}
+      {item.kind==="route"&&(item.isDemo?<section className="ah-panel"><h2>Traseu demonstrativ</h2>
+        <p>Itinerar fictiv. Punctul afișat pe hartă identifică destinația asociată.</p>
+        <Button href="/adventure-map?tip=route">Vezi reperele pe Adventure Map</Button>
+      </section>:<RouteOverview item={item}/>)}
+      {operational&&<ExperienceDetail item={item} sessions={sessionResult?.data?.items??[]} unavailable={sessionResult?.unavailable}/>}
+      {item.kind==="experience"&&item.editorialConcept&&typeof item.details.durationMinutes==="number"&&<section className="ah-panel">
+        <h2>Durată propusă</h2><p>{item.details.durationMinutes>=1440&&item.details.durationMinutes%1440===0?
+          item.details.durationMinutes/1440+" zile":item.details.durationMinutes+" min"}</p>
+      </section>}
       <Details item={item}/><Gallery item={item}/>
-      {points.length>0&&<Section title="Puncte de interes"><div className="ah-grid ah-grid-four">{points.map((point,index)=>
+      {pointLinks.length>0&&<Section title="Puncte de interes"><div className="ah-grid ah-grid-four">{pointLinks.map((point,index)=>
         <article className="ah-panel" key={index}><h3><MapPin/>{point.name}</h3>{point.description&&<p>{point.description}</p>}</article>
       )}</div></Section>}
       <Related item={item}/><Recommendations item={item}/>
+      {(item.kind==="route"||item.editorialConcept&&item.kind==="experience")&&!item.isDemo&&<AdventurePreparation item={item}/>}
+      <AdventureGuides item={item}/>
       {item.isDemo&&<div className="ah-actions"><Button href={kitHref({univers:item.universes[0],sursa:"adventure_hub"})}>Configurează echipamentul</Button>
         <Button href="/adventure-map">Adventure Map</Button></div>}
       {item.kind==="destination"&&!item.isDemo&&<AdventureEnquiryForm context={{kind:"interest",contentId:item.id}} captchaKey={captchaKey()} privacyHref={privacyHref}/>}

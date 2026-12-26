@@ -2,6 +2,7 @@ import { preparationRequest, preparationResponse } from '../modules/identity/web
 import * as editorial from '../modules/adventure/editorial.contract';
 import * as tips from '../modules/adventure/daily-tips.contract';
 import * as adventure from '../modules/adventure/contracts';
+import * as discovery from '../modules/adventure/discovery.contract';
 import * as service from '../modules/workshop/public-service-contract';
 import * as technicalTeam from '../modules/workshop/team-contract';
 import * as serviceHistory from '../modules/workshop/history-contract';
@@ -239,8 +240,9 @@ const manufacturerSlug = { ...id, name: 'slug', schema: string };
 
 const adventureTag = ['Adventure Hub'];
 const adventurePath = (name: string, model: z.ZodType = z.uuid()) => ({ name, in: 'path', required: true, schema: schema(model) });
-const adventureParams = (model: z.ZodObject) => Object.entries(schema(model).properties ?? {}).map(([name,value]) =>
-  query(name, name === 'limit' || name === 'offset' ? { type: 'integer' } : (typeof value === 'object' ? value : {})));
+const adventureParams = (model: z.ZodObject, required:readonly string[] = []) => Object.entries(schema(model).properties ?? {}).map(([name,value]) =>
+  query(name, ['limit','offset','minDistance','maxDistance','minDuration','maxDuration'].includes(name) ? { type: 'integer' }
+    : (typeof value === 'object' ? value : {}), required.includes(name) || undefined));
 const adventureGet = (operationId: string, result: z.ZodType, params: unknown[] = [], permission?: string) => ({
   operationId, tags: adventureTag, parameters: params,
   ...(permission && { security: session, description: 'Requires ' + permission + '.' }),
@@ -329,6 +331,12 @@ export const openapi = {
     '/v1/staff/adventure/routes/{id}/restrictions': { post:adventureWrite('restrictAdventureAccess','post',adventure.restrictionInput,recordPath,publishAdventure) },
     '/v1/staff/adventure/media/{id}': { get:adventureMedia('getAdventureStaffMedia',true) },
     '/v1/staff/adventure/dashboard': { get:adventureGet('getAdventureDashboard',adventure.dashboardRow,[query('universe',schema(adventure.contentQuery.shape.universe.unwrap()))],readAdventure) },
+    '/v1/staff/adventure/discovery/{universe}': {
+      get:adventureGet('getAdventureDiscoveryConfiguration',discovery.discoveryConfiguration,[adventurePath('universe',showroom.universe)],readAdventure),
+      patch:{ ...adventureWrite('updateAdventureDiscoveryConfiguration','patch',discovery.updateDiscovery,
+        [adventurePath('universe',showroom.universe)],publishAdventure),
+      responses:{200:response(schema(discovery.discoveryConfiguration.pick({universe:true})),'Saved'),400:error,401:error,403:error,404:error,409:error} },
+    },
     '/v1/staff/adventure/review': { get:adventureGet('listAdventureReview',adventure.results(adventure.reviewRow),adventureParams(adventure.reviewQuery),readAdventure) },
     '/v1/staff/adventure/organisers': { get:adventureGet('listAdventureOrganisers',adventure.results(adventure.organiserRow),adventureParams(adventure.organiserQuery),readAdventure),post:adventureWrite('createAdventureOrganiser','post',adventure.organiserInput,[],manageAdventure) },
     '/v1/staff/adventure/organisers/{id}': { get:adventureGet('getAdventureOrganiser',adventure.organiserDetail,recordPath,readAdventure),patch:adventureWrite('updateAdventureOrganiser','patch',adventure.organiserInput,recordPath,publishAdventure) },
@@ -340,8 +348,10 @@ export const openapi = {
     '/v1/staff/adventure/enquiries/{id}/attendance': { post:adventureWrite('recordAdventureAttendance','post',adventure.attendanceInput,recordPath,readAdventureEnquiries) },
     '/v1/public/adventure/content': { get:adventureGet('getPublicAdventureLanding',z.object({destinations:adventurePublicPage,routes:adventurePublicPage,experiences:adventurePublicPage}),adventureParams(adventure.publicQuery)) },
     '/v1/public/adventure/browse': { get:adventureGet('browsePublicAdventure',adventurePublicPage,adventureParams(adventure.browseQuery)) },
+    '/v1/public/adventure/discovery': { get:adventureGet('getAdventureDiscovery',discovery.discoveryPage,adventureParams(discovery.discoveryQuery,['universe'])) },
     '/v1/public/adventure/content/{kind}': { get:adventureGet('listPublicAdventure',adventurePublicPage,[adventurePath('kind',adventure.publicKind),...adventureParams(adventure.publicQuery)]) },
-    '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,[adventurePath('kind',adventure.publicKind),manufacturerSlug]) },
+    '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,
+      [adventurePath('kind',adventure.publicKind),manufacturerSlug,...adventureParams(adventure.publicDetailQuery)]) },
     '/v1/public/adventure/events': { get:adventureGet('listRideTogetherEvents',adventure.results(adventure.publicEvent),adventureParams(adventure.eventQuery)) },
     '/v1/public/adventure/events/{slug}': { get:adventureGet('getRideTogetherExperience',adventure.publicContentDetail,[manufacturerSlug]) },
     '/v1/public/adventure/sessions': { get:adventureGet('listPublicAdventureSessions',adventure.results(adventure.publicSession),adventureParams(adventure.publicSessionQuery)) },

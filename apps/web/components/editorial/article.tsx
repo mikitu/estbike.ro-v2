@@ -3,10 +3,10 @@ import {
   Waves, Monitor, Snowflake, Glasses, Backpack, Shirt, Hand, Footprints, CarFront, ChartNoAxesColumnIncreasing, ArrowUpRight,ArrowDown, Zap, Fuel, Disc3, Target, Trees, Maximize, Coins, Ruler, Bike, Briefcase, CloudSun, Lightbulb, Route, Scale, Tent, Utensils, ArrowRight, Camera, Trophy, CalendarDays, Check, Clock3, Compass, Flag, Gauge, HardHat, Layers3, Leaf, Mountain,
   Map as MapIcon, MapPin, Package, Settings, ShieldCheck, UsersRound, Weight, Wrench, X, BookOpen, Quote,
 } from "lucide-react";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
 import type { Article, ArticleBlock, ArticleCard, ReferenceOption } from "../../../../packages/api-client/editorial";
 import { vehicleLink,vehicleSegments,vehicleTypes } from "../../lib/vehicles/config";
-import { kitHref } from "../../lib/kit/config";
+import { kitHref, kitTemplates } from "../../lib/kit/config";
 import { universeHref } from "../../lib/adventure";
 import { articlePath, hubPath, journalPath, seasonPath } from "../../lib/editorial/links";
 import { CollectionMap,collectionRows,labels } from "../adventure/collection";
@@ -45,6 +45,17 @@ type Presentation = {
   dailyTips: ReadonlyMap<string, DailyTip>;
 };
 const anchor = (block:ArticleBlock) => block.anchor ?? ("sectiune-"+block.id);
+function matchingWideTables(first: ArticleBlock, second: ArticleBlock) {
+  if (first.type !== "comparison-table" || second.type !== "comparison-table") return false;
+  const a = first.content;
+  const b = second.content;
+  return !a.fromCards && !b.fromCards && !a.specFields?.length && !b.specFields?.length
+    && a.columns.length === b.columns.length && a.rows.length === b.rows.length
+    && a.rowHeading === b.rowHeading
+    && a.columns.every((column, index) => column.title === b.columns[index].title)
+    && a.rows.every((row, index) => row.label === b.rows[index].label);
+}
+
 const dateFormat = new Intl.DateTimeFormat("ro-RO",{dateStyle:"long",timeZone:"Europe/Bucharest"});
 
 function Icon({name}:{name?:keyof typeof icons}) {
@@ -52,8 +63,18 @@ function Icon({name}:{name?:keyof typeof icons}) {
   return <Symbol aria-hidden="true"/>;
 }
 
+const internalEditorialHosts = new Set(["estbike.ro", "www.estbike.ro", "web-1ntd.vercel.app"]);
+
+function EditorialLink({href,...props}:ComponentPropsWithoutRef<"a">) {
+  const url = href && URL.parse(href,"https://estbike.ro");
+  const external = url && (url.protocol === "https:" || url.protocol === "http:")
+    && !internalEditorialHosts.has(url.hostname);
+  return <a {...props} href={href} target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined}/>;
+}
+
 function Action({href,children,outline=false}:{href:string;children:ReactNode;outline?:boolean}) {
-  return <a className="ed-action" data-outline={outline || undefined} href={href}>{children}<ArrowRight size={18} aria-hidden="true"/></a>;
+  return <EditorialLink className="ed-action" data-outline={outline || undefined} href={href}>{children}<ArrowRight size={18} aria-hidden="true"/></EditorialLink>;
 }
 
 function actionHref(action:CallToAction|undefined,p:Presentation) {
@@ -65,17 +86,29 @@ function actionHref(action:CallToAction|undefined,p:Presentation) {
   }
   const segment=vehicleSegments[universe].find(([id])=>id===action.activity)?.[0];
   // Only pass a shared, resolved discovery category. This is a browsing hint.
+  const categorySlug = (reference:Reference|undefined) => {
+    const ref=p.reference(reference);
+    return ref?.kind==="category" && ref.href?.startsWith("/echipamente/") ? ref.href.slice("/echipamente/".length) : undefined;
+  };
   const categories = new Set(action.context === "kit" ? p.data.document.blocks.flatMap(block =>
     block.type === "products" ? (block.content.discovery ?? []).flatMap(item => {
-      const ref = p.reference(item.reference);
-      return ref?.kind === "category" && ref.href?.startsWith("/echipamente/") ? [ref.href.slice("/echipamente/".length)] : [];
+      const category=categorySlug(item.reference);
+      return category ? [category] : [];
     }) : []) : []);
+  const comparisonCategories = new Set(action.context==="kit" && !categories.size ? p.data.document.blocks.flatMap(block =>
+    block.type==="comparison-cards" ? block.content.items.flatMap(item=>{
+      const category=categorySlug(item.reference);
+      return category && kitTemplates[universe].some(slot=>slot.category===category) ? [category] : [];
+    }) : []) : []);
+  const kitCategories=categories.size ? categories : comparisonCategories;
   const urls:Record<Context,string> = {
     showroom:vehicleLink({univers:universe,segment,tip:vehicleTypes[universe].find(([id])=>id===(action.vehicleType??action.activity))?.[0]}),equipment:"/echipamente?univers="+universe+(action.catalogueSearch?"&q="+encodeURIComponent(action.catalogueSearch):""),
-    kit:kitHref({univers:universe,activitate:action.activity,sursa:"articol",articol:p.data.id,categorie:categories.size===1?[...categories][0]:undefined,vehicleDefinitionId:p.data.template==="vehicle-review"?p.data.document.relationships.map(ref=>p.reference(ref)).find(r=>r?.kind==="vehicle"&&r.detail===universe)?.definitionId:undefined}),club:"/adventure-club",map:"/adventure-map?univers="+universe,service:"/service",
+    kit:kitHref({univers:universe,activitate:action.activity,sursa:"articol",articol:p.data.id,categorie:kitCategories.size===1?[...kitCategories][0]:undefined,vehicleDefinitionId:p.data.template==="vehicle-review"?p.data.document.relationships.map(ref=>p.reference(ref)).find(r=>r?.kind==="vehicle"&&r.detail===universe)?.definitionId:undefined}),club:"/adventure-club",map:"/adventure-map?univers="+universe,service:"/service",
     "ride-together":hubPath+"/ride-together?universe="+universe,"adventure-365":seasonPath(),universe:universeHref(universe),
   };
-  return action.context ? urls[action.context] : p.reference(action.reference)?.href;
+  if(action.context)return urls[action.context];
+  const category=categorySlug(action.reference);
+  return category ? "/echipamente/"+category+"?univers="+universe : p.reference(action.reference)?.href;
 }
 
 function ContextAction({action,p,outline}:{action?:CallToAction;p:Presentation;outline?:boolean}) {
@@ -83,7 +116,7 @@ function ContextAction({action,p,outline}:{action?:CallToAction;p:Presentation;o
   return action && href ? <Action href={href} outline={outline}>{action.label}</Action> : null;
 }
 
-function ArticleImage({image,p,ratio,enlarge=false}:{image:Image|undefined;p:Presentation;ratio?:string;enlarge?:boolean}) {
+function ArticleImage({image,p,ratio,focusY,enlarge=false}:{image:Image|undefined;p:Presentation;ratio?:string;focusY?:number;enlarge?:boolean}) {
   const asset = p.asset(image);
   if (!asset) return null;
   const url = p.assetHref(asset.href);
@@ -91,7 +124,11 @@ function ArticleImage({image,p,ratio,enlarge=false}:{image:Image|undefined;p:Pre
   const credit = image?.credit ?? asset.credit;
   const illustrated=asset.illustrative && !p.data.template.startsWith("adventure-") && !p.data.document.composition;
   const alt = image?.alt ?? asset.alt ?? "";
-  const photo = <img src={url} alt={alt} loading="lazy" decoding="async" style={ratio ? {aspectRatio:ratio,"--ed-media-ratio":ratio} as CSSProperties : undefined}/>;
+  const style = {
+    ...(ratio ? {aspectRatio:ratio,"--ed-media-ratio":ratio} : {}),
+    ...(focusY!==undefined ? {objectPosition:"50% "+focusY+"%"} : {}),
+  } as CSSProperties;
+  const photo = <img src={url} alt={alt} loading="lazy" decoding="async" style={ratio||focusY!==undefined ? style : undefined}/>;
   return <figure className="ed-image">
     {enlarge ? <a href={url} target="_blank" rel="noreferrer" aria-label={alt ? "Deschide imaginea: "+alt : "Deschide imaginea la dimensiunea completă"}>{photo}</a> : photo}
     {(caption || credit || illustrated) && <figcaption>{[caption,illustrated?"Imagine ilustrativă":null,credit].filter(Boolean).join(" · ")}</figcaption>}
@@ -110,7 +147,7 @@ function Items({items,negative=false}:{items?:readonly string[];negative?:boolea
   )}</ul>;
 }
 
-type Choice = {fitAttributeId?:string;topic?:string;cta?:CallToAction;allUniverses?:boolean;reference?:Reference;fallback?:CallToAction;reason?:string;image?:Image};
+type Choice = {fitAttributeId?:string;topic?:string;cta?:CallToAction;allUniverses?:boolean;reference?:Reference;fallback?:CallToAction;reason?:string;image?:Image;imageStyle?:"cover"};
 function Recommendations({items,p,commercial=false,carousel=false}:{items:readonly Choice[];p:Presentation;commercial?:boolean;carousel?:boolean}) {
   const seen = new Set<string>();
   const eligible = items.flatMap(item=>{
@@ -126,10 +163,10 @@ function Recommendations({items,p,commercial=false,carousel=false}:{items:readon
     return [{...item,key,ref,fit,discovery:!target}];
   });
   if (!eligible.length) return null;
-  const cards=eligible.map(({ref,reason,image,discovery,allUniverses,cta,topic,key,fit})=>
+  const cards=eligible.map(({ref,reason,image,imageStyle,discovery,allUniverses,cta,topic,key,fit})=>
     <article className={commercial?"ed-product":"ed-module"} key={key}>
       <a href={cta?actionHref(cta,p):ref.kind==="category"&&!allUniverses?ref.href+"?univers="+p.data.primaryUniverse:ref.href} className="ed-discovery-link" title={carousel?reason:undefined}>
-        {commercial && <div className="ed-product-image">{p.asset(image)?<img src={p.assetHref(p.asset(image)!.href)} alt={image?.alt??""} loading="lazy"/>:ref.image
+        {commercial && (carousel || ref.kind!=="category" || p.asset(image) || ref.image) && <div className="ed-product-image" data-image-style={p.asset(image)?imageStyle:undefined}>{p.asset(image)?<img src={p.assetHref(p.asset(image)!.href)} alt={image?.alt??""} loading="lazy"/>:ref.image
           ? <img src={p.assetHref(ref.image)} alt="" loading="lazy" decoding="async"/> : <Package size={28} aria-hidden="true"/>}</div>}
         <div className="ed-module-body">
           <h3>{ref.kind==="category"&&topic?topic:ref.title}</h3>
@@ -191,7 +228,7 @@ function technicalFields(block:Extract<ArticleBlock,{type:"product-specification
 type Detail = NonNullable<Extract<ArticleBlock,{type:"pros-cons"}>["content"]["positiveDetails"]>[number];
 function Observations({items}:{items?:Detail[]}) {
   return items?.map((item,i)=><p key={i}><strong>{item.statement}</strong> · {({documented:"Documentat",evaluate:"De evaluat",limitation:"Limită"})[item.classification]}
-    {item.explanation && <> — {item.explanation}</>} {item.evidence && <a href={item.evidence.url}>{item.evidence.label}</a>}</p>);
+    {item.explanation && <> — {item.explanation}</>} {item.evidence && <EditorialLink href={item.evidence.url}>{item.evidence.label}</EditorialLink>}</p>);
 }
 
 type Specs=NonNullable<ReferenceOption["vehicleSpecifications"]>;
@@ -238,7 +275,7 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
       return <div className="ed-spec-panel">
         <dl><div><dt>Model</dt><dd><a href={ref.href}>{ref.title}</a></dd></div>
           {fields.map(field=><div key={field.title}><dt>{field.title}</dt><dd>{field.description}</dd></div>)}</dl>
-        {block.content.source && <a href={block.content.source.url}>{block.content.source.label} ↗</a>}
+        {block.content.source && <EditorialLink href={block.content.source.url}>{block.content.source.label} ↗</EditorialLink>}
       </div>;
     }
     case "rich-text": {
@@ -248,18 +285,19 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
           if (section.type==="heading") return <h3 key={index}>{section.text}</h3>;
           if (section.type==="paragraph") return <p key={index}>{section.parts.map((part,partIndex)=>{
             const text = part.emphasis==="bold"?<strong>{part.text}</strong>:part.emphasis==="italic"?<em>{part.text}</em>:part.text;
-            return part.url?<a key={partIndex} href={part.url} rel="noreferrer">{text}</a>:<span key={partIndex}>{text}</span>;
+            return part.url?<EditorialLink key={partIndex} href={part.url}>{text}</EditorialLink>:<span key={partIndex}>{text}</span>;
           })}</p>;
           const List = section.type==="ordered"?"ol":"ul";
           return <List key={index}>{section.items.map((item,itemIndex)=><li key={itemIndex}>{item}</li>)}</List>;
         })}
       </div>;
       return <div className={photo||p.asset(block.content.image)?"ed-split":"ed-text"} data-media-side={block.content.mediaSide}
+        data-media-layout={block.content.mediaLayout} data-media-fit={block.content.mediaFit}
         data-framed={block.content.framed||undefined} data-illustration={block.content.illustration||undefined}><div><Paragraphs items={block.content.paragraphs}/>
         {block.content.moreTitle && block.content.sections?.length?<details id={anchor(block)+"-detalii"}><summary>{block.content.moreTitle}</summary>{formatted}</details>:formatted}
       </div>{photo?<figure className="ed-image ed-product-detail"><img src={p.assetHref(photo.href)} alt={photo.alt}
-        style={{objectPosition:"50% "+(block.content.focusY??50)+"%",aspectRatio:block.content.ratio??"16 / 9"}}/></figure>:
-        <ArticleImage image={block.content.image} p={p} ratio={block.content.ratio??"16 / 9"}/>}</div>;
+        style={{objectPosition:"50% "+(block.content.focusY??50)+"%",aspectRatio:block.content.ratio??"16 / 9","--ed-media-ratio":block.content.ratio} as CSSProperties}/></figure>:
+        <ArticleImage image={block.content.image} p={p} ratio={block.content.ratio??"16 / 9"} focusY={block.content.focusY}/>}</div>;
     }
     case "introduction":
       return <div className={p.asset(block.content.image)?"ed-split":"ed-introduction"} data-media-side={block.content.mediaSide}>
@@ -425,7 +463,7 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
           })}</tr>)}</tbody>
         </table></div>{notes&&<details><summary>Cum am comparat</summary>{notes}</details>}</div>:null;
       if (!columns.length || !rows.length) return null;
-      return <><div className="ed-table" role="region" aria-label={block.heading ?? "Tabel comparativ"} tabIndex={0}><table>
+      return <><div className="ed-table" data-wrap={block.content.wrap&&columns.length<=3||undefined} role="region" aria-label={block.heading ?? "Tabel comparativ"} tabIndex={0}><table>
         <thead><tr><th scope="col">Criteriu</th>{columns.map((col,index)=><th key={index} data-highlight={highlighted===index || undefined} scope="col">
           {p.reference(col.reference)?.href?<a href={p.reference(col.reference)?.href}>{col.title}</a>:col.title}
         </th>)}</tr></thead>
@@ -491,7 +529,7 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
         <dl>{selected.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {block.content.notes && <p className="ed-credit">{block.content.notes}</p>}
         {!ref.href.startsWith("/vehicule?") && <a href={ref.href}>Vezi fișa în Showroom <ArrowRight size={15} aria-hidden="true"/></a>}
-        {block.content.source && <a href={block.content.source.url}>{block.content.source.label} <ArrowRight size={15} aria-hidden="true"/></a>}
+        {block.content.source && <EditorialLink href={block.content.source.url}>{block.content.source.label} <ArrowRight size={15} aria-hidden="true"/></EditorialLink>}
       </div>;
     }
     case "pros-cons": {
@@ -525,7 +563,7 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
       return <ol className="ed-steps">{block.content.items.map((item,index)=><li key={index}>
         <h3>{item.title}</h3><p>{item.description}</p>{item.warning && <p className="ed-warning">{item.warning}</p>}
         <ArticleImage image={item.image} p={p} ratio="16 / 9"/>
-        {item.links?.map((link,index)=><a key={index} href={link.url}>{link.label}</a>)}
+        {item.links?.map((link,index)=><EditorialLink key={index} href={link.url}>{link.label}</EditorialLink>)}
       </li>)}</ol>;
     case "callout":
       return block.content.text ? <aside className="ed-callout"><ShieldCheck aria-hidden="true"/><div>
@@ -538,7 +576,7 @@ function renderBlock(block:ArticleBlock,p:Presentation):ReactNode {
       const heading = dailyTip?.headline ?? context;
       return quotation ? <figure className="ed-callout" data-quote={style} data-daily-tip-id={dailyTip?.id}><div>
         {heading && <p>{heading}</p>}<blockquote>{quotation}</blockquote>
-        <figcaption>{dailyTip ? "Nea Gică · Sfat publicat" : attribution}{source && <> · <a href={source.url}>{source.label}</a></>}</figcaption>
+        <figcaption>{dailyTip ? "Nea Gică · Sfat publicat" : attribution}{source && <> · <EditorialLink href={source.url}>{source.label}</EditorialLink></>}</figcaption>
         <ArticleImage image={image} p={p}/></div></figure> : null;
     }
     case "faq":
@@ -618,6 +656,16 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
   const bodySections = rendered.filter(({block})=>block.placement!=="wide" && block.placement!=="sidebar");
   const sidebarSections=rendered.filter(({block})=>block.placement==="sidebar");
   const wideSections = rendered.filter(({block})=>block.placement==="wide");
+  const wideGroups: (typeof wideSections)[] = [];
+  for (const entry of wideSections) {
+    const previous = wideGroups.at(-1);
+    if (previous && matchingWideTables(previous[0].block, entry.block)) {
+      previous.push(entry);
+    } else {
+      wideGroups.push([entry]);
+    }
+  }
+
   const compact=doc.composition && (doc.template==="vehicle-review"||doc.blocks.some(b=>b.type==="equipment-cards"||b.type==="route-collection"||b.type==="comparison-cards"&&(b.content.presentation==="guide"||b.content.presentation==="use-cases")));
   const sections = [...(compact?rendered:[...bodySections,...sidebarSections,...wideSections])].flatMap(({block})=>{
     if(doc.template==="adventure-preparation-guide" || (block.placement==="sidebar" && !(block.type==="preparation"&&block.content.compact) && doc.template!=="equipment-review" && !(block.type==="vehicle-specifications" && block.content.source) && !(block.type==="checklist"&&doc.blocks.some(b=>b.type==="route-collection"&&!b.content.compact)))) return [];
@@ -748,7 +796,10 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
         </div>}
       </aside>
     </div>
-    {!!wideSections.length && <div className="shell ed-shell ed-wide-sections">{wideSections.map(section)}</div>}
+    {!!wideGroups.length && <div className="shell ed-shell ed-wide-sections">
+      {wideGroups.map(group => group.length === 1 ? section(group[0]) :
+        <div className="ed-wide-table-grid" key={group[0].block.id}>{group.map(section)}</div>)}
+    </div>}
     </StoryFlow>
     {!inlineReading && reading}
   </article>;

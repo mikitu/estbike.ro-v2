@@ -6,12 +6,15 @@ type Query<K extends keyof operations> = operations[K] extends {parameters:{quer
 type Submit = operations['submitAdventureEnquiry'];
 export type AdventureEnquiry = Submit['requestBody']['content']['application/json'];
 export type PublicAdventurePage = Get<'browsePublicAdventure'>;
+export type PublicAdventureDiscovery = Get<'getAdventureDiscovery'>;
+export type PublicAdventureDiscoveryItem = PublicAdventureDiscovery['items'][number];
 export type PublicAdventureRecord = Get<'getPublicAdventure'>;
 export type PublicAdventureCard = PublicAdventurePage['items'][number];
 export type PublicAdventureSession = Get<'listPublicAdventureSessions'>['items'][number];
 export type RideTogetherEvent = Get<'listRideTogetherEvents'>['items'][number];
 export type RideTogetherQuery = Query<'listRideTogetherEvents'>;
 export type AdventureBrowseQuery = Query<'browsePublicAdventure'>;
+export type AdventureDiscoveryQuery = Query<'getAdventureDiscovery'>;
 
 export function createAdventureClient(baseUrl: string) {
   const request = apiTransport(baseUrl);
@@ -24,7 +27,9 @@ export function createAdventureClient(baseUrl: string) {
   return {
     landing: (query: Query<'getPublicAdventureLanding'>) => read<Get<'getPublicAdventureLanding'>>('/content',query),
     browse: (query: AdventureBrowseQuery) => read<PublicAdventurePage>('/browse',query),
-    detail: (kind: PublicAdventureCard['kind'], slug: string) => read<PublicAdventureRecord>('/content/'+kind+'/'+encodeURIComponent(slug)),
+    discovery: (query: AdventureDiscoveryQuery) => read<PublicAdventureDiscovery>('/discovery',query),
+    detail: (kind: PublicAdventureCard['kind'], slug: string) =>
+      read<PublicAdventureRecord>('/content/'+kind+'/'+encodeURIComponent(slug),{includeConcepts:'true'}),
     events: (query: RideTogetherQuery) => read<Get<'listRideTogetherEvents'>>('/events',query),
     event: (slug: string) => read<Get<'getRideTogetherExperience'>>('/events/'+encodeURIComponent(slug)),
     sessions: (query: Query<'listPublicAdventureSessions'>) => read<Get<'listPublicAdventureSessions'>>('/sessions',query),
