@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { createHash, randomBytes, randomUUID } = require('node:crypto');
 const { Pool } = require('pg');
 const { S3Client, DeleteObjectCommand } = require('@aws-sdk/client-s3');
-const { parseGpx } = require('../dist/modules/adventure/gpx');
+const { parseGpx, parseGpxTrack } = require('../dist/modules/adventure/gpx');
 
 const gpx='<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="0" lon="0"/><trkpt lat="0.1" lon="0.1"/></trkseg></trk></gpx>';
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -15,6 +15,17 @@ test('GPX preserves segment boundaries and rejects unsafe or invalid coordinates
   assert.throws(()=>parseGpx(gpx.replace('<trkpt lat="0" lon="0"/>','')));
   assert.throws(()=>parseGpx('<!DOCTYPE gpx []>'+gpx));
   assert.throws(()=>parseGpx(' '.repeat(90001)+gpx));
+});
+
+test('GPX elevation is version data derived only from recorded samples and distances within segments',()=>{
+  const xml='<gpx version="1.1"><trk><trkseg><trkpt lat="0" lon="0"><ele>-3</ele></trkpt>'
+    +'<trkpt lat="0" lon="0.01"><ele>20</ele></trkpt></trkseg><trkseg><trkpt lat="10" lon="0"><ele>300</ele></trkpt>'
+    +'<trkpt lat="10.01" lon="0"><ele>350</ele></trkpt></trkseg></trk></gpx>';
+  const { geometry, elevationProfile }=parseGpxTrack(xml);
+  assert.deepEqual(geometry.coordinates,[[[0,0],[0.01,0]],[[0,10],[0,10.01]]]);
+  assert.deepEqual(elevationProfile,[[[0,-3],[1111.9,20]],[[1111.9,300],[2223.9,350]]]);
+  assert.equal(parseGpxTrack(xml.replace('<ele>20</ele>','')).elevationProfile,null);
+  assert.equal(parseGpxTrack(gpx).elevationProfile,null);
 });
 
 test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env.ADVENTURE_TEST_DATABASE_URL}, async t=>{
@@ -117,12 +128,27 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   await call('PATCH',staffPath+'/records/'+destination,409,{...destinationBody,expectedRevision:first.revision});
   await publish(destination,'review');
   await publish(destination,'published');
+  const ideaBody=seed('route',{slug:'qa-http-idea-'+suffix,title:'Adventure QA idea '+suffix,editorialConcept:true,
+    details:{activity:'QA',planningDistanceMeters:{min:10000,max:20000}},links:[{id:destination,role:'destination'}]});
+  const idea=await record(ideaBody);
+  await publish(idea,'review');
+  await publish(idea,'published');
+  await call('GET',publicPath+'/content/route/'+ideaBody.slug,404,undefined,null);
+  const ideaDetail=await call('GET',publicPath+'/content/route/'+ideaBody.slug+'?includeConcepts=true',200,undefined,null);
+  assert.equal(ideaDetail.editorialConcept,true);
+  assert.equal(ideaDetail.geometry,null);
+  assert.equal(ideaDetail.elevationProfile,null);
+  assert.equal(ideaDetail.gpxMediaId,null);
+  assert.deepEqual((await call('GET',publicPath+'/browse?kind=route&q='+encodeURIComponent(ideaBody.title),200,undefined,null)).items,[]);
+  assert.deepEqual((await call('GET',publicPath+'/discovery?universe=velo&q='+ideaBody.slug,200,undefined,null)).items.map(item=>item.id),[idea]);
   const routeBody=seed('route',{details:{activity:'QA'},links:[{id:destination,role:'destination'}]});
   const route=await record(routeBody);
   await publish(route,'review');
   await publish(route,'published',409);
+  const recordedGpx=gpx.replace('lat="0" lon="0"/>','lat="0" lon="0"><ele>20</ele></trkpt>')
+    .replace('lat="0.1" lon="0.1"/>','lat="0.1" lon="0.1"><ele>92</ele></trkpt>');
   const version1=(await call('POST',staffPath+'/routes/'+route+'/versions',201,{
-    gpx,sourceReference:'Synthetic test',expectedRevision:(await get(route)).revision,
+    gpx:recordedGpx,sourceReference:'Synthetic test',expectedRevision:(await get(route)).revision,
   })).id;
   await call('POST',staffPath+'/routes/'+route+'/versions/'+version1+'/approval',201);
   const versionOneEvidence=(await call('POST',staffPath+'/routes/'+route+'/verifications',201,{
@@ -133,8 +159,10 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   const routePath=publicPath+'/content/route/'+routeBody.slug;
   const publicRoute=await call('GET',routePath,200,undefined,null);
   assert.deepEqual(publicRoute.geometry.coordinates,[[[0,0],[0.1,0.1]]]);
+  assert.deepEqual(publicRoute.elevationProfile[0].map(point=>point[1]),[20,92]);
+  assert.ok(publicRoute.elevationProfile[0][1][0]>15000);
   assert.ok(!JSON.stringify(publicRoute).includes('Private verification note'));
-  assert.equal(await call('GET',publicPath+'/media/'+publicRoute.gpxMediaId,200,undefined,null),gpx);
+  assert.equal(await call('GET',publicPath+'/media/'+publicRoute.gpxMediaId,200,undefined,null),recordedGpx);
   const routeHero=(await call('POST',staffPath+'/records/'+route+'/media',201,{
     role:'gallery',mime:'image/png',data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aNioAAAAASUVORK5CYII=',
     rights:'cleared',provenance:'Synthetic fixture',illustrative:true,

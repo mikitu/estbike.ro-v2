@@ -10,12 +10,23 @@ import type { AdventureWrite } from "./config";
 
 type Body<K extends keyof operations> = operations[K] extends {requestBody:{content:{"application/json":infer T}}} ? T : never;
 type Operation = "record" | "publish" | "gpx" | "approve" | "evidence" | "withdraw" | "restriction" | "media" | "media-edit" | "recommendation" |
-  "organiser" | "session" | "enquiry" | "participation" | "attendance";
+  "organiser" | "session" | "enquiry" | "participation" | "attendance" | "discovery";
 
 function text(form: FormData, name: string) {
   const entry = form.get(name);
   return typeof entry === "string" ? entry.trim() : "";
 }
+
+const selectedIds = (form:FormData,name:string) =>
+  form.getAll(name).filter((value): value is string=>typeof value==="string" && !!value);
+const rows = (value:string) => value.split("\n").map(line=>line.trim()).filter(Boolean);
+const fields = (line:string) => line.split("|").map(value=>value.trim());
+const points = (value:string) => rows(value).map(line=>{
+  const [name,...parts] = fields(line);
+  if (parts.length<3) return {name, description:parts.join(" | ")||undefined};
+  const [latitude,longitude] = parts.splice(-2);
+  return {name,description:parts.join(" | ")||undefined,position:latitude||longitude?{latitude:Number(latitude||NaN),longitude:Number(longitude||NaN)}:undefined};
+});
 
 function content(form: FormData, previous: Record<string,unknown> = {}): AdventureWrite {
   const read = (name: string) => text(form,name);
@@ -23,6 +34,11 @@ function content(form: FormData, previous: Record<string,unknown> = {}): Adventu
   const number = (name: string) => optional(name) === undefined ? undefined : Number(read(name));
   const jsonDefaults = Object.fromEntries(Object.entries(previous).filter(([key]) => key !== "subtitle"));
   const kind = read("kind") as AdventureWrite["kind"];
+  const makeRange = (prefix:string) => {
+    const min = number(prefix+"Min"), max = number(prefix+"Max");
+    return min===undefined&&max===undefined?undefined:{min:min??NaN,max:max??NaN};
+  };
+  const discovery = { seasons:rows(read("seasons")), discoveryRank:number("discoveryRank"), planningDurationMinutes:makeRange("planningDuration") };
   const blocks = [
     ["introduction","Introducere"],["highlights","Repere"],["expectations","Ce vei face"],["practical","Informații practice"],
     ["safety","Siguranță"],["equipment","Echipament"],["faq","Întrebări frecvente"],["related","Conținut asociat"],
@@ -30,6 +46,8 @@ function content(form: FormData, previous: Record<string,unknown> = {}): Adventu
   const common = {
     slug:read("slug"),title:read("title"),summary:read("summary"),subtitle:optional("subtitle"),
     universes:form.getAll("universe") as AdventureWrite["universes"],featured:form.has("featured"),
+    editorialConcept:kind!=="destination"&&form.has("editorialConcept"),
+    guideIds:form.has("showGuides")?selectedIds(form,"guideId"):undefined,
     seoTitle:optional("seoTitle"),seoDescription:optional("seoDescription"),expectedRevision:number("revision"),
     disciplines:read("disciplines").split("\n").filter(Boolean).map(line => {
       const [universe,...discipline] = line.split("/");
@@ -44,26 +62,29 @@ function content(form: FormData, previous: Record<string,unknown> = {}): Adventu
     return { ...common,kind,details:{ ...jsonDefaults,geographyType:optional("geographyType"),surfaceHectares:number("surfaceHectares"),geographySource:optional("geographySource"),
       countryCode:optional("countryCode"),region:optional("region"),locality:optional("locality"),
       sortOrder:number("sortOrder"),position:latitude === undefined && longitude === undefined ? undefined : {latitude:latitude!,longitude:longitude!},
-      points:read("points").split("\n").filter(Boolean).map(line => {
-        const [name,...description] = line.split("|");
-        return {name:name.trim(),description:description.join("|").trim() || undefined};
-      }),
+      points:points(read("points")),
     } };
   }
-  if (kind === "route") return { ...common,kind,details:{ ...jsonDefaults,activity:optional("activity"),
+  if (kind === "route") return { ...common,kind,details:{ ...jsonDefaults,...discovery,activity:optional("activity"),
     type:optional("routeType") as Extract<AdventureWrite,{kind:"route"}>["details"]["type"],
     difficulty:optional("difficulty"),assessmentSource:optional("assessmentSource"),distanceMeters:number("distanceMeters"),
     durationMinutes:number("durationMinutes"),elevationGainMeters:number("elevationGainMeters"),elevationLossMeters:number("elevationLossMeters"),
+    minimumElevationMeters:number("minimumElevationMeters"),maximumElevationMeters:number("maximumElevationMeters"),
+    technicalDifficulty:optional("technicalDifficulty"),surfaces:rows(read("surfaces")),
+    electricSuitability:read("electricSuitability")==="yes"?true:read("electricSuitability")==="no"?false:undefined,
+    planningDistanceMeters:makeRange("planningDistance"),
+    stages:rows(read("stages")).map(line=>{const [title,...description]=fields(line); return {title,description:description.join(" | ")};}),
+    points:points(read("points")),
   } };
   const amount = number("price");
   return { ...common,kind,organiserId:optional("organiserId"),supportingOrganisers:form.getAll("supportingOrganiser").filter((value):value is string=>typeof value==="string"&&!!value),
-    details:{ ...jsonDefaults,type:optional("experienceType"),participationLevel:optional("participationLevel"),
+    details:{ ...jsonDefaults,...discovery,type:optional("experienceType"),participationLevel:optional("participationLevel"),
       minimumAge:number("minimumAge"),durationMinutes:number("durationMinutes"),minimumParticipants:number("minimumParticipants"),
       maximumParticipants:number("maximumParticipants"),eligibility:optional("eligibility"),safety:optional("safety"),
       cancellation:optional("cancellation"),schedule:optional("schedule"),meetingInstructions:optional("meetingInstructions"),
-      operationalStatus:read("operationalStatus") as "active" | "planning" | "paused" | "ended",
-      mode:read("mode") as "interest" | "participation" | "information" | "external",
-      pricing:read("pricing") as "unannounced" | "free" | "indicative" | "on_request",
+      operationalStatus:(optional("operationalStatus")??"planning") as "active" | "planning" | "paused" | "ended",
+      mode:(optional("mode")??(common.editorialConcept?"information":"interest")) as "interest" | "participation" | "information" | "external",
+      pricing:(optional("pricing")??"unannounced") as "unannounced" | "free" | "indicative" | "on_request",
       indicativePrice:amount === undefined ? undefined : {amountMinor:Math.round(amount*100),currency:read("currency")},
     } };
 }
@@ -77,6 +98,13 @@ export async function mutate(operation: Operation, path: string, id: string | un
   let created: string | undefined;
   try {
     switch (operation) {
+      case "discovery":
+        await api.patch("/v1/staff/adventure/discovery/{universe}",{
+          params:{universe:read("universe") as AdventureWrite["universes"][number]},
+          body:{expectedRevision:Number(read("revision")),featuredExperienceId:optional("featuredExperienceId")??null,
+            featuredFrom:optional("featuredFrom")??null,featuredUntil:optional("featuredUntil")??null,guideIds:selectedIds(form,"guideId")},
+        });
+        break;
       case "record": {
         const previous = id ? (await api.get("/v1/staff/adventure/records/{id}",{params})).details : undefined;
         const body = content(form,previous);
@@ -134,7 +162,7 @@ export async function mutate(operation: Operation, path: string, id: string | un
       case "media-edit":
         await api.patch("/v1/staff/adventure/records/{id}/media/{asset}",{params:{...params,asset:read("asset")},body:{
           rights:read("rights") as Body<"updateAdventureMedia">["rights"],caption:optional("caption"),
-          alt:optional("alt"),credit:optional("credit"),
+          alt:optional("alt"),credit:optional("credit"),makeHero:form.has("makeHero"),
         }});
         break;
       case "recommendation":

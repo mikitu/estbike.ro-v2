@@ -18,11 +18,22 @@ export async function findShowroomOptions(kind:"manufacturer"|"vehicleModel"|"ve
   return {...result,items:result.items.map(logo),selected:result.selected?logo(result.selected):null};
 }
 
-export type OptionKind = "adventureDestination" | "adventureRoute" | "adventureExperience" | "adventureOrganiser" | "fitmentProduct" | "fitmentSku" | "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
+export type OptionKind = "adventureDestination" | "adventureRoute" | "adventureExperience" | "adventureOrganiser" | "adventureArticle" | "adventureDiscoveryExperience" | "fitmentProduct" | "fitmentSku" | "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
 
 export async function findOptions(kind: OptionKind, term: string, offset = 0, scope?:string) {
   const { api } = await requireSession();
   const page = { offset, limit: 20 };
+  const search = term.slice(0,120)||undefined;
+  if (kind === "adventureArticle") {
+    const result = await api.get("/v1/staff/adventure/editorial/registry",{query:{...page,q:search,publication:"published"}});
+    return {...result,items:result.items.map(item=>({id:item.id,label:item.title}))};
+  }
+  if (kind === "adventureDiscoveryExperience") {
+    const universe = scope as NonNullable<paths["/v1/staff/adventure/content/{kind}"]["get"]["parameters"]["query"]>["universe"];
+    const result = await api.get("/v1/staff/adventure/content/{kind}",{params:{kind:"experience"},
+      query:{...page,q:search,universe,sort:"title"}});
+    return {...result,items:result.items.filter(item=>!item.isDemo&&item.publication!=="archived").map(item=>({id:item.id,label:item.title}))};
+  }
   if (kind === "adventureOrganiser") {
     const result = await api.get("/v1/staff/adventure/organisers",{query:{...page,q:term.slice(0,120)||undefined}});
     return {...result,items:result.items.map(item=>({id:item.id,label:item.name}))};

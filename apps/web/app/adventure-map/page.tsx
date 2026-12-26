@@ -6,15 +6,18 @@ import { discover } from "../../lib/home";
 import { articlePath, editorialHref } from "../../lib/editorial/links";
 import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
 import { loadArticle } from "../../lib/editorial/api";
-import { CollectionMap, collectionRows } from "../../components/adventure/collection";
+import { CollectionMap, collectionRows, type MapMarker } from "../../components/adventure/collection";
 import { AdventureTrack } from "../../components/adventure/track";
 import { Hero } from "../../components/adventure/hub";
 
 const types = { destination:"Destinații", route:"Trasee", experience:"Experiențe", event:"Evenimente" } as const;
-const romaniaBounds = { west:20, east:30, south:43.5, north:48.5 };
-function mapHref(universe:string|undefined, kind:string) {
+const relief = "/assets/editorial/relief-ro.webp";
+const disciplineLabels: Record<string, string> = { mtb: "MTB", road: "Road", gravel: "Gravel", touring: "Touring" };
+function mapHref(universe:string|undefined, kind:string, discipline?:string, electric?:"true") {
   const query=new URLSearchParams({tip:kind});
   if (universe) query.set("univers",universe);
+  if (discipline) query.set("discipline",discipline);
+  if (electric) query.set("electric",electric);
   return "/adventure-map?"+query;
 }
 
@@ -46,17 +49,25 @@ export default async function AdventureMapEntry({searchParams}:{searchParams:Sea
   if (!key) return <MapOverview params={query}/>;
   const context=await adventureRead(client=>client.detail(destination?"destination":"route",key));
   const item=context.data;
-  const position=item?.position ?? item?.details.position;
-  const coordinates=position && typeof position==="object" && "latitude" in position && "longitude" in position &&
-    typeof position.latitude==="number" && typeof position.longitude==="number" ? position : undefined;
+  const coordinates=item?.position;
+  const markers: MapMarker[] = item&&coordinates?[{id:item.id,title:item.title,number:1,
+    href:detailHref(item.kind,item.slug),point:[coordinates.longitude,coordinates.latitude]}]:[];
+  const points = (item?.linkedDestinations??[]).flatMap(destination => destination.points.map(point => ({...point,destination})));
+  points.forEach((poi,index) => {
+    if (poi.position) markers.push({id:poi.destination.id+"-"+index,title:poi.name,number:markers.length+1,
+      href:detailHref("destination",poi.destination.slug),point:[poi.position.longitude,poi.position.latitude]});
+  });
+  const isVelo=item?.universes.includes("velo");
   return <main className="shell" id="continut" style={{paddingBlock:"clamp(24px,5vw,70px)"}}>
-    <Link className="arrow-link" href="/adventure-map">Adventure Map</Link>
+    <Link className="arrow-link" href={isVelo?mapHref("velo",item?.kind??"route"):"/adventure-map"}>Adventure Map</Link>
     <h1 className="site-page-title">{item?.title??"Reper indisponibil"}</h1>
     <section className="site-panel" style={{padding:"var(--panel-padding)",marginBlock:"18px"}}>
       {item?.geometry && !item.isDemo ? <AdventureTrack segments={item.geometry.coordinates} label={"Geometrie aprobată: "+item.title} colour="#ec2733"/>
-        : coordinates ? <><h2 className="site-section-title">Reper geografic</h2>
-          <p>{Number(coordinates.latitude).toFixed(4)}° N, {Number(coordinates.longitude).toFixed(4)}° E</p>
-          <p>Poziție informativă din fișa destinației. Pentru deplasare verifică accesul și sursele locale.</p></>
+        : markers.length ? <><h2 className="site-section-title">Repere geografice</h2>
+          <div style={{maxWidth:"650px"}}><CollectionMap rows={markers} relief={relief} details variant="adventure" label="Poziția destinației și punctele de interes"/></div>
+          {coordinates&&<p>{coordinates.latitude.toFixed(4)}° N, {coordinates.longitude.toFixed(4)}° E</p>}
+          {item?.editorialConcept&&<p>Marcajul arată destinația asociată ideii de tură.</p>}
+          {points.length>0&&<ul>{points.map((poi,index)=><li key={index}><Link href={detailHref("destination",poi.destination.slug)}>{poi.name}</Link></li>)}</ul>}</>
           : <p>Geometria navigabilă și coordonatele publice nu sunt disponibile pentru acest reper.</p>}
     </section>
     {item && <Link className="site-action site-action-primary" href={detailHref(item.kind,item.slug)}>Vezi fișa din Adventure Hub</Link>}
@@ -65,18 +76,29 @@ export default async function AdventureMapEntry({searchParams}:{searchParams:Sea
 
 async function MapOverview({ params }: { params: Awaited<SearchParams> }) {
   const {universe}=editorialQuery(params);
-  if (!localAdventurePreview()) redirect(editorialHref(discover("adventure-map"), { universe }));
+  const isVelo=universe==="velo";
+  if (!isVelo&&!localAdventurePreview()) redirect(editorialHref(discover("adventure-map"), { universe }));
   const kind=Object.keys(types).find(type=>type===params.tip) as keyof typeof types|undefined ?? "destination";
+  const discipline=typeof params.discipline==="string"?params.discipline.trim().slice(0,200)||undefined:undefined;
+  const electric=params.electric==="true"?"true":undefined;
+  const discoveryKind=isVelo&&(kind==="route"||kind==="experience")?kind:undefined;
+  const scoped=discoveryKind?await adventureRead(client=>client.discovery({universe:"velo",kind:discoveryKind,discipline,electric,limit:100})):undefined;
   const result=kind==="event"
     ? await adventureRead(client=>client.sessions({events:"true",universe,limit:100}))
-    : await adventureRead(client=>client.browse({kind,universe,limit:100,sort:"title"}));
-  const records=(result.data?.items??[]).flatMap(item=>item.position?[{
-    title:item.title, id:item.id, ...item.position,
-    href:detailHref(kind==="event"?"experience":kind,item.slug),
-  }]:[]);
+    : scoped??await adventureRead(client=>client.browse({kind,universe,limit:100,sort:"title"}));
+  const geometries=new Map(scoped?.data?.items.map(item=>[item.id,item.geometry]));
+  const records=(result.data?.items??[]).flatMap(item=>{
+    const geometry=geometries.get(item.id);
+    const first=geometry?.coordinates[0]?.[0];
+    const position=item.position??(first?{longitude:first[0],latitude:first[1]}:null);
+    return position?[{
+      title:item.title,id:"reper-"+item.id,point:[position.longitude,position.latitude],...position,
+      href:detailHref(kind==="event"?"experience":kind,item.slug),route:geometry?{geometry}:undefined,
+    }]:[];
+  }).map((record,index)=>({...record,number:index+1}));
   return <main className="ah" id="continut">
-    <Hero compact title="Adventure Map" eyebrow="Hartă editorială demonstrativă"
-      summary="Explorează repere geografice și deschide fișele Adventure Hub. Punctele pentru trasee, experiențe și evenimente indică destinația asociată."/>
+    <Hero compact title="Adventure Map" eyebrow={isVelo?"Universul biciclete":"Hartă editorială demonstrativă"}
+      summary="Explorează reperele geografice și deschide fișele Adventure Hub. Pentru ideile de tură, punctul indică destinația asociată."/>
     <div className="ah-shell ah-stack adventure-map-shell">
       <nav className="ah-actions" aria-label="Tipuri de repere">
         {Object.entries(types).map(([key,label])=><Link className={"ah-button"+(key===kind?" ah-primary":"")} key={key}
@@ -86,16 +108,18 @@ async function MapOverview({ params }: { params: Awaited<SearchParams> }) {
         {[undefined,...universes.map(item=>item.slug)].map(item=><Link key={item??"toate"} className="ah-button" aria-current={item===universe?"page":undefined}
           href={mapHref(item,kind)}>{item?adventureUniverseNames[item]:"Toate universurile"}</Link>)}
       </nav>
+      {!!scoped?.data?.facets.disciplines.length&&<nav className="ah-actions" aria-label="Discipline de ciclism">
+        {[undefined,...scoped.data.facets.disciplines].map(value=><Link key={value??"toate"}
+          className={"ah-button"+(value===discipline?" ah-primary":"")} aria-current={value===discipline?"page":undefined}
+          href={mapHref(universe,kind,value,electric)}>{value?disciplineLabels[value.toLowerCase()]??value:"Toate disciplinele"}</Link>)}
+        {scoped.data.facets.electric&&<Link className={"ah-button"+(electric?" ah-primary":"")} aria-current={electric?"page":undefined}
+          href={mapHref(universe,kind,discipline,electric?undefined:"true")}>Potrivit pentru e-bike</Link>}
+      </nav>}
       <p role="status">{result.data?`${records.length} repere · ${types[kind]}`:"Reperele sunt temporar indisponibile."}</p>
       {records.length>0&&<>
-        <div className="adventure-map-grid" aria-label="Amplasarea reperelor în grila de coordonate a României">
-          <span className="adventure-map-north">N ↑</span>
-          {records.map((point,index)=><a key={point.id} className="adventure-map-dot" href={`#reper-${point.id}`} aria-label={point.title}
-            title={point.title} style={{left:`${(point.longitude-romaniaBounds.west)/(romaniaBounds.east-romaniaBounds.west)*100}%`,
-              top:`${(romaniaBounds.north-point.latitude)/(romaniaBounds.north-romaniaBounds.south)*100}%`}}>{index+1}</a>)}
-        </div>
+        <div className="ah-panel ah-map adventure-map-geography"><CollectionMap rows={records} relief={relief} tracks variant="adventure" label="Repere și trasee pe harta României"/></div>
         <ol aria-label="Repere și coordonate" className="adventure-map-index">
-          {records.map(point=><li id={`reper-${point.id}`} key={point.id}><Link href={point.href}>{point.title}</Link>
+          {records.map(point=><li id={point.id} key={point.id} value={point.number}><Link href={point.href}>{point.title}</Link>
             <small>{point.latitude.toFixed(4)}° N · {point.longitude.toFixed(4)}° E</small></li>)}
         </ol>
       </>}

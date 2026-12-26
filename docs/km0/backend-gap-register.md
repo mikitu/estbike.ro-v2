@@ -156,3 +156,7 @@ Suprafața, restricțiile pe fiecare vehicul dintr-o activitate comună și perm
 ## EST-92 · Compatibilitatea componentelor
 
 KM0 selectează atribute publice din fișa accesoriului. Pentru ansambluri lipsesc relații verificate între variante, seturi, piese incluse, obligatorii sau alternative și echipamentul deținut. Verificarea individuală pe vehicul nu certifică întregul sistem. [Detalii și teste](../adventure-hub/water-choices-acceptance.md).
+
+### VELO discovery
+
+Adventure Hub configures the featured experience, its display window and selected guides. Authoring the page hero and navigation imagery uses the versioned discovery import. The ordinary image upload keeps the existing size limit and accepts HTTPS asset references. Draft record preview is available in the protected KM0 workspace. [Discovery decision](../decisions/0048-adventure-discovery.md)

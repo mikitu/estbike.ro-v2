@@ -89,25 +89,57 @@ export function Preparation({block,images,icons,references,articleId,revision,pr
   block:Checklist;images:Record<string,string>;icons:ReactNode[];references:ReferenceOption[];articleId:string;
   revision:number;preview:boolean;universe:Article["primaryUniverse"];slug:string;highlights:Article["document"]["highlights"];
 }){
-  const {compact,groups,title,description,kit,activity,season,days}=block.content;
+  const {compact,groups,groupChoice,title,description,kit,activity,season,days}=block.content;
   const [open,setOpen]=useState<string|undefined>(groups[0]?.groupId);
+  const [selectedGroup,setSelectedGroup]=useState<string>();
   const [detail,setDetail]=useState<string>();
   const [pdfError,setPdfError]=useState(false);
   const {progress,mode,save,message,newItems,transfer}=useProgress(block,articleId,revision,preview);
-  const entries=groups.flatMap(g=>g.entries);
+  const selectionKey="estbike:preparation:group:"+articleId+":"+block.id;
+  useEffect(()=>{
+    if(preview || !groupChoice) return;
+    const frame=requestAnimationFrame(()=>{
+      try {
+        const groupId=localStorage.getItem(selectionKey);
+        if(groupId && groupChoice.groupIds.includes(groupId)) setSelectedGroup(groupId);
+      } catch { /* The current selection remains available in memory. */ }
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[groupChoice,preview,selectionKey]);
+  const choices=groupChoice?.groupIds;
+  const applicableGroups=groups.filter(g=>!choices?.includes(g.groupId)||g.groupId===selectedGroup);
+  const entries=applicableGroups.flatMap(g=>g.entries);
   const count=(items:Entry[])=>items.filter(i=>progress[i.itemId]?.status==="ready").length+" / "+items.filter(i=>progress[i.itemId]?.status!=="skip").length;
   const ref=(id?:string)=>references.find(r=>r.id===id);
-  const kitUrl=kitHref({univers:universe,activitate:activity,sezon:season,sursa:"pregatire"});
+  const punctureKit=kit?.purpose==="velo-puncture" && universe==="velo";
+  const setups=kit?.tyreSetupGroups;
+  const tyreSetup= punctureKit && setups && selectedGroup
+    ? selectedGroup===setups.camera?"camera":selectedGroup===setups.tubeless?"tubeless":undefined
+    : undefined;
+  const kitUrl=kitHref({univers:universe,activitate:activity,sezon:season,sursa:"pregatire",scop:punctureKit?"trusa-pana":undefined,montaj:tyreSetup});
   function update(itemId:string,patch:Partial<State>){
     save({...progress,[itemId]:{...progress[itemId],status:progress[itemId]?.status??"pending",itemId,...patch}});
   }
   const intro={loading:"Bifează ce ai pregătit.",account:"Progres salvat în contul tău.",guest:"Bifează ce ai pregătit. Se salvează în acest browser.",memory:"Progres disponibil doar pe această pagină.",preview:"Previzualizare fără salvare."};
   const panelId=(id:string)=>"grup-"+block.id+"-"+id;
+  function selectGroup(groupId:string) {
+    setSelectedGroup(groupId);
+    setOpen(groupId);
+    setDetail(undefined);
+    if(!preview) {
+      try {localStorage.setItem(selectionKey,groupId);} catch { /* Selection still works for this visit. */ }
+    }
+  }
   return <>
-    {!compact && <div className="prep-list">
+    {!compact && <div className="prep-list" data-group-choice={groupChoice?true:undefined}>
       {description && <p>{description}</p>}
-      {groups.map((g,index)=><button className="prep-row" key={g.groupId} type="button" aria-controls={panelId(g.groupId)}
-        onClick={()=>{setOpen(g.groupId);document.getElementById(panelId(g.groupId))?.focus();}}>
+      {groups.map((g,index)=><button className="prep-row" key={g.groupId} type="button"
+        aria-controls={applicableGroups.includes(g)?panelId(g.groupId)+"-lista":undefined}
+        onClick={()=>{
+          if(choices?.includes(g.groupId)) selectGroup(g.groupId);
+          else setOpen(g.groupId);
+          requestAnimationFrame(()=>document.getElementById(panelId(g.groupId))?.focus());
+        }}>
         {g.image && images[g.image.mediaRef] && <img src={images[g.image.mediaRef]} alt={g.image.alt??""}/>}
         <strong>{icons[index]}{g.title}</strong>
         <span>{g.entries.map(i=><span key={i.itemId}><Check/>{label(i)}</span>)}</span>
@@ -116,7 +148,13 @@ export function Preparation({block,images,icons,references,articleId,revision,pr
     </div>}
     <div className="prep-side" data-compact={compact||undefined}>
       <div className="prep-panel">
-        <header>{compact?<ClipboardCheck/>:<Check/>}<div><h2>{compact?block.heading??title:title}</h2>{(!compact||message||mode==="memory")&&<p role="status">{message||intro[mode]}</p>}</div><strong aria-live="polite">{count(entries)}</strong></header>
+        <header>{compact?<ClipboardCheck/>:<Check/>}<div><h2>{compact?block.heading??title:title}</h2>{(!compact||message||mode==="memory")&&<p role="status">{message||intro[mode]}</p>}</div><strong aria-live="polite">{groupChoice&&!selectedGroup?"":count(entries)}</strong></header>
+        {groupChoice && <fieldset className="prep-group-choice">
+          <legend>{groupChoice.label}</legend>
+          {groups.filter(g=>choices?.includes(g.groupId)).map(g=><label key={g.groupId}>
+            <input type="radio" name={selectionKey} checked={selectedGroup===g.groupId} onChange={()=>selectGroup(g.groupId)}/>{g.title}
+          </label>)}
+        </fieldset>}
         {transfer && <button type="button" onClick={()=>{
           if(confirm("Importăm bifele din browser? Păstrăm alegerile deja făcute în cont.")){
             const merged={...transfer};
@@ -125,6 +163,7 @@ export function Preparation({block,images,icons,references,articleId,revision,pr
           }
         }}>Importă progresul din browser</button>}
         {groups.map((g,index)=>{
+          if(!applicableGroups.includes(g)) return null;
           const active=compact||open===g.groupId;
           return <div className="prep-group" key={g.groupId}>
             {!compact&&<button id={panelId(g.groupId)} type="button" aria-expanded={active} aria-controls={panelId(g.groupId)+"-lista"}
@@ -158,15 +197,15 @@ export function Preparation({block,images,icons,references,articleId,revision,pr
           <button type="button" disabled={mode==="loading"} onClick={()=>{
             if(!Object.values(progress).some(i=>i.status!=="pending"||i.intent)||confirm("Resetezi toate bifele și alegerile din listă?")) save({},true);
           }}><RotateCcw/>Resetează lista</button>
-          <button type="button" disabled={mode==="loading"} onClick={async()=>{
+          <button type="button" disabled={mode==="loading"||Boolean(groupChoice&&!selectedGroup)} onClick={async()=>{
             setPdfError(false);
-            try {await (await import("./preparation-pdf")).download(block.content,progress,highlights,preview?undefined:new URL(articlePath(slug),location.origin).href);}
+            try {await (await import("./preparation-pdf")).download({...block.content,groups:applicableGroups},progress,highlights,preview?undefined:new URL(articlePath(slug),location.origin).href);}
             catch {setPdfError(true);}
           }}><Download/>Descarcă checklist (PDF)</button>
         </footer>}
         {pdfError && <p role="alert">Descărcarea a eșuat. Încearcă din nou.</p>}
       </div>
-      {kit && <div className="prep-kit">
+      {kit && <div className="prep-kit" data-illustrated={kit.image&&images[kit.image.mediaRef]?true:undefined}>
         {kit.image && images[kit.image.mediaRef] && <img src={images[kit.image.mediaRef]} alt={kit.image.alt??""}/>}
         <div><h2>{kit.title}</h2><p>{kit.description}</p>
           <a href={kitUrl} className="ed-action" onClick={e=>{

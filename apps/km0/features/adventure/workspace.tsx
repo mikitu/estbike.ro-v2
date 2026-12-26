@@ -3,16 +3,18 @@ import { EditorialWorkspace } from "../editorial/workspace";
 import { CalendarDays, ChevronRight, Compass, Image as ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { operations } from "../../../../packages/contracts/api";
+import { ApiError } from "../../../../packages/api-client";
 import { ActionLink, IconAction } from "../../components/actions";
+import { CataloguePicker } from "../../components/catalogue-picker";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import { DataTable, Feedback, PageHeader, Pagination, SectionHeader, ValueList } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
-import { SelectField, TextField } from "../../components/operations";
+import { Field, SelectField, TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
 import type { requireSession } from "../../lib/session";
 import { mutate } from "./actions";
 import { type AdventureSection,publicationLabels,records,sections,statusLabels,universeLabels,pathForRecord } from "./config";
-import { adventureAsset, Options, OrganiserEditor, RecordEditor, RomanianDate, SessionEditor } from "./forms";
+import { adventureAsset, GuideFields, Options, OrganiserEditor, RecordEditor, RomanianDate, SessionEditor } from "./forms";
 
 type Props = Awaited<ReturnType<typeof requireSession>> & { section:AdventureSection;path:string;id?:string;query:Record<string,string|undefined> };
 type Params<K extends keyof operations> = operations[K] extends {parameters:{query?:infer Q}} ? NonNullable<Q> : never;
@@ -118,12 +120,51 @@ export async function AdventureWorkspace(props:Props) {
         item.issues.length?<ul>{item.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>:"Pregătit pentru evaluarea editorială",
         open(pathForRecord(item.kind,item.id)+"?tab=publicare","Verifică "+item.title)]}))}/></>;
   } else {
-    body=await Dashboard(props);
+    if (query.tab==="descoperire") {
+      body=await DiscoverySettings(props,canPublish);
+      actions=<ActionLink href={path}>Înapoi la Adventure Hub</ActionLink>;
+    } else {
+      body=await Dashboard(props);
+      actions=<ActionLink href={path+"?tab=descoperire&universe="+(universe(query)??"velo")}>Configurare descoperire</ActionLink>;
+    }
   }
   return <div className="adventure-stack">
     <PageHeader title={sections[section]} description="" icon={section==="adventure-calendar"?<CalendarDays/>:<Compass/>} actions={actions}/>
     {body}
   </div>;
+}
+
+async function DiscoverySettings({api,path,query}:Props, canPublish:boolean) {
+  const selected=universe(query)??"velo";
+  let configuration: operations["getAdventureDiscoveryConfiguration"]["responses"][200]["content"]["application/json"]|undefined;
+  try {
+    configuration=await api.get("/v1/staff/adventure/discovery/{universe}",{params:{universe:selected}});
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status!==404) throw error;
+  }
+  const filters=<FilterToolbar path={path} label="Universul paginii" automatic resetHref={path+"?tab=descoperire"}>
+    <input type="hidden" name="tab" value="descoperire"/>
+    <SelectField name="universe" label="Univers" options={Object.keys(universeLabels) as (keyof typeof universeLabels)[]}
+      value={selected} labels={universeLabels}/>
+  </FilterToolbar>;
+  if (!configuration) return <>{filters}<Feedback title="Pagină neconfigurată">Acest univers nu are încă o compoziție de descoperire.</Feedback></>;
+  const experience=configuration.featuredExperience;
+  return <>{filters}<SectionHeader title="Experiență recomandată și ghiduri"/>
+    {canPublish?<MutationForm action={mutate.bind(null,"discovery",path,undefined)} title="Salvează recomandările" heading={false}>
+      <input type="hidden" name="universe" value={configuration.universe}/>
+      <input type="hidden" name="revision" value={configuration.revision}/>
+      <div className="adventure-fields">
+        <CataloguePicker kind="adventureDiscoveryExperience" name="featuredExperienceId" label="Experiență recomandată" combobox required={false}
+          scope={selected} selected={experience?{id:experience.id,label:experience.title}:undefined}/>
+        <Field name="featuredFrom" label="Început afișare (ISO 8601 cu fus orar)" value={configuration.featuredFrom??undefined} optional/>
+        <Field name="featuredUntil" label="Sfârșit afișare (ISO 8601 cu fus orar)" value={configuration.featuredUntil??undefined} optional/>
+      </div>
+      <GuideFields guides={configuration.guides}/>
+    </MutationForm>:<div className="summary-card">
+      <ValueList fields={[["Experiență recomandată",experience?.title??"—"],["Început afișare",RomanianDate(configuration.featuredFrom)],
+        ["Sfârșit afișare",RomanianDate(configuration.featuredUntil)],["Ghiduri",configuration.guides.map(article=>article.title).join(", ")||"—"]]}/>
+    </div>}
+  </>;
 }
 
 async function Dashboard({api,path,query,principal}:Props) {

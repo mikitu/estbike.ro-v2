@@ -1,0 +1,12 @@
+**
+!apps/
+!apps/api/
+!apps/api/scripts/
+!apps/api/scripts/adventure-discovery/
+!apps/api/scripts/adventure-discovery/*.cjs
+!apps/web/
+!apps/web/public/
+!apps/web/public/assets/
+!apps/web/public/assets/adventure/
+!apps/web/public/assets/adventure/velo/
+!apps/web/public/assets/adventure/velo/*.webp

@@ -4,7 +4,7 @@ import { adventureWebDemoEnabled } from '../../core/config';
 // is bound to the local development database by the caller. Persisted WEB
 // demo data is opt-in for reads and always excluded from intake.
 export function eventContentSource(demo: string, includeDataset = adventureWebDemoEnabled()) {
-  const columns = "id,kind,slug,title,summary,details,blocks,featured,is_demo,seo_title,seo_description,organiser_id";
+  const columns = "id,kind,slug,title,summary,details,blocks,featured,is_demo,seo_title,seo_description,organiser_id,editorial_concept";
   return `(SELECT ${columns} FROM adventure_public_content
     UNION ALL
     SELECT c.${columns.replaceAll(",", ",c.")} FROM adventure_content c

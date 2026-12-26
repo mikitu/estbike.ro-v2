@@ -27,10 +27,17 @@ export function collectionRows(article:Article){
   }).map((row,index)=>({...row,number:index+1}));
 }
 export type Rows=ReturnType<typeof collectionRows>;
+export type MapMarker = Pick<Rows[number], "id" | "title" | "href" | "number"> & {
+  point?: number[];
+  route?: { geometry: { coordinates: number[][][] } } | null;
+};
 
 // Natural Earth 1:50m, Admin 0, Romania (public domain). All layers use the same projection.
-export function CollectionMap({rows,tracks=false,details=false,relief}:{rows:Rows;relief?:string;tracks?:boolean;details?:boolean}){
+export function CollectionMap({rows,tracks=false,details=false,relief,label="Reperele colecției",variant="article"}:{
+  rows:MapMarker[];relief?:string;tracks?:boolean;details?:boolean;label?:string;variant?:"article"|"adventure"|"preview";
+}){
   const markers=rows.filter(r=>r.point);
+  if(variant==="preview")return <RegionalPreview marker={markers[0]} relief={relief} tracks={tracks} label={label}/>;
   if(!markers.length)return null;
   const lines=tracks?markers.flatMap(r=>r.route?.geometry.coordinates??[]):[];
   const points=[...outline,...markers.flatMap(r=>r.point?[r.point]:[])];
@@ -60,9 +67,9 @@ export function CollectionMap({rows,tracks=false,details=false,relief}:{rows:Row
     placed.push([px,py]);
     return {...marker,x,y,px,py};
   });
-  const clip=details?"map-country":"article-country";
-  return <div className="collection-chart">
-    <svg viewBox="0 0 300 190" aria-label="Reperele colecției" role="group">
+  const clip=variant==="adventure"?"adventure-map-country":details?"map-country":"article-country";
+  return <div className={"collection-chart collection-chart-"+variant}>
+    <svg viewBox="0 0 300 190" aria-label={label} role="group">
       <polygon points={outline.map(project).join(" ")} fill="#11181a" stroke="#cbcece" strokeWidth=".85"/>
       {relief&&<><defs><clipPath id={clip}><polygon points={outline.map(project).join(" ")}/></clipPath></defs>
         <image href={relief} x={x0} y={y0} width={12*scale*.7} height={7*scale} preserveAspectRatio="none"
@@ -82,4 +89,28 @@ export function CollectionMap({rows,tracks=false,details=false,relief}:{rows:Row
       })}
     </svg>
   </div>;
+}
+
+function RegionalPreview({marker,relief,tracks,label}:{marker?:MapMarker;relief?:string;tracks:boolean;label:string}){
+  const lines=tracks?marker?.route?.geometry.coordinates??[]:[];
+  const point=marker?.point ?? [25,45.5];
+  const coordinates=[point,...lines.flat()];
+  const [west,east,south,north]=coordinates.reduce(([w,e,s,n],[x,y])=>[Math.min(w,x),Math.max(e,x),Math.min(s,y),Math.max(n,y)],
+    [point[0],point[0],point[1],point[1]]);
+  const centerX=(east+west)/2,centerY=(north+south)/2;
+  const scale=Math.min(114/Math.max(.015,(east-west)*.7),39/Math.max(.011,north-south),lines.length?6200:88);
+  const project=([x,y]:number[])=>[292+(x-centerX)*scale*.7,68-(y-centerY)*scale];
+  const [left,top]=project([19,49]);
+  const [x,y]=project(point);
+  return <svg className="ad-discovery-map-figure" viewBox="0 0 480 128" preserveAspectRatio="xMidYMid slice" role="group" aria-label={label}>
+    {relief&&<image href={relief} x={left} y={top} width={12*scale*.7} height={7*scale} preserveAspectRatio="none"
+      style={{filter:"saturate(1.4) hue-rotate(14deg) contrast(1.45) brightness(.45)"}}/>}
+    <rect width="480" height="128" fill="#172d1c" opacity=".45"/>
+    {lines.map((line,index)=><polyline key={index} points={line.map(project).join(" ")} fill="none" stroke="#fb2833" strokeWidth="2.6"
+      strokeLinecap="round" strokeLinejoin="round" style={{filter:"drop-shadow(0 0 3px #fa1620)"}}/>)}
+    {marker&&<a href={marker.href} aria-label={"Vezi pe hartă "+marker.title}>
+      <title>{marker.title}</title>
+      <g transform={`translate(${x},${y})`}><path fill="#e00006" stroke="white" strokeWidth="2.8" d="M0 0Q-8-6-8-12a8 8 0 0 1 16 0Q8-6 0 0Z"/></g>
+    </a>}
+  </svg>;
 }

@@ -30,3 +30,13 @@ Approved content and use rights, genuine organisers and session data, production
 ## EST-92 · Comparații și colecții în cinci universuri
 
 Ghidul pentru jet ski, destinațiile nautice și comparațiile vizieră–ochelari și bagaje moi–cutii rigide sunt publicate local prin importul editorial. [Raportul de verificare](water-choices-acceptance.md) include legăturile WEB și KM0, manifestele, capturile Chromium și limitele de compatibilitate.
+
+## VELO Routes & Experiences
+
+The shared discovery projection supports search, filters, stable sorting, featured scheduling and canonical media and editorial associations. Local import and publication boundaries are described in the [VELO import](velo-discovery-import.md) and [discovery architecture decision](../decisions/0048-adventure-discovery.md).
+
+KM0 uses the Adventure Hub configuration for the featured experience and guide selection. Route and experience records include staff preview, planning fields and article associations. The upload form uses the existing Adventure media limit and supports HTTPS asset references. The website's current favourite contract supports products.
+
+The local API suite reported 83 passing tests and three optional skips. Chromium verified the KM0 discovery configuration, route editing at desktop and mobile widths, and the persistence of a separate test draft.
+
+The [VELO acceptance report](velo-discovery-acceptance.md) records the reference comparison, the five Chromium widths and the AWS rollout. The [AWS import procedure](velo-discovery-import.md#rulare-în-aws) describes the dedicated task and repeatable import.

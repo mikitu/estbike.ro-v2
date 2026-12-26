@@ -23,7 +23,7 @@ export default async function DetailPage({params}:Props) {
   const result=await load(kind,slug);
   if (result.data) return <>
     <AdventureDetail item={result.data}/>
-    <AdventureHub relatedTo={result.data.id} title="Articole asociate"/>
+    {!result.data.guides?.length&&<AdventureHub relatedTo={result.data.id} title="Articole asociate"/>}
   </>;
   if (result.missing) notFound();
   return <AdventureUnavailable/>;
