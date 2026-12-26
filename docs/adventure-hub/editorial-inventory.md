@@ -57,7 +57,7 @@ Din rădăcina proiectului, Codex CLI 0.179.0 a raportat prin app-server skills/
 
 ## Referința aprobată 01 · Editorial Crew
 
-[Pregătirea echipamentului pentru naveta moto pe ploaie](editorial-moto-naveta-pe-ploaie-manifest.json) este prima referință aprobată pentru Adventure Preparation Guide. Articolul are o ciornă demo locală cu UUID `d42e8dc6-ef1d-444e-b81d-5323bd708bfb`, revizia 1. [Previzualizare locală KM0](http://127.0.0.1:3001/editorial-preview/d42e8dc6-ef1d-444e-b81d-5323bd708bfb?revision=1).
+[Pregătirea echipamentului pentru naveta moto pe ploaie](editorial-moto-naveta-pe-ploaie-manifest.json) este prima referință aprobată pentru Adventure Preparation Guide. Revizia 1 are UUID-ul local `d42e8dc6-ef1d-444e-b81d-5323bd708bfb`. Proprietarul a confirmat publicarea locală în sesiunea EST-111. Verifică starea curentă în Studio înainte de orice operațiune. [Previzualizare locală KM0](http://127.0.0.1:3001/editorial-preview/d42e8dc6-ef1d-444e-b81d-5323bd708bfb?revision=1).
 
 Reutilizează deschiderea într-o situație ipotetică recognoscibilă, umorul discret, pașii în ordinea în care îi întâlnește cititorul și finalul cu o probă concretă. Fotografiile explică gesturile pe tot parcursul paginii. Sumarul și panoul folosesc același bloc preparation. Grila comercială preia recomandările din listă. Adaptează subiectele, accentele și ordinea la fiecare ghid. [Lecții editoriale](editorial-lessons.md).
 
