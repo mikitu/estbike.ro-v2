@@ -54,7 +54,7 @@ export function VehicleWizard({ vehicle, suggestions }: { vehicle?: SavedVehicle
       engineHours: canUseHours ? state.engineHours : undefined, status: state.status,
       definitionId: definition?.id, image: definition?.image ?? (state.type === vehicle?.type ? vehicle?.image : undefined),
     }, vehicle?.id);
-    if (!id) return setError("Browserul nu a permis salvarea. Verifică setările de stocare și încearcă din nou.");
+    if (!id) return setError("Vehiculul nu a putut fi salvat. Încearcă din nou.");
     router.push(vehicleUrl(id) + (vehicle ? "?mesaj=editat" : "?mesaj=adaugat"));
   }
 
@@ -64,7 +64,7 @@ export function VehicleWizard({ vehicle, suggestions }: { vehicle?: SavedVehicle
       inputMode={name === "year" ? "numeric" : undefined} max={options?.type === "date" ? todayInRomania() : undefined} /></label>;
   }
 
-  return <form className="garage-panel garage-block garage-form" onSubmit={submit} autoComplete="off">
+  return <form className="site-panel garage-block garage-form" onSubmit={submit} autoComplete="off">
     <ol className="garage-steps" aria-label="Pașii formularului">{steps.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
     <h2 key={steps[step]} tabIndex={-1} ref={node => { if (step > 0) node?.focus(); }}>{steps[step]}</h2>
     {step === 0 && <fieldset className="garage-type-grid"><legend className="sr-only">Tipul vehiculului</legend>
@@ -101,7 +101,7 @@ export function VehicleWizard({ vehicle, suggestions }: { vehicle?: SavedVehicle
           setPreview(URL.createObjectURL(file));
         }} /></label>
       </div>
-      <GarageNote>Folosește date de test. Fotografia și numărul de înmatriculare apar doar în previzualizare.</GarageNote>
+      <GarageNote>Fotografia și numărul de înmatriculare apar doar în previzualizare.</GarageNote>
     </>}
     {imageError && step >= 2 && <p role="alert">{imageError}</p>}
     {step >= 2 && preview && <Image className="garage-preview" unoptimized src={preview} alt="Fotografia vehiculului în previzualizare locală" height={140} width={240} onError={() => { setPreview(""); setImageError("Imaginea nu poate fi afișată."); }} />}
@@ -114,8 +114,8 @@ export function VehicleWizard({ vehicle, suggestions }: { vehicle?: SavedVehicle
       ] as const).map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>}
     {error && <p className="garage-error" role="alert">{error}</p>}
-    <div className="garage-actions">{step > 0 ? <button type="button" className="garage-button outline" onClick={() => { setStep(step - 1); setError(""); }}>Înapoi</button> : <Link className="garage-button outline" href={garageSection("vehicule")}>Renunță</Link>}
-      <button className="garage-button" type="submit">{step < 3 ? "Continuă" : vehicle ? "Salvează modificările" : "Adaugă în My Garage"}</button></div>
+    <div className="garage-actions">{step > 0 ? <button type="button" className="site-action" onClick={() => { setStep(step - 1); setError(""); }}>Înapoi</button> : <Link className="site-action" href={garageSection("vehicule")}>Renunță</Link>}
+      <button className="site-action site-action-primary" type="submit">{step < 3 ? "Continuă" : vehicle ? "Salvează modificările" : "Adaugă în My Garage"}</button></div>
   </form>;
 }
 
@@ -135,7 +135,7 @@ export function VehicleOverview({ vehicle, message }: { vehicle: SavedVehicle; m
   }
   return <>
     {message && ["adaugat","editat"].includes(message) && <p className="garage-success" role="status">{message === "adaugat" ? "Vehiculul a fost adăugat în My Garage." : "Modificările au fost salvate."}</p>}
-    <section className="garage-panel garage-detail">
+    <section className="site-panel garage-detail">
       <div className="garage-detail-photo"><Photo file={vehiclePhoto(vehicle)} sizes="(max-width: 680px) 95vw, 46vw" /></div>
       <div className="garage-block"><h2>{vehicleName(vehicle)}</h2><p>{[type?.label, vehicle.year, vehicle.version].filter(Boolean).join(" · ")}</p>
         <dl className="garage-facts">
@@ -144,8 +144,8 @@ export function VehicleOverview({ vehicle, message }: { vehicle: SavedVehicle; m
           {vehicle.mileageKm !== undefined && <div><dt>Kilometraj</dt><dd>{formatGarageNumber.format(vehicle.mileageKm)} km</dd></div>}
           {vehicle.engineHours !== undefined && <div><dt>Ore motor</dt><dd>{formatGarageNumber.format(vehicle.engineHours)} h</dd></div>}
         </dl>
-        <div className="garage-actions"><Link className="garage-button" href={scheduleService(vehicle)}>Programează service</Link><Link className="garage-button outline" href={garageSection("compatibilitate", vehicle.id)}>Vezi produse compatibile</Link>
-          <Link className="garage-button outline" href={kitHref({ vehicleId: vehicle.id, sursa: "my_garage" })}>Configurează echipamentul vehiculului</Link></div>
+        <div className="garage-actions"><Link className="site-action site-action-primary" href={scheduleService(vehicle)}>Programează service</Link><Link className="site-action" href={garageSection("compatibilitate", vehicle.id)}>Vezi produse compatibile</Link>
+          <Link className="site-action" href={kitHref({ vehicleId: vehicle.id, sursa: "my_garage" })}>Configurează echipamentul vehiculului</Link></div>
       </div>
     </section>
     <nav aria-label="Navigație vehicul" className="garage-tabs">
@@ -154,22 +154,22 @@ export function VehicleOverview({ vehicle, message }: { vehicle: SavedVehicle; m
       {brand&&<Link href={vehicleLink({univers:universe,sursa:"my_garage"},vehicleBrandPath(brand.slug))}>Explorează marca {brand.name}</Link>}
       <Link href={serviceHref("piese-consumabile", { univers: universe, garaj: vehicle.id })}>Piese & Consumabile</Link>
     </nav>
-    <section className="garage-panel garage-block" id="kilometraj"><h2>Actualizează kilometrajul</h2>
+    <section className="site-panel garage-block" id="kilometraj"><h2>Actualizează kilometrajul</h2>
       <form className="garage-form" onSubmit={updateReading}>
         <div className="garage-fields">
           <label>Kilometraj (km)<input name="mileageKm" type="number" min="0" max="10000000" defaultValue={vehicle.mileageKm} /></label>
           {!["bicicletă", "e-bike"].includes(vehicle.type) && <label>Ore motor<input name="engineHours" type="number" min="0" max="1000000" step=".1" defaultValue={vehicle.engineHours} /></label>}
         </div>
-        <div className="garage-actions"><button type="submit" className="garage-button">Actualizează</button><Link className="garage-button outline" href={vehicleUrl(vehicle.id) + "/editare"}>Editează vehiculul</Link>
+        <div className="garage-actions"><button type="submit" className="site-action site-action-primary">Actualizează</button><Link className="site-action" href={vehicleUrl(vehicle.id) + "/editare"}>Editează vehiculul</Link>
           <button type="button" className="garage-text-link" onClick={() => setConfirm(true)}>Elimină vehiculul</button></div>
       </form>
       {feedback && <p className="garage-note" role="status">{feedback}</p>}
       {confirm && <div className="garage-note" role="group" aria-label="Confirmă eliminarea vehiculului">
         <p>Elimini {vehicleName(vehicle)} și înregistrările locale asociate?</p>
-        <div className="garage-actions"><button className="garage-button" type="button" onClick={() => {
+        <div className="garage-actions"><button className="site-action site-action-primary" type="button" onClick={() => {
           if (removeGarageVehicle(vehicle.id)) router.push(garageSection("vehicule"));
           else setFeedback("Vehiculul nu a putut fi eliminat.");
-        }}>Confirmă eliminarea</button><button type="button" className="garage-button outline" onClick={() => setConfirm(false)}>Păstrează vehiculul</button></div>
+        }}>Confirmă eliminarea</button><button type="button" className="site-action" onClick={() => setConfirm(false)}>Păstrează vehiculul</button></div>
       </div>}
     </section>
   </>;

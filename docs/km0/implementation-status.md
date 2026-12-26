@@ -13,7 +13,6 @@
 | Furnizori și import | Parțial | Surse, staging CSV, filtre exacte pe furnizor și sursă, date normalizate și revizuire. Aplicarea lotului cere contract suplimentar. |
 | Catalog operațional | Parțial | Referință BNR și istoric, preț pe monedă cu revizie, reguli de marjă, stoc pe locații și detaliile mișcării. |
 | Locații | Disponibil | Listă autorizată și creare |
-| Website și CMS | Parțial | Inventarul tuturor paginilor, previzualizare read-only a conținutului paginii și linkuri spre operațiile domeniului. Salvarea și publicarea așteaptă API-ul CMS. |
 | Comerț, operații editoriale Adventure, audit și căutare globală | Backend necesar | Meniu în pregătire, fără operații simulate în modul API |
 | Demo | Disponibil la opt-in local | Date demonstrative izolate în browser |
 

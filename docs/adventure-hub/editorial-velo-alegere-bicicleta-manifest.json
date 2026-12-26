@@ -1,0 +1,528 @@
+{
+  "document": {
+    "title": "Cum îți alegi bicicleta potrivită: MTB, gravel, road sau e-bike?",
+    "subtitle": "Pornește de la drumurile pe care le faci cel mai des. Compară poziția, anvelopele și efortul la pedalare, apoi alege echiparea care se potrivește turelor și bugetului tău.",
+    "summary": "Pornește de la drumurile pe care le faci cel mai des. Compară poziția, anvelopele și efortul la pedalare, apoi alege echiparea care se potrivește turelor și bugetului tău.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "5fd1fc1a-372f-58e3-8cc8-66314553646a",
+      "alt": "Trei cicliști la un popas deasupra văii"
+    },
+    "focal": {
+      "x": 79,
+      "y": 26
+    },
+    "ogMedia": {
+      "mediaRef": "5fd1fc1a-372f-58e3-8cc8-66314553646a",
+      "alt": "Trei cicliști la un popas deasupra văii"
+    },
+    "seoTitle": "Cum îți alegi bicicleta potrivită: MTB, gravel, road sau e-bike?",
+    "seoDescription": "Pornește de la drumurile pe care le faci cel mai des. Compară poziția, anvelopele și efortul la pedalare, apoi alege echiparea care se potrivește turelor și bugetului tău.",
+    "highlights": [
+      {
+        "title": "4 tipuri principale",
+        "description": "MTB, gravel, road, e-bike",
+        "icon": "mountain"
+      },
+      {
+        "title": "Alege după teren",
+        "description": "Oraș, șosea, gravel, munte",
+        "icon": "pin"
+      },
+      {
+        "title": "Stilul tău de rulare",
+        "description": "Sport, explorare, navetă",
+        "icon": "engine"
+      },
+      {
+        "title": "Echipare și buget",
+        "description": "Ce merită comparat",
+        "icon": "layers"
+      },
+      {
+        "title": "Recomandări",
+        "description": "Modele și utilizări",
+        "icon": "bike"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "b19516bb-a062-550f-8228-be11b685791b",
+        "schemaVersion": 1,
+        "heading": "De unde începi",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Gândește-te la ultimele trei ieșiri. Ai ocolit o potecă din cauza pietrelor sau ți-a fost greu să ții ritmul pe asfalt? Terenul, distanța și poziția în care te simți bine îți restrâng opțiunile. Asistența electrică se poate adăuga mai multor tipuri de biciclete, inclusiv unui MTB."
+          ],
+          "image": {
+            "mediaRef": "178d7626-7795-5fa1-8a63-e1d62b56f4a4",
+            "alt": "Ciclist pe un drum de munte la apus"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "44838a30-95de-5660-82e8-a360fa9cd993",
+        "schemaVersion": 1,
+        "heading": "Cele 4 tipuri de biciclete — pe scurt",
+        "anchor": "tipuri",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "guide",
+          "items": [
+            {
+              "title": "Mountain Bike",
+              "description": "Pentru poteci cu rădăcini și pietre, unde ai nevoie de aderență și control.",
+              "summary": "dacă alegi poteci și coborâri tehnice.",
+              "exampleImage": {
+                "mediaRef": "1bc81bcf-7ef5-5938-84f7-26302566bf22",
+                "alt": "Trek Fuel EX 8"
+              },
+              "model": {
+                "kind": "vehicle",
+                "id": "dcaaaec4-fef3-8c06-b1f7-4b78fdeeda8e"
+              },
+              "criteria": [
+                {
+                  "key": "terrain",
+                  "label": "Poteci, munte"
+                },
+                {
+                  "key": "comfort",
+                  "label": "Ridicat",
+                  "level": "high"
+                },
+                {
+                  "key": "speed",
+                  "label": "Redus",
+                  "level": "low"
+                },
+                {
+                  "key": "versatility",
+                  "label": "Moderat",
+                  "level": "medium"
+                },
+                {
+                  "key": "effort",
+                  "label": "Mediu–ridicat"
+                },
+                {
+                  "key": "cost",
+                  "label": "Suspensie"
+                }
+              ],
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "634ba9c7-16d3-5622-8744-30bbdae55299",
+                "alt": "Ciclist pe potecă"
+              },
+              "subtitle": "MTB",
+              "features": [
+                "Trasee off-road",
+                "Coborâri tehnice",
+                "Anvelope late"
+              ],
+              "cta": {
+                "label": "Vezi biciclete MTB",
+                "context": "showroom",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Bicicletă gravel",
+              "description": "Leagă asfaltul de drumuri de pietriș și lasă loc pentru bagaje.",
+              "summary": "dacă ieși des de pe asfalt.",
+              "exampleImage": {
+                "mediaRef": "b19d764a-fe86-5304-808f-b75d96d88070",
+                "alt": "Bicicletă gravel"
+              },
+              "criteria": [
+                {
+                  "key": "terrain",
+                  "label": "Asfalt și pietriș"
+                },
+                {
+                  "key": "comfort",
+                  "label": "Moderat",
+                  "level": "medium"
+                },
+                {
+                  "key": "speed",
+                  "label": "Moderat",
+                  "level": "medium"
+                },
+                {
+                  "key": "versatility",
+                  "label": "Ridicat",
+                  "level": "high"
+                },
+                {
+                  "key": "effort",
+                  "label": "Moderat"
+                },
+                {
+                  "key": "cost",
+                  "label": "Bagaje"
+                }
+              ],
+              "icon": "route",
+              "image": {
+                "mediaRef": "1922f57f-0531-5c8b-8594-2118fab17ec4",
+                "alt": "Bicicletă gravel"
+              },
+              "subtitle": "Gravel",
+              "features": [
+                "Asfalt și pietriș",
+                "Ture lungi",
+                "Bikepacking"
+              ],
+              "cta": {
+                "label": "Vezi biciclete Gravel",
+                "context": "showroom",
+                "activity": "gravel"
+              }
+            },
+            {
+              "title": "Bicicletă de șosea",
+              "description": "Pentru pedalat eficient pe asfalt, în ritm sportiv sau de anduranță.",
+              "summary": "dacă vrei să ții ritmul pe șosea.",
+              "exampleImage": {
+                "mediaRef": "52a8a81e-c7e4-506e-8c47-fbbaf6429709",
+                "alt": "Bicicletă de șosea"
+              },
+              "criteria": [
+                {
+                  "key": "terrain",
+                  "label": "Asfalt"
+                },
+                {
+                  "key": "comfort",
+                  "label": "Moderat",
+                  "level": "medium"
+                },
+                {
+                  "key": "speed",
+                  "label": "Ridicat",
+                  "level": "high"
+                },
+                {
+                  "key": "versatility",
+                  "label": "Redus",
+                  "level": "low"
+                },
+                {
+                  "key": "effort",
+                  "label": "După ritm"
+                },
+                {
+                  "key": "cost",
+                  "label": "Transmisie"
+                }
+              ],
+              "icon": "flag",
+              "image": {
+                "mediaRef": "b7a927fa-d648-5f61-8dd8-e23421eebc1c",
+                "alt": "Bicicletă de șosea"
+              },
+              "subtitle": "Road",
+              "features": [
+                "Antrenament",
+                "Ture pe șosea",
+                "Poziție sportivă"
+              ],
+              "cta": {
+                "label": "Vezi biciclete Road",
+                "context": "showroom",
+                "activity": "road"
+              }
+            },
+            {
+              "title": "Bicicletă electrică",
+              "description": "Motorul te ajută când pedalezi. Alege tipul de cadru după traseu.",
+              "summary": "dacă vrei sprijin la urcare sau la navetă.",
+              "exampleImage": {
+                "mediaRef": "884d7687-5e94-52f7-8ab5-bb50db8075e8",
+                "alt": "Bicicletă electrică"
+              },
+              "criteria": [
+                {
+                  "key": "terrain",
+                  "label": "După categorie"
+                },
+                {
+                  "key": "comfort",
+                  "label": "Variabil",
+                  "level": "variable"
+                },
+                {
+                  "key": "speed",
+                  "label": "Variabil",
+                  "level": "variable"
+                },
+                {
+                  "key": "versatility",
+                  "label": "Variabil",
+                  "level": "variable"
+                },
+                {
+                  "key": "effort",
+                  "label": "Asistat"
+                },
+                {
+                  "key": "cost",
+                  "label": "Baterie"
+                }
+              ],
+              "icon": "power",
+              "image": {
+                "mediaRef": "27b8733b-2712-56b3-82a2-3f89e77b1268",
+                "alt": "Bicicletă electrică"
+              },
+              "subtitle": "E-bike",
+              "features": [
+                "Asistență la urcare",
+                "Navetă sau ture",
+                "Inclusiv e-MTB"
+              ],
+              "cta": {
+                "label": "Vezi biciclete E-bike",
+                "context": "showroom",
+                "activity": "e-bike"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "b4c46ce3-0eb6-5104-875b-083af4eb2e10",
+        "schemaVersion": 1,
+        "heading": "Comparație rapidă",
+        "anchor": "comparatie",
+        "type": "comparison-table",
+        "content": {
+          "fromCards": true,
+          "rowHeading": "Tip bicicletă",
+          "columns": [
+            {
+              "key": "terrain",
+              "title": "Teren principal"
+            },
+            {
+              "key": "comfort",
+              "title": "Confort"
+            },
+            {
+              "key": "speed",
+              "title": "Viteză"
+            },
+            {
+              "key": "versatility",
+              "title": "Versatilitate"
+            },
+            {
+              "key": "effort",
+              "title": "Efort"
+            },
+            {
+              "key": "cost",
+              "title": "Buget"
+            }
+          ],
+          "rows": [],
+          "notes": "Comparație orientativă pentru o tură mixtă, cu viteză apreciată pe asfalt. Barele arată niveluri relative. Bugetul indică piesele de luat în calcul. Poziția, terenul și echiparea schimbă rezultatul."
+        }
+      },
+      {
+        "id": "d6182c14-deac-5106-81b0-2783c46d1d5f",
+        "schemaVersion": 1,
+        "heading": "Ghid rapid: în 5 pași",
+        "anchor": "verificare",
+        "type": "steps",
+        "content": {
+          "presentation": "arrows",
+          "items": [
+            {
+              "title": "Scopul",
+              "description": "Sport, explorare, navetă sau relaxare?",
+              "icon": "target"
+            },
+            {
+              "title": "Terenul",
+              "description": "Asfalt, pietriș, poteci sau trasee mixte?",
+              "icon": "mountain"
+            },
+            {
+              "title": "Experiența",
+              "description": "Ce poziție poți menține o tură întreagă?",
+              "icon": "team"
+            },
+            {
+              "title": "Echiparea",
+              "description": "Compară frânele, transmisia și suspensia.",
+              "icon": "settings"
+            },
+            {
+              "title": "Bugetul",
+              "description": "Include echipamentul, reviziile și accesoriile.",
+              "icon": "coins"
+            }
+          ]
+        }
+      },
+      {
+        "id": "206b446a-060b-5b11-816d-5bd294fb574c",
+        "schemaVersion": 1,
+        "heading": "Exemple de modele recomandate",
+        "anchor": "modele",
+        "type": "products",
+        "content": {
+          "fromCards": true,
+          "items": [],
+          "carousel": true
+        }
+      },
+      {
+        "id": "86eaf706-3bf4-50c3-836b-7209fc462c53",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Probează două biciclete pe un drum cunoscut. Urmărește cum ajungi la frâne, cât de ușor urci și cum te simți după câteva viraje. Alege bicicleta pe care ai lua-o mâine la drum."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "c04eb54f-3876-5dd1-8aa6-02f2655efe41",
+        "schemaVersion": 1,
+        "heading": "Pe scurt: ce ți se potrivește?",
+        "anchor": "pe-scurt",
+        "placement": "sidebar",
+        "type": "feature-grid",
+        "content": {
+          "fromCards": true,
+          "items": []
+        }
+      },
+      {
+        "id": "15e6630f-b2d4-558a-8fec-e09944abd4c8",
+        "schemaVersion": 1,
+        "anchor": "compara",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Compară modelele",
+          "description": "Alege până la trei biciclete cu butonul Compară din Showroom.",
+          "cta": {
+            "label": "Compară bicicletele",
+            "context": "showroom"
+          },
+          "image": {
+            "mediaRef": "398bf5ad-02e6-519b-8147-dc6339b41870",
+            "alt": "Furcă și cadru de bicicletă"
+          }
+        }
+      },
+      {
+        "id": "24f670ed-eac9-5f98-8f89-326b6a4663c1",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit",
+          "description": "Configurează echipamentul potrivit stilului tău de mers.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "77e7fd2b-10cd-5108-82d9-9f154da899dd",
+            "alt": "Rucsac pentru tură"
+          }
+        }
+      },
+      {
+        "id": "d7f7cab0-61cc-5dc8-85c9-8d4836a5223b",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă ture și oameni cu aceeași pasiune pentru ciclism.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "b554b1d1-1801-5873-882b-429e2315c0c4",
+            "alt": "Grup de cicliști în munți"
+          }
+        }
+      },
+      {
+        "id": "edcaf695-6ef3-5a6e-87d0-df27695cab7e",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "95217297-5b68-4998-b03e-84d647c254a5"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "8879b5e2-a6ad-4f32-90df-9b7a84ec8fab"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "61573e9a-45d1-4197-88af-da2ebcb0c1e8"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "dcaaaec4-fef3-8c06-b1f7-4b78fdeeda8e"
+      },
+      {
+        "kind": "article",
+        "id": "61573e9a-45d1-4197-88af-da2ebcb0c1e8"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "velo-alegere-bicicleta",
+  "slug": "velo-alegere-bicicleta",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

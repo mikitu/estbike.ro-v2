@@ -1,0 +1,500 @@
+{
+  "document": {
+    "title": "Vizieră sau ochelari pentru o cască adventure?",
+    "titleBreaks": [
+      3
+    ],
+    "subtitle": "Află ce se potrivește stilului tău de mers. Compară viziera integrată, ochelarii de protecție și posibilitatea de a alterna între ele pe parcursul unei ture.",
+    "summary": "Află ce se potrivește stilului tău de mers. Compară viziera integrată, ochelarii de protecție și posibilitatea de a alterna între ele pe parcursul unei ture.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Echipament & Accesorii"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "218d1bad-e60b-5ff1-8086-186c812642ca",
+      "alt": "Motociclist cu ochelari portocalii și cască adventure pe malul unui lac"
+    },
+    "focal": {
+      "desktopWidth": 96,
+      "x": 82,
+      "y": 10
+    },
+    "ogMedia": {
+      "mediaRef": "218d1bad-e60b-5ff1-8086-186c812642ca",
+      "alt": "Motociclist cu ochelari portocalii și cască adventure pe malul unui lac"
+    },
+    "seoTitle": "Vizieră sau ochelari pentru o cască adventure?",
+    "seoDescription": "Află ce se potrivește stilului tău de mers. Compară viziera integrată, ochelarii de protecție și posibilitatea de a alterna între ele pe parcursul unei ture.",
+    "highlights": [
+      {
+        "title": "Confort și protecție",
+        "description": "În condiții variate",
+        "icon": "helmet"
+      },
+      {
+        "title": "Vizieră vs. ochelari",
+        "description": "Avantaje și limite",
+        "icon": "goggles"
+      },
+      {
+        "title": "Pe teren și pe șosea",
+        "description": "Praf, ploaie, soare",
+        "icon": "mountain"
+      },
+      {
+        "title": "Compatibilitate",
+        "description": "Cască, accesorii, sistem",
+        "icon": "settings"
+      },
+      {
+        "title": "Recomandări practice",
+        "description": "În funcție de stilul tău",
+        "icon": "shield"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "dbdba249-f056-530b-8765-27f58f9deab3",
+        "schemaVersion": 1,
+        "heading": "Pe scurt: ce alegere ți se potrivește?",
+        "anchor": "intro",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pe șosea, o vizieră închisă te ferește de curent. La viteză mică, pe o potecă prăfuită, contează cum se așază ochelarii pe față. Începe cu manualul căștii tale. Unele modele permit ambele variante, altele au o singură configurație."
+          ],
+          "image": {
+            "mediaRef": "34829ac4-21c4-5028-8cc2-dd969db94431",
+            "alt": "Motociclist în munți"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "72b53280-047c-5de3-8ea1-955eebdacda0",
+        "schemaVersion": 1,
+        "heading": "Vizieră vs. ochelari — principalele diferențe",
+        "anchor": "optiuni",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "use-cases",
+          "items": [
+            {
+              "itemId": "62e94e05-9463-5245-8940-a65663086fc7",
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                }
+              ],
+              "title": "Vizieră (integrată în cască)",
+              "criteria": [
+                {
+                  "key": "vant",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "aer",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "praf",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "touring",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "lentile",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "cost",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                }
+              ],
+              "image": {
+                "mediaRef": "010a020b-57bb-522c-88a5-c2a3c824f1ff",
+                "alt": "Vizieră (integrată în cască)"
+              },
+              "subtitle": "Vizieră",
+              "features": [
+                "Reduce curentul de aer și stropii de ploaie.",
+                "Se manevrează ușor la opriri.",
+                "Poate accepta o inserție antiaburire dedicată.",
+                "Ventilația depinde și de prizele căștii."
+              ]
+            },
+            {
+              "itemId": "a15e3ac0-e846-5886-8e96-8f8009fd08bf",
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+                }
+              ],
+              "title": "Ochelari (goggles)",
+              "criteria": [
+                {
+                  "key": "vant",
+                  "label": "Mai puțin potrivit în anumite condiții",
+                  "level": "low"
+                },
+                {
+                  "key": "aer",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "praf",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "touring",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "lentile",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "cost",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                }
+              ],
+              "image": {
+                "mediaRef": "c6333d4e-a37b-5af8-820e-88173728d65f",
+                "alt": "Ochelari (goggles)"
+              },
+              "subtitle": "Ochelari",
+              "features": [
+                "Spuma se așază în jurul ochilor.",
+                "Ventilație utilă la efort, pe teren dificil.",
+                "Etanșarea depinde de forma ramei și a feței.",
+                "La unele modele poți schimba lentila."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "82aaa91f-0750-5bfc-827a-8eb777872e6e",
+        "schemaVersion": 1,
+        "heading": "Când să alegi fiecare opțiune?",
+        "anchor": "utilizare",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "compact",
+          "items": [
+            {
+              "title": "Vizieră — pentru touring și drumuri lungi",
+              "description": "Utilă la drum întins, când vântul și ploaia îți schimbă confortul.",
+              "icon": "route",
+              "image": {
+                "mediaRef": "bd162332-d1b6-5d23-8324-26197de81ae2",
+                "alt": "Vizieră — pentru touring și drumuri lungi"
+              }
+            },
+            {
+              "title": "Ochelari — pentru off-road și praf",
+              "description": "Probează rama în deschiderea căștii. Verifică presiunea pe nas și câmpul vizual.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "da32fce2-0ccf-5262-8ebb-d5d14ac9d8a9",
+                "alt": "Ochelari — pentru off-road și praf"
+              }
+            },
+            {
+              "title": "Combinația ideală — flexibilitate",
+              "description": "Alternează doar dacă producătorul permite. Verifică poziția vizierei și a curelei.",
+              "icon": "helmet",
+              "image": {
+                "mediaRef": "1f2dd38f-b0a6-5fba-8f12-06f67477d9aa",
+                "alt": "Combinația ideală — flexibilitate"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "1ad1a3ca-2768-5e9a-84ea-ea25e98957aa",
+        "schemaVersion": 1,
+        "heading": "Comparație rapidă",
+        "anchor": "comparatie",
+        "type": "comparison-table",
+        "content": {
+          "fromCards": true,
+          "byCriterion": true,
+          "columns": [
+            {
+              "key": "vant",
+              "title": "Vânt și ploaie",
+              "observation": "Viziera acoperă o zonă mai mare a feței.",
+              "icon": "weather"
+            },
+            {
+              "key": "aer",
+              "title": "Ventilație",
+              "observation": "Contează prizele de aer și ritmul de mers.",
+              "icon": "leaf"
+            },
+            {
+              "key": "praf",
+              "title": "Praf și noroi",
+              "observation": "Spuma trebuie să urmeze conturul feței.",
+              "icon": "mountain"
+            },
+            {
+              "key": "touring",
+              "title": "Confort la touring",
+              "observation": "Contează presiunea pe față la drum lung.",
+              "icon": "route"
+            },
+            {
+              "key": "lentile",
+              "title": "Opțiuni de lentile",
+              "observation": "Verifică seria și transmisia luminii.",
+              "icon": "layers"
+            },
+            {
+              "key": "cost",
+              "title": "Cost și întreținere",
+              "observation": "Include inserțiile și piesele de schimb.",
+              "icon": "coins"
+            }
+          ],
+          "rows": []
+        }
+      },
+      {
+        "id": "f8f5d087-bde0-51bb-8e0e-3c6a9710c1dd",
+        "schemaVersion": 1,
+        "heading": "Recomandări de viziere și ochelari",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "40399fe8-9cea-45e6-b012-ac86a1cd50de"
+              },
+              "reason": "Vizieră transparentă",
+              "classification": "recommended",
+              "fitAttributeId": "97fd3c29-4180-4798-a93d-b2d6ca732f3b"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "3ff6b971-f2a4-4d3d-842b-585b94dab1bd"
+              },
+              "reason": "Vizieră fumurie",
+              "classification": "recommended",
+              "fitAttributeId": "97fd3c29-4180-4798-a93d-b2d6ca732f3b"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "ddfe15a8-d7d8-4aea-b48b-3d8f7b4209c9"
+              },
+              "reason": "Ochelari moto",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "11840130-9bdc-4092-9e36-245259f80e85"
+              },
+              "reason": "Vizieră cu finisaj oglindă",
+              "classification": "recommended",
+              "fitAttributeId": "97fd3c29-4180-4798-a93d-b2d6ca732f3b"
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "6a94a926-ccb9-50dd-8785-737a1da5ef09",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Pentru touring, încearcă întâi viziera. Pentru mers lent în praf, probează ochelarii împreună cu casca. Verifică vizibilitatea în poziția de mers și compatibilitatea fiecărei piese înainte de cumpărare."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "c628e0be-f4cc-5ec7-88a1-25797b75ece7",
+        "schemaVersion": 1,
+        "anchor": "lista",
+        "placement": "sidebar",
+        "type": "preparation",
+        "content": {
+          "compact": true,
+          "title": "Checklist de alegere",
+          "groups": [
+            {
+              "groupId": "362478c4-2f95-5468-8064-cf18bc99f44a",
+              "title": "Înainte de alegere",
+              "icon": "shield",
+              "entries": [
+                {
+                  "itemId": "884e34da-18de-59e5-8360-adf83ae59a20",
+                  "title": "Alege între touring, off-road și ture mixte.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "047a7236-d24e-5d18-82fc-6b381954b1d2",
+                  "title": "Ia în calcul praful, vântul și ploaia.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "ed049103-7a9d-5a86-8437-9fe16aef8a18",
+                  "title": "Verifică modelul și generația căștii.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "7a8e6619-b312-51be-85e4-a8fc7fe8470b",
+                  "title": "Alege o lentilă potrivită luminii. Verifică limitele lentilelor fumurii.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "a63ea1a9-5e3e-5518-8a2a-1e6929bb0fe7",
+                  "title": "Include consumabilele în buget.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "6192c125-9aaa-5ed1-80cc-c177db7a81eb",
+                  "title": "Verifică prinderile și codul inserției antiaburire.",
+                  "requirement": "recommended"
+                }
+              ]
+            }
+          ],
+          "activity": "adventure"
+        }
+      },
+      {
+        "id": "80d947c0-684e-5444-85ce-028d7cdc6cff",
+        "schemaVersion": 1,
+        "anchor": "accesorii",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Compatibilitate și accesorii",
+          "description": "Compară codul vizierei cu cel din fișa căștii. O inserție Pinlock trebuie să corespundă exact vizierei.",
+          "cta": {
+            "label": "Exemplu de serie · CNS-2",
+            "context": "equipment",
+            "catalogueSearch": "CNS-2"
+          },
+          "image": {
+            "mediaRef": "353b4e94-a143-511a-8e9a-7ff6cf1800dc",
+            "alt": "Vizieră transparentă"
+          }
+        }
+      },
+      {
+        "id": "72a94c66-a9c5-54e2-85c8-066e9495a7b4",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — MOTO",
+          "description": "Pregătește casca, protecția pentru ochi și mănușile pentru tura ta.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "adventure"
+          },
+          "image": {
+            "mediaRef": "94c84bdb-fa57-53bb-8d2d-b4668b848ae1",
+            "alt": "Bagaje pentru tură"
+          }
+        }
+      },
+      {
+        "id": "00552032-5da2-5595-8ca2-a3498c552ae0",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă trasee, ieșiri și oameni cu aceeași pasiune pentru două roți.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "6b09ba44-7c4c-5d76-86b0-b439dcc15b26",
+            "alt": "Grup de motocicliști pe un drum de munte"
+          }
+        }
+      },
+      {
+        "id": "78977b87-8a00-5e4e-8fbb-7bae2c6e6cbe",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a209f687-66e7-47b6-a0f5-f7d459e1dccc"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "8f01a437-7a66-48ba-ae66-d19c8cfe98f3"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "moto-viziere-si-ochelari",
+  "slug": "moto-viziere-si-ochelari",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

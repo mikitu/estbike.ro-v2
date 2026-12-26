@@ -59,6 +59,7 @@
 .shop-detail-information [role="tabpanel"] { position: relative; isolation: isolate; min-height: 94px; border: 1px solid #3b3e40; border-radius: 0 5px 5px 5px; background: #171a1d; padding: 16px; overflow: hidden; }
 .shop-detail-information [role="tabpanel"] > :not(:first-child) { margin-top: 9px; }
 .shop-detail-information p { max-width: 68ch; }
+.shop-detail-description p { white-space: pre-line; }
 .shop-detail-description:has(.photo) p { max-width: min(68ch, 64%); }
 .shop-detail-description > .photo { z-index: -2; width: 54% !important; left: auto !important; object-position: 74% center; }
 .shop-detail-description:has(.photo)::after { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(90deg, #171a1d 45%, #171a1de0 55%, transparent 84%); }

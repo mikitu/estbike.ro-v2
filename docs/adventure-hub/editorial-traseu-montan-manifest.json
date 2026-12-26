@@ -1,0 +1,352 @@
+{
+  "document": {
+    "title": "Traseu montan – Parâng Expedition",
+    "subtitle": "Creste alpine, lacuri și văi adânci. Descoperă reperele Parângului și pregătește o ieșire cu ATV-ul sau SSV-ul, pe sectoare cu acces confirmat.",
+    "summary": "Parâng Expedition, ghid editorial ATV & SSV cu repere din masiv, verificarea accesului, pregătirea unei ieșiri și echipament.",
+    "template": "route-guide",
+    "category": "trasee",
+    "primaryUniverse": "atv-ssv",
+    "universes": [
+      "moto"
+    ],
+    "seasons": [
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Tură montană",
+      "Ghid editorial"
+    ],
+    "featured": true,
+    "author": "Redacția EST BIKE Adventure",
+    "hero": {
+      "mediaRef": "4b98391b-5d3b-524d-8703-6112ee23af97",
+      "alt": "Grup de SSV-uri pe un drum montan la apus, ilustrație"
+    },
+    "focal": {
+      "x": 82,
+      "y": 60
+    },
+    "seoTitle": "Parâng Expedition – ghid editorial ATV & SSV | EST BIKE Adventure",
+    "seoDescription": "Parâng Expedition, ghid editorial ATV & SSV cu repere din masiv, verificarea accesului, pregătirea unei ieșiri și echipament.",
+    "highlights": [
+      {
+        "title": "Munții Parâng",
+        "description": "Repere pentru orientare",
+        "icon": "mountain",
+        "blockId": "f8b3ca6d-71a6-5cc9-8d68-6f0a50c3f593"
+      },
+      {
+        "title": "Planificarea traseului",
+        "description": "Alege sectoarele pe baza documentării",
+        "icon": "compass",
+        "blockId": "c7902edb-5965-55d7-8e07-9c28b2e5b7c7"
+      },
+      {
+        "title": "Acces de confirmat",
+        "description": "Verifică separat fiecare sector",
+        "icon": "shield",
+        "blockId": "1509d676-379b-59ae-8690-ed166f06c926"
+      },
+      {
+        "title": "Pregătire pentru tură",
+        "description": "Vreme, echipament și întoarcere",
+        "icon": "tools",
+        "blockId": "e67612d2-b482-5172-828b-b8029f09fc76"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "62e67162-f507-5279-88aa-907b26a04118",
+        "schemaVersion": 1,
+        "heading": "Prezentarea traseului",
+        "anchor": "prezentare",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "În Parâng, distanța în linie dreaptă spune puțin despre timpul petrecut între două văi. Alege întâi zona, verifică accesul pentru vehiculul tău și stabilește unde te întorci. Circuitul fictiv de mai jos arată cum poți împărți o zi în etape."
+          ],
+          "image": {
+            "mediaRef": "4c5a287d-a90b-5a56-84ed-94810a5f3bae",
+            "alt": "Peisaj ilustrativ cu o vale montană și un drum de pământ"
+          },
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "c7902edb-5965-55d7-8e07-9c28b2e5b7c7",
+        "schemaVersion": 1,
+        "heading": "Detaliile traseului",
+        "anchor": "detalii",
+        "type": "route-details",
+        "content": {
+          "example": "circuit-v1",
+          "profileHeading": "Profil de altitudine",
+          "stagesHeading": "Etapele traseului",
+          "fields": [],
+          "note": "Simulare pe relief fictiv · fără legătură cu drumurile din Parâng. Nu folosi pentru navigație."
+        }
+      },
+      {
+        "id": "f8b3ca6d-71a6-5cc9-8d68-6f0a50c3f593",
+        "schemaVersion": 1,
+        "heading": "Puncte de interes în zonă",
+        "anchor": "repere",
+        "type": "comparison-cards",
+        "content": {
+          "items": [
+            {
+              "title": "Lacul Mija",
+              "description": "Lac alpin. Verifică separat accesul pietonal.",
+              "icon": "leaf",
+              "image": {
+                "mediaRef": "00e0edb9-0f70-55ca-8363-0f02f0aebf92",
+                "alt": "Peisaj lacustru montan, imagine ilustrativă"
+              }
+            },
+            {
+              "title": "Munții Parâng",
+              "description": "Panorame de la vale până la creastă.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "4c5a287d-a90b-5a56-84ed-94810a5f3bae",
+                "alt": "Peisaj ilustrativ cu o vale montană și un drum de pământ"
+              },
+              "reference": {
+                "kind": "destination",
+                "id": "4a912137-01ec-4704-85c3-000000000004"
+              }
+            },
+            {
+              "title": "Zona Cabana Rusu",
+              "description": "Reper montan dinspre Petroșani.",
+              "icon": "compass",
+              "image": {
+                "mediaRef": "4a16ad64-35d0-5a62-8769-96f26f3de519",
+                "alt": "Scenariu ilustrativ de popas în munți"
+              }
+            },
+            {
+              "title": "Rânca",
+              "description": "Stațiune pe latura sudică, lângă DN67C.",
+              "icon": "flag",
+              "image": {
+                "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+                "alt": "Peisaj ilustrativ din zona montană"
+              },
+              "reference": {
+                "kind": "destination",
+                "id": "c48ce8bd-ed40-5777-878b-d7adcfbbd3f2"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "1509d676-379b-59ae-8690-ed166f06c926",
+        "schemaVersion": 1,
+        "heading": "Acces și condiții",
+        "anchor": "conditii",
+        "placement": "sidebar",
+        "type": "access-conditions",
+        "content": {
+          "note": "Confirmă accesul cu administratorul fiecărui sector și verifică prognoza înainte de plecare.",
+          "source": {
+            "label": "Verifică INFOTRAFIC",
+            "url": "https://politiaromana.ro/ro/info-trafic"
+          }
+        }
+      },
+      {
+        "id": "e67612d2-b482-5172-828b-b8029f09fc76",
+        "schemaVersion": 1,
+        "heading": "Pregătire și recomandări",
+        "anchor": "pregatire",
+        "type": "checklist",
+        "content": {
+          "image": {
+            "mediaRef": "816d2696-e39f-5a5e-8e06-7cb2324571c7",
+            "alt": "Motociclist la un punct de belvedere"
+          },
+          "items": [
+            {
+              "title": "Confirmă accesul pentru fiecare segment și vehicul",
+              "important": true
+            },
+            {
+              "title": "Verifică vremea la altitudine și stabilește o alternativă",
+              "important": true
+            },
+            {
+              "title": "Pregătește vehiculul potrivit instrucțiunilor producătorului"
+            },
+            {
+              "title": "Alege echipamentul personal și fixează bagajele"
+            },
+            {
+              "title": "Împarte cu grupul reperele, ora de întoarcere și contactele utile"
+            }
+          ]
+        }
+      },
+      {
+        "id": "97f7c178-ed4a-5dbc-822f-9fdd27bfd0dc",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat",
+        "anchor": "echipament",
+        "placement": "wide",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+              },
+              "reason": "Probează casca cu ochelarii sau viziera pe care îi vei folosi.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+              },
+              "reason": "Verifică libertatea de mișcare cu toate straturile purtate.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+              },
+              "reason": "Probează accesul la comenzi și ia mănuși de schimb dacă este necesar.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "ddfe15a8-d7d8-4aea-b48b-3d8f7b4209c9"
+              },
+              "reason": "Verifică potrivirea cu propria cască.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d174bbe3-01f0-4148-9b62-1ab8f2217329"
+              },
+              "reason": "Fixează rucsacul înainte de plecare.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "40867a58-174c-4ce3-965c-befd69f417d2"
+              },
+              "reason": "Verifică stabilitatea la oprire și mobilitatea la comenzi.",
+              "classification": "recommended"
+            }
+          ]
+        }
+      },
+      {
+        "id": "77f55811-5d08-53a9-868e-a14512d770e7",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Pornește de la repere și confirmă apoi ruta cu sursele potrivite. O zi bună se construiește din distanțe realiste, un ritm potrivit grupului și o alternativă clară de întoarcere."
+          ],
+          "image": {
+            "mediaRef": "e4fe9d1a-076e-57a5-8ce9-5536a19d442c",
+            "alt": "Peisaj la apus"
+          }
+        }
+      },
+      {
+        "id": "3450ed69-5d46-58a7-80e9-9e7527d4737f",
+        "schemaVersion": 1,
+        "heading": "Surse",
+        "anchor": "surse",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Primăria Petroșani · documentația zonei de agrement Parâng",
+                  "url": "https://primariapetrosani.ro/dm_petrosani/portal.nsf/1701B074F08D3F75C225871F003BDD60/%24FILE/Memoriu-Prezentare_PUZ-PARANG.pdf#page=20"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "71e0302e-22f1-5ef9-8715-49f4a23bc3f5",
+        "schemaVersion": 1,
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": []
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "destination",
+        "id": "4a912137-01ec-4704-85c3-000000000004"
+      },
+      {
+        "kind": "destination",
+        "id": "c48ce8bd-ed40-5777-878b-d7adcfbbd3f2"
+      },
+      {
+        "kind": "article",
+        "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+      },
+      {
+        "kind": "article",
+        "id": "411f836b-e64d-49fb-91ad-f43c8258a84c"
+      },
+      {
+        "kind": "article",
+        "id": "3b920603-17d8-4286-a6ed-98a335d0ff39"
+      }
+    ],
+    "sidebar": [
+      {
+        "type": "map",
+        "title": "Munții Parâng pe hartă",
+        "description": "Vezi reperul geografic real în Adventure Map.",
+        "reference": {
+          "kind": "destination",
+          "id": "4a912137-01ec-4704-85c3-000000000004"
+        }
+      },
+      {
+        "type": "events",
+        "description": "Descoperă activitățile ATV & SSV publicate.",
+        "image": {
+          "mediaRef": "4b98391b-5d3b-524d-8703-6112ee23af97",
+          "alt": "Grup de SSV-uri pe un drum montan la apus, ilustrație"
+        }
+      },
+      {
+        "type": "club",
+        "description": "Ghiduri și experiențe pentru comunitatea EST BIKE."
+      }
+    ]
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "traseu-montan",
+  "slug": "traseu-montan",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

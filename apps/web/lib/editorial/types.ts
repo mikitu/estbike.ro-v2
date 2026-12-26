@@ -12,6 +12,7 @@ export type EditorialCategory = keyof typeof editorialCategories;
 export type CategoryId = (typeof editorialCategories)[EditorialCategory]["id"];
 
 export interface PreviewArticle {
+  image?: string;
   slug: string;
   category: EditorialCategory;
   title: string;

@@ -1,9 +1,6 @@
-import { Bell, Bike, CalendarDays, ClipboardList, FileText, Gift, LayoutDashboard, ShieldCheck, UserRound, Wrench, ChevronRight, ArrowRight, Plus } from "lucide-react";
+import { CalendarDays, ClipboardList, Wrench, ChevronRight, ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { demoGarageProfile } from "../../lib/account-navigation";
-import { clubHref } from "../../lib/club/navigation";
 import { garageHref } from "../../lib/garage/navigation";
-import { AccountNavigationLinks } from "../account/account-links";
 import { stores } from "../../lib/business";
 import type { GarageAppointment, Reminder, ServiceRecord } from "../../lib/garage/data";
 import { appointmentStatuses, formatGarageDate, reminderStatus, serviceTitle, vehicleName } from "../../lib/garage/helpers";
@@ -17,33 +14,12 @@ export const garageAdd = garageBase + "/vehicule/adauga";
 export const vehicleUrl = (id: string) => garageBase + "/vehicule/" + encodeURIComponent(id);
 export const garageSection = garageHref;
 export const scheduleService = (vehicle?: SavedVehicle, category?: string) => serviceHref("programare", { garaj: vehicle?.id, vehicul: vehicle?.type, serviciu: category });
-export const garageNav = [
-  ["", "My Garage", LayoutDashboard], ["vehicule", "Vehiculele mele", Bike], ["programari", "Programări service", CalendarDays],
-  ["mentenanta", "Mentenanță & alerte", Bell], ["istoric-service", "Istoric service", ClipboardList], ["documente", "Documente", FileText],
-  ["compatibilitate", "Compatibilitate", ShieldCheck], ["oferte", "Oferte personalizate", Gift],
-] as const;
-
-function GarageLinks({ section, label }: { section: string; label: string }) {
-  return <nav aria-label={label}>
-    {garageNav.map(([slug, text, Icon]) => <Link key={slug} href={slug ? garageSection(slug) : garageBase} aria-current={slug === section ? "page" : undefined}><Icon aria-hidden="true" />{text}</Link>)}
-    <AccountNavigationLinks items={["orders","favorites","kits","club","settings"]} pathname={garageHref(section)} />
-  </nav>;
-}
-
-export function GarageNav({ section = "" }: { section?: string }) {
-  return <aside className="garage-sidebar garage-panel">
-    <div className="garage-profile"><span><UserRound aria-hidden="true" /></span><div><span className="garage-greeting">Salut, </span><strong>{demoGarageProfile.firstName}!</strong><Link href={clubHref()+"?sursa=my-garage"}>Adventure Club</Link><small>{demoGarageProfile.label}</small></div></div>
-    <GarageLinks section={section} label="Navigație My Garage" />
-    <details className="garage-mobile-menu"><summary>Navigație My Garage</summary><GarageLinks section={section} label="Secțiuni My Garage" /></details>
-  </aside>;
-}
-
 export function GarageHeading({ title, href, label, add }: { title: string; href?: string; label?: string; add?: boolean }) {
-  return <div className="garage-heading"><h2>{title}</h2>{href && <Link href={href} className={add ? "garage-button" : "garage-text-link"}>{add && <Plus aria-hidden="true" />}{label}{!add && <ArrowRight aria-hidden="true" />}</Link>}</div>;
+  return <div className="garage-heading"><h2 className="site-section-title">{title}</h2>{href && <Link href={href} className={add ? "site-action" : "garage-text-link"}>{add && <Plus aria-hidden="true" />}{label}{!add && <ArrowRight aria-hidden="true" />}</Link>}</div>;
 }
 
 export function GarageNote({ children }: { children?: React.ReactNode }) {
-  return <p className="garage-note">{children ?? "Mod demonstrativ. Datele sunt păstrate în acest browser."}</p>;
+  return <p className="garage-note">{children ?? "Garaj demonstrativ. Datele sunt păstrate în acest browser."}</p>;
 }
 
 export function GarageEmpty({ children }: { children: React.ReactNode }) { return <p className="garage-empty">{children}</p>; }

@@ -57,6 +57,18 @@ Resources:
               - !Sub '${MediaBucket.Arn}/products/*'
               - !Sub '${MediaBucket.Arn}/showroom/*'
               - !Sub '${MediaBucket.Arn}/workshop/private-certifications/*'
+          - Sid: AllowApiServiceRequestAttachments
+            Effect: Allow
+            Principal:
+              AWS: !Ref ApiTaskRoleArn
+            Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+            Resource: !Sub '${MediaBucket.Arn}/workshop/private-service-requests/*'
+          - Sid: AllowApiAdventureMedia
+            Effect: Allow
+            Principal:
+              AWS: !Ref ApiTaskRoleArn
+            Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+            Resource: !Sub '${MediaBucket.Arn}/adventure/*'
           - Sid: AllowApiReadStaticImages
             Effect: Allow
             Principal:

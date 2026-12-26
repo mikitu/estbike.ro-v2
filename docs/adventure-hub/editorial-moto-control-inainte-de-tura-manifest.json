@@ -1,0 +1,420 @@
+{
+  "document": {
+    "title": "Verificarea motocicletei înainte de o tură lungă",
+    "summary": "O rutină simplă în garaj lasă timp pentru lucrurile care cer service.",
+    "template": "adventure-preparation-guide",
+    "category": "ghid",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "dbd9fcc9-ebc6-4fc9-812f-ec1a6649e2d8",
+      "alt": "Motociclist care verifică presiunea în anvelopa față, lângă motocicleta echipată cu genți de tură"
+    },
+    "focal": {
+      "x": 70,
+      "y": 67
+    },
+    "seoTitle": "Verificarea motocicletei înainte de o tură lungă",
+    "seoDescription": "O rutină simplă în garaj lasă timp pentru lucrurile care cer service.",
+    "highlights": [
+      {
+        "title": "Verificări în garaj",
+        "icon": "tools",
+        "blockId": "761f1ee3-8fe6-435a-a72a-70d68dcc6967"
+      },
+      {
+        "title": "Proba cu bagaje",
+        "icon": "bag",
+        "blockId": "3d2cb2bb-a803-47fe-a4d3-f38ce2416a74"
+      },
+      {
+        "title": "Checklist de plecare",
+        "icon": "flag",
+        "blockId": "34713c3e-5c0f-432d-a2fb-d462d67b3789"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "b689dca4-243d-4abc-85c4-8b2ddc34a502",
+        "schemaVersion": 1,
+        "heading": "Începe cu câteva zile înainte",
+        "anchor": "introducere",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Dacă pleci sâmbătă, scoate manometrul miercuri. O anvelopă care pierde aer îți lasă atunci timp să afli de ce. Sâmbătă dimineață îți lasă, în cel mai bun caz, timp să trimiți un mesaj că întârzii.",
+            "Pune motocicleta la lumină și ține manualul la îndemână. Verifică întâi ce poți vedea și măsura în garaj. Încarcă bagajele după ce ai lămurit ce cere service, apoi ieși la o probă scurtă."
+          ],
+          "image": {
+            "mediaRef": "2a6e8841-0d49-5d87-8b56-9a00c23dc40f",
+            "alt": "În garaj, motocicleta de tură este pregătită pentru inspecție"
+          },
+          "mediaSide": "right",
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "b40634a2-e539-5e3d-884b-102f0a0fbdb8",
+        "schemaVersion": 1,
+        "heading": "Lista de pregătire",
+        "anchor": "lista-interactiva",
+        "type": "preparation",
+        "content": {
+          "title": "Checklist înainte de plecare",
+          "description": "Bifează ce ai verificat în garaj, după încărcare și dimineața, lângă motocicletă.",
+          "groups": [
+            {
+              "groupId": "a59ab199-e402-5dd4-86b7-79df1d6bb72e",
+              "title": "În garaj",
+              "icon": "tools",
+              "image": {
+                "mediaRef": "6a55ba73-2a25-585a-82dc-1495159b7f32",
+                "alt": "Manual și lanternă pe bancul de lucru, lângă motocicletă"
+              },
+              "entries": [
+                {
+                  "itemId": "40341470-9958-5265-867d-4b414c2553ac",
+                  "title": "Presiune și stare anvelope",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "7452e6d0-9d8b-559b-8081-56fee3a1d431",
+                  "title": "Frâne și comenzi",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "bd338f6b-80bc-5707-8922-91635c3a1168",
+                  "title": "Transmisie și lichide",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "020cbdbe-1323-5a00-860b-0b1c05a620e4",
+                  "title": "Lumini și scadența reviziei",
+                  "requirement": "required"
+                }
+              ]
+            },
+            {
+              "groupId": "586aaa90-12f8-5bb4-8578-b85162958a46",
+              "title": "Cu bagajele montate",
+              "icon": "bag",
+              "image": {
+                "mediaRef": "8c5a509e-4c14-566f-836a-e2dbaf495dbd",
+                "alt": "Motocicletă cu două genți laterale fixate și un bagaj mic pe portbagaj"
+              },
+              "entries": [
+                {
+                  "itemId": "ca3d9c7d-ff3e-5595-8f3d-da65799a8876",
+                  "title": "Încărcătură și prinderi",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+                  },
+                  "article": {
+                    "kind": "article",
+                    "id": "e09d001c-19f4-4e0f-9add-8332dd764863"
+                  },
+                  "kitSlot": "luggage"
+                },
+                {
+                  "itemId": "4db4fb5e-0190-5cda-816f-2f49991177d0",
+                  "title": "Probă scurtă și reverificare",
+                  "requirement": "required"
+                }
+              ]
+            },
+            {
+              "groupId": "dcf3bc77-d808-5751-88c0-45d89b790d9c",
+              "title": "În dimineața plecării",
+              "icon": "flag",
+              "image": {
+                "mediaRef": "17455cf7-cfc4-5158-8a91-b3bf181dba97",
+                "alt": "Manometru la valva roții față a unei motociclete oprite"
+              },
+              "entries": [
+                {
+                  "itemId": "18ee7b4f-949c-511b-8704-ea923336acbc",
+                  "title": "Anvelope, lumini și genți",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "c08151c0-f4ac-5e4d-8aeb-662db8d297f7",
+                  "title": "Oglinzi și combustibil",
+                  "requirement": "required"
+                }
+              ]
+            }
+          ],
+          "activity": "touring",
+          "kit": {
+            "title": "Build Your Kit",
+            "description": "Pentru genți și echipamentul de touring, pornește de la ce ai deja și completează doar ce lipsește.",
+            "image": {
+              "mediaRef": "03987770-8c5e-5336-827f-af6bf5fde71f",
+              "alt": "Mână care ajustează chinga unei genți textile de tură"
+            },
+            "actionLabel": "Deschide kitul de touring"
+          }
+        }
+      },
+      {
+        "id": "761f1ee3-8fe6-435a-a72a-70d68dcc6967",
+        "schemaVersion": 1,
+        "heading": "Șase verificări, cât încă ești în garaj",
+        "anchor": "verificari-in-garaj",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "items": [
+            {
+              "itemId": "f2e98595-f318-5614-8d8c-08c016c6123d",
+              "title": "Anvelope și roți",
+              "description": "Măsoară presiunea la rece, la ambele roți, după valorile din manual pentru încărcătura cu care pleci. Uită-te la profil, flancuri și jante. O umflătură, o tăietură, un obiect înfipt sau presiunea care scade din nou cer o verificare. Dacă profilul a ajuns la martorii de uzură, programează schimbul.",
+              "image": {
+                "mediaRef": "17455cf7-cfc4-5158-8a91-b3bf181dba97",
+                "alt": "Manometru la valva roții față a unei motociclete oprite"
+              }
+            },
+            {
+              "itemId": "3f4513b1-e2ed-5243-881e-d64b557ed12d",
+              "title": "Frâne și comenzi",
+              "description": "Cu motocicleta oprită și stabilă, încearcă separat maneta și pedala. Dacă maneta e moale, cursa s-a schimbat ori vezi urme de lichid, lasă proba pentru după service. Uită-te la plăcuțe dacă le poți vedea fără demontare. Accelerația trebuie să revină singură și cu ghidonul întors.",
+              "image": {
+                "mediaRef": "59763316-3b01-5a86-8a01-618a0fec13fe",
+                "alt": "Mâna pe maneta frânei față, lângă rezervorul de lichid"
+              }
+            },
+            {
+              "itemId": "08098535-56d6-5cc7-89a9-d4e168617d2c",
+              "title": "Transmisie",
+              "description": "Cu motorul oprit, verifică starea lanțului și jocul după metoda din manual. Zalele rigide sau dinții vizibil uzați merită o verificare. Dacă ai curea sau cardan, urmează indicațiile pentru transmisia ta.",
+              "image": {
+                "mediaRef": "21c6aaab-3ba3-5d09-81f6-c3ab433d45ea",
+                "alt": "Lanțul și pinionul spate al unei motociclete oprite"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "17b19502-f3f1-5fcd-8462-3fd7c4d51ee1",
+        "schemaVersion": 1,
+        "anchor": "lichide-lumini-service",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "items": [
+            {
+              "itemId": "592ecee2-63dc-582c-809d-7da5cdfbe478",
+              "title": "Lichide și scurgeri",
+              "description": "Verifică uleiul în poziția și la temperatura indicate în manual. La un motor răcit cu lichid, citește nivelul din vasul de expansiune cu motorul rece. Uită-te sub motocicletă și pe lângă furtunuri. O pată proaspătă trebuie lămurită înainte de probă.",
+              "image": {
+                "mediaRef": "b654e497-192a-5dd0-88f8-fe40b66525b0",
+                "alt": "Lanternă lângă carterul unei motociclete, pentru inspecția vizuală"
+              }
+            },
+            {
+              "itemId": "d787d42e-a544-5947-8dab-5649445ab534",
+              "title": "Lumini și instalație electrică",
+              "description": "Probează faza scurtă și lungă, semnalizările, claxonul și stopul, acționând pe rând maneta și pedala. Dacă ești singur, folosește reflexia din geamul garajului. Dacă pornirea a devenit greoaie, cere o verificare a bateriei și încărcării din timp.",
+              "image": {
+                "mediaRef": "890f7157-b109-5759-87f0-0cf17ee09829",
+                "alt": "Partea din spate a motocicletei cu stopul aprins"
+              }
+            },
+            {
+              "itemId": "204e4a68-ec29-5029-8790-a8b7fe72488d",
+              "title": "Revizie și pregătire generală",
+              "description": "Compară kilometrajul și data cu intervalele din manual. Pune la socoteală și drumul de întoarcere. Dacă revizia cade în timpul turei sau ai găsit o problemă la frâne, direcție ori anvelope, rezolv-o înainte de plecare.",
+              "image": {
+                "mediaRef": "6a55ba73-2a25-585a-82dc-1495159b7f32",
+                "alt": "Manual și lanternă pe bancul de lucru, lângă motocicletă"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "bc27da49-6b45-51ea-82ae-2d0a3baa83ab",
+        "schemaVersion": 1,
+        "anchor": "atelier",
+        "placement": "wide",
+        "type": "cta",
+        "content": {
+          "title": "Când merită să treci pe la Service & Workshop",
+          "description": "O anvelopă care pierde presiune, o frână cu răspuns schimbat sau o scurgere proaspătă îți schimbă planul de plecare. Spune-i atelierului ce ai observat și în ce condiții.",
+          "cta": {
+            "label": "Vezi Service & Workshop",
+            "context": "service"
+          },
+          "variant": "outline"
+        }
+      },
+      {
+        "id": "3d2cb2bb-a803-47fe-a4d3-f38ce2416a74",
+        "schemaVersion": 1,
+        "heading": "Fă proba cu motocicleta încărcată",
+        "anchor": "proba-cu-bagaje",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Respectă sarcina maximă din manual și limitele genților și ale suporturilor. Pune greul jos și aproape de centrul motocicletei, echilibrat stânga-dreapta. Capetele chingilor rămân strânse, departe de roată, transmisie și evacuare. Verifică dacă manualul cere alte presiuni sau reglaje ale suspensiei pentru bagaje ori pasager.",
+            "Dacă verificările au ieșit bine, fă o buclă scurtă pe un drum cunoscut, la viteză moderată. La întoarcere, trage de fiecare geantă. Dacă s-a mișcat, refă prinderea și repetă proba. Dacă au apărut vibrații ori simți altfel direcția sau frânele, lămurește cauza înainte de drum."
+          ],
+          "image": {
+            "mediaRef": "8c5a509e-4c14-566f-836a-e2dbaf495dbd",
+            "alt": "Motocicletă cu două genți laterale fixate și un bagaj mic pe portbagaj"
+          },
+          "mediaSide": "right",
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "befdd3ac-3234-53a1-8b7c-194fa402e9a7",
+        "schemaVersion": 1,
+        "anchor": "sfatul-lui-nea-gica",
+        "placement": "wide",
+        "type": "quote",
+        "content": {
+          "dailyTipId": "541eab20-090a-4e39-8026-31a3b6770e13",
+          "style": "highlight"
+        }
+      },
+      {
+        "id": "34713c3e-5c0f-432d-a2fb-d462d67b3789",
+        "schemaVersion": 1,
+        "heading": "În dimineața plecării",
+        "anchor": "checklist-de-plecare",
+        "placement": "wide",
+        "type": "checklist",
+        "content": {
+          "items": [
+            {
+              "title": "Măsoară presiunea la rece și aruncă o privire la ambele anvelope și sub motocicletă."
+            },
+            {
+              "title": "Verifică luminile, semnalizările și stopul de frână."
+            },
+            {
+              "title": "Trage de genți, verifică închiderile și adună capetele chingilor."
+            },
+            {
+              "title": "Reglează oglinzile din șa și verifică dacă ai combustibil până la prima oprire."
+            }
+          ]
+        }
+      },
+      {
+        "id": "244c9c7c-f74a-527b-857c-cc1313918ee0",
+        "schemaVersion": 1,
+        "heading": "Ce merită să ai lângă motocicletă",
+        "anchor": "echipament-de-intretinere",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "items": [
+            {
+              "itemId": "f75dcd16-13a5-5d0b-8c4d-e86a70a58e58",
+              "title": "Manometru pentru anvelope",
+              "description": "Alege unul pe care îl poți așeza drept pe ambele valve. Îl vei folosi întâi în garaj, la rece."
+            },
+            {
+              "itemId": "b30e3adb-24e8-556f-88c2-071c44336341",
+              "title": "Lanternă mică",
+              "description": "Te ajută să vezi flancul dinspre motocicletă, plăcuțele accesibile și urmele de sub motor."
+            },
+            {
+              "itemId": "17767def-7750-5082-8206-afb6277d3ed3",
+              "title": "Îngrijirea lanțului",
+              "description": "Pentru transmisia pe lanț, alege produse de curățare și ungere potrivite lanțului și instrucțiunilor producătorului.",
+              "cta": {
+                "label": "Vezi piese și consumabile",
+                "reference": {
+                  "kind": "category",
+                  "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "3869af8e-65ae-4f42-a15b-8b0dda73103a",
+        "schemaVersion": 1,
+        "anchor": "incheiere",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Cu verificările făcute din timp și bagajele probate, prima oprire poate rămâne cea pe care ai ales-o deja pe hartă."
+          ]
+        }
+      },
+      {
+        "id": "b91bd9ea-ebeb-52ac-81a5-353b7c248cb5",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lecturi-asociate",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "e09d001c-19f4-4e0f-9add-8332dd764863"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "d42e8dc6-ef1d-444e-b81d-5323bd708bfb"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "category",
+        "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+      },
+      {
+        "kind": "category",
+        "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+      },
+      {
+        "kind": "article",
+        "id": "e09d001c-19f4-4e0f-9add-8332dd764863"
+      },
+      {
+        "kind": "article",
+        "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+      },
+      {
+        "kind": "article",
+        "id": "d42e8dc6-ef1d-444e-b81d-5323bd708bfb"
+      }
+    ],
+    "sidebar": []
+  },
+  "notes": "Aprobare vizuală și editorială acordată pentru revizia premium Adventure Preparation Guide. Capturile aprobate sunt în assets/screenshots/editorial/technical-preparation-approved-*.jpg.\n\nSurse consultate la 26 decembrie 2026. Legăturile documentează instrucțiunile din articol și rămân în notele editoriale de lucru. Pentru o motocicletă concretă se folosește manualul modelului și anului ei.\n\n| Bloc | Dovezi și limită |\n| --- | --- |\n| Anvelope și roți | T-CLOCS, „Tires & Wheels”, pentru presiune la rece în funcție de încărcătură, stare anvelopă și roată. Michelin, „Wear and Tear”, pentru martorii de uzură, presiunea indicată de producător și semnele de deteriorare. |\n| Frâne și comenzi | T-CLOCS, „Tires & Wheels”, „Controls” și „Oil & Other Fluids”. Honda NC750XA/XD, „Pre-ride Inspection”, pentru funcționarea frânelor, uzura vizibilă și revenirea accelerației în toate pozițiile ghidonului. |\n| Transmisie | T-CLOCS, „Chassis / Chain or Belt”. Manualul Honda NC750X 2019, „Drive Chain”, este exemplu de procedură specifică. Articolul evită preluarea valorilor pentru un anumit lanț, model sau tip de transmisie. |\n| Lichide și scurgeri | T-CLOCS, „Oil & Other Fluids”, și manualul Honda, „Engine Oil” și „Coolant”. Poziția și temperatura pentru citirea uleiului depind de model. Verificarea vizuală a lichidului de răcire se face cu motorul rece. |\n| Lumini și instalație electrică | T-CLOCS, „Lights & Electrics”. Manualul Honda, „Periodic Maintenance” și „Troubleshooting”, oferă context pentru verificarea luminilor și pentru trimiterea la diagnostic, fără să echivaleze pornirea greoaie cu o baterie defectă. |\n| Revizie, încărcare și probă | Honda NC750X 2019, „Loading”, „Maintenance Schedule” și „Pre-ride Inspection”, plus T-CLOCS. Manualul exemplifică limitele respective ale motocicletei și ale bagajelor. Nu se deduc valori universale, reglaje ori compatibilități. |\n\n- [Motorcycle Safety Foundation — T-CLOCS Pre-Ride Inspection Checklist](https://msf-usa.org/documents/library/t-clocs-pre-ride-inspection-checklist/)\n- [Honda NC750X 2019 — manualul proprietarului](https://cdn.powersports.honda.com/documentum/MWOM/ml.remawmom.2019_31mkl610_nc750x.pdf)\n- [Honda NC750XA/XD — Pre-ride Inspection](https://webom.hondamotopub.com/webom/HMEE/MKW250/html/GMT005001.html)\n- [Michelin — Motorcycle Tire Wear and Tear](https://www.michelinman.com/motorcycle/tips-and-advice/tips-to-take-care-of-motorcycle-tires/wear-and-tear)\n\nSfat Nea Gică: 541eab20-090a-4e39-8026-31a3b6770e13, verificat în registrul public local Moto. Catalog: categorii canonice, fără SKU-uri eligibile pentru sculele recomandate.\n\nMedia: 10 ilustrații OpenAI ImageGen, verificate în compoziția aprobată. Aprobarea editorială nu reprezintă aprobarea separată a drepturilor media pentru publicare.",
+  "changeSummary": "Referință premium aprobată pentru ghidul tehnic de pregătire",
+  "schemaVersion": 1,
+  "externalKey": "moto-control-inainte-de-tura",
+  "slug": "control-inainte-de-tura",
+  "isDemo": true,
+  "source": "estbike-editorial-crew"
+}

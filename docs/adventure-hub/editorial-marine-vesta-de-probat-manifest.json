@@ -1,0 +1,101 @@
+{
+  "document": {
+    "title": "Ce verifici când probezi o vestă pentru activități pe apă",
+    "subtitle": "Croiala, închiderea și documentația de produs trebuie evaluate împreună.",
+    "summary": "Croiala, închiderea și documentația de produs trebuie evaluate împreună.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "marine",
+    "universes": [],
+    "seasons": [
+      "vara"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "2e5f9b21-82b5-5c67-871d-347052b87c04",
+      "alt": "Vestă de flotabilitate"
+    },
+    "focal": {
+      "x": 72,
+      "y": 42
+    },
+    "ogMedia": {
+      "mediaRef": "2e5f9b21-82b5-5c67-871d-347052b87c04",
+      "alt": "Vestă de flotabilitate"
+    },
+    "seoTitle": "Ce verifici când probezi o vestă pentru activități pe apă",
+    "seoDescription": "Croiala, închiderea și documentația de produs trebuie evaluate împreună.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "8287d49e-e3e0-52bc-8702-63ea91a39e24",
+        "schemaVersion": 1,
+        "heading": "Potrivirea",
+        "anchor": "alegere",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Folosește tabelul producătorului și verifică dacă poți mișca brațele confortabil. Testează curelele în configurația indicată pentru tipul de activitate."
+          ],
+          "image": {
+            "mediaRef": "f4405bd2-76bf-52e0-86fc-7548bf236bb7",
+            "alt": "Tură pe apă"
+          }
+        }
+      },
+      {
+        "id": "7d767e97-f62e-5cf5-8964-d555ac66894f",
+        "schemaVersion": 1,
+        "heading": "Proba la ponton",
+        "anchor": "proba",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Citește eticheta și verifică dacă vesta este destinată utilizării pe un scuter de apă. Compară masa și circumferința toracelui cu intervalul de mărimi al producătorului.",
+            "Îmbrac-o peste neopren și închide toate chingile. Cere ajutor pentru a ridica ușor vesta de la umeri. Dacă urcă spre bărbie, reia reglajele sau încearcă altă croială.",
+            "Verifică separat echipamentul pasagerului. Înainte de plecare, inspectează cusăturile și cataramele."
+          ]
+        }
+      },
+      {
+        "id": "14b8be24-bd1b-56bd-87af-a841827e544a",
+        "schemaVersion": 1,
+        "heading": "Documentația",
+        "anchor": "final",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Verifică flotabilitatea și destinația declarată în fișa oficială. Imaginile și fișele comerciale din prototip au rol ilustrativ."
+          ]
+        }
+      },
+      {
+        "id": "e23a95a8-324f-5658-8ff4-ec8a58150fc9",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Water & Marine",
+          "description": "Pregătește echipamentul de apă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "jet-ski"
+          }
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "marine-vesta-de-probat",
+  "slug": "marine-vesta-de-probat",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

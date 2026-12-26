@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Medal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { accountLogin, accountRegistration } from "../../lib/account-navigation";
+import { accountLogin } from "../../lib/account-navigation";
 import { achievements, clubProgramme, ledger, pointsBalance, rewardAvailability, rewards } from "../../lib/club/data";
 import { clubHref, clubSections, trackClub, type ClubSection } from "../../lib/club/navigation";
 import { activateDemoClub, deactivateDemoClub, redeemDemoReward, updateDemoClub, useClub } from "../../lib/club/store";
@@ -54,16 +54,16 @@ export function ClubMembershipActivation(){
       router.push(clubHref("membership"));
     }else setMessage("Activarea demonstrativă nu este disponibilă în acest browser.");
   }
-  if(membership?.status==="active")return <section className="personal-panel">
+  if(membership?.status==="active")return <section className="site-panel personal-panel">
     <h2>Membership demonstrativ activ</h2><p>Poți explora istoricul punctelor, recompensele și realizările.</p><ClubJoinAction />
   </section>;
   return <>
-    <section className="personal-panel">
+    <section className="site-panel personal-panel">
       <h2>Contul EST BIKE</h2>
       <p>Folosește contul tău din magazin pentru datele personale și activitatea comercială. Membership-ul de mai jos este o simulare păstrată în acest browser.</p>
-      <div className="personal-actions"><a href={accountLogin}>Intră în cont</a><a href={accountRegistration}>Creează un cont</a></div>
+      <div className="personal-actions"><Link className="site-action site-action-primary" href={accountLogin}>Intră sau creează un cont</Link></div>
     </section>
-    <form className="personal-panel club-activation-form" noValidate onSubmit={submit}>
+    <form className="site-panel personal-panel club-activation-form" noValidate onSubmit={submit}>
       <ClubViewEvent subject="inscriere" />
       <h2>Activează membership-ul demonstrativ</h2>
       <p>Simularea este gratuită. Punctele și recompensele sunt disponibile doar în acest exemplu de utilizare.</p>
@@ -81,17 +81,17 @@ function MembershipOverview(){
   const member=state.membership;
   const [message,setMessage]=useState("");
   const [confirm,setConfirm]=useState(false);
-  if(!member||member.status!=="active")return <section className="personal-panel"><h2>Explorează membership-ul</h2>
+  if(!member||member.status!=="active")return <section className="site-panel personal-panel"><h2>Explorează membership-ul</h2>
     <p>Activează demonstrația pentru a vedea punctele de test și beneficiile disponibile.</p><ClubJoinAction />
   </section>;
   return <>
-    <section className="personal-panel">
+    <section className="site-panel personal-panel">
       <h2>Membership demonstrativ activ</h2>
       <p>Activat la {formatDate(member.activatedAt)} · {pointsBalance(ledger(state))} puncte disponibile · {state.redemptions.length} recompense revendicate</p>
       <div className="club-actions"><Link className="club-button club-primary" href={clubHref("rewards")}>Vezi recompensele</Link>
         <Link className="club-button club-outline" href={clubHref("puncte")}>Vezi istoricul punctelor</Link></div>
     </section>
-    <form className="personal-panel club-activation-form" onSubmit={event=>{event.preventDefault();setMessage(updateDemoClub(readPreferences(event.currentTarget))?"Preferințele demonstrative au fost salvate.":"Salvarea nu este disponibilă.");}}>
+    <form className="site-panel personal-panel club-activation-form" onSubmit={event=>{event.preventDefault();setMessage(updateDemoClub(readPreferences(event.currentTarget))?"Preferințele demonstrative au fost salvate.":"Salvarea nu este disponibilă.");}}>
       <h2>Preferințe membership</h2>
       <PreferenceFields events={member.preferences.events} promotions={member.preferences.promotions} />
       <div className="club-actions"><button className="club-button club-primary" type="submit">Salvează preferințele</button>
@@ -108,7 +108,7 @@ function MembershipOverview(){
 function PointsHistory(){
   const state=useClub();
   const transactions=ledger(state);
-  return <section className="personal-panel">
+  return <section className="site-panel personal-panel">
     <h2>{pointsBalance(transactions)} puncte disponibile</h2>
     <p>Istoric demonstrativ. Punctele în așteptare intră în sold după confirmare.</p>
     {state.membership?.status!=="active"?<ClubJoinAction />:<ul className="club-records">
@@ -126,14 +126,14 @@ function RewardsCatalogue(){
   const reward=rewards.find(item=>item.id===selected);
   const status=reward?rewardAvailability(state,reward):undefined;
   return <>
-    <section className="personal-panel">
+    <section className="site-panel personal-panel">
       <h2>Catalog demonstrativ</h2><p>{pointsBalance(ledger(state))} puncte disponibile. Alegerea unei recompense simulează consumul de puncte.</p>
       {state.membership?.status!=="active"&&<ClubJoinAction />}
       <p role="status">{message}</p>
     </section>
     <ul className="club-personal-cards">{rewards.map(item=>{
       const availability=rewardAvailability(state,item);
-      return <li className="personal-panel" key={item.id}><div className="club-reward-photo"><Photo file={item.image} sizes="(max-width:680px) 45vw, 400px" /></div>
+      return <li className="site-panel personal-panel" key={item.id}><div className="club-reward-photo"><Photo file={item.image} sizes="(max-width:680px) 45vw, 400px" /></div>
         <h2>{item.title}</h2><p>{item.description}</p><strong>{item.points} puncte · {availability.label}</strong>
         <button className="club-button club-outline" type="button" onClick={()=>{trackClub("reward-details",item.id);setMessage("");setSelected(item.id);}}>Vezi condițiile</button>
       </li>;
@@ -153,7 +153,7 @@ function RewardsCatalogue(){
 }
 
 function Achievements(){
-  return <section className="personal-panel">
+  return <section className="site-panel personal-panel">
     <h2>Insigne de explorat</h2><p>Exemple de realizări. Progresul se bazează pe activități confirmate.</p>
     <ul className="club-records">{achievements.map(item=><li key={item.id}><Medal aria-hidden="true" />
       <div><strong>{item.title}</strong><p>{item.description}</p></div><span>Blocată · 0/{item.required}</span></li>)}</ul>
@@ -161,7 +161,7 @@ function Achievements(){
 }
 
 function ClubExperiences(){
-  return <section className="personal-panel">
+  return <section className="site-panel personal-panel">
     <h2>Participarea mea</h2><p>Înscrierile și istoricul participării sunt în pregătire. Calendarul Ride Together conține previzualizări demonstrative.</p>
     <Link className="club-button club-outline" href="/evenimente">Explorează calendarul <ArrowRight aria-hidden="true" /></Link>
     <Link className="club-button club-outline" href="/adventure-map">Explorează Adventure Map</Link>
@@ -170,7 +170,7 @@ function ClubExperiences(){
 
 function MemberOffers(){
   const {membership}=useClub();
-  return <section className="personal-panel"><h2>Beneficii pentru membri</h2>
+  return <section className="site-panel personal-panel"><h2>Beneficii pentru membri</h2>
     <p>{membership?.status==="active"?"Momentan sunt disponibile doar exemplele din catalogul de recompense.":"Descoperă exemplele de beneficii Adventure Club."}</p>
     <div className="club-actions"><Link href={clubHref("rewards")} className="club-button club-outline">Exemple de recompense</Link>
       <Link href="/oferte" className="club-button club-outline">Oferte din catalog</Link><Link href="/service" className="club-button club-outline">Service &amp; Workshop</Link></div>

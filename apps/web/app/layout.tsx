@@ -5,9 +5,11 @@ import "@fontsource/roboto-condensed/400.css";
 import "@fontsource/roboto-condensed/600.css";
 import "@fontsource/roboto-condensed/700.css";
 import "./globals.css";
+import "../components/account/personal-area.css";
 import { DropdownSearch } from "./dropdown-search";
 import { Header } from "../components/header";
 import { Footer } from "../components/footer";
+import { AccountListSync } from "../components/account/account-list-sync";
 import { ShopProvider } from "../components/shop/shop-provider";
 import { globalSearchIndex } from "../lib/search";
 
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <DropdownSearch />
         <a className="skip-link" href="#continut">Sari la conținut</a>
         <ShopProvider>
+          <AccountListSync />
           <Header suggestions={searchSuggestions} />
           {children}
           <Footer />

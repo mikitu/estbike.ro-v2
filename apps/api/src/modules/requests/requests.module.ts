@@ -1,8 +1,9 @@
 import {
-  Body, Controller, Get, Headers, Module, Param, ParseUUIDPipe, Patch, Post,
+  Body, Controller, Get, GoneException, Headers, Module, Param, ParseUUIDPipe, Patch, Post,
   Query, Req, UseGuards,
 } from '@nestjs/common';
 import { filters, idempotencyKey, statusUpdate, submission } from './contracts';
+import { deploymentEnvironment } from '../../core/config';
 import { requireJson, validate } from '../../core/validation';
 import { RequestsRepository } from './requests.repository';
 import { StaffGuard, type StaffRequest } from '../identity/staff.guard';
@@ -14,7 +15,11 @@ class RequestsController {
   @Post()
   create(@Body() body: unknown, @Headers('idempotency-key') key: unknown, @Headers('content-type') type?: string) {
     requireJson(type);
-    return this.requests.create(validate(submission, body), validate(idempotencyKey, key));
+    const payload = validate(submission, body);
+    if (payload.kind === 'appointment' && (deploymentEnvironment() === 'production' || process.env.NODE_ENV === 'production')) {
+      throw new GoneException('Submit service requests at /v1/public/workshop/service-requests');
+    }
+    return this.requests.create(payload, validate(idempotencyKey, key));
   }
 
   @Get()

@@ -1,3 +1,5 @@
+import { AdventureWorkspace } from "../../../../features/adventure/workspace";
+import { sections as adventureSections, type AdventureSection } from "../../../../features/adventure/config";
 import { TechnicalTeam } from "../../../../features/workshop/team";
 import { Parts, ServiceHistory } from "../../../../features/workshop/parts-history";
 import { Quotations } from "../../../../features/workshop/quotations";
@@ -10,6 +12,7 @@ import { ApiFailure, Feedback, Shell } from "../../../../components/management";
 import { Showroom } from "../../../../features/showroom/detail";
 import { Breadcrumb, DirectoryHeading } from "../../../../features/showroom/directory";
 import { Catalogue } from "../../../../features/catalogue";
+import { DigitalActivity } from "../../../../features/digital-activity";
 import { Dashboard } from "../../../../features/dashboard";
 import { CompatibilityHeading, GlobalCompatibility } from "../../../../features/global-compatibility";
 import { OperationalData } from "../../../../features/inventory";
@@ -25,7 +28,6 @@ import { SalesRegister } from "../../../../features/sales-register";
 import { ReferencesConfig } from "../../../../features/references-config";
 import { StaffOperations } from "../../../../features/staff-operations";
 import { Requests } from "../../../../features/requests";
-import { isWebsiteSection, WebsiteContent } from "../../../../features/website-content";
 import { canOpen, findEntry, routeFor } from "../../../../lib/navigation";
 import { requireSession } from "../../../../lib/session";
 
@@ -59,7 +61,7 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   const options = { ...session, path, id, query };
   let content;
   try {
-    if (isWebsiteSection(section)) content = await WebsiteContent({ ...options, section });
+    if (section in adventureSections) content = await AdventureWorkspace({ ...options, section: section as AdventureSection });
     else switch (section) {
       case "dashboard":
       case "rapoarte":
@@ -68,6 +70,9 @@ export default async function ManagementPage({ params, searchParams }: PageProps
       case "activitate": case "audit": case "sarcini": case "notificari": case "utilizatori":
       case "roluri": case "performanta-service":
         content = await StaffOperations({ ...options,section });
+        break;
+      case "activitate-digitala":
+        content = await DigitalActivity(options);
         break;
       case "echipa":
         content = await TechnicalTeam(options);
@@ -157,6 +162,6 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   };
   const subHeadings: Record<string, string> = { "regula-noua": "Regulă de preț nouă", ajustare: "Ajustare de stoc", "depozit-nou": "Depozit nou" };
   const heading = id === "nou" ? createHeadings[section] : id ? subHeadings[id] : undefined;
-  const directory = ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
+  const directory = section in adventureSections || ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
   return <Shell principal={session.principal} active={section} heading={heading} customHeading={directory || section === "produse"}>{!directory && query.salvat === "1" && <p className="notice" role="status">Modificarea a fost salvată.</p>}{content}</Shell>;
 }

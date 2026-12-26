@@ -1,36 +1,12 @@
-import { clubHref } from "../../lib/club/navigation";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { EventRows, fullEventDate } from "../../components/hub/discovery";
-import { ArrowLink } from "../../components/visuals";
+import { permanentRedirect } from "next/navigation";
 import { demoEvents } from "../../lib/editorial/discovery";
-import { editorialHref, hubPath } from "../../lib/editorial/links";
 import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
-import { websiteListing } from "../../lib/website-api";
-import "../adventure-hub/hub.css";
+import { calendarPath, queryHref, ridePath } from "../../lib/ride-together";
 
-export const metadata: Metadata = {
-  title: "Ride Together — Calendar demonstrativ",
-  description: "Previzualizarea evenimentelor Ride Together.",
-  robots: { index: false, follow: false },
-};
-
-export default async function EventsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function LegacyEventsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const { universe } = editorialQuery(params);
-  const remote = await websiteListing<{items: typeof demoEvents; selected: (typeof demoEvents)[number] | null}>("/evenimente", params);
-  const selected = remote ? remote.selected : demoEvents.find(item => item.slug === params.previzualizare);
-  const events = remote?.items ?? demoEvents.filter(item => !universe || item.universes.includes(universe) || item.universes.length === 0);
-  return <main className="shell detail hub-page hub-event-page" id="continut">
-    <Link className="detail-back" href={editorialHref(hubPath, { universe })}>← Adventure Hub</Link>
-    <p className="eyebrow">Ride Together · În pregătire</p>
-    <h1>{selected?.title ?? "Calendar de evenimente"}</h1>
-    <p>Previzualizare fictivă. Calendarul și înscrierile sunt în pregătire.</p>
-    {selected ? <>
-      <p><time dateTime={selected.date}>{fullEventDate.format(new Date(selected.date))}</time> · {selected.location} · Dată demonstrativă</p>
-      <p>{selected.description}</p>
-      <ArrowLink href={editorialHref("/evenimente", { universe })}>Înapoi la calendar</ArrowLink>
-    </> : <EventRows events={events} />}
-    <ArrowLink href={editorialHref(clubHref(),{universe})}>Fă parte din comunitatea Adventure Club</ArrowLink>
-  </main>;
+  const legacy = demoEvents.find(event => event.slug === params.previzualizare);
+  if (legacy) permanentRedirect(queryHref(calendarPath, { universe, month: legacy.date.slice(0, 7), day: legacy.date }));
+  permanentRedirect(queryHref(ridePath, { universe }));
 }

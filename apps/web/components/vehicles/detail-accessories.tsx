@@ -15,7 +15,7 @@ import { CommercialAction } from "./actions";
 
 export function DetailAccessories({entry,variant,full = false,accessorySlugs,initialSelection = ""}:{entry:VehicleEntry;variant:VehicleVariant;full?:boolean;accessorySlugs?:readonly string[];initialSelection?:string}){
   const { definition, brand, listing }=entry;
-  const { ready, isFavorite, toggleFavorite }=useShop();
+  const { favoritesReady, isFavorite, toggleFavorite }=useShop();
   const [selected,setSelected]=useState<Record<string,string>>(()=>Object.fromEntries(initialSelection.split(",").slice(0,12).flatMap(value=>{
     const [id,option=""]=value.split(":");
     return /^[\w-]{1,128}$/.test(id)&&/^[\w-]{0,128}$/.test(option)?[[id,option]]:[];
@@ -53,7 +53,7 @@ export function DetailAccessories({entry,variant,full = false,accessorySlugs,ini
     {!items.length ? <p className="vehicle-panel vd-empty">Catalogul de accesorii pentru această configurație este în pregătire.</p> : <>
       <ul className="vd-accessory-grid">
         {items.slice(0,6).map(({product,fit})=><li key={product.id} className="vd-accessory-card">
-          <button type="button" aria-label={(isFavorite(product.id)?"Elimină din favorite ":"Salvează ")+product.name} aria-pressed={isFavorite(product.id)} disabled={!ready} onClick={()=>toggleFavorite(product.id)}><Heart aria-hidden="true" fill={isFavorite(product.id)?"currentColor":"none"} /></button>
+          <button type="button" aria-label={(isFavorite(product.id)?"Elimină din favorite ":"Salvează ")+product.name} aria-pressed={isFavorite(product.id)} disabled={!favoritesReady} onClick={()=>toggleFavorite(product.id)}><Heart aria-hidden="true" fill={isFavorite(product.id)?"currentColor":"none"} /></button>
           <Link href={productHref(product.slug)}><span className="vd-accessory-photo"><Photo file={product.primaryImage} sizes="(max-width: 660px) 44vw, 14vw" /></span><strong>{product.name}</strong></Link>
           <span className="vd-accessory-brand">{findBrand(product.brandId)}</span>
           <b>{formatMoney(product.price)}</b>

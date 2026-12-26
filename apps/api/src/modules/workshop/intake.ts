@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException,Body,ConflictException,Controller,Get,NotFoundException,Param,Patch,Post,Query,Req,UseGuards } from '@nestjs/common';
+import { BadRequestException,Body,ConflictException,Controller,Get,NotFoundException,Param,Patch,Post,Query,Req,Res,UseGuards } from '@nestjs/common';
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { storage } from '../catalogue/product-storage';
+import { intakeReference } from './public-service.repository';
 import type { PoolClient } from 'pg';
 import { canonicalId,page,pageQuery } from '../../core/commercial';
 import { Database } from '../../core/database';
@@ -26,7 +29,7 @@ const sql=`FROM requests r JOIN service_requests s ON s.request_id=r.id
     (p.location_id IS NULL AND (l.id::text=s.workshop_location_id OR l.slug=s.workshop_location_id))
     ORDER BY (l.id=p.location_id) DESC,l.id LIMIT 1) loc ON true`;
 const pad=(col:string)=>`lpad(${col}::text,greatest(6,length(${col}::text)),'0')`;
-const projection=`r.id,'SR-'||${pad('s.intake_reference')} AS reference,r.created_at AS "createdAt",r.updated_at AS "updatedAt",
+const projection=`r.id,${intakeReference('s.intake_reference')} AS reference,r.created_at AS "createdAt",r.updated_at AS "updatedAt",
   r.version,r.contact_name AS client,s.manufacturer,s.model,s.model_year AS "vehicleYear",s.vehicle_type AS "vehicleType",
   s.description,s.category_id AS category,loc.name AS location,loc.id AS "locationId",s.assigned_to AS "assignedTo",sa.display_name AS assignee,
   s.source_channel AS source,s.priority,${schedule} AS state,to_char(coalesce(p.day,s.confirmed_date),'YYYY-MM-DD') AS "scheduledAt",
@@ -64,9 +67,35 @@ export class WorkshopIntakeController {
   async detail(@Req() {staff}:SessionRequest,@Param('id') raw:unknown) {
     access(staff);
     const {rows:[record]}=await this.db.pool.query(`SELECT ${projection},r.contact_phone AS phone,r.contact_email AS email,s.assessment,
-      s.notes AS "customerNotes",s.customer_id AS "customerId" ${sql} WHERE r.id=$1`,[validate(canonicalId,raw)]);
+      s.notes AS "customerNotes",s.customer_id AS "customerId",s.vehicle_version AS configuration,
+      to_char(s.preferred_date,'YYYY-MM-DD') AS "preferredDate",
+      to_char(s.alternative_date,'YYYY-MM-DD') AS "alternativeDate",s.flexible_date AS "flexibleDate",
+      coalesce((SELECT jsonb_agg(jsonb_build_object('id',f.id,'filename',f.filename,'mime',f.mime,'bytes',f.bytes)
+        ORDER BY f.filename,f.id) FROM service_request_attachments f WHERE f.request_id=r.id),'[]') AS attachments ${sql} WHERE r.id=$1`,[validate(canonicalId,raw)]);
     if (!record) throw new NotFoundException();
     return record;
+  }
+  @Get(':id/attachments/:attachmentId')
+  async attachment(@Req() {staff}:SessionRequest,@Param('id') raw:unknown,@Param('attachmentId') rawAttachment:unknown,
+    @Res() response:{setHeader(name:string,value:string):void;end(bytes:Uint8Array):void}) {
+    access(staff);
+    const {rows:[file]}=await this.db.pool.query(`SELECT filename,mime,bytes,bucket,object_key
+      FROM service_request_attachments WHERE request_id=$1 AND id=$2`,
+    [validate(canonicalId,raw),validate(canonicalId,rawAttachment)]);
+    if (!file) throw new NotFoundException();
+    const client=storage();
+    try {
+      const object=await client.send(new GetObjectCommand({Bucket:file.bucket,Key:file.object_key}),
+        {abortSignal:AbortSignal.timeout(10000)});
+      if (!object.Body || object.ContentLength!==file.bytes || object.ContentType!==file.mime) throw new NotFoundException();
+      const filename=encodeURIComponent(file.filename).replace(/['()*]/g,character=>'%'+character.charCodeAt(0).toString(16));
+      response.setHeader('Content-Type',file.mime);
+      response.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+filename);
+      response.setHeader('X-Content-Type-Options','nosniff');
+      response.setHeader('Content-Security-Policy',"sandbox; default-src 'none'");
+      response.setHeader('Cache-Control','private, no-store');
+      response.end(await object.Body.transformToByteArray());
+    } finally {client.destroy();}
   }
   @Post()
   create(@Req() {staff}:SessionRequest,@Body() raw:unknown) {

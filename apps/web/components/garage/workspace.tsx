@@ -13,8 +13,11 @@ import type { SavedVehicle } from "../../lib/service/requests";
 import { normalizeSearch, productHref, type ShopProduct } from "../../lib/shop/types";
 import { saveGaragePreference, useGarageData } from "../service/garage-store";
 import { ShopProductCard } from "../shop/catalogue-product-card";
+import { SavedListsStatus } from "../account/account-list-sync";
+import { useAccountLists } from "../../lib/account-lists";
+import { PersonalArea } from "../account/personal-area";
 import { Appointments, Documents, Maintenance, ServiceHistory, VehicleOptions } from "./activity";
-import { GarageEmpty, GarageHeading, GarageNav, GarageNote, Status, VehicleTile, garageAdd, garageBase, garageSection } from "./shared";
+import { GarageEmpty, GarageHeading, GarageNote, Status, VehicleTile, garageAdd, garageBase, garageSection } from "./shared";
 import { LostVehicle, VehicleOverview, VehicleWizard, type VehicleSuggestion } from "./vehicles";
 
 type ProductSectionProps = {
@@ -39,7 +42,7 @@ function ProductSection({ products, vehicles, selected, maintenance, categories,
   const categoryChoices = categories.filter(item => forVehicle(products, vehicle).some(product => product.categoryId === item.id));
   const productSlugs = new Map(products.map(item => [item.id, item.slug]));
 
-  return <section className="garage-panel garage-block">
+  return <section className="site-panel garage-block">
     <GarageNote>{offers ? "Promoții demonstrative din catalogul comun. Selecția ține cont de universurile vehiculelor salvate." : "Selecție orientativă. Compatibilitatea verificată cere o înregistrare pentru modelul, anul și versiunea exacte."}</GarageNote>
     <div className="garage-fields garage-form">
       <label>Vehicul<select value={vehicleId} onChange={event => { setVehicleId(event.target.value); setCategory(""); setUniverse(""); setLimit(12); }}><VehicleOptions vehicles={vehicles} empty="Toate vehiculele" /></select></label>
@@ -69,7 +72,7 @@ function ProductSection({ products, vehicles, selected, maintenance, categories,
         </div>
       </li>;
     })}</ul>}
-    {limit < items.length && <button className="garage-button outline" type="button" onClick={() => setLimit(previous => previous + 12)}>Arată mai multe produse</button>}
+    {limit < items.length && <button className="site-action" type="button" onClick={() => setLimit(previous => previous + 12)}>Arată mai multe produse</button>}
   </section>;
 }
 
@@ -77,35 +80,35 @@ export function GarageWorkspace({ route, selected = "", message, suggestions = [
   route: GarageRoute; selected?: string; message?: string; suggestions?: readonly VehicleSuggestion[];
   products?: readonly ShopProduct[]; categories?: readonly { id: string; name: string }[];
 }) {
+  const account = useAccountLists();
   const data = useGarageData();
   const vehicle = data.vehicles.find(item => item.id === route.id);
   const selectedVehicle = data.vehicles.find(item => item.id === selected);
   const currentId = selectedVehicle?.id ?? "";
   const title = route.view === "add" ? "Adaugă vehicul" : route.view === "edit" ? "Editează vehiculul" : route.view === "vehicle" && vehicle ? vehicleName(vehicle) : garagePages[route.section];
 
-  return <main id="continut" className="garage-wrap garage-workspace">
-    <Link className="garage-text-link" href={route.view ? garageSection("vehicule") : garageBase}><ArrowLeft aria-hidden="true" />{route.view ? "Vehiculele mele" : "My Garage"}</Link>
-    <h1>{title}</h1>
-    <div className="garage-shell">
-      <GarageNav section={route.section} />
-      <div className="garage-primary" key={route.section + "-" + currentId + "-" + (route.id ?? "")}>
-        {route.section === "vehicule" && (route.view === "add" ? <VehicleWizard suggestions={suggestions} />
-          : route.view && !vehicle ? <LostVehicle />
-          : route.view === "edit" && vehicle ? <VehicleWizard vehicle={vehicle} suggestions={suggestions} />
-          : route.view === "vehicle" && vehicle ? <VehicleOverview vehicle={vehicle} message={message} />
-          : <section className="garage-panel garage-block"><GarageHeading title="Vehicule salvate" href={garageAdd} label="Adaugă vehicul" add />
-            {data.vehicles.length ? <div className="garage-vehicle-grid">{data.vehicles.map(item => <VehicleTile key={item.id} vehicle={item} />)}</div>
-              : <GarageEmpty>Garajul tău este gol. Adaugă un vehicul pentru a urmări întreținerea și programările.</GarageEmpty>}
-          </section>)}
-        {route.section === "programari" && <Appointments data={data} selected={currentId} />}
-        {route.section === "mentenanta" && <Maintenance data={data} selected={currentId} />}
-        {route.section === "istoric-service" && <ServiceHistory data={data} selected={currentId} />}
-        {route.section === "documente" && <Documents data={data} selected={currentId} />}
-        {selectedVehicle && getVehicleUniverse(selectedVehicle) && route.section === "compatibilitate" && <GarageNote>Rezultatele pornesc de la universul vehiculului {vehicleName(selectedVehicle)}.</GarageNote>}
-        {(route.section === "compatibilitate" || route.section === "oferte") && <ProductSection products={products} categories={categories}
-          vehicles={data.vehicles} selected={currentId} preferredUniverse={data.preferredUniverse} maintenance={data.reminders.some(item => !item.completedAt)} offers={route.section === "oferte"} />}
-        <GarageNote />
-      </div>
-    </div>
-  </main>;
+  return <PersonalArea pathname={garageSection(route.section)} title={title} headingPrefix={
+    <Link className="garage-text-link" href={route.view ? garageSection("vehicule") : garageBase}>
+      <ArrowLeft aria-hidden="true" />{route.view ? "Vehiculele mele" : "My Garage"}
+    </Link>
+  }>
+    <SavedListsStatus garage />
+    {(account.lists || account.status === "guest") && <div className="garage-primary garage-workspace" key={route.section + "-" + currentId + "-" + (route.id ?? "")}>
+      {route.section === "vehicule" && (route.view === "add" ? <VehicleWizard suggestions={suggestions} />
+        : route.view && !vehicle ? <LostVehicle />
+        : route.view === "edit" && vehicle ? <VehicleWizard vehicle={vehicle} suggestions={suggestions} />
+        : route.view === "vehicle" && vehicle ? <VehicleOverview vehicle={vehicle} message={message} />
+        : <section className="site-panel garage-block"><GarageHeading title="Vehicule salvate" href={garageAdd} label="Adaugă vehicul" add />
+          {data.vehicles.length ? <div className="garage-vehicle-grid">{data.vehicles.map(item => <VehicleTile key={item.id} vehicle={item} />)}</div>
+            : <GarageEmpty>Garajul tău este gol. Adaugă un vehicul pentru a urmări întreținerea și programările.</GarageEmpty>}
+        </section>)}
+      {route.section === "programari" && <Appointments data={data} selected={currentId} />}
+      {route.section === "mentenanta" && <Maintenance data={data} selected={currentId} />}
+      {route.section === "istoric-service" && <ServiceHistory data={data} selected={currentId} />}
+      {route.section === "documente" && <Documents data={data} selected={currentId} />}
+      {selectedVehicle && getVehicleUniverse(selectedVehicle) && route.section === "compatibilitate" && <GarageNote>Rezultatele pornesc de la universul vehiculului {vehicleName(selectedVehicle)}.</GarageNote>}
+      {(route.section === "compatibilitate" || route.section === "oferte") && <ProductSection products={products} categories={categories}
+        vehicles={data.vehicles} selected={currentId} preferredUniverse={data.preferredUniverse} maintenance={data.reminders.some(item => !item.completedAt)} offers={route.section === "oferte"} />}
+    </div>}
+  </PersonalArea>;
 }

@@ -24,3 +24,15 @@ Registrul acoperă componentele și rutele operaționale existente. Corecțiile 
 În Chromium, configurațiile V-Strom 800DE au fost verificate la 1920, 1600, 1440, 1280, 1024 și 390 px. Interfața a păstrat paddingul workspace-ului la 32, 24 sau 16 px după lățime și a derulat tabelul în regiunea proprie. S-au verificat căutarea după culoare, revenirea din listarea comercială cu filtrul păstrat, resetarea, trecerea la 10 rezultate pe pagină, pagina a doua, selecția Suzuki și deschiderea formularului de configurare. Testele de interacțiune au folosit datele din API-ul local și au rămas în fluxuri de citire.
 
 Verificarea de randare a inclus cele șase registre Showroom, Catalog produse, Stocuri și locații, Solicitări service, Promoții și campanii, Categorii și atribute, Furnizori, Prețuri și marje, Comenzi și Clienți / CRM. Limitele evaluatorului intern și ale căutării după identificatori sunt în [registrul backend](backend-gap-register.md).
+
+### Studio editorial · EST-92
+
+Grupurile și elementele din checklist se extind în editorul de blocuri. Titlurile permit tragerea în interiorul listei. Săgețile oferă aceeași operație din tastatură. Referințele folosesc căutarea paginată existentă. Ciorne separate au verificat salvarea, reordonarea și preview-ul pentru pregătire, poveste și cumpărare.
+
+## EST-92 · Studio editorial
+
+Selectoarele comune afișează numele, regiunea și verificarea traseului. Colecția se ordonează prin tragere sau butoane accesibile. Câmpurile noi folosesc formularul existent și previzualizarea comună WEB. Verificarea pe ciornă și limitele datelor sunt în [raport](../adventure-hub/collections-acceptance.md). Rămâne de extins verificarea manuală a tuturor stărilor de eroare și a navigării exclusiv din tastatură în KM0.
+
+### EST-92 · Carduri de echipament
+
+Selectorul de categorii folosește căutarea existentă și legătură directă. Caracteristicile se filtrează după categorie, cu căutare și paginare. În Chromium am verificat reordonarea, salvarea unei ciorne Moto, reîncărcarea, previzualizarea și arhivarea. [Raport](../adventure-hub/snow-marine-acceptance.md).

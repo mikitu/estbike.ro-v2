@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { universes } from "../../lib/adventure";
 import { businessContact } from "../../lib/business";
-import { serviceCategories, serviceHref, serviceUniverses } from "../../lib/service/config";
+import { serviceCataloguePath, serviceCategories, serviceCategoryHref, serviceHref, serviceUniverses } from "../../lib/service/config";
 import { todayInRomania } from "../../lib/service/requests";
 import { ArrowLink, Photo } from "../visuals";
 import { serviceIcon } from "./icons";
@@ -62,13 +62,21 @@ export function ServiceCategories() {
     <section className="shell svc-categories" id="servicii" aria-labelledby="svc-categories-title">
       <div className="section-head">
         <h2 className="eyebrow" id="svc-categories-title">Serviciile noastre</h2>
-        <ArrowLink href={serviceHref("programare") + "#lucrare"}>Vezi toate serviciile</ArrowLink>
+        <ArrowLink href={serviceCataloguePath}>Vezi toate serviciile</ArrowLink>
       </div>
+      <ServiceCategoryGrid />
+    </section>
+  );
+}
+
+export function ServiceCategoryGrid() {
+  return (
+    <>
       <ul className="svc-category-grid">
         {serviceCategories.map(({ id, title, description, image, icon }) => {
           const Icon = categoryIcons[icon];
           return <li key={id}>
-            <Link className="svc-category" href={serviceHref("programare", { serviciu: id })}>
+            <Link className="svc-category" href={serviceCategoryHref(id)}>
               <Photo file={"services/service-" + image + ".webp"} sizes="(max-width: 950px) 48vw, 32vw" />
               <div><Icon aria-hidden="true" /><span><strong>{title}</strong><small>{description}</small></span><ChevronRight aria-hidden="true" /></div>
             </Link>
@@ -76,7 +84,7 @@ export function ServiceCategories() {
         })}
       </ul>
       <p className="svc-caption">Categorii orientative. Echipa confirmă tipurile de lucrări și vehiculele acceptate.</p>
-    </section>
+    </>
   );
 }
 

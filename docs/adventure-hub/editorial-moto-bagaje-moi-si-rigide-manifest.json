@@ -1,0 +1,530 @@
+{
+  "document": {
+    "title": "Bagaje moi sau cutii rigide pentru o tură moto?",
+    "titleBreaks": [
+      5
+    ],
+    "subtitle": "Află ce soluție de bagaje se potrivește turelor tale. Compară gențile moi, cutiile rigide și sistemele mixte după greutate, prindere, cost și modul în care călătorești.",
+    "summary": "Află ce soluție de bagaje se potrivește turelor tale. Compară gențile moi, cutiile rigide și sistemele mixte după greutate, prindere, cost și modul în care călătorești.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Echipament & Touring"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "6b6f1db7-22a8-52b1-8ed7-cdc77feff6d9",
+      "alt": "Motocicletă de touring cu o geantă rulată peste cutiile laterale"
+    },
+    "focal": {
+      "desktopWidth": 96,
+      "x": 82,
+      "y": 10
+    },
+    "ogMedia": {
+      "mediaRef": "6b6f1db7-22a8-52b1-8ed7-cdc77feff6d9",
+      "alt": "Motocicletă de touring cu o geantă rulată peste cutiile laterale"
+    },
+    "seoTitle": "Bagaje moi sau cutii rigide pentru o tură moto?",
+    "seoDescription": "Află ce soluție de bagaje se potrivește turelor tale. Compară gențile moi, cutiile rigide și sistemele mixte după greutate, prindere, cost și modul în care călătorești.",
+    "highlights": [
+      {
+        "title": "Alegerea potrivită",
+        "description": "În funcție de tură și stil",
+        "icon": "bag"
+      },
+      {
+        "title": "Moale vs. rigid",
+        "description": "Avantaje și compromisuri",
+        "icon": "layers"
+      },
+      {
+        "title": "Pe șosea și off-road",
+        "description": "Confort și rezistență",
+        "icon": "mountain"
+      },
+      {
+        "title": "Compatibilitate",
+        "description": "Suporturi și prinderi",
+        "icon": "settings"
+      },
+      {
+        "title": "Recomandări practice",
+        "description": "Pentru configurația ta",
+        "icon": "shield"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "013463cc-6320-5328-8d49-75fa96a880fe",
+        "schemaVersion": 1,
+        "heading": "Pe scurt: ce tip de bagaj ți se potrivește?",
+        "anchor": "intro",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "La o tură scurtă pe pietriș, o geantă compresibilă poate fi suficientă. Într-o călătorie lungă cu pasager, accesul la bagaje și închiderea cu cheie pot conta mai mult. Pune pe cântar și suporturile, chiar dacă mergi cu gențile goale."
+          ],
+          "image": {
+            "mediaRef": "5d4e8867-6cbb-5ebc-8537-11309c007d7f",
+            "alt": "Motociclist în munți"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "3f81be87-9641-5a14-8163-98900a061825",
+        "schemaVersion": 1,
+        "heading": "Bagaje moi vs. cutii rigide — diferențele esențiale",
+        "anchor": "optiuni",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "use-cases",
+          "items": [
+            {
+              "itemId": "f7a703ab-b048-51af-800c-5fd92fb47d45",
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+                }
+              ],
+              "title": "Bagaje moi (soft luggage)",
+              "criteria": [
+                {
+                  "key": "masa",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "impact",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "ploaie",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "volum",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "cheie",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "cost",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                }
+              ],
+              "image": {
+                "mediaRef": "264777c9-69ca-5e56-8d05-83259ed67e18",
+                "alt": "Bagaje moi (soft luggage)"
+              },
+              "subtitle": "Bagaje moi",
+              "features": [
+                "Greutate proprie de obicei mai mică.",
+                "Volum reglabil cu ajutorul chingilor.",
+                "Ușor de comprimat pe drumuri dificile.",
+                "Pot necesita suport și protecție termică."
+              ]
+            },
+            {
+              "itemId": "e7aa2273-f4c5-5902-8bfd-2c6409207c85",
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+                }
+              ],
+              "title": "Cutii rigide (hard cases)",
+              "criteria": [
+                {
+                  "key": "masa",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "impact",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "ploaie",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                },
+                {
+                  "key": "volum",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "cheie",
+                  "label": "Avantaj tipic",
+                  "level": "high"
+                },
+                {
+                  "key": "cost",
+                  "label": "Depinde de configurație",
+                  "level": "variable"
+                }
+              ],
+              "image": {
+                "mediaRef": "e461b678-1801-5575-8642-4c586d1d4b71",
+                "alt": "Cutii rigide (hard cases)"
+              },
+              "subtitle": "Cutii rigide",
+              "features": [
+                "Pereți rigizi în jurul obiectelor fragile.",
+                "Formă constantă și organizare ușoară.",
+                "Unele modele se pot încuia.",
+                "Necesită verificarea plăcii sau a cadrului."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "6890e404-c0b6-5291-8322-710d09b2010b",
+        "schemaVersion": 1,
+        "heading": "Când să alegi fiecare opțiune?",
+        "anchor": "utilizare",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "compact",
+          "items": [
+            {
+              "title": "Bagaje moi — pentru adventure și off-road",
+              "description": "Comprimă încărcătura și verifică distanța față de evacuare, roată și lanț.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "58032683-2a99-5e45-8d07-b1d90fcb0ac7",
+                "alt": "Bagaje moi — pentru adventure și off-road"
+              }
+            },
+            {
+              "title": "Cutii rigide — pentru touring și confort",
+              "description": "Utile la opriri dese. Verifică lățimea totală și locul pentru pasager.",
+              "icon": "route",
+              "image": {
+                "mediaRef": "07f71c5f-df74-584f-8722-7bf253f4fe7a",
+                "alt": "Cutii rigide — pentru touring și confort"
+              }
+            },
+            {
+              "title": "Combinație — echilibru și versatilitate",
+              "description": "O geantă deasupra cutiilor laterale cere puncte de ancorare și sarcină disponibilă.",
+              "icon": "layers",
+              "image": {
+                "mediaRef": "9d6e2055-d986-596a-8e07-aba9a42749e4",
+                "alt": "Combinație — echilibru și versatilitate"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "456d4a80-5359-5431-8800-a7a9a8d52dbd",
+        "schemaVersion": 1,
+        "heading": "Comparație rapidă",
+        "anchor": "comparatie",
+        "type": "comparison-table",
+        "content": {
+          "fromCards": true,
+          "byCriterion": true,
+          "columns": [
+            {
+              "key": "masa",
+              "title": "Greutate",
+              "observation": "Compară masa cu tot cu suporturi.",
+              "icon": "load"
+            },
+            {
+              "key": "impact",
+              "title": "Protecție la impact",
+              "observation": "O cutie rigidă își păstrează mai bine forma.",
+              "icon": "shield"
+            },
+            {
+              "key": "ploaie",
+              "title": "Impermeabilitate",
+              "observation": "Verifică închiderea, husa și sacul interior.",
+              "icon": "weather"
+            },
+            {
+              "key": "volum",
+              "title": "Capacitate și formă",
+              "observation": "Volum reglabil sau formă constantă.",
+              "icon": "bag"
+            },
+            {
+              "key": "cheie",
+              "title": "Securitate",
+              "observation": "Verifică dacă sunt incluse încuietorile.",
+              "icon": "settings"
+            },
+            {
+              "key": "cost",
+              "title": "Costul sistemului",
+              "observation": "Include cadre, adaptoare și plăci.",
+              "icon": "coins"
+            }
+          ],
+          "rows": []
+        }
+      },
+      {
+        "id": "0460eeed-8f9d-51b7-8987-147eeebbb7dc",
+        "schemaVersion": 1,
+        "heading": "Recomandări de bagaje pentru adventure",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "topic": "Geantă de șa",
+              "cta": {
+                "label": "Vezi în kit",
+                "context": "kit",
+                "activity": "adventure"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+              },
+              "image": {
+                "mediaRef": "c71c4cd7-585d-5be3-89ca-35f9e977417b",
+                "alt": "Geantă de șa"
+              }
+            },
+            {
+              "topic": "Genți laterale moi",
+              "cta": {
+                "label": "Vezi în kit",
+                "context": "kit",
+                "activity": "adventure"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+              },
+              "image": {
+                "mediaRef": "f9bb8cec-2473-5f41-8075-ccd64d849da1",
+                "alt": "Genți laterale moi"
+              }
+            },
+            {
+              "topic": "Cutie rigidă",
+              "cta": {
+                "label": "Vezi în kit",
+                "context": "kit",
+                "activity": "adventure"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+              },
+              "image": {
+                "mediaRef": "55f520ec-e1d5-5c5d-8f6a-1981186fe54d",
+                "alt": "Cutie rigidă"
+              }
+            },
+            {
+              "topic": "Set de cutii laterale",
+              "cta": {
+                "label": "Vezi în kit",
+                "context": "kit",
+                "activity": "adventure"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+              },
+              "image": {
+                "mediaRef": "32441550-a21d-572f-8e9f-29bad7519940",
+                "alt": "Set de cutii laterale"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "951f924a-d6e9-5a18-83bf-4cb013372e9b",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Alege sistemul după traseu și încărcătură. Înainte de prima tură, montează toate piesele conform manualelor, verifică distribuția greutății și fă o probă cu bagajele încărcate."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "3628960b-72f0-58d3-8214-23dd0ee2ec05",
+        "schemaVersion": 1,
+        "anchor": "lista",
+        "placement": "sidebar",
+        "type": "preparation",
+        "content": {
+          "compact": true,
+          "title": "Checklist de alegere",
+          "groups": [
+            {
+              "groupId": "867c237c-a2c0-5983-8533-f2ea4fa42a20",
+              "title": "Înainte de alegere",
+              "icon": "shield",
+              "entries": [
+                {
+                  "itemId": "365dd02c-0ebc-5ce0-8baf-bdd2fb9b971b",
+                  "title": "Stabilește tipul de tură și terenul.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "c9b7de77-a731-5d8e-88ff-e905d385f7cb",
+                  "title": "Verifică dacă volumul e pe bucată sau pe set.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "b9eb21b9-4cf9-5bcd-8f79-5e5022b1509f",
+                  "title": "Include pilot, pasager, suporturi și bagaje în sarcina totală.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "dafdb6e4-8bda-5573-8c06-88966294350f",
+                  "title": "Respectă limita fiecărui suport și a fiecărei cutii.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "2bf501b5-f37f-5320-8b04-90d995bf7351",
+                  "title": "Confirmă prinderile și spațiul la comprimarea suspensiei.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "fa2b86fd-026d-580b-8dd4-5f7c9bf0542f",
+                  "title": "Calculează costul întregului sistem.",
+                  "requirement": "recommended"
+                }
+              ]
+            }
+          ],
+          "activity": "adventure"
+        }
+      },
+      {
+        "id": "57f42dbf-9f13-57e4-865c-0dee5bb30129",
+        "schemaVersion": 1,
+        "anchor": "accesorii",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Compatibilitate și accesorii",
+          "description": "Verifică modelul, anul și varianta motocicletei, apoi codurile cadrului, plăcii și cutiei în instrucțiunile producătorului.",
+          "cta": {
+            "label": "Verifică în kit",
+            "context": "kit",
+            "activity": "adventure"
+          },
+          "image": {
+            "mediaRef": "e461b678-1801-5575-8642-4c586d1d4b71",
+            "alt": "Cutie laterală pe suport"
+          }
+        }
+      },
+      {
+        "id": "466226f8-7281-59b1-894b-dd4d4734cfe0",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — MOTO",
+          "description": "Alege motocicleta și verifică separat bagajele, suporturile și sistemele de prindere.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "adventure"
+          },
+          "image": {
+            "mediaRef": "9d6e2055-d986-596a-8e07-aba9a42749e4",
+            "alt": "Bagaje pentru tură"
+          }
+        }
+      },
+      {
+        "id": "0a03f859-88fb-58ba-8995-0928c3eced4d",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă trasee, ieșiri și oameni cu aceeași pasiune pentru două roți.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "6b09ba44-7c4c-5d76-86b0-b439dcc15b26",
+            "alt": "Grup de motocicliști pe un drum de munte"
+          }
+        }
+      },
+      {
+        "id": "77222eb0-ed3f-5a52-84d2-852e030a73d9",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "8f01a437-7a66-48ba-ae66-d19c8cfe98f3"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "2303c835-a555-4ad3-8dbc-7e2d6e07307c"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "moto-bagaje-moi-si-rigide",
+  "slug": "moto-bagaje-moi-si-rigide",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

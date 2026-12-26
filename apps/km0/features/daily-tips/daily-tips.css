@@ -1,0 +1,33 @@
+.daily-tip-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+
+.daily-tip-preview {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.daily-tip-preview h2 { font-size: 18px; }
+
+.daily-tip-content {
+  max-width: 76ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.daily-tip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.daily-tip-transition.operation-form {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}

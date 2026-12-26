@@ -1,0 +1,15 @@
+# Ride Together media manifest
+
+WEB uses existing illustrative EST BIKE photography for the community and calendar banners, map and club promotions. Event photography can be selected through the canonical Adventure media workflow. Demos with no cleared hero use an illustrated universe cover. Production editorial should approve rights, provenance, alt text and crop for each actual event.
+
+| Asset ID | Target page and component | Required subject | Crop and recommended resolution | Focal point | Suggested filename | Classification |
+| --- | --- | --- | --- | --- | --- | --- |
+| RT-HERO-COMMUNITY | Landing, cinematic hero | A mixed group of adventure riders interacting outdoors | 3:1 desktop, alternate 4:5 mobile, 2400 × 800 and 1080 × 1350 | Group across the middle and right, shaded area for mobile and desktop titles | `ride-together-community.webp` | Illustrative or commissioned with releases. The existing community image is used locally. |
+| RT-HERO-CALENDAR | Calendar, cinematic hero | Group silhouetted against a mountain sunset | 5:1 desktop, 2:1 mobile, 2400 × 480 and 1280 × 640 | Riders and warm light right of centre | `ride-together-calendar.webp` | Illustrative. The existing sunset image is used locally. |
+| RT-FEATURE | Landing, featured session | Activity and setting from the published experience | 2:1, 1600 × 800 | Activity near the middle, clear of the diagonal seam | `ride-together-feature-<experience-slug>.webp` | Documentary when making an event or location claim. Illustrative previews need attribution. |
+| RT-CARD | Landing, calendar and related event cards | Distinct Moto, Biciclete, ATV & SSV, Snow and Water & Marine subjects, drawn from the actual experience | 2:1, 960 × 480 | Activity centrally readable at thumbnail sizes, room for the date badge in the upper left | `ride-together-card-<experience-slug>.webp` | Approved event imagery or explicitly illustrative |
+| RT-DETAIL | Detail, event hero | People engaged in the published activity, with the relevant setting | 3:1 desktop or larger source for mobile crop, 2400 × 900 | Riders or participants right of centre with the left open for title | `ride-together-detail-<experience-slug>.webp` | Documentary or explicitly illustrative |
+| RT-MAP | Landing, Adventure Map panel | Aerial terrain and winding road or approved topographic imagery | 4:1 crop, 1280 × 320 | Geographical interest on right | `ride-together-adventure-map.webp` | Illustrative. The local panorama is an illustration. Route geometry requires approved evidence. |
+| RT-CLUB | Landing, Adventure Club panel | Panoramic mountain or community scene | 4:1 crop, 1280 × 320 | Subjects or ridgeline at right, low contrast on left | `ride-together-adventure-club.webp` | Illustrative or commissioned with releases. The existing Club banner is used locally. |
+
+A dedicated event-card image role, organiser logos and separate mobile crops can be added when the editorial workflow has approved files and needs independent placement. The current implementation shares each event’s canonical hero across feature, card and detail crops.

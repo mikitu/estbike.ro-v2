@@ -15,7 +15,7 @@ export function RideTogether() {
       description: ["Hai cu noi la următoarea aventură!"],
       image: "community/ride-together.webp",
       imageAlt: "",
-      action: { label: "Vezi calendarul de evenimente", href: "/evenimente" },
+      action: { label: "Explorează Ride Together", href: "/adventure-hub/ride-together" },
     }} />
   );
 }

@@ -1,0 +1,354 @@
+/* Compact technical reviews and geographic collections. */
+.ed-article[data-journal][data-compact] {
+  --space:1vw;
+  --ed-line:#565d60;
+  & .ed-sidebar {gap:.8vw}
+  & .ed-toc nav a {font-size:.94em;padding-block:.13em}
+  & .ed-sidebar [data-block=cta] h3 {font-size:1.4em;text-transform:none}
+  & .ed-sidebar [data-block=cta] .ed-action {font-size:.95em;padding-inline:.25em}
+  & .ed-sidebar [data-block=cta] .ed-callout {grid-template-columns:35% 1fr}
+  & .ed-sidebar [data-block=cta] img {object-position:60% center}
+  & .ed-callout:has(a[href^="/vehicule/"]) img {object-fit:contain;background:#eee}
+  & .ed-sidebar .ed-heading {font-size:1.32em}
+  & .ed-sidebar .ed-vehicle-specs {border:0;padding:0;background:none;font-size:.92em}
+  & .ed-vehicle-specs dl {margin:0}
+  & .ed-vehicle-specs dl div {padding:.18em .35em}
+  & .ed-vehicle-specs dd {font-weight:400;width:52%;text-align:left}
+  & .ed-vehicle-specs dt {font-weight:700}
+  & .ed-vehicle-specs .ed-spec-label {font-size:.94em;margin-bottom:.4em}
+  & .ed-vehicle-specs>a {margin-top:.36em}
+  & .ed-assessment {display:block;border:0}
+  & .ed-assessment strong {font-size:.95em;text-transform:none;padding:.22em}
+  & .ed-assessment strong b {font-size:1em}
+  & .ed-assessment dl div {padding:.25em 0}
+  & .ed-verdict {display:block;padding:0;border:0;background:none}
+  & .ed-verdict>svg {display:none}
+  & .ed-sidebar .ed-verdict {font-size:.95em}
+  & .ed-section[data-banner] {display:flex;align-items:flex-start;border:1px solid var(--ed-accent);padding:.55em .85em;border-radius:6px;gap:1.3em}
+  & [data-banner] .ed-heading:before {display:none}
+  & [data-banner] svg {width:1.2em;height:1.2em;color:var(--ed-accent)}
+  & [data-banner] .ed-verdict {font-size:.94em}
+  & .ed-section[data-block=pros-cons] .ed-module {padding:.45em 1em;background:#0c1013}
+  & .ed-section[data-block=pros-cons] h3 {font-size:1.16em;margin:0 0 .24em}
+  & .ed-section[data-block=pros-cons]:not(:has(h2)) h3 {font-size:1.52em;font-style:italic;text-transform:uppercase}
+  & .ed-points {font-size:.94em;margin:0;gap:.13em}
+  & .ed-points li {line-height:1.23;margin-bottom:.09em}
+  & .ed-points svg {width:1.05em;height:1.05em;border-radius:50%;border:1px solid}
+  & .ed-shop {padding-inline:1.8vw}
+  & .ed-shop .ed-product-image {height:5.5em}
+  & .ed-shop .ed-product-image img {height:5.1em;mix-blend-mode:multiply}
+  & .ed-shop .ed-product h3 {font-size:1.04em}
+  & .ed-shop .ed-gallery-strip>button:disabled {visibility:visible;opacity:.95}
+  & .ed-shop .ed-gallery-strip>button:first-child {left:-2.2em}
+  & .ed-shop .ed-gallery-strip>button:last-child {right:-2.2em}
+  & .ed-related-card h3 {font-size:1.35em}
+  & .ed-related-card a {min-height:11.4vw}
+  & .ed-related-grid {gap:1.2vw}
+  & .ed-sidebar :is([data-block=collection-map],[data-block=checklist]) .ed-heading:before {display:block}
+  & .ed-sidebar :is([data-block=collection-map],[data-block=checklist]) .ed-heading svg {display:none}
+  & .ed-sidebar [data-block=collection-map] .ed-action {width:75%;margin:.4em auto}
+  & .ed-sidebar .ed-tips {display:block;border:0;padding:0;margin:0}
+  & .ed-sidebar .ed-tips .ed-points {padding:0;gap:.5em}
+  & .ed-sidebar .ed-tips .ed-action {color:#fff;background:none;min-height:0;padding:0;justify-content:start;margin-top:.6em}
+}
+.ed-feature-photo {
+  display:grid;grid-template-columns:54% 1fr;gap:1.8vw;align-items:stretch;
+  & figure {position:relative;min-height:11.5vw}
+  & figure img {position:absolute;inset:0;height:100%;object-fit:cover;border-radius:7px;border:1px solid #676c70}
+  & figure img[src$=".svg"] {object-fit:contain;background:#090d10;padding:.4em}
+  &>div {display:grid;gap:.6em;align-content:space-evenly}
+  & article {display:flex;gap:.85em;align-items:center}
+  & svg {width:2em;height:2em;flex:none;color:var(--ed-accent)}
+  & h3 {font:700 1.06em/1.1 var(--ed-display);margin:0}
+  & p {font-size:.9em;line-height:1.23;margin:.12em 0 0}
+}
+.ed-article[data-compact] .ed-comparisons[data-presentation=overlay] {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2vw;
+  & article {display:flex;position:relative;min-height:13vw;isolation:isolate;align-items:flex-end}
+  & figure,& figure img {position:absolute;inset:0;height:100%;width:100%;border:0;z-index:-1}
+  & .ed-module-body {background:linear-gradient(0deg,#000e,#0009 60%,transparent);padding:2.5em 1em .6em;width:100%}
+  & h3 {font:italic 700 1.46em/1 var(--ed-display);margin:0;gap:.35em;display:flex}
+  & h3 svg {display:block;color:var(--ed-accent);stroke-width:4;width:1em;height:1em}
+  & p {font-size:.91em;line-height:1.15;margin:.35em 0 0;color:white}
+}
+.ed-itineraries {
+  padding:0;margin:0;list-style:none;display:grid;gap:.45vw;
+  & li {position:relative;border:1px solid #383e42;border-radius:8px;overflow:hidden;scroll-margin-top:90px}
+  & :is(li:target,li:hover) {border-color:var(--ed-accent)}
+  & a {display:grid;align-items:center;grid-template-columns:41% minmax(0,1fr) 3em;gap:1.5vw;min-height:7.4vw}
+  & a:not(:has(figure)) {grid-template-columns:1fr 3em;padding-left:3.5em}
+  & b {position:absolute;inset:0 auto auto 0;font:bold 1.45em/1.45 var(--ed-display);width:1.55em;background:var(--button);border-radius:5px;text-align:center}
+  & figure {position:relative;height:100%}
+  & img {position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:6px}
+  & a>div {padding:.25em 0}
+  & h3 {font:italic 700 1.23em/1.03 var(--ed-display);margin:0}
+  & p {margin:.35em 0 .53em;font-size:.87em;line-height:1.16}
+  & a>svg {align-self:end;background:var(--button);border-radius:5px;width:2.08em;height:1.95em;padding:.35em;margin-bottom:.4em}
+  & a>div>div {display:flex;flex-wrap:wrap;gap:.25em 1.5em;font-size:.86em;font-weight:600}
+  & span {display:inline-flex;align-items:center;gap:.5em}
+  & span svg {width:1.25em;height:1.25em}
+  & span:last-child svg {color:var(--ed-accent)}
+}
+.ed-compare {
+  margin-top:.7em;scroll-margin-top:90px;
+  &>div {overflow:auto;border-radius:7px}
+  & table {width:100%;white-space:nowrap;font-size:.84em;border-collapse:collapse;text-align:left}
+  & tr:nth-child(odd) {background:#1b2021}
+  & :is(td,th) {padding:.28em .85em}
+  & tbody th {font-weight:500}
+}
+@media(min-width:901px){
+  .ed-article[data-journal][data-compact] {
+    & .ed-shell {width:min(94%,1740px);margin-inline:auto}
+    & .ed-hero-image {width:100%}
+    & .ed-hero:before {background:linear-gradient(90deg,#080c0f 1%,#080c0fe6 28%,#080c0fa8 35%,transparent 52%)}
+    & .ed-hero-inner {min-height:24vw;padding:.25vw .55vw}
+    & .ed-hero h1 {font-size:3.65vw;max-width:34vw}
+    & .ed-deck {font-size:1.03em;max-width:34vw;line-height:1.21}
+    & .ed-layout {grid-template-columns:minmax(0,72fr) minmax(0,28fr);gap:2.55vw;padding-top:1.2vw}
+    & .ed-highlights {padding-block:.68vw}
+    & .ed-highlights svg {width:2.35em;height:2.35em}
+    & .ed-highlights strong {font-size:1.05em}
+    & .ed-highlights small {font-size:.89em}
+    & .ed-sidebar .ed-toc {position:sticky;top:var(--header-height,64px);z-index:2}
+    & .ed-body>.ed-section:last-child {margin:0}
+    & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) {grid-template-columns:44% 1fr;gap:2vw}
+    & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) figure {margin-top:-1.85em}
+    & .ed-section[data-block=introduction] .ed-split:not([data-media-side]) img {aspect-ratio:2.36!important;object-position:50% 58%}
+    & [data-framed] {grid-template-columns:33% 1fr!important;align-items:center;border:1px solid var(--ed-accent);border-radius:8px;overflow:hidden;gap:1.5em}
+    & .ed-split[data-framed] figure img {aspect-ratio:2.85!important;border:none;object-position:center}
+    & [data-framed] .ed-prose {padding-right:1em}
+    & .ed-related {margin-top:.9vw}
+    & .ed-section[data-block=introduction]:has([data-media-side=right]) {display:flow-root}
+    & .ed-section[data-block=introduction] .ed-split[data-media-side=right] {display:flex;gap:1.6vw}
+    & .ed-split[data-media-side=right] figure {flex:none;width:43%;margin-top:-1.65em}
+    & .ed-split[data-media-side=right] figure img {aspect-ratio:2.66!important}
+    &[data-collection] .ed-hero h1 {max-width:39vw;font-size:3.42vw;text-wrap:balance}
+    &[data-collection] .ed-layout {grid-template-columns:minmax(0,70fr) minmax(0,30fr)}
+    &:has([data-framed]) {
+      & .ed-hero-inner {min-height:26.3vw}
+      & .ed-hero h1 {max-width:25vw;text-wrap:balance}
+      & .ed-section[data-block=introduction]:has([data-media-side=right]) {display:block}
+      & .ed-section[data-block=introduction] .ed-split[data-media-side=right] {display:contents}
+      & .ed-split[data-media-side=right]>div {width:63%}
+      & .ed-split[data-media-side=right] figure {width:35%;float:right;margin-top:-5em}
+      & .ed-split[data-media-side=right] figure img {aspect-ratio:1.6!important}
+      & .ed-feature-photo figure {min-height:15.6vw}
+      & .ed-section:has([data-framed]) {clear:both}
+    }
+  }
+}
+@media(max-width:900px){
+  .ed-article[data-journal][data-compact] {
+    --space:1.25em;
+    & .ed-sidebar {gap:1em}
+    & .ed-related-card a {min-height:145px}
+    & .ed-feature-photo {grid-template-columns:1fr}
+    & .ed-feature-photo figure {min-height:40vw}
+    & .ed-sidebar .ed-section {margin-bottom:.9em}
+    & .ed-section[data-banner] {display:block}
+    & .ed-section[data-block=route-collection] {min-width:0}
+    & .ed-comparisons[data-presentation=overlay] {grid-template-columns:1fr;gap:1em}
+    & .ed-comparisons[data-presentation=overlay] article {min-height:185px}
+    & .ed-shop {padding-inline:2em}
+    &[data-collection] .ed-layout {display:flex;flex-direction:column;align-items:stretch}
+    &[data-collection] :is(.ed-body,.ed-sidebar) {display:contents}
+    &[data-collection] .ed-body>.ed-toc {order:-5}
+    &[data-collection] [data-block=introduction] {order:-4}
+    &[data-collection] [data-block=route-collection] {order:-3}
+    &[data-collection] [data-block=collection-map] {order:-2}
+    &[data-collection] .ed-sidebar [data-block=checklist] {order:-1}
+    & .ed-itineraries {gap:1em}
+    & .ed-itineraries a {grid-template-columns:1fr 3em}
+    & .ed-itineraries a>div {padding:.65em 1em}
+    & .ed-itineraries figure {grid-column:span 2;height:34vw}
+  }
+}
+
+.ed-article[data-journal][data-compact] {
+  & .ed-feature-photo:has(img[src$=".svg"]) {font-size:.93em}
+  & .ed-feature-photo:has(img[src$=".svg"])>div {gap:.36em}
+  & .ed-feature-photo:has(img[src$=".svg"]) p {margin:0}
+  & .ed-section[data-block=pros-cons] .ed-points {font-size:.91em}
+  & .ed-sidebar .ed-vehicle-specs .ed-spec-label {line-height:1.1}
+  & .ed-shop .ed-module-body {min-height:0}
+  & .ed-shop h3 {min-height:0}
+  & .ed-sidebar .ed-section:has(.ed-guide-summary) {padding:1em}
+  & .ed-guide-summary>div {display:flex;gap:.95em;align-items:center;padding:.88em 0}
+  & .ed-guide-summary>div+div {border-top:1px solid #333}
+  & .ed-guide-summary svg {color:var(--ed-accent);width:2.7em;height:2.45em;flex:none}
+  & .ed-guide-summary p {margin:0}
+  & .ed-comparisons[data-presentation=guide] {
+    & article {display:flex;flex-direction:column}
+    & .ed-module-body {flex:1;display:flex;flex-direction:column;position:relative;padding:.42em .9em .95em}
+    & .ed-image img {aspect-ratio:1.92!important;object-position:50% 40%}
+    & strong {position:absolute;bottom:calc(100% + .4em);left:1em;background:var(--button);padding:.22em .6em;font:italic 700 1em/1 var(--ed-display);text-transform:uppercase;border-radius:4px}
+    & h3 {font-size:1.17em;line-height:1.05;margin:.08em 0 .44em}
+    & p {font-size:.94em;line-height:1.16;color:white;margin:0 0 .9em}
+    & .ed-points {margin-top:auto}
+    & .ed-points li {font-size:.94em}
+    & .ed-points svg {color:white;background:#157e1e;border:0}
+    & .ed-action {position:absolute;bottom:5px;right:5px;width:22px;height:22px;min-height:0;font-size:0;border-radius:5px}
+  }
+  & .ed-guide-table {
+    & table {white-space:nowrap;font-size:.89em}
+    & .ed-table {background:#0a0e11}
+    & :is(th,td){min-width:0;padding:.24em .6em;border-right:1px solid #262d30}
+    & tr>*:last-child {border-right:none}
+    & [data-level] {display:block;width:5em;height:.6em;border-radius:3px;overflow:hidden;background:#595b5e}
+    & [data-level]:before {content:"";display:block;background:var(--button);height:100%}
+    & [data-level=low]:before {width:calc(100% / 3)}
+    & [data-level=medium]:before {width:calc(200% / 3)}
+    & details {font-size:.88em;padding-top:.35em}
+    & summary {cursor:pointer}
+  }
+  & [data-steps=arrows] {border:0;counter-reset:step}
+  & [data-steps=arrows] li {counter-increment:step}
+  & [data-steps=arrows] li>* {flex-direction:column;align-items:center;text-align:center;padding:.2em .8em}
+  & [data-steps=arrows] li:not(:last-child):after {content:"→";clip-path:none;background:none;color:var(--ed-accent);font-size:1.65em;top:.25em;width:1.4em}
+  & [data-steps=arrows] h3:before {content:counter(step) ". "}
+}
+@media(min-width:901px){
+  .ed-article[data-journal][data-compact][data-editorial-template=buying-guide] {
+    & .ed-hero h1 {max-width:41vw;font-size:3.83vw}
+    & .ed-hero-inner {min-height:26.8vw}
+    & .ed-section[data-block=introduction] .ed-heading {max-width:54%}
+    & .ed-section[data-block=introduction] figure {margin-top:-2em}
+    & .ed-section[data-block=introduction] .ed-image img {aspect-ratio:2.3!important}
+    & .ed-section[data-block=conclusion] .ed-verdict {max-width:none}
+    & .ed-highlights {padding-block:1vw}
+    & .ed-sidebar {gap:1.1vw}
+    & .ed-sidebar .ed-toc a {padding-block:.36em}
+    & .ed-shop h3 {font-style:normal}
+  }
+}
+@media(max-width:900px){
+  .ed-article[data-compact] [data-steps=arrows] li:not(:last-child):after {display:none}
+  .ed-article[data-compact] .ed-related {margin-bottom:1.25em}
+}
+.ed-article[data-compact] {
+  & [data-steps=icons] {border:none}
+  & [data-steps=icons] li:after {display:none}
+  & [data-steps=icons] li>* {flex-direction:column;align-items:center;text-align:center;padding:.2em .45em}
+  & [data-steps=icons] h3 {font-style:normal}
+  & .ed-sidebar .collection-chart {margin-inline:-.65em}
+  & .ed-sidebar [data-block=collection-map] .ed-action {display:flex}
+}
+@media(min-width:901px){
+  .ed-article[data-journal][data-compact] {
+    & .ed-body>.ed-related {width:103%}
+    & .ed-hero h1 {line-height:.97}
+    & .ed-highlights>* {gap:1vw}
+    & .ed-sidebar .ed-toc {top:clamp(52px,5vw,92px)}
+    & .ed-related-card a>div {padding-inline:.8em}
+    & .ed-related-card h3 {font-size:1.29em}
+    & .ed-comparisons[data-presentation=overlay] .ed-module {min-height:12.75vw}
+    & .ed-comparisons[data-presentation=overlay] .ed-module p {padding:0;font-size:.9em}
+    & .ed-comparisons[data-presentation=overlay] h3 {font-size:1.43em}
+    & .ed-comparisons[data-presentation=overlay] h3 svg {display:block}
+    & .ed-section[data-banner] {padding:.44em .72em}
+    & .ed-section[data-block=pros-cons] .ed-module {padding-block:.4em}
+    & .ed-section[data-block=pros-cons] li {margin:0}
+    & .ed-section[data-block=products] .ed-shop .ed-product-image {height:5em}
+    & .ed-section[data-block=products] .ed-shop .ed-product-image img {height:4.65em}
+    &[data-editorial-template=vehicle-review]:has([data-banner]) {
+      --space:.73vw;
+      & .ed-hero-inner {padding-block:.12vw;min-height:23.6vw}
+      & .ed-hero-copy {padding-top:.55vw}
+      & .ed-highlights {padding-block:.5vw}
+      & .ed-highlights strong {font-style:italic}
+      & .ed-deck {margin-block:.38em}
+      & .ed-layout {grid-template-columns:minmax(0,70fr) minmax(0,30fr);padding-top:1vw}
+      & .ed-feature-photo figure {min-height:11.3vw}
+      & .ed-feature-photo>div {gap:.3em}
+      & .ed-section[data-block=products] .ed-shop .ed-product-image {height:4.6em}
+      & .ed-shop .ed-discovery-action {display:none}
+      & .ed-sidebar .ed-vehicle-specs dl div {padding:.29em .45em}
+      & .ed-vehicle-specs dl div:nth-child(odd) {background:#1c2023}
+      & .ed-related-card a {min-height:9vw}
+    }
+    &:has([data-framed]) {
+      & .ed-deck {font-size:1.1em;max-width:33vw}
+      & .ed-hero h1 {font-size:3.98vw;max-width:31vw}
+      & .ed-hero-inner {padding-block:.55vw}
+      & .ed-section[data-block=introduction] {padding-top:.3vw}
+      & .ed-body>.ed-section {margin-bottom:1.2vw}
+      & .ed-feature-photo figure {min-height:15.6vw}
+      & .ed-sidebar .ed-vehicle-specs dl div {padding:.14em .25em}
+      & .ed-sidebar .ed-section {padding-block:.44em}
+      & .ed-sidebar .ed-section[data-block=cta] {padding:0}
+    }
+    &[data-collection] {
+      & .ed-hero h1 {max-width:40vw;font-size:3.56vw}
+      & .ed-hero-inner {min-height:23.3vw}
+      & .ed-shop .ed-product-image {height:4.8em}
+      & .ed-sidebar .ed-toc a {padding-block:.32em}
+    }
+    &[data-collection=compact] {
+      & .ed-layout {grid-template-columns:minmax(0,68fr) minmax(0,32fr)}
+      & .ed-hero h1 {font-size:4.05vw;max-width:41vw}
+      & .ed-hero-inner {min-height:22vw}
+      & .ed-hero-copy {padding-top:.48vw}
+      & .ed-deck {margin-block:.55em .3em}
+      & .ed-heading {font-size:1.51em}
+      & .ed-sidebar .ed-heading {font-size:1.35em}
+      & .ed-sidebar .ed-toc a {padding-block:.35em}
+      & .ed-sidebar [data-block=collection-map] .ed-action {width:100%}
+      & .ed-sidebar [data-block=checklist] {padding-block:1.2em}
+      & .ed-sidebar [data-block=checklist] .ed-tips li {margin-top:.35em}
+      & .ed-sidebar [data-block=cta] .ed-callout {min-height:13.4vw}
+      & .ed-sidebar [data-block=cta] h3 {font-size:1.5em}
+      & .ed-sidebar [data-block=cta] p {font-size:1em}
+      & .ed-itineraries a {grid-template-columns:31% 1fr 3em;min-height:6.48vw}
+      & .ed-itineraries a>div {padding:.13em 0}
+      & .ed-itineraries h3 {font-size:1.17em}
+      & .ed-itineraries p {font-size:.84em;margin:.17em 0 .3em;line-height:1.08}
+      & .ed-itineraries span:nth-child(2) svg {color:var(--ed-accent)}
+      & .ed-compare {margin-top:1.2em}
+      & .ed-compare table {border:1px solid var(--ed-line)}
+      & .ed-compare :is(th,td) {border:1px solid #383c3f;padding:.32em .6em}
+      & .ed-compare tr {background:none}
+      & .ed-split[data-media-side=right] figure img {aspect-ratio:2.32!important}
+      & .ed-related-card a {min-height:9.3vw}
+    }
+  }
+}
+@media(max-width:900px){
+  .ed-article[data-compact][data-journal] {
+    & .ed-hero-image {width:100%;object-position:var(--ed-focal)}
+    & .ed-layout {display:flex;flex-direction:column;align-items:stretch}
+    & :is(.ed-body,.ed-sidebar) {display:contents}
+    & .ed-related {order:2}
+    & .ed-body .ed-related {width:100%}
+    & .ed-hero:before {background:linear-gradient(90deg,#090d10ef 8%,#090d10ad 44%,transparent 80%)}
+    & .ed-shop .ed-gallery-strip>button:first-child {left:-2em}
+    & .ed-shop .ed-gallery-strip>button:last-child {right:-2em}
+    & .ed-itineraries li {scroll-margin-top:78px}
+    & .ed-sidebar [data-block=collection-map] svg {max-height:310px}
+    & [data-steps=icons] li>* {flex-direction:row;justify-content:start;text-align:left;padding:.7em}
+  }
+}
+@media(max-width:650px){
+  .ed-article[data-journal][data-compact] {
+    & .ed-hero .ed-hero-image {width:100%;height:50%;object-position:87% top}
+    & .ed-hero:before {background:linear-gradient(0deg,#090d10 51%,transparent 81%,#090d1077)}
+    & .ed-hero[data-media=true] .ed-hero-copy {padding-top:39vw}
+    & .ed-section:has(.ed-split[data-media-side=right]) .ed-heading {max-width:none}
+    & .ed-itineraries a>div>div {gap:.4em 1em}
+  }
+}
+
+.ed-feature-photo[data-close-up] figure {overflow:hidden;border:1px solid #676c70;border-radius:7px}
+.ed-feature-photo[data-close-up] figure img {transform:scale(2.45);transform-origin:42% 64%}
+@media(min-width:901px){
+  .ed-article[data-journal][data-compact] {
+    & .ed-hero h1[data-lines] {max-width:46vw;font-size:3.76vw;text-wrap:initial}
+    & .ed-line-start {white-space:pre-wrap}
+    & .ed-line-start:before {content:"\A";white-space:pre}
+    & .ed-sidebar .ed-vehicle-specs:has(dl div:nth-child(10)) dl div {padding:.18em .25em}
+    & .ed-sidebar:has(.ed-vehicle-specs dl div:nth-child(10)) .ed-section[data-block=cta] {padding:0}
+    & .ed-sidebar:has(.ed-vehicle-specs dl div:nth-child(10)) .ed-callout {min-height:9.6vw}
+    & .ed-hero:has(h1[data-lines]) .ed-hero-image {width:88%}
+    & .ed-hero:has(h1[data-lines]) .ed-deck {max-width:39vw}
+  }
+}

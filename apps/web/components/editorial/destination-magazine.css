@@ -1,0 +1,105 @@
+/* Magazine presentation of the existing destination-guide template. */
+.ed-article[data-destination-magazine] {
+  font-size: clamp(13px, 1.19vw, 17px);
+  line-height: 1.36;
+
+  & .ed-shell { width: min(94%, 1550px); max-width: none; }
+  & .ed-layout { grid-template-columns: minmax(0, 2.48fr) minmax(235px, 1fr); gap: 3%; }
+  & .ed-hero-inner { padding-block: 14px 16px; }
+  & .ed-hero-copy { max-inline-size: 50%; padding-top: 13px; }
+  & .ed-hero h1 { font-size: clamp(36px, 4.4vw, 74px); max-width: none; line-height: .94; }
+  & .ed-deck { max-width: 49ch; margin-block: .65em .8em; }
+  & .ed-hero::before { background: linear-gradient(90deg, #090d10 1%, #090d10e8 27%, #090d104d 58%, transparent 78%); }
+  & .ed-section { margin-block: 0 clamp(12px, 1.35vw, 23px); }
+  & .ed-heading { font-size: clamp(23px, 2.25vw, 35px); margin-bottom: .3em; }
+  & .ed-credit, & figcaption { font-size: .77em; }
+  & .ed-split { align-items: start; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3%; }
+  & .ed-split[data-media-side="right"] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  & .ed-split[data-media-side="left"] > div:first-child { grid-column: 2; grid-row: 1; }
+  & .ed-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3%; }
+  & .ed-features { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  & .ed-features > article { padding: 10px; text-align: start; }
+  & .ed-features svg { width: 22px; height: 22px; }
+  & .ed-related { margin-block: 0; }
+  & .ed-related-card a { min-height: clamp(124px, 13vw, 200px); }
+  & .ed-sidebar > .ed-section { border: 1px solid var(--ed-line); border-radius: 9px; padding: 11px; }
+  & .ed-sidebar > .ed-section h2 svg { display: none; }
+  & .ed-sidebar .ed-geography { border: 0; background: transparent; }
+  & .ed-sidebar .ed-geography img { aspect-ratio: 4 / 3 !important; object-fit: contain; background: #14191e; }
+  & .ed-sidebar .ed-geography .ed-module-body { padding: 0; }
+  & .ed-sidebar .ed-geography h3,
+  & .ed-sidebar .ed-location-coordinates { display: none; }
+  & .ed-sidebar .ed-geography .ed-action {
+    width: 100%;
+    justify-content: center;
+    background: var(--ed-red);
+    border-color: var(--ed-red);
+    color: white;
+  }
+  & .ed-sidebar .ed-geography .ed-action:hover { background: var(--ed-accent); }
+  & .ed-sidebar > [data-block="quote"] {
+    border-color: var(--ed-red);
+    background: radial-gradient(ellipse at bottom right, #532421, var(--ed-surface) 72%);
+  }
+  & .ed-sidebar [data-quote="highlight"] {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
+  & .ed-sidebar [data-quote="highlight"] > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    gap: 5px 10px;
+  }
+  & .ed-sidebar [data-quote="highlight"] p { grid-column: 1 / -1; font-weight: 700; }
+  & .ed-sidebar [data-quote="highlight"] blockquote { grid-column: 1; margin: 0; font-style: italic; }
+  & .ed-sidebar [data-quote="highlight"] > div > figcaption { grid-column: 1 / -1; font-size: .8em; }
+  & .ed-sidebar [data-quote="highlight"] .ed-image {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: none;
+    margin: 0;
+  }
+  & .ed-sidebar [data-quote="highlight"] .ed-image img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 55% 44%;
+    border-radius: 5px;
+  }
+  & .ed-facts { margin: 0; }
+  & .ed-facts div { display: grid; grid-template-columns: minmax(85px, 1fr) 1.5fr; gap: 6px; border-top: 1px solid var(--ed-line); padding: 8px 0; }
+  & .ed-facts dt { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+  & .ed-facts dt svg { width: 20px; height: 20px; color: var(--ed-accent); }
+  & .ed-facts dd { margin: 0; }
+  & .ed-products { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
+  & .ed-product > a { display: grid; grid-template-columns: clamp(56px, 8vw, 115px) minmax(0, 1fr); align-items: center; }
+  & .ed-products .ed-product-image { height: clamp(70px, 8vw, 112px); }
+  & .ed-product .ed-module-body { padding: 8px; }
+  & .ed-body :is(.ed-gallery, [data-block="rich-text"] .ed-split) img { filter: saturate(.89) contrast(1.02); }
+  & .ed-body > [data-block="cta"] .ed-callout { padding: 8px 11px; }
+  & .ed-body > [data-block="cta"] .ed-callout > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  & .ed-body > [data-block="cta"] .ed-callout :is(h3, .ed-action) { margin: 0; }
+
+}
+@media (max-width: 840px) {
+  .ed-article[data-destination-magazine] {
+    font-size: 15px;
+    & .ed-layout { grid-template-columns: 1fr; gap: 14px; }
+    & .ed-hero-copy { max-inline-size: 100%; }
+    & .ed-hero[data-media=true] .ed-hero-copy { padding-top: clamp(115px, 36vw, 250px); }
+    & .ed-hero::before { background: linear-gradient(0deg, #0b0e10 38%, #0b0e1044 73%, transparent); }
+    & .ed-hero h1 { font-size: clamp(32px, 7.7vw, 54px); }
+    & .ed-split, & .ed-split[data-media-side="right"] { grid-template-columns: 1fr; gap: 10px; }
+    & .ed-split[data-media-side="left"] > div:first-child { grid-column: auto; grid-row: auto; }
+    & .ed-gallery { display: flex; gap: 9px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+    & .ed-gallery > figure { flex: 0 0 76%; min-width: 0; scroll-snap-align: start; }
+    & .ed-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .ed-product > a { grid-template-columns: 76px minmax(0, 1fr); }
+  }
+}
+
+@media (min-width: 841px) {
+  .ed-article[data-destination-magazine] .ed-line-start::before { content: "\A"; white-space: pre; }
+}

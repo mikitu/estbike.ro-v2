@@ -66,7 +66,7 @@ export function UniverseLanding({ content, beforeDisciplines }: { content: Conte
       <AdventureHub
         title={content.editorial.title}
         description={content.editorial.description}
-        items={content.editorial.items}
+        universe={content.id}
         browseHref={content.editorial.browse.href}
       />
       <ExperienceBanner content={content.experience} className="universe-experience" />

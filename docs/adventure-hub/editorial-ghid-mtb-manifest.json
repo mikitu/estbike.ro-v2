@@ -1,0 +1,486 @@
+{
+  "document": {
+    "title": "Cum îți alegi bicicleta MTB potrivită, în funcție de stilul tău",
+    "summary": "Pornește de la terenul pe care mergi cel mai des. Pentru poteci rapide, uită-te la bicicletele XC. Pentru coborâri tehnice, compară geometria și cursa suspensiei modelelor trail și enduro. Verifică apoi ghidul de mărimi al producătorului.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [
+      "primavara"
+    ],
+    "tags": [],
+    "featured": true,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "621efa1e-fa76-5271-8ac6-e9ba440a09c4",
+      "alt": "Imagine ilustrativă pentru Cum îți alegi bicicleta MTB potrivită, în funcție de stilul tău"
+    },
+    "focal": {
+      "x": 76,
+      "y": 3
+    },
+    "seoTitle": "Cum îți alegi bicicleta MTB potrivită, în funcție de stilul tău",
+    "seoDescription": "Pornește de la terenul pe care mergi cel mai des. Pentru poteci rapide, uită-te la bicicletele XC. Pentru coborâri tehnice, compară geometria și cursa suspensiei modelelor trail și enduro. Verifică apoi ghidul de mărimi al producătorului.",
+    "highlights": [
+      {
+        "title": "MTB (Mountain Bike)",
+        "description": "Teren variat, poteci, coborâri",
+        "icon": "mountain",
+        "blockId": "633fc397-71d7-5612-87d3-b84bf58969b2"
+      },
+      {
+        "title": "Stil de mers",
+        "description": "XC / Trail / Enduro / Downhill",
+        "icon": "target",
+        "blockId": "e24f7069-bb2b-5a69-8935-276e497cda03"
+      },
+      {
+        "title": "Elemente cheie",
+        "description": "Cadru, suspensii, frâne",
+        "icon": "layers",
+        "blockId": "a137560d-eda5-5bda-8df5-092adc6fd8d5"
+      },
+      {
+        "title": "Mărime corectă",
+        "description": "Confort și control",
+        "icon": "size",
+        "blockId": "40490425-52dc-52d5-8fd7-bae8dcbc1fd2"
+      },
+      {
+        "title": "Buget",
+        "description": "Alege în funcție de nevoi",
+        "icon": "scale",
+        "blockId": "6facfaeb-ee22-5081-8cbe-6c0aea5ac968"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "633fc397-71d7-5612-87d3-b84bf58969b2",
+        "schemaVersion": 1,
+        "heading": "De unde începi",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Alege după traseele pe care le faci des. Cât urci și cât de tehnice sunt coborârile? Dacă ești la început, probează pe un teren cunoscut. Vezi cum te simți la ghidon, cât de ușor virezi și cât îți rămâne din buget pentru întreținere."
+          ],
+          "image": {
+            "mediaRef": "076a6c3f-3287-5dd2-8898-6adab270263e",
+            "alt": "Bicicletă de munte pe o culme la apus"
+          }
+        }
+      },
+      {
+        "id": "e24f7069-bb2b-5a69-8935-276e497cda03",
+        "schemaVersion": 1,
+        "heading": "Tipuri de MTB și cui i se potrivesc",
+        "anchor": "discipline",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "overlay",
+          "items": [
+            {
+              "title": "XC (Cross-Country)",
+              "description": "Pedalare eficientă la urcări și pe ture lungi.",
+              "image": {
+                "mediaRef": "634ba9c7-16d3-5622-8744-30bbdae55299",
+                "alt": "Ciclist XC pe o potecă în pădure"
+              },
+              "cta": {
+                "label": "Vezi bicicletele MTB",
+                "context": "showroom",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Trail",
+              "description": "Echilibru între urcări și control pe coborâri.",
+              "image": {
+                "mediaRef": "d2ad43c4-7647-552b-8413-5f2d3bff54ba",
+                "alt": "Viraj pe o potecă prin pădure"
+              },
+              "cta": {
+                "label": "Vezi bicicletele MTB",
+                "context": "showroom",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Enduro",
+              "description": "Coborâri tehnice și urcări de legătură.",
+              "image": {
+                "mediaRef": "a30aa29a-b4d1-537b-873d-9774bcc28a62",
+                "alt": "Ciclist pe o pantă stâncoasă"
+              },
+              "cta": {
+                "label": "Vezi bicicletele MTB",
+                "context": "showroom",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Downhill",
+              "description": "Pentru coborâri rapide, cu transport la start.",
+              "image": {
+                "mediaRef": "6272cd02-5771-583e-8162-e8bf7c11bd52",
+                "alt": "Coborâre pe o potecă abruptă"
+              },
+              "cta": {
+                "label": "Vezi bicicletele MTB",
+                "context": "showroom",
+                "activity": "mtb"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "a137560d-eda5-5bda-8df5-092adc6fd8d5",
+        "schemaVersion": 1,
+        "heading": "Hardtail vs Full Suspension",
+        "anchor": "suspensie",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "compact",
+          "items": [
+            {
+              "title": "Hardtail",
+              "image": {
+                "mediaRef": "398bf5ad-02e6-519b-8147-dc6339b41870",
+                "alt": "Furcă cu suspensie pe față"
+              },
+              "features": [
+                "Furcă amortizată, spate rigid",
+                "Întreținere mai simplă",
+                "Pedalare directă la urcare",
+                "Potrivit pe poteci line"
+              ]
+            },
+            {
+              "title": "Full Suspension",
+              "image": {
+                "mediaRef": "8e335a8a-9836-5fdc-8787-50f3e38598db",
+                "alt": "Amortizor spate în cadru"
+              },
+              "features": [
+                "Suspensie față și spate",
+                "Aderență pe teren denivelat",
+                "Confort pe poteci lungi",
+                "Mai multe piese de întreținut"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "40490425-52dc-52d5-8fd7-bae8dcbc1fd2",
+        "schemaVersion": 1,
+        "heading": "Cum alegi mărimea corectă",
+        "anchor": "marime",
+        "placement": "side",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Compară înălțimea și lungimea interioară a piciorului cu tabelul producătorului. Probează modelul în poziția în care pedalezi."
+          ],
+          "illustration": true,
+          "moreTitle": "Geometrie, suspensie și componente",
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Reach măsoară pe orizontală distanța de la centrul pedalierului la partea de sus a tubului de direcție. Stack măsoară diferența pe verticală. Când stai în picioare, vezi dacă ai spațiu să te miști fără să întinzi complet brațele."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Un unghi mai culcat al direcției poate aduce stabilitate la viteză. Compară și cum intri în viraje strânse. Roțile mai mari pot trece mai ușor peste rădăcini, dar contează și profilul anvelopelor, presiunea și reglajul suspensiei."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Cursa suspensiei arată cât se poate deplasa roata. Verifică destinația cadrului înainte să alegi pentru coborâri. La probă urmărește cât de ușor dozezi frânele, dacă transmisia are un raport suficient de scurt la urcare și dacă o tijă telescopică îți permite să cobori șaua pe pante."
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "ef277c24-f0aa-5f48-831c-b010cc4f189e",
+            "alt": "Reach este distanța orizontală de la pedalier la partea de sus a tubului de direcție. Stack este diferența de înălțime dintre aceleași repere."
+          }
+        }
+      },
+      {
+        "id": "6facfaeb-ee22-5081-8cbe-6c0aea5ac968",
+        "schemaVersion": 1,
+        "heading": "Ghid rapid: alegerea în 5 pași",
+        "anchor": "verificare",
+        "type": "steps",
+        "content": {
+          "presentation": "process",
+          "items": [
+            {
+              "title": "Stilul tău",
+              "description": "XC, Trail, Enduro sau DH",
+              "icon": "mountain",
+              "link": {
+                "label": "Stilul tău",
+                "blockId": "e24f7069-bb2b-5a69-8935-276e497cda03"
+              }
+            },
+            {
+              "title": "Terenul",
+              "description": "Poteci, urcări, coborâri",
+              "icon": "trees",
+              "link": {
+                "label": "Terenul",
+                "blockId": "633fc397-71d7-5612-87d3-b84bf58969b2"
+              }
+            },
+            {
+              "title": "Configurația",
+              "description": "Cadru, suspensie, roți, frâne",
+              "icon": "settings",
+              "link": {
+                "label": "Configurația",
+                "blockId": "a137560d-eda5-5bda-8df5-092adc6fd8d5"
+              }
+            },
+            {
+              "title": "Mărimea",
+              "description": "Verifică ghidul producătorului",
+              "icon": "ruler",
+              "link": {
+                "label": "Mărimea",
+                "blockId": "40490425-52dc-52d5-8fd7-bae8dcbc1fd2"
+              }
+            },
+            {
+              "title": "Bugetul",
+              "description": "Include revizii și echipament",
+              "icon": "coins"
+            }
+          ]
+        }
+      },
+      {
+        "id": "6529612d-6a76-5de8-8b5a-77def767d3dd",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "reference": {
+                "kind": "vehicle",
+                "id": "dcaaaec4-fef3-8c06-b1f7-4b78fdeeda8e"
+              },
+              "image": {
+                "mediaRef": "1bc81bcf-7ef5-5938-84f7-26302566bf22",
+                "alt": "Trek Fuel EX 8"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+              },
+              "image": {
+                "mediaRef": "cdd8e5e1-4792-506f-8f8a-e269bd0f2367",
+                "alt": "Computer de bicicletă"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "image": {
+                "mediaRef": "8c7bf6ff-9739-5adc-8b26-20ad4860bcf4",
+                "alt": "Tricou pentru ciclism"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+              },
+              "image": {
+                "mediaRef": "c67ff5a0-f2e6-5c2c-83d1-c499c356b31d",
+                "alt": "Pantof pentru MTB"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "e79ebb98-3f8d-57b5-8a5c-6759e6fe6f9c",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Bicicleta potrivită îți dă încredere pe terenul pe care mergi des. Compară geometria și echiparea, probează două mărimi dacă ești între ele și lasă loc în buget pentru revizii."
+          ]
+        }
+      },
+      {
+        "id": "240cf631-b48b-5a76-848f-f8ed0c6958cb",
+        "schemaVersion": 1,
+        "anchor": "ghid-marimi",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ghid de mărimi MTB",
+          "description": "Cum compari cadrul cu măsurătorile tale.",
+          "cta": {
+            "label": "Vezi ghidul de mărimi",
+            "blockId": "40490425-52dc-52d5-8fd7-bae8dcbc1fd2"
+          },
+          "image": {
+            "mediaRef": "e3d24d56-0f61-5ead-8803-68625f3eb8f5",
+            "alt": "Înălțimea și lungimea interioară a piciorului"
+          }
+        }
+      },
+      {
+        "id": "6ce34040-dd93-5396-8995-ea4e96441bc4",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit",
+          "description": "Configurează-ți kitul complet pentru MTB, direct din magazin. Adaugă, compară și salvează configurația.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "mtb"
+          },
+          "image": {
+            "mediaRef": "77e7fd2b-10cd-5108-82d9-9f154da899dd",
+            "alt": "Cască de ciclism și rucsac"
+          }
+        }
+      },
+      {
+        "id": "c6fe1f5d-c677-5464-8ae1-94731de73156",
+        "schemaVersion": 1,
+        "heading": "Continuă explorarea",
+        "anchor": "explorare",
+        "placement": "sidebar",
+        "type": "feature-grid",
+        "content": {
+          "navigation": true,
+          "items": [
+            {
+              "title": "Modele MTB din magazin",
+              "icon": "bike",
+              "link": {
+                "label": "Modele MTB din magazin",
+                "context": "showroom",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Accesorii și echipamente MTB",
+              "icon": "tools",
+              "link": {
+                "label": "Accesorii și echipamente MTB",
+                "context": "equipment",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Trasee pe Adventure Map",
+              "icon": "route",
+              "link": {
+                "label": "Trasee pe Adventure Map",
+                "context": "map",
+                "activity": "mtb"
+              }
+            },
+            {
+              "title": "Ride Together – ieșiri și comunitate",
+              "icon": "team",
+              "link": {
+                "label": "Ride Together – ieșiri și comunitate",
+                "context": "ride-together",
+                "activity": "mtb"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "92b28cbb-78e9-5899-8d56-60175f26040b",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Alătură-te comunității EST BIKE Adventure. Descoperă trasee, ieșiri și oameni cu aceeași pasiune.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "b554b1d1-1801-5873-882b-429e2315c0c4",
+            "alt": "Doi cicliști pe o potecă de munte"
+          }
+        }
+      },
+      {
+        "id": "acaf8207-43e4-5065-861a-ffce6ed6ac96",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "330a60ef-a4e9-475e-8dcc-32e985d121f1"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "ghid-mtb",
+  "slug": "ghid-mtb",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

@@ -1,6 +1,6 @@
 # Sprintul KM0 · 9 decembrie 2026
 
-Inventarul acoperă cele 57 de intrări din sidebar și destinațiile lor. Starea descrie funcțiile disponibile în contractele actuale. „În citire” indică un spațiu care poate fi consultat. Stările din sprintul full-stack identifică fluxurile operaționale, parțiale și dependențele externe sau de business.
+Inventarul descrie destinațiile curente. Auditurile istorice includ și cele 11 destinații retrase odată cu [zona CMS](website-content.md). Starea descrie funcțiile disponibile în contractele actuale. „În citire” indică un spațiu care poate fi consultat. Stările din sprintul full-stack identifică fluxurile operaționale, parțiale și dependențele externe sau de business.
 
 ## Audit local · 15 decembrie 2026
 
@@ -8,6 +8,13 @@ Inventarul acoperă cele 57 de intrări din sidebar și destinațiile lor. Stare
 - În `km0_demo_local` există un distribuitor fictiv, patru SKU-uri și trei loturi de echipamente în stările De revizuit, Revizuit și Aplicat. Loturile includ stoc zero, cost modificat, rând lipsă și monedă invalidă. API-ul listează data aplicării, iar Supplier Hub și Importuri folosesc aceeași stare. [EST-62](https://estbike.atlassian.net/browse/EST-62)
 - Scenariul comercial local include cinci clienți fictivi, cinci solicitări, cinci oferte, trei comenzi și două retururi legate prin registrele API existente. Referințele includ DEMO EST-64. [EST-64](https://estbike.atlassian.net/browse/EST-64)
 - Feed-urile de echipamente depind de mostrele și accesul cerute în [EST-58](https://estbike.atlassian.net/browse/EST-58), [EST-59](https://estbike.atlassian.net/browse/EST-59), [EST-60](https://estbike.atlassian.net/browse/EST-60) și [EST-61](https://estbike.atlassian.net/browse/EST-61). Primul pilot după confirmare este urmărit în [EST-63](https://estbike.atlassian.net/browse/EST-63). Politica de publicare și revenire pentru importuri rămâne în [EST-7](https://estbike.atlassian.net/browse/EST-7).
+
+## Scenarii operaționale și formular WEB local
+
+- Seed-ul EST-65 adaugă un atelier cu tehnician, competență, certificare, resursă și orar. Include solicitări în stări diferite, un ordin în diagnoză, un ordin predat, două devize, consum de stoc și istoric. Catalogul are trei SKU-uri de test cu imagini, preț, cost, marjă și stoc. Există o reconciliere pe extras demonstrativ, patru campanii și sarcini cu notificare.
+- Modelul Showroom demonstrativ are fotografie gestionată, document PDF privat și referință OEM în ciornă. Chrome a verificat încărcarea fotografiilor în KM0. API-ul autorizat servește imaginile și PDF-ul din S3 local. Testul Showroom cu LocalStack a trecut integral.
+- Formularul WEB local a trimis o solicitare la atelierul de test. Solicitarea apare în Service și în Activitate digitală, iar legătura deschide aceeași fișă. Cele 57 de destinații au fost deschise în Chrome, cu verificare la 390, 1280, 1440 și 1920 px pentru Activitate digitală. [Procedura locală](../database/seed-strategy.md) · [EST-65](https://estbike.atlassian.net/browse/EST-65)
+- Traficul și conversiile din proprietatea de analytics rămân în [EST-66](https://estbike.atlassian.net/browse/EST-66). Integrările comerciale au dependențele din registrul de mai jos.
 
 ## Implementarea full-stack
 
@@ -96,22 +103,6 @@ Extinderile din afara scope-ului EST-19 rămân condiționate de datele și regu
 | `/operatiuni/istoric` · Istoric service | Operațional | Istoric generat o singură dată la predare, ordin anterior păstrat, înregistrări externe cu sursă, corecții și recomandări ca addenda. Asocierea automată la un vehicul fără serie necesită o identitate confirmată. |
 | `/operatiuni/echipa` · Echipă tehnică | Parțial operațional | Profiluri pe conturi staff existente, rol operațional, universuri, competențe, certificări cu dovezi private, orare, absențe, resurse și capacitate, încărcare operațională. Cerințele de competență și certificare se configurează pe serviciu și atelier. Derogările rămân dependente de o politică aprobată. |
 
-### Experiența digitală
-
-| Rută | Stare | Acoperire și dependențe |
-|---|---|---|
-| `/operatiuni/cms` · Website și CMS | În citire | Inventar și previzualizare a paginilor existente. Contract CMS pentru editare și publicare. |
-| `/operatiuni/homepage` · Homepage | În citire | Previzualizare a sursei și legături către operațiile existente. |
-| `/operatiuni/universuri` · Universuri | În citire | Inventar și previzualizare pentru universurile publice. |
-| `/operatiuni/navigatie` · Navigație | În citire | Structură de navigație și pagini publice. |
-| `/operatiuni/campanii` · Bannere și campanii | În citire | Inventar de conținut editorial. Campaniile comerciale sunt disponibile în Promoții și campanii. |
-| `/operatiuni/hub` · Adventure Hub | În citire | Conținut Adventure Hub disponibil pentru previzualizare. |
-| `/operatiuni/harta` · Adventure Map | În citire | Conținutul public al hărții. Moderarea și operațiile editoriale cer contract. |
-| `/operatiuni/ride` · Ride Together | În citire | Previzualizare de conținut. Înscrieri și moderare cer contract. |
-| `/operatiuni/club` · Adventure Club | În citire | Previzualizare. Membrii, statutul verificat și recompensele cer contract. |
-| `/operatiuni/kit` · Build Your Kit | În citire | Previzualizare. Configurarea comercială editorială cere contract. |
-| `/operatiuni/media` · Bibliotecă media | În citire | Inventar de media pentru pagini. Managementul global al fișierelor cere contract separat. |
-
 ### Analiză
 
 | Rută | Stare | Acoperire și dependențe |
@@ -121,7 +112,7 @@ Extinderile din afara scope-ului EST-19 rămân condiționate de datele și regu
 | `/operatiuni/performanta-service` · Performanță service | Partially operational | Agregate pe zi pentru programări confirmate, în lucru, finalizate și anulate. KPI de timp, capacitate și valoare cer definiții și date operaționale. |
 | `/operatiuni/performanta-catalog` · Performanță catalog | Parțial | Deschide rapoartele canonice ale Catalogului de produse. |
 | `/operatiuni/activitate-clienti` · Activitate clienți | Partially operational | Comenzi legate explicit de clientul CRM. Activitatea WEB și workshop cere identificare și politici de asociere aprobate. |
-| `/operatiuni/activitate-digitala` · Activitate digitală | Blocked by external dependency | Este necesar contul/proprietatea de analytics, acces de citire, sursa evenimentelor WEB și definiția indicatorilor. |
+| `/operatiuni/activitate-digitala` · Activitate digitală | Parțial | Solicitări de service primite din formularul WEB, filtrate prin registrul NestJS. Indicatorii de trafic și conversie depind de proprietatea de analytics, accesul de citire și definiția evenimentelor. |
 
 ### Administrare
 
@@ -168,3 +159,15 @@ Extinderile din afara scope-ului EST-19 rămân condiționate de datele și regu
 - Stocarea documentelor și certificărilor private are acces autorizat și upload în S3. Politicile de retenție și importurile automate de la producători depind de acordurile reale.
 
 Vezi [matricea API](api-capability-matrix.md) și [registrul dependențelor](backend-gap-register.md).
+
+## Adventure Hub · EST-92
+
+The Adventure Hub registers are wired to the NestJS API and the existing KM0 navigation under Experiență digitală. Migration and seed were applied to local `km0_demo_local`. The verification inventory and limitations are recorded in [Adventure Hub workspaces](../adventure-hub/km0-workspaces.md) and [remaining work](../adventure-hub/remaining-work.md). Browser verification and run results are recorded in the [Adventure Hub implementation report](../adventure-hub/implementation-report.md).
+
+### Studio editorial
+
+Ghidul ATV este persistent în PostgreSQL și poate fi deschis în registrul Articole & Ghiduri și previzualizat prin rendererul WEB. Verificările locale, capturile și dependențele rămase sunt în [ghidul de autorare](../adventure-hub/editorial-authoring-guide.md).
+
+### Equipment Review și exemplul de traseu
+
+În Chromium am deschis editorul și previzualizarea autentificată pentru ATV, Maverick, Transalpina, Parâng, Shoei și Galed. Pe Shoei am verificat selectorul de specificații și istoricul adresei. Pe o ciornă separată am verificat crearea din șablon, editarea, reordonarea, salvarea, reîncărcarea, previzualizarea și arhivarea. API-ul privat răspunde cu 401 fără autentificare. Testul în tranzacție anulată verifică trimiterea, publicarea, păstrarea reviziei publice, redenumirea și protecția importului. WEB a fost verificat la 1920, 1440, 1024, 768 și 390 px pentru cele două analize și Parâng. Galerie, mărimi, cinci legături de produs, legături inverse, harta ilustrativă și profilul sincronizat au fost probate. Vezi [exemple și capturi](../adventure-hub/editorial-authoring-guide.md#analiză-echipament).

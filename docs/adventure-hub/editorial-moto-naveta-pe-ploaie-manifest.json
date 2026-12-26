@@ -1,0 +1,421 @@
+{
+  "document": {
+    "title": "Pregătirea echipamentului pentru naveta moto pe ploaie",
+    "summary": "Cum te îmbraci dimineața, ce ții la îndemână și unde lași mănușile ca să nu le găsești tot ude la plecare.",
+    "template": "adventure-preparation-guide",
+    "category": "ghid",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara"
+    ],
+    "tags": [
+      "Navetă",
+      "Ploaie"
+    ],
+    "featured": true,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "e9df283a-4a6f-59b0-8a63-18bfb17f148a",
+      "alt": "Motociclist oprit la semafor pe un bulevard ud, în lumina dimineții"
+    },
+    "focal": {
+      "x": 76,
+      "y": 35
+    },
+    "seoTitle": "Pregătirea echipamentului pentru naveta moto pe ploaie",
+    "seoDescription": "Cum te îmbraci dimineața, ce ții la îndemână și unde lași mănușile ca să nu le găsești tot ude la plecare.",
+    "highlights": [
+      {
+        "title": "Traseu",
+        "description": "Navetă urbană",
+        "icon": "route"
+      },
+      {
+        "title": "Vreme",
+        "description": "Ploaie",
+        "icon": "weather"
+      },
+      {
+        "title": "Vizibilitate",
+        "description": "Vizieră și ventilație",
+        "icon": "helmet"
+      },
+      {
+        "title": "Protecție",
+        "description": "Straturi și manșete",
+        "icon": "gloves"
+      },
+      {
+        "title": "La birou",
+        "description": "Uscare și schimburi",
+        "icon": "bag"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "65818f58-58db-54da-814b-5514520429af",
+        "schemaVersion": 1,
+        "heading": "Dimineața în care prognoza a avut dreptate",
+        "anchor": "planificare",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Să zicem că e șapte și jumătate. De la geamul bucătăriei pare că doar picură. De pe șaua motocicletei, până la primul semafor, ai deja o părere mult mai precisă despre vreme. Costumul de ploaie e în topcase. Sub laptop.",
+            "La navetă ai de rezolvat două drumuri cu același echipament. Între ele sunt câteva ore în care o pereche de mănuși poate să se usuce sau poate să stea mototolită în cască. Diferența se simte pe la șase, când bagi mâna în prima mănușă."
+          ]
+        }
+      },
+      {
+        "id": "80777cfe-1539-532f-814b-94915b0756c5",
+        "schemaVersion": 1,
+        "heading": "Lista pentru naveta pe ploaie",
+        "anchor": "echipament",
+        "type": "preparation",
+        "content": {
+          "title": "Ce pregătești pentru ambele drumuri",
+          "description": "Bifează ce ai pregătit. Adaptează lista la echipamentul pe care îl porți deja.",
+          "groups": [
+            {
+              "groupId": "a3c9e0db-b627-5532-84f5-571ff28e5787",
+              "title": "Pe motocicletă",
+              "icon": "helmet",
+              "image": {
+                "mediaRef": "1f82e4fc-28bd-5e90-8f2d-6fe466ab9de2",
+                "alt": "Cască moto la apus"
+              },
+              "entries": [
+                {
+                  "itemId": "768c7d43-d8c7-5977-83c7-404d4d0a06e3",
+                  "title": "Cască moto cu vizieră curată",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                  },
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+                      },
+                      "classification": "optional"
+                    }
+                  ],
+                  "kitSlot": "helmet"
+                },
+                {
+                  "itemId": "b978ce2f-3f9a-5b7e-8c57-ddbe47c3d2c4",
+                  "title": "Geacă moto cu protecții",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                  },
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+                      },
+                      "classification": "optional"
+                    }
+                  ],
+                  "kitSlot": "jacket"
+                },
+                {
+                  "itemId": "c72cd21a-d235-55c9-84b0-0e3ff330cc00",
+                  "title": "Pantaloni moto cu protecții",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                  },
+                  "kitSlot": "trousers"
+                },
+                {
+                  "itemId": "47994dd8-e9fa-501a-818c-ed88acc0879e",
+                  "title": "Mănuși moto potrivite pentru ploaie",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+                  },
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+                      },
+                      "classification": "optional"
+                    }
+                  ],
+                  "kitSlot": "gloves"
+                },
+                {
+                  "itemId": "6944eb5d-aeb5-500c-89b8-6e09cae04299",
+                  "title": "Ghete moto",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+                  },
+                  "kitSlot": "footwear"
+                }
+              ]
+            },
+            {
+              "groupId": "48f36486-6170-5942-89a1-374d4c47c36d",
+              "title": "La îndemână",
+              "icon": "bag",
+              "image": {
+                "mediaRef": "0de874fb-feb2-50c9-8997-d4c14fd2d4d1",
+                "alt": "Costumul de ploaie deasupra husei laptopului, în topcase"
+              },
+              "entries": [
+                {
+                  "itemId": "798f0dec-65fe-5e30-882f-b3436ffb1f78",
+                  "title": "Costum de ploaie",
+                  "requirement": "conditional",
+                  "condition": "Dacă echipamentul moto nu are deja un strat impermeabil adecvat."
+                },
+                {
+                  "itemId": "fd0ff036-b986-5190-86e6-0a3f58cb351e",
+                  "title": "Lavetă curată pentru vizieră",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "9722fd5a-d6a4-567e-87bb-848eb5d64e3e",
+                  "title": "Husă impermeabilă pentru acte și electronice",
+                  "requirement": "recommended"
+                }
+              ]
+            },
+            {
+              "groupId": "a37cd8e3-77ef-58c4-806b-c2bbba991714",
+              "title": "La destinație",
+              "icon": "footwear",
+              "image": {
+                "mediaRef": "3ba7ca7a-4dee-5b8a-84e2-7df887a0d700",
+                "alt": "Încălțăminte de schimb, șosete uscate și mănuși de rezervă"
+              },
+              "entries": [
+                {
+                  "itemId": "032f9b75-d92a-5c16-82a4-6bd4336bc990",
+                  "title": "Încălțăminte de schimb",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "1ae396e6-73c5-5259-87b2-0642ae47622b",
+                  "title": "Șosete uscate",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "747ab2f9-3a1a-5632-86c9-47eafb8395b0",
+                  "title": "Mănuși moto de rezervă",
+                  "requirement": "optional"
+                }
+              ]
+            }
+          ],
+          "activity": "urban",
+          "kit": {
+            "title": "Build Your Kit",
+            "description": "Începe cu ce porți deja. Completează doar ce îți lipsește pentru traseul zilnic.",
+            "image": {
+              "mediaRef": "1f82e4fc-28bd-5e90-8f2d-6fe466ab9de2",
+              "alt": "Cască moto la apus"
+            },
+            "actionLabel": "Creează kitul tău"
+          }
+        }
+      },
+      {
+        "id": "c3faac9c-5009-5215-84a3-4ee1a0311e98",
+        "schemaVersion": 1,
+        "heading": "Ce pui ultimul în bagaj?",
+        "anchor": "plecare",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Începe de seara, cu o probă în hol. Încalță ghetele moto, apoi încearcă să tragi pantalonii de ploaie peste ele. Dacă te oprești la călcâi, ai aflat la timp în ce ordine trebuie să te îmbraci dimineață.",
+            "Când plouă deja, pune stratul impermeabil înainte de plecare. Dacă îl iei pentru mai târziu, așază-l deasupra bagajului, separat de laptop și de hainele de schimb. Ca să-l îmbraci pe drum, oprește într-un loc sigur, în afara traficului."
+          ],
+          "image": {
+            "mediaRef": "0de874fb-feb2-50c9-8997-d4c14fd2d4d1",
+            "alt": "Costumul de ploaie deasupra husei laptopului, în topcase"
+          },
+          "mediaSide": "right",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "91147770-5efa-5bb1-84ee-c2a12e307f14",
+        "schemaVersion": 1,
+        "heading": "Apa găsește întotdeauna o cale",
+        "anchor": "straturi",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "O geacă de ploaie poate să-și facă treaba impecabil și tot să ajungi cu tricoul umed. În coloană, sub prea multe straturi, transpiri. La prima oprire, verifică unde s-a adunat umezeala. Un spate umed sub rucsac și o dâră rece de la guler în jos îți dau indicii diferite.",
+            "Pornește cu un strat subțire care evacuează transpirația. Adaugă un strat termic dacă e frig. Păstrează geaca și pantalonii moto cu protecțiile la locul lor. Dacă au membrană detașabilă, verifică în instrucțiuni unde se montează. Dacă folosești un costum de ploaie separat, probează-l peste tot ce vei purta.",
+            "Așază-te pe motocicleta staționată, cu mâinile pe ghidon. Se ridică geaca la spate? Se desface zona de la gât când întorci capul? Oglinda din hol e foarte îngăduitoare cu hainele în care stai drept."
+          ],
+          "image": {
+            "mediaRef": "0f3acbe6-a8df-59fa-8c86-1dfff89bedbe",
+            "alt": "Guler închis și clapă de protecție peste fermoarul gecii"
+          },
+          "mediaSide": "left",
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "6acac683-728b-5919-8cab-66a78b581237",
+        "schemaVersion": 1,
+        "heading": "La semafor, plouă și pe dinăuntru?",
+        "anchor": "viziera",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Picăturile de pe exterior și aburul de pe interior cer soluții diferite. Înainte să pleci, curăță viziera după indicațiile producătorului. Identifică admisia care trimite aer spre vizieră și verifică dacă o poți acționa cu mănușile puse.",
+            "La oprire, aerul cald și umed expirat poate condensa pe viziera rece. La o inserție Pinlock compatibilă, suprafața absoarbe umezeala, iar garnitura închide un strat izolator de aer. Privește garnitura în lumină naturală. Trebuie să atingă viziera pe tot conturul.",
+            "Dacă nu mai vezi clar, oprește în siguranță și rezolvă problema înainte să continui."
+          ],
+          "image": {
+            "mediaRef": "353b4e94-a143-511a-8e9a-7ff6cf1800dc",
+            "alt": "Vizieră transparentă"
+          },
+          "mediaSide": "right",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "7aab88cc-0d83-5f46-8b9d-1510ab96f487",
+        "schemaVersion": 1,
+        "heading": "Pe unde intră apa în mănuși?",
+        "anchor": "mansete",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Cu brațele întinse spre ghidon, urmărește pe unde s-ar scurge apa de la cot spre degete. Dacă ansamblul permite, așază mâneca impermeabilă peste manșeta mănușii, ca apa să curgă pe exterior. La manșetele duble urmează ordinea indicată de producător.",
+            "Închide toate reglajele și verifică dacă poți folosi liber manetele și comutatoarele. Apoi uită-te la glezne. Cu genunchii îndoiți, pantalonul de ploaie trebuie să acopere în continuare partea de sus a ghetei, fără să agațe comenzile."
+          ],
+          "image": {
+            "mediaRef": "4bacbd59-4e46-5633-8f6b-465fb259098f",
+            "alt": "Mâneca impermeabilă acoperă manșeta mănușii la ghidon"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "c5d1e3c3-b644-5fee-8537-9af768a4d085",
+        "schemaVersion": 1,
+        "heading": "La birou începe pregătirea pentru întoarcere",
+        "anchor": "birou",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Scoate echipamentul ud din bagaj când ajungi. Pune geaca pe un umeraș, deschide buzunarele goale și lasă mănușile cu manșetele desfăcute, la aer. Evită caloriferul și jetul fierbinte al uscătorului. Verifică eticheta fiecărei piese înainte să alegi cum o usuci.",
+            "Dacă la birou ai doar un cuier și un sertar, lasă în sertar o pereche de șosete și încălțăminte de schimb. E un loc bun și pentru o a doua pereche de mănuși moto uscate."
+          ],
+          "image": {
+            "mediaRef": "045729d0-a987-5416-8889-26f927bd198b",
+            "alt": "Geacă pe umeraș și mănuși desfăcute la aer, la birou"
+          },
+          "mediaSide": "right",
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "9a4927c7-d5c4-5575-855d-a0a9d66c08f9",
+        "schemaVersion": 1,
+        "heading": "Înainte să pleci, dimineața și seara",
+        "anchor": "sfaturi",
+        "placement": "wide",
+        "type": "checklist",
+        "content": {
+          "items": [
+            {
+              "title": "Ai vizibilitate bună prin vizieră?"
+            },
+            {
+              "title": "Ai închis gulerul, fermoarele și clapele de ploaie?"
+            },
+            {
+              "title": "Se suprapun corect mânecile și mănușile, pantalonii și ghetele?"
+            },
+            {
+              "title": "Poți întoarce capul și acționa comenzile fără să te strângă echipamentul?"
+            },
+            {
+              "title": "Ai fixat bagajul și ai separat lucrurile uscate de cele ude?"
+            }
+          ]
+        }
+      },
+      {
+        "id": "71f035fc-4030-5262-861b-7cdee7d3d2b3",
+        "schemaVersion": 1,
+        "heading": "Ce merită să probezi împreună",
+        "anchor": "recomandari",
+        "placement": "wide",
+        "type": "products",
+        "content": {
+          "items": [],
+          "description": "Ia mănușile când probezi geaca și verifică manșetele împreună. La cască, verifică separat compatibilitatea vizierei cu inserția antiaburire.",
+          "fromChecklist": true,
+          "carousel": false
+        }
+      },
+      {
+        "id": "e37d2dad-297e-585a-84bb-f3be4d0fb674",
+        "schemaVersion": 1,
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Înainte să pleci de la birou, îmbracă-te și încearcă să scoți cheia motocicletei din buzunar. Dacă trebuie să dai jos o mănușă, să desfaci geaca și să cauți prin trei straturi, ai găsit prima modificare pentru mâine. Și e gratis."
+          ],
+          "title": "Proba de la șase"
+        }
+      },
+      {
+        "id": "cf9abe47-dad4-5c03-8ff5-d18fed9b2053",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1fb27a7c-3baa-4901-aa40-9fed365138f6"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "e09d001c-19f4-4e0f-9add-8332dd764863"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Compoziție editorială și vizuală aprobată",
+  "schemaVersion": 1,
+  "externalKey": "moto-naveta-pe-ploaie",
+  "slug": "moto-naveta-pe-ploaie",
+  "isDemo": true,
+  "source": "estbike-editorial-crew"
+}

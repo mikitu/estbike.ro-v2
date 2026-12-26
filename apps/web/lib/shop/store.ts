@@ -1,3 +1,4 @@
+import { accountListsSnapshot, changeAccountLists } from "../account-lists";
 import { requiresFitCheck } from "../service/config";
 import { vehicleRepository } from "../vehicles/data";
 import { stores } from "../home";
@@ -177,6 +178,10 @@ export function dismissShopNotice() {
 
 export function addProduct(product: ShopProduct, variant?: ShopVariant, quantity = 1): boolean {
   const current = catalogueRepository.getById(product.id);
+  if (product.catalogueOnly || current?.catalogueOnly) {
+    notifyShop("Cumpărarea este indisponibilă pentru acest produs.");
+    return false;
+  }
   if (current && vehicleRepository.byShopProduct(current.id)) {
     notifyShop("Cere o ofertă pentru acest vehicul din showroom.");
     return false;
@@ -246,7 +251,15 @@ export function clearBasket() {
   save({ ...currentData(), selections: [] });
 }
 
+export const browserFavorites = () => read()?.favorites ?? [];
+
 export function toggleFavorite(productId: string) {
+  const account = accountListsSnapshot();
+  if (account.lists) {
+    changeAccountLists([{ kind: "favorite", id: productId, saved: !account.lists.favorites.includes(productId) }]);
+    return;
+  }
+  if (account.status !== "guest") return;
   const data = currentData();
   const favorites = data.favorites.includes(productId)
     ? data.favorites.filter((id) => id !== productId)

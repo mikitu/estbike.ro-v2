@@ -132,6 +132,7 @@
 .catalogue-card-link { height: 100%; display: grid; grid-template-rows: auto 1fr; }
 .catalogue-card-link:focus-visible { outline-offset: -4px; }
 .catalogue-card-image { display: block; aspect-ratio: 1.22; position: relative; background: linear-gradient(150deg, #fff, #eeefee); }
+.catalogue-card-image-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 .5rem; text-align: center; color: #515860; font-size: .85rem; }
 .catalogue-card-image .photo { object-fit: contain; padding: clamp(10px, 1.25vw, 21px) clamp(3px, .55vw, 11px) 0; }
 .catalogue-card-content { padding: 0 var(--catalogue-card-pad) var(--catalogue-card-pad); }
 .catalogue-card h3 { color: #151617; font-size: clamp(14px, 1.5vw, 25px); font-weight: 700; line-height: 1.09; margin-bottom: 4px; min-height: 2.18em; overflow-wrap: anywhere; }

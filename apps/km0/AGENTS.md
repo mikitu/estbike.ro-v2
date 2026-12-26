@@ -43,3 +43,5 @@ Keep staff credentials server-side, use the actual grants to present navigation 
 
 - Reutilizează registrele, paginarea și formularele comune. Folosește referințele operaționale la afișare, iar identificatorii canonici pentru legături și comenzi.
 - Suprapunerile, calificările obligatorii, stocul și calculele de deviz sunt verificate în API. Leagă modulele de Service la aceleași fișe și explică în interfață datele lipsă.
+
+- Pentru sfaturile Nea Gică, păstrează separat ciorna și versiunea publicată. Reutilizează permisiunile Adventure, versiunea de concurență și auditul API. [Fluxul Daily Tips](../../docs/km0/daily-tips.md).

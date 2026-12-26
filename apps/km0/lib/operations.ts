@@ -60,6 +60,7 @@ export const grants = {
   compatibility: ["compatibility.review"],
   warehouse: ["locations.manage", "locations.all"],
   location: ["locations.manage", "locations.all"],
+  editLocation: ["locations.manage", "locations.all"],
 } as const;
 
 export type Operation = keyof typeof grants;

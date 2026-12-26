@@ -1,0 +1,450 @@
+{
+  "document": {
+    "title": "Top 5 trasee de snowmobile din România",
+    "titleBreaks": [
+      4
+    ],
+    "subtitle": "Cinci zone de iarnă între păduri de brad și creste înzăpezite. Află ce să întrebi înainte de a rezerva o tură de snowmobil cu ghid.",
+    "summary": "Cinci zone de iarnă între păduri de brad și creste înzăpezite. Află ce să întrebi înainte de a rezerva o tură de snowmobil cu ghid.",
+    "composition": "magazine",
+    "template": "route-collection-guide",
+    "category": "trasee",
+    "primaryUniverse": "snow",
+    "universes": [],
+    "seasons": [
+      "iarna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "ae0279aa-a8d5-5aae-8967-edcf21331da1",
+      "alt": "Doi rideri cu un snowmobil pe fundalul crestelor la apus"
+    },
+    "focal": {
+      "desktopWidth": 78,
+      "x": 80,
+      "y": 13
+    },
+    "ogMedia": {
+      "mediaRef": "ae0279aa-a8d5-5aae-8967-edcf21331da1",
+      "alt": "Doi rideri cu un snowmobil pe fundalul crestelor la apus"
+    },
+    "seoTitle": "Top 5 trasee de snowmobile din România",
+    "seoDescription": "Cinci zone de iarnă între păduri de brad și creste înzăpezite. Află ce să întrebi înainte de a rezerva o tură de snowmobil cu ghid.",
+    "highlights": [
+      {
+        "title": "5 zone de iarnă",
+        "description": "Păduri, văi, creste",
+        "icon": "mountain",
+        "blockId": "c687619d-fb28-5abc-8a3c-a19a1c5fed48"
+      },
+      {
+        "title": "Pentru snowmobile",
+        "description": "Ture cu ghid",
+        "icon": "snowflake",
+        "blockId": "7bf28214-000b-5109-8163-73e38547bfd6"
+      },
+      {
+        "title": "Nivel de experiență",
+        "description": "Ce întrebi la rezervare",
+        "icon": "levels",
+        "blockId": "61bc1c8f-155f-5eea-8004-16e4a1813d31"
+      },
+      {
+        "title": "Detalii utile",
+        "description": "Zone și repere",
+        "icon": "map",
+        "blockId": "23c33aea-de1c-5d32-8069-c16c87b0a869"
+      },
+      {
+        "title": "Sfaturi pentru tură",
+        "description": "Echipare, vreme",
+        "icon": "trees",
+        "blockId": "2d13de37-e38a-5e2e-820e-b7793bcaf0e1"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "7bf28214-000b-5109-8163-73e38547bfd6",
+        "schemaVersion": 1,
+        "heading": "De ce să descoperi România cu snowmobile?",
+        "anchor": "descopera",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Între pădurile Harghitei și culmile Parângului, zăpada se schimbă de la o vale la alta. Cele cinci zone sunt repere pentru planificare. Înainte de rezervare, cere ghidului un itinerar autorizat, potrivit experienței tale și snowmobilului ales. Zăpada nu conferă drept de acces."
+          ],
+          "image": {
+            "mediaRef": "24a34648-1261-5d86-8ce6-69b230e39037",
+            "alt": "Snowmobil pe fundalul crestelor la apus"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "c687619d-fb28-5abc-8a3c-a19a1c5fed48",
+        "schemaVersion": 1,
+        "heading": "Cele 5 zone de explorat",
+        "anchor": "zone",
+        "type": "route-collection",
+        "content": {
+          "compact": true,
+          "numbered": true,
+          "entries": [
+            {
+              "itemId": "4ec97bb2-ac13-5a62-8bb3-47ca90ff049d",
+              "reference": {
+                "kind": "destination",
+                "id": "4a912137-01ec-4704-85c3-000000000002"
+              },
+              "title": "Masivul Călimani",
+              "summary": "Culmi vulcanice și păduri de conifere. Cere ghidului limitele zonei protejate și punctul de întoarcere.",
+              "image": {
+                "mediaRef": "175382e4-7ca4-5a45-850a-a44e3347c14f",
+                "alt": "Peisaj de iarnă ilustrativ · Masivul Călimani"
+              },
+              "context": "Panorame"
+            },
+            {
+              "itemId": "a882a0b1-ba08-5a9f-81d5-e92eaab3cd35",
+              "reference": {
+                "kind": "destination",
+                "id": "cad9f3e4-30c1-51d2-8cf1-6dc51738115a"
+              },
+              "title": "Vatra Dornei",
+              "summary": "O depresiune între munți împăduriți. Verifică locul de întâlnire și dacă organizatorul oferă instructaj.",
+              "image": {
+                "mediaRef": "de83e7e9-ba63-5bdb-8c05-bd1a1848ced0",
+                "alt": "Peisaj de iarnă ilustrativ · Vatra Dornei"
+              },
+              "context": "Peisaj de vale"
+            },
+            {
+              "itemId": "7352f8af-728a-5378-8d74-b59fa0bdebf3",
+              "reference": {
+                "kind": "destination",
+                "id": "4a912137-01ec-4704-85c3-000000000001"
+              },
+              "title": "Munții Rodnei",
+              "summary": "Creste vizibile din văile Maramureșului. Potecile turistice nu dovedesc accesul motorizat.",
+              "image": {
+                "mediaRef": "e57c4ae1-b08e-5565-8d5f-eee31f2f3368",
+                "alt": "Peisaj de iarnă ilustrativ · Munții Rodnei"
+              },
+              "context": "Fotografie"
+            },
+            {
+              "itemId": "53222880-b789-5380-8d53-939783122ae0",
+              "reference": {
+                "kind": "destination",
+                "id": "4a912137-01ec-4704-85c3-000000000003"
+              },
+              "title": "Munții Harghita",
+              "summary": "Pădurile dese schimbă vizibilitatea. Întreabă unde se regrupează participanții și ce variantă scurtă există.",
+              "image": {
+                "mediaRef": "e1e68cb8-f7b0-5d2e-8e3b-414e387a1fe4",
+                "alt": "Peisaj de iarnă ilustrativ · Munții Harghita"
+              },
+              "context": "Păduri de brad"
+            },
+            {
+              "itemId": "eb7677e5-b562-5635-87e5-439ef9196999",
+              "reference": {
+                "kind": "destination",
+                "id": "4a912137-01ec-4704-85c3-000000000004"
+              },
+              "title": "Munții Parâng",
+              "summary": "Din Valea Jiului se deschid perspective spre creste. Confirmă cu ghidul alternativa pentru vreme nefavorabilă.",
+              "image": {
+                "mediaRef": "3dfdb58f-394d-541e-81c9-8c26e8fa1e66",
+                "alt": "Peisaj de iarnă ilustrativ · Munții Parâng"
+              },
+              "context": "Priveliști alpine"
+            }
+          ],
+          "fields": [
+            "region",
+            "context",
+            "type",
+            "activity"
+          ],
+          "columns": [
+            "region",
+            "type",
+            "context",
+            "distance",
+            "maximum",
+            "difficulty",
+            "duration"
+          ],
+          "comparisonTitle": "Comparația zonelor"
+        }
+      },
+      {
+        "id": "61bc1c8f-155f-5eea-8004-16e4a1813d31",
+        "schemaVersion": 1,
+        "heading": "Sfaturi pentru o tură reușită",
+        "anchor": "sfaturi",
+        "type": "steps",
+        "content": {
+          "presentation": "icons",
+          "items": [
+            {
+              "title": "Pregătește snowmobilul",
+              "description": "Verifică șenila, schiurile, frâna și carburantul conform manualului.",
+              "icon": "tools"
+            },
+            {
+              "title": "Urmărește vremea",
+              "description": "Confirmă vizibilitatea și starea zăpezii la plecare.",
+              "icon": "weather"
+            },
+            {
+              "title": "Planifică traseul",
+              "description": "Verifică accesul, dificultatea, rezerva și drumul de întoarcere.",
+              "icon": "map"
+            },
+            {
+              "title": "Mergi în grup",
+              "description": "Stabiliți semnale, roluri și opriri de regrupare.",
+              "icon": "team"
+            },
+            {
+              "title": "Respectă natura",
+              "description": "Respectă ariile protejate, fauna, proprietățile și ceilalți vizitatori.",
+              "icon": "leaf"
+            }
+          ]
+        }
+      },
+      {
+        "id": "23c33aea-de1c-5d32-8069-c16c87b0a869",
+        "schemaVersion": 1,
+        "heading": "Harta zonelor",
+        "anchor": "harta",
+        "placement": "sidebar",
+        "type": "collection-map",
+        "content": {
+          "actionLabel": "Vezi zonele pe hartă",
+          "relief": true,
+          "tracks": false
+        }
+      },
+      {
+        "id": "2d13de37-e38a-5e2e-820e-b7793bcaf0e1",
+        "schemaVersion": 1,
+        "heading": "Cum te pregătești pentru traseu",
+        "anchor": "pregatire",
+        "placement": "sidebar",
+        "type": "preparation",
+        "content": {
+          "compact": true,
+          "title": "Cum te pregătești pentru traseu",
+          "groups": [
+            {
+              "groupId": "2af9482e-0beb-5f44-834b-877c14f9676b",
+              "title": "Pregătire",
+              "icon": "snowflake",
+              "entries": [
+                {
+                  "itemId": "ee4564c9-3325-5600-805d-43e910cdf32f",
+                  "title": "Verifică snowmobilul și echipamentul.",
+                  "description": "Închide catarama și verifică viziera.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                  },
+                  "kitSlot": "helmet"
+                },
+                {
+                  "itemId": "9c33e751-bd5d-5d0d-818a-114684a6c909",
+                  "title": "Consultă prognoza și condițiile locale.",
+                  "description": "Pentru teren cu risc de avalanșă, verifică buletinul local actual. Fiecare membru are nevoie de instruire și practică cu detector, sondă și lopată. Echipamentul singur nu elimină riscul.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "7c89b5d6-6dc2-579d-8b9d-04d2be7969a9",
+                  "title": "Alege straturile după vreme și efort.",
+                  "description": "Păstrează un strat uscat pentru opriri.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                  },
+                  "article": {
+                    "kind": "article",
+                    "id": "55d29ef4-b36f-44ad-b2e7-078b71e10c06"
+                  },
+                  "kitSlot": "jacket"
+                },
+                {
+                  "itemId": "7a546468-e426-5d76-84dc-ce151dbd81f9",
+                  "title": "Ia apă, trusă de urgență, GPS și mijloace de comunicare.",
+                  "description": "Protejează telefonul de frig. Descarcă harta și ia o baterie de rezervă.",
+                  "requirement": "recommended",
+                  "article": {
+                    "kind": "article",
+                    "id": "fc37926b-7e33-464c-a676-9b43be06f232"
+                  }
+                },
+                {
+                  "itemId": "c39cea9a-6965-5696-8884-29669317978d",
+                  "title": "Confirmă itinerariul și permisiunile de acces.",
+                  "description": "Verifică restricțiile temporare și ora de întoarcere.",
+                  "requirement": "recommended"
+                }
+              ]
+            }
+          ],
+          "season": "iarna",
+          "kit": {
+            "title": "Build Your Kit — Snow",
+            "description": "Configurează echipamentul pentru freeride, touring sau expediție.",
+            "image": {
+              "mediaRef": "72664295-2ea8-5062-8415-348afbdea809",
+              "alt": "Rucsac pentru ture de iarnă"
+            },
+            "actionLabel": "Creează kitul tău"
+          }
+        }
+      },
+      {
+        "id": "cfe5cd97-3cc4-5bee-8d29-c9cd1806bc2c",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat",
+        "anchor": "produse",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "image": {
+                "mediaRef": "284e0489-a17e-5253-8843-77ef7d418f08",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Verifică ventilația"
+            },
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "image": {
+                "mediaRef": "755d42cf-ed50-56c1-8e04-e0906cfe9bb6",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Compară straturile"
+            },
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "61ca4d82-f651-542b-81fa-76d2496f8399",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Testează priza"
+            },
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+              },
+              "image": {
+                "mediaRef": "03a5dc5a-3d1b-5dc0-8691-58fdc6a6a64d",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Verifică talpa"
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "8b8034ce-5c4a-5cf1-8feb-a162cebcc870",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă evenimente de iarnă și întâlnește alți pasionați de snowmobile.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "64e0f333-a01c-55c4-8c0a-06872a6d57a3",
+            "alt": "Grup de rideri pe snowmobile"
+          }
+        }
+      },
+      {
+        "id": "53629264-76b4-5523-8559-2864947deeac",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Alege zona după peisaj, apoi confirmă traseul cu organizatorul. Cere detalii despre acces, zăpadă și pregătirea necesară. Dacă se schimbă condițiile, fii gata să amâni ieșirea."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "d951e642-0ab4-5eb6-8ce7-577dd5cf3fcf",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "30776cc0-763c-45a2-b072-80115839a592"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "55d29ef4-b36f-44ad-b2e7-078b71e10c06"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "fc37926b-7e33-464c-a676-9b43be06f232"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "6ed048cd-eecb-8ca2-a2c6-60f90198c97e"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "snow-romania-routes",
+  "slug": "snow-romania-routes",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

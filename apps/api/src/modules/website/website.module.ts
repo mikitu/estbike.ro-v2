@@ -1,3 +1,4 @@
+import { publishedShowroom } from './published-showroom';
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
@@ -7,7 +8,7 @@ import { Database } from '../../core/database';
 import { validate } from '../../core/validation';
 import { directoryListing, editorialListing, first } from './browse';
 import { shopListing, vehicleListing } from './listings';
-import type { Params, Universe, VehicleBrand, VehicleDefinition, VehicleListing } from './models';
+import type { Params, Universe, VehicleBrand, VehicleDefinition, VehicleListing, VehicleEntry } from './models';
 import type { ShopProduct } from './shop-types';
 import { importedProducts } from './storefront-products';
 import type { VehicleContext } from './vehicle-query';
@@ -78,10 +79,24 @@ class Website {
     const { rows: [entry] } = await this.database.pool.query<PageRow>(
       selectPage + ' WHERE path = $1 OR path = $2 ORDER BY (path = $1) DESC LIMIT 1', [path, template],
     );
+    const match = /^\/vehicule\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path);
+    if (match && match[1] !== 'marca') {
+      const [model] = await publishedShowroom(this.database, [match[1],match[2]]);
+      if (model) return {
+        path,template:'app/vehicule/[brandSlug]/[modelSlug]/page.tsx',kind:'showroom',redirectTo:null,data:{},
+        sections:[
+          {section:'detail',collection:'vehicles',key:model.definition.id,payload:model.definition},
+          {section:'manufacturer',collection:'manufacturers',key:model.brand.id,payload:model.brand},
+          {section:'vehicle-listing',collection:'vehicle-listings',key:model.listing.id,payload:{listing:model.listing}},
+        ],listing:null,isDemo:false,
+      };
+    }
     if (!entry) throw new NotFoundException('Website page not found');
 
     const { rows: sections } = await this.database.pool.query(
-      `SELECT b.section, b.collection, b.source_key AS key, r.payload
+      `SELECT b.section, b.collection, b.source_key AS key,
+         CASE WHEN b.section='detail' AND r.collection='vehicles' AND r.canonical_id IS NOT NULL
+         THEN r.payload || jsonb_build_object('canonicalId',r.canonical_id) ELSE r.payload END AS payload
        FROM website_demo_bindings b JOIN frontend_demo_records r
          ON r.collection = b.collection AND r.source_key = b.source_key
        JOIN frontend_demo_collections c ON c.name = r.collection AND c.audience = 'public'
@@ -155,7 +170,7 @@ class Website {
     const brandIndex = new Map(brands.map(item => [item.id, item]));
     const listingIndex = new Map(records<{universe: string; listing: VehicleListing}>('vehicle-listings')
       .map(publicListing).map(item => [item.universe + '/' + item.listing.definitionId, item.listing]));
-    const all = records<VehicleDefinition>('vehicles').map(definition => ({
+    const all: VehicleEntry[] = records<VehicleDefinition>('vehicles').map(definition => ({
       definition, brand: brandIndex.get(definition.brandId)!, listing: listingIndex.get(definition.universe + '/' + definition.id)!,
     }));
     if (entry.kind === 'shop') {
@@ -171,6 +186,13 @@ class Website {
       entry.path, params, entry.data.category);
       const query = first(params, 'q')?.trim().slice(0, 120) ?? '';
       return { ...listing, ...(entry.path === '/cautare' && { discovery: searchWebsite(config.get('search#globalSearchIndex'), query, brands, all, products) }) };
+    }
+    if (entry.path === '/vehicule') {
+      const published = await publishedShowroom(this.database);
+      const universesWithModels = new Set(published.map(item=>item.definition.universe));
+      const remaining = all.filter(item=>!universesWithModels.has(item.definition.universe));
+      all.splice(0,all.length,...published,...remaining);
+      brands.splice(0,brands.length,...new Map(all.map(item=>[item.brand.id,item.brand])).values());
     }
     const context: VehicleContext = {
       all, brands, universes, vehicleTypes: config.get('vehicles/config#vehicleTypes'),

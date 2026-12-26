@@ -27,13 +27,16 @@ export function Appointments({ data, selected }: { data: GarageData; selected: s
   const [feedback, setFeedback] = useState("");
   const vehicle = data.vehicles.find(item => item.id === filter);
   const items = data.appointments.filter(item => !filter || item.vehicleId === filter);
-  return <section className="garage-panel garage-block">
+  return <section className="site-panel garage-block">
     <GarageNote>Solicitări demonstrative. Data preferată rămâne în așteptare până la confirmarea atelierului într-un flux real.</GarageNote>
     <div className="garage-form garage-actions"><label>Vehicul<select value={filter} onChange={event => setFilter(event.target.value)}><VehicleOptions vehicles={data.vehicles} /></select></label>
-      <Link className="garage-button" href={scheduleService(vehicle)}>Programează service</Link></div>
+      <Link className="site-action site-action-primary" href={scheduleService(vehicle)}>Programează service</Link></div>
     {feedback && <p className="garage-note" role="status">{feedback}</p>}
     {items.length ? items.map(item => <div className="garage-entry" key={item.id}><AppointmentLine item={item} />
-      {activeRequest(item.status) && <button className="garage-text-link" type="button" onClick={() => setFeedback(cancelGarageAppointment(item.id) ? "Solicitarea demonstrativă a fost anulată." : "Modificarea nu a putut fi salvată.")}>Anulează solicitarea</button>}
+      {activeRequest(item.status) && <button className="garage-text-link" type="button" onClick={() => {
+        if (!window.confirm("Sigur vrei să anulezi această solicitare de service?")) return;
+        setFeedback(cancelGarageAppointment(item.id) ? "Solicitarea demonstrativă a fost anulată." : "Modificarea nu a putut fi salvată.");
+      }}>Anulează solicitarea</button>}
     </div>) : <GarageEmpty>Nicio solicitare pentru această selecție.</GarageEmpty>}
   </section>;
 }
@@ -61,7 +64,7 @@ function ReminderForm({ item, vehicles, selected, onClose }: { item?: Reminder; 
       <label>{trigger === "date" ? "Data scadentă" : trigger === "km" ? "Kilometraj la termen (km)" : "Ore motor la termen"}<input key={trigger} name="due" type={trigger === "date" ? "date" : "number"} min={trigger !== "date" ? 0 : undefined} max={trigger !== "date" ? 10000000 : undefined} step={trigger === "hours" ? ".1" : undefined} required defaultValue={item?.trigger === trigger ? item.due : undefined} /></label>
     </div>
     {error && <p role="alert" className="garage-error">{error}</p>}
-    <div className="garage-actions"><button className="garage-button" type="submit">Salvează alerta</button><button className="garage-button outline" type="button" onClick={() => onClose()}>Renunță</button></div>
+    <div className="garage-actions"><button className="site-action site-action-primary" type="submit">Salvează alerta</button><button className="site-action" type="button" onClick={() => onClose()}>Renunță</button></div>
   </form>;
 }
 export function Maintenance({ data, selected }: { data: GarageData; selected: string }) {
@@ -70,10 +73,10 @@ export function Maintenance({ data, selected }: { data: GarageData; selected: st
   const [feedback, setFeedback] = useState("");
   const reminders = data.reminders.filter(item => !filter || item.vehicleId === filter);
   const editing = data.reminders.find(item => item.id === edit);
-  return <section className="garage-panel garage-block">
+  return <section className="site-panel garage-block">
     <GarageNote>Termenele de exemplu sunt orientative. Poți seta propriile alerte pe dată, kilometraj sau ore motor.</GarageNote>
     <div className="garage-form garage-actions"><label>Vehicul<select value={filter} onChange={event => setFilter(event.target.value)}><VehicleOptions vehicles={data.vehicles} /></select></label>
-      {data.vehicles.length ? <button className="garage-button" onClick={() => { setEdit("new"); setFeedback(""); }} type="button">Adaugă alertă</button> : <Link className="garage-button" href={garageAdd}>Adaugă un vehicul</Link>}</div>
+      {data.vehicles.length ? <button className="site-action site-action-primary" onClick={() => { setEdit("new"); setFeedback(""); }} type="button">Adaugă alertă</button> : <Link className="site-action site-action-primary" href={garageAdd}>Adaugă un vehicul</Link>}</div>
     {feedback && <p className="garage-note" role="status">{feedback}</p>}
     {edit && <ReminderForm key={edit} item={editing} vehicles={data.vehicles} selected={filter} onClose={message => { setEdit(""); if (message) setFeedback(message); }} />}
     {!reminders.length && <GarageEmpty>Nicio alertă pentru această selecție.</GarageEmpty>}
@@ -115,7 +118,7 @@ export function ServiceHistory({ data, selected }: { data: GarageData; selected:
     setFeedback(ok ? "Intervenția a fost salvată în istoricul local." : "Intervenția nu a putut fi salvată.");
     if (ok) setAdding(false);
   }
-  return <section className="garage-panel garage-block">
+  return <section className="site-panel garage-block">
     <GarageNote>Fișele atelierului sunt exemple. Intervențiile adăugate aici apar ca înregistrări personale.</GarageNote>
     <div className="garage-fields garage-form">
       <label>Vehicul<select value={filters.vehicle} onChange={event => setFilters({ ...filters, vehicle: event.target.value })}><VehicleOptions vehicles={data.vehicles} /></select></label>
@@ -124,7 +127,7 @@ export function ServiceHistory({ data, selected }: { data: GarageData; selected:
       <label>De la data<input type="date" value={filters.from} max={filters.to || undefined} onChange={event => setFilters({ ...filters, from: event.target.value })} /></label>
       <label>Până la data<input type="date" value={filters.to} min={filters.from || undefined} onChange={event => setFilters({ ...filters, to: event.target.value })} /></label>
     </div>
-    {data.vehicles.length > 0 && <div className="garage-actions"><button className="garage-button" type="button" onClick={() => { setAdding(!adding); setFeedback(""); }}>{adding ? "Închide formularul" : "Înregistrează o intervenție"}</button></div>}
+    {data.vehicles.length > 0 && <div className="garage-actions"><button className="site-action site-action-primary" type="button" onClick={() => { setAdding(!adding); setFeedback(""); }}>{adding ? "Închide formularul" : "Înregistrează o intervenție"}</button></div>}
     {feedback && <p className="garage-note" role="status">{feedback}</p>}
     {adding && <form className="garage-form garage-edit" onSubmit={submit}>
       <h2>Intervenție înregistrată personal</h2>
@@ -135,7 +138,7 @@ export function ServiceHistory({ data, selected }: { data: GarageData; selected:
         <label>Data intervenției<input type="date" name="date" required max={todayInRomania()} /></label>
         <label>Kilometraj la intervenție<input type="number" name="mileage" min="0" max="10000000" /></label>
         <label>Descriere orientativă<textarea name="description" rows={2} maxLength={400} /></label>
-      </div><button className="garage-button" type="submit">Salvează intervenția</button>
+      </div><button className="site-action site-action-primary" type="submit">Salvează intervenția</button>
     </form>}
     {items.length ? items.map(item => {
       const vehicle = data.vehicles.find(vehicle => vehicle.id === item.vehicleId);
@@ -153,7 +156,7 @@ export function Documents({ data, selected }: { data: GarageData; selected: stri
   const [vehicle, setVehicle] = useState(selected);
   const [type, setType] = useState("");
   const items = data.documents.filter(item => (!vehicle || item.vehicleId === vehicle) && (!type || item.type === type));
-  return <section className="garage-panel garage-block"><GarageNote>Documentele afișează doar informații demonstrative, fără fișiere atașate.</GarageNote>
+  return <section className="site-panel garage-block"><GarageNote>Documentele afișează doar informații demonstrative, fără fișiere atașate.</GarageNote>
     <div className="garage-fields garage-form">
       <label>Vehicul<select value={vehicle} onChange={event => setVehicle(event.target.value)}><VehicleOptions vehicles={data.vehicles} /></select></label>
       <label>Tip document<select value={type} onChange={event => setType(event.target.value)}><option value="">Toate tipurile</option>{Object.entries(documentTypes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>

@@ -6,7 +6,6 @@ import { CommunityGallery } from "../../../components/club/club-landing";
 import { ClubMembershipActivation, ClubPersonalView } from "../../../components/club/club-personal";
 import { clubHref, clubSections, type ClubSection } from "../../../lib/club/navigation";
 import { journalPath } from "../../../lib/editorial/links";
-import "../../cont/personal-area.css";
 import "../club.css";
 
 type Props={params:Promise<{section:string}>};

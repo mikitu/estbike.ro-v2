@@ -16,10 +16,10 @@ import { useShop } from "../shop/shop-provider";
 
 
 export function VehicleFavorite({ entry, labelled = false }: {entry:VehicleEntry;labelled?:boolean}){
-  const { ready,isFavorite,toggleFavorite }=useShop();
+  const { favoritesReady,isFavorite,toggleFavorite }=useShop();
   const key="vehicle:"+entry.definition.id;
   return <button className={labelled?"vd-interaction":"vehicle-heart"} aria-label={(isFavorite(key)?"Elimină din favorite ":"Salvează ")+titleFor(entry)} type="button"
-    aria-pressed={isFavorite(key)} disabled={!ready} onClick={()=>{toggleFavorite(key);trackVehicle("favorite",{model:entry.definition.id,universe:entry.definition.universe});}}><Heart aria-hidden="true" fill={isFavorite(key)?"currentColor":"none"} />{labelled&&(isFavorite(key)?"Salvat":"Salvează")}</button>;
+    aria-pressed={isFavorite(key)} disabled={!favoritesReady} onClick={()=>{toggleFavorite(key);trackVehicle("favorite",{model:entry.definition.id,universe:entry.definition.universe});}}><Heart aria-hidden="true" fill={isFavorite(key)?"currentColor":"none"} />{labelled&&(isFavorite(key)?"Salvat":"Salvează")}</button>;
 }
 export function VehicleCompare({ entry, inline = false }: {entry:VehicleEntry;inline?:boolean}){
   const {ready,vehicleComparison,toggleVehicleComparison}=useShop();
@@ -98,10 +98,10 @@ export function VehicleEnquiryForm({type,context,children,onSuccess}:{
   </form>;
 }
 
-export function CommercialAction({entry,variant=mainVariant(entry.listing),detailed=false,configuration,origin}:{entry:VehicleEntry;variant?:VehicleVariant;detailed?:boolean;origin?:"manufacturer";configuration?:{items:string;subtotal:number}}){
-  const [open,setOpen]=useState(false);
+export function CommercialAction({entry,variant=mainVariant(entry.listing),detailed=false,configuration,origin,requestQuote=false}:{entry:VehicleEntry;requestQuote?:boolean;variant?:VehicleVariant;detailed?:boolean;origin?:"manufacturer";configuration?:{items:string;subtotal:number}}){
+  const [open,setOpen]=useState(requestQuote);
   const listingMode=variant.mode??entry.listing.mode;
-  const mode=configuration||listingMode==="direct_purchase"?"quote_required":listingMode;
+  const mode=requestQuote||configuration||listingMode==="direct_purchase"?"quote_required":listingMode;
   const type:EnquiryType=mode==="quote_required"?"quote":mode==="availability_confirmation"?"availability":"information";
   return <><button type="button" className="vehicle-button primary" aria-label={(configuration?"Cere ofertă pentru configurație":transactionLabels[mode])+" · "+titleFor(entry)} onClick={()=>setOpen(true)}>{detailed&&<Headphones aria-hidden="true" />}{configuration?"Cere ofertă pentru configurație":transactionLabels[mode]}<ArrowRight aria-hidden="true" /></button>
     {open&&<ModalFrame title={formIntro[type]} className="vehicle-dialog" close={()=>setOpen(false)}>

@@ -69,10 +69,9 @@ export function EditorialSearch({ query }: { query: EditorialQuery }) {
       <option value="">Toate anotimpurile</option>
       {adventureSeasons.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
     </select></div>
-    <div><label htmlFor="hub-sort">Sortează după</label><select id="hub-sort" name="sort" defaultValue={query.sort ?? "recomandate"}>
+    <div><label htmlFor="hub-sort">Sortează după</label><select id="hub-sort" name="sort" defaultValue={query.sort === "noi" ? "noi" : "recomandate"}>
       <option value="recomandate">Recomandate</option>
       <option value="noi">Cele mai noi</option>
-      <option value="citite">Cele mai citite</option>
     </select></div>
     <button className="button button-orange">Aplică <ArrowRight aria-hidden="true" /></button>
   </form>;

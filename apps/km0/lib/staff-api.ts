@@ -37,6 +37,21 @@ export function createKm0Api(baseUrl: string, token: string) {
   }
 
   return {
+    adventureMedia(id: string) {
+      return fetch(new URL("/v1/staff/adventure/media/" + encodeURIComponent(id),baseUrl),{
+        headers:{ authorization:"Bearer " + token },cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000),
+      });
+    },
+    productMedia(id: string) {
+      return fetch(baseUrl + "/v1/staff/product-media/" + encodeURIComponent(id), {
+        headers: { authorization: "Bearer " + token }, cache: "no-store", redirect: "error",
+      });
+    },
+    serviceRequestAttachment(params: ParametersOf<paths["/v1/staff/workshop/intake/{id}/attachments/{attachmentId}"]["get"], "path">) {
+      return fetch(baseUrl + "/v1/staff/workshop/intake/" + encodeURIComponent(params.id) + "/attachments/" + encodeURIComponent(params.attachmentId), {
+        headers: { authorization: "Bearer " + token }, cache: "no-store", redirect: "error",
+      });
+    },
     certificationFile(id: string) {
       return fetch(baseUrl + "/v1/staff/workshop/certification-files/" + encodeURIComponent(id), {
         headers: { authorization: "Bearer " + token }, cache: "no-store", redirect: "error",
@@ -55,10 +70,6 @@ export function createKm0Api(baseUrl: string, token: string) {
     publishedFitment(query: ParametersOf<paths["/v1/public/compatibility"]["get"], "query">) {
       const search = new URLSearchParams(query);
       return send<Reply<paths["/v1/public/compatibility"]["get"]>>("/v1/public/compatibility?" + search, {}, { requestId: randomUUID() });
-    },
-    websitePage(query: ParametersOf<paths["/v1/public/website/page"]["get"], "query">) {
-      const search = new URLSearchParams({ path: query.path });
-      return send<Reply<paths["/v1/public/website/page"]["get"]>>("/v1/public/website/page?" + search, {}, { requestId: randomUUID() });
     },
     get<P extends Route<"get">>(path: P, options: Options<paths[P]["get"]>) {
       return call<Reply<paths[P]["get"]>>("GET", path, options);

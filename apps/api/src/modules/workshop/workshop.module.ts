@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Headers, Module, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, GoneException, Headers, Module, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { canonicalId } from '../../core/commercial';
+import { deploymentEnvironment } from '../../core/config';
 import { requireJson, validate } from '../../core/validation';
 import { IdentityModule } from '../identity/identity.module';
 import { requirePermission, SessionGuard, type SessionRequest } from '../identity/session.guard';
@@ -16,6 +17,11 @@ import { WorkshopPlanningController } from './planning';
 import { RequestsModule } from '../requests/requests.module';
 import { RequestsRepository } from '../requests/requests.repository';
 
+import { PublicServiceController, ServiceRateGuard, ServiceUploadCapacity } from './public-service';
+import { PublicServiceRepository } from './public-service.repository';
+import { ServiceCaptcha } from './service-captcha';
+import { ServiceRequestCopy } from './service-request-copy';
+
 export const workshopIntake = submission.options[1].omit({ kind: true });
 export const confirmation = statusUpdate.pick({ expectedVersion: true, note: true }).extend({
   confirmedDate: z.iso.date().refine(value => value.slice(0, 4) >= '1000'),
@@ -28,6 +34,9 @@ class PublicWorkshopController {
 
   @Post()
   submit(@Body() payload: unknown, @Headers('idempotency-key') key: unknown, @Headers('content-type') type?: string) {
+    if (deploymentEnvironment() === 'production' || process.env.NODE_ENV === 'production') {
+      throw new GoneException('Submit service requests at /v1/public/workshop/service-requests');
+    }
     requireJson(type);
     return this.requests.create({ kind: 'appointment', ...validate(workshopIntake, payload) }, validate(idempotencyKey, key),'website');
   }
@@ -62,5 +71,5 @@ class StaffWorkshopController {
   }
 }
 
-@Module({ imports: [IdentityModule, RequestsModule], controllers: [PublicWorkshopController, StaffWorkshopController, WorkshopPlanningController, WorkshopIntakeController, WorkshopJobsController, WorkshopQuotationsController, WorkshopPartsController, WorkshopHistoryController,WorkshopTeamController,WorkshopCertificationFilesController] })
+@Module({ imports: [IdentityModule, RequestsModule], providers: [PublicServiceRepository, ServiceRateGuard, ServiceUploadCapacity, ServiceCaptcha, ServiceRequestCopy], controllers: [PublicServiceController, PublicWorkshopController, StaffWorkshopController, WorkshopPlanningController, WorkshopIntakeController, WorkshopJobsController, WorkshopQuotationsController, WorkshopPartsController, WorkshopHistoryController,WorkshopTeamController,WorkshopCertificationFilesController] })
 export class WorkshopModule {}

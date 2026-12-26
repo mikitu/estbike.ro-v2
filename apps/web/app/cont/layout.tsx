@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "./personal-area.css";
 
 export const metadata:Metadata={
   title:{default:"Contul meu EST BIKE",template:"%s | Contul meu EST BIKE"},

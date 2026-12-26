@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EditorialCard } from "../../../../components/editorial";
+import { EditorialArticleCard } from "../../../../components/editorial/article";
+import { loadArticles } from "../../../../lib/editorial/api";
 import { EventRows, HubHero } from "../../../../components/hub/discovery";
 import { ProductCarousel } from "../../../../components/product-carousel";
 import { ArrowLink, Photo } from "../../../../components/visuals";
@@ -10,7 +11,7 @@ import { routeDetailSlug } from "../../../../lib/adventure-routes";
 import { demoEvents, seasonIntros } from "../../../../lib/editorial/discovery";
 import { editorialHref, hubPath, journalPath, seasonPath } from "../../../../lib/editorial/links";
 import { asset, discover } from "../../../../lib/home";
-import { editorialRepository, filterArticles } from "../../../../lib/repository-editorial";
+import { editorialRepository } from "../../../../lib/repository-editorial";
 import { catalogueRepository, toCarouselProduct } from "../../../../lib/shop/repository";
 import { categoryHref } from "../../../../lib/shop/types";
 
@@ -32,7 +33,7 @@ export default async function SeasonPage({ params }: Props) {
   const season = editorialRepository.season((await params).season);
   if (!season) notFound();
   const recommended = universes.filter(universe => season.universes.some(id => id === universe.slug));
-  const articles = filterArticles({ season: season.slug }).slice(0, 4);
+  const articles = (await loadArticles({ season:season.slug,limit:4 }))?.items ?? [];
   const destinations = recommended.flatMap(item => editorialRepository.destinations(item.slug).slice(0, 2));
   const products = recommended.flatMap(item => catalogueRepository.all().filter(product => product.isFeatured && product.universeIds.includes(item.slug)).slice(0, recommended.length === 1 ? 5 : 2));
   const events = demoEvents.filter(item => item.season === season.slug);
@@ -51,7 +52,7 @@ export default async function SeasonPage({ params }: Props) {
       </section>
       <section className="hub-related" aria-label="Articole de sezon">
         <h2 className="eyebrow">De citit în acest sezon</h2>
-        <div className="hub-article-grid">{articles.map(article => <EditorialCard key={article.slug} article={article} presentation="journal" />)}</div>
+        <div className="hub-article-grid">{articles.map(article => <EditorialArticleCard key={article.id} item={article} />)}</div>
         <ArrowLink href={editorialHref(journalPath, { season: season.slug })}>Vezi articolele de sezon</ArrowLink>
       </section>
       <section className="hub-related" aria-label="Idei de destinații">

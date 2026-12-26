@@ -25,7 +25,7 @@ function fieldName(select: HTMLSelectElement) {
 
 function searchable(target: EventTarget | null): target is HTMLSelectElement {
   return target instanceof HTMLSelectElement && !target.multiple && target.size <= 1
-    && !target.matches(":disabled, [data-native-select]") && target.options.length >= minimumOptions;
+    && !target.matches(":disabled, [data-native-select]") && (target.options.length >= minimumOptions || (target.hasAttribute("data-searchable-select") && target.options.length > 1));
 }
 
 /** Keep the original select as the source of validity, form values and change events. */

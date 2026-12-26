@@ -12,8 +12,8 @@ Swagger a răspuns pe `http://127.0.0.1:3003/docs`, iar inițializarea a indicat
 - Dashboard-ul consumă cele două valori din API și listele recentelor solicitări. Panoul conectează lista, fișa, istoria și alocarea cererilor de ofertă, precum și listarea și confirmarea solicitărilor service.
 - CRM permite listarea, fișele și crearea. Producătorii, modelele, produsele și categoriile permit operațiile din contract, inclusiv variante și publicare acolo unde sunt expuse.
 - Au fost conectate crearea furnizorului și sursei, analiza CSV, rândurile și revizuirea, prețurile, cursul, regulile, stocul fizic și ajustarea, locațiile și verdictul de compatibilitate. Convențiile unde API-ul oferă numai UUID sunt descrise în registru.
-- Ecranul tehnic al colecțiilor demo a fost eliminat ulterior. Website și CMS citește conținutul pe adresă din API-ul public de website în mediul local.
-- Comenzile, CMS, programele Adventure, calendarul de capacitate, directorul staff, auditul și alte gap-uri rămân în așteptarea unor API-uri autorizate. Site-ul public și infrastructura de producție nu au fost editate pentru această implementare.
+- Ecranul tehnic al colecțiilor demo și [zona de previzualizare CMS](website-content.md) au fost eliminate ulterior.
+- Comenzile, programele Adventure, calendarul de capacitate, directorul staff, auditul și alte gap-uri rămân în așteptarea unor API-uri autorizate. Site-ul public și infrastructura de producție nu au fost editate pentru această implementare.
 
 ## Verificări efectuate
 
@@ -89,3 +89,11 @@ Pe instanța de dezvoltare, Airoh Commander 2 Adventure Helmet apare o singură 
 Au trecut 41 de teste NestJS, 16 teste KM0 și 11 aserțiuni Postman pe Swagger-ul local. Au trecut ESLint, verificările TypeScript și buildurile. În Chrome, o schemă izolată a verificat coloanele, vizualizările private, selecția, confirmarea și istoricul operațiunii în masă, editarea GTIN, exportul și redirecționarea către ciorna nouă. Verificarea SmartBill a fost testată pe răspunsuri controlate ale adaptorului. Compania de dezvoltare nu are nomenclatorul configurat pentru verificări live. [Arhitectură](product-catalogue-manager.md) · [Contracte API](catalogue-api.md) · [Matricea capabilităților](api-capability-matrix.md)
 
 Cele cinci carduri folosesc acum agregatele catalogului vizibil și deschid liste din același scop. Datele locale verificate au 421 de produse, dintre care unul singur publicat și marcat ca demo. După corecție au trecut 42 de teste NestJS, 16 teste KM0 și 13 aserțiuni Postman. Chrome a verificat totalul, filtrul Publicate și afișarea la 1920, 1440, 1280 și 390 px.
+
+### Studio editorial · EST-92
+
+Cele trei compoziții folosesc registrul și previzualizarea comune. Ciornele de verificare au fost arhivate. [Rezultate și diferențe vizuale](../adventure-hub/journal-acceptance.md).
+
+## Sfaturi Nea Gică · EST-116
+
+Registrul KM0 folosește citirea și mutațiile autorizate Adventure. Migrarea 054 pornește fără sfaturi și păstrează versiunile publicate pentru audit. [Flux de lucru și verificare](daily-tips.md).

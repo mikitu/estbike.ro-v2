@@ -12,7 +12,7 @@ function gpxLabel(route: AdventureRoute) {
   return "GPX în pregătire";
 }
 
-export function UniverseRoutes({ title, items, browse, note = "Date orientative · Imagini ilustrative" }: {
+export function UniverseRoutes({ title, items, browse, note = "Imagini ilustrative" }: {
   title: string;
   items: readonly AdventureRoute[];
   browse: LandingLink;
@@ -37,10 +37,10 @@ export function UniverseRoutes({ title, items, browse, note = "Date orientative 
                     {route.marine ? <>
                       <li><Waves aria-hidden="true" />{route.marine.waterBody}</li>
                       <li><Info aria-hidden="true" />{route.marine.access === "verified" ? "Acces verificat" : "Acces neverificat"}</li>
-                    </> : <>
+                    </> : route.publicationStatus === "published" ? <>
                       <li><Clock3 aria-hidden="true" />{route.distanceKm} km</li>
                       <li><Gauge aria-hidden="true" />{route.difficulty}</li>
-                    </>}
+                    </> : <li><Info aria-hidden="true" />Concept editorial</li>}
                     {label && <li className="route-gpx"><Route aria-hidden="true" />{label}</li>}
                   </ul>
                 </div>

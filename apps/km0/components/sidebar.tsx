@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bike, Boxes, ChartNoAxesCombined, ChevronRight, Compass, LayoutDashboard, PanelLeft, Settings, ShoppingBag, Wrench } from "lucide-react";
+import { Bike, Boxes, ChartNoAxesCombined, ChevronRight, LayoutDashboard, PanelLeft, Settings, ShoppingBag, Wrench } from "lucide-react";
 import { Wordmark } from "./entry";
 import { routeFor } from "../lib/navigation";
 
@@ -10,7 +10,7 @@ type VisibleEntry = { id: string; label: string; children?: VisibleEntry[] };
 export type VisibleGroup = { id: string; label: string; entries: VisibleEntry[] };
 const groupIcons = {
   general: LayoutDashboard, comercial: ShoppingBag, showroom: Bike, catalog: Boxes, atelier: Wrench,
-  digital: Compass, analiza: ChartNoAxesCombined, administrare: Settings,
+  analiza: ChartNoAxesCombined, administrare: Settings,
 };
 
 const searchable = (value: string) => value.toLocaleLowerCase("ro").normalize("NFD").replace(/\p{Diacritic}/gu, "");

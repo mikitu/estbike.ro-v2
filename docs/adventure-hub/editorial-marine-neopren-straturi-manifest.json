@@ -1,0 +1,101 @@
+{
+  "document": {
+    "title": "Ce compari la costumele de neopren de grosimi diferite",
+    "subtitle": "Flexibilitatea, temperatura apei și etanșarea sunt criterii distincte.",
+    "summary": "Flexibilitatea, temperatura apei și etanșarea sunt criterii distincte.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "marine",
+    "universes": [],
+    "seasons": [
+      "vara"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "9f0354fb-b022-5539-8db5-e72ed3df8c58",
+      "alt": "Costum de neopren"
+    },
+    "focal": {
+      "x": 72,
+      "y": 42
+    },
+    "ogMedia": {
+      "mediaRef": "9f0354fb-b022-5539-8db5-e72ed3df8c58",
+      "alt": "Costum de neopren"
+    },
+    "seoTitle": "Ce compari la costumele de neopren de grosimi diferite",
+    "seoDescription": "Flexibilitatea, temperatura apei și etanșarea sunt criterii distincte.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "6f853bef-95cd-5261-81c8-a6525a65b40d",
+        "schemaVersion": 1,
+        "heading": "Zonele de mișcare",
+        "anchor": "alegere",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "La probă, ridică brațele și verifică tensiunea din umeri. Sistemul de închidere poate schimba confortul când porți și vestă."
+          ],
+          "image": {
+            "mediaRef": "f4405bd2-76bf-52e0-86fc-7548bf236bb7",
+            "alt": "Tură pe apă"
+          }
+        }
+      },
+      {
+        "id": "60e67088-7a73-545c-827c-a454b0ae754b",
+        "schemaVersion": 1,
+        "heading": "Compară croiala în mișcare",
+        "anchor": "proba",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Alege grosimea după temperatura apei și durata probabilă a expunerii. Consultă recomandările producătorului pentru fiecare model, inclusiv pentru panourile mai subțiri din jurul articulațiilor.",
+            "Apleacă-te ca la ghidon și întoarce trunchiul. Verifică dacă materialul trage în spatele genunchilor sau formează pliuri la mijloc.",
+            "La scuterul de apă verifică protecția părții inferioare a corpului pentru pilot și pasager. Urmează instrucțiunile specifice ambarcațiunii."
+          ]
+        }
+      },
+      {
+        "id": "9f8ad730-7048-5108-8912-cfc0c1d2b7df",
+        "schemaVersion": 1,
+        "heading": "Condițiile de utilizare",
+        "anchor": "final",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Consultă recomandările producătorului și condițiile locale. Grosimea luată singură nu spune cât de potrivit va fi costumul într-un anumit context."
+          ]
+        }
+      },
+      {
+        "id": "4adcae0e-d8f4-533c-897e-648aee18ef72",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Water & Marine",
+          "description": "Pregătește echipamentul de apă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "jet-ski"
+          }
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "marine-neopren-straturi",
+  "slug": "marine-neopren-straturi",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

@@ -1,4 +1,5 @@
 export const operationsGrants = [
+  'adventure.read', 'adventure.manage', 'adventure.publish', 'adventure.enquiries',
   'staff.settings.manage','staff.integrations.read','staff.directory.read','staff.directory.manage','staff.audit.read','staff.tasks.assign',
   'catalogue.export', 'catalogue.bulk', 'catalogue.smartbill.verify', 'locations.read', 'locations.manage', 'locations.all',
   'customers.read', 'customers.manage', 'manufacturers.read', 'manufacturers.manage', 'vehicles.read', 'vehicles.manage',

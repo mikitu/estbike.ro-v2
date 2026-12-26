@@ -28,7 +28,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    ".next/naveta-check/types/**/*.ts",
+    ".next/naveta-check/dev/types/**/*.ts",
+    ".next/bicaz-check/types/**/*.ts",
+    ".next/bicaz-check/dev/types/**/*.ts",
+    ".next/refugiu-preview/types/**/*.ts",
+    ".next/refugiu-preview/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

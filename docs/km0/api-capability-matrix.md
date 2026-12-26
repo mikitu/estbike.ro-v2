@@ -9,7 +9,6 @@ Am verificat Swagger la `http://127.0.0.1:3003/docs`, inițializarea UI și docu
 | Identitate | `POST /v1/staff/session/email/start` | Cheie KM0 server | Conturi active cu rolul admin și email login activat | email | 202 generic | Solicită cod | Operațional local; SMTP configurabil |
 | Identitate | `POST /v1/staff/session/email/verify` | Cheie KM0 server | Cod valid, neconsumat și în limita de încercări | email, code | 200 sesiune revocabilă, 401 cod invalid | Verifică codul | Operațional |
 | Website | `GET /v1/public/website/pages` | Public | Doar dezvoltare | limit, offset | 200 pagină WebsitePage | Inventar backend | Available |
-| Website | `GET /v1/public/website/page` | Public | Doar dezvoltare | path și filtrele publice | 200 WebsitePageContent | Previzualizare în Website și CMS | Partially available |
 | Date demo | `GET /v1/public/demo-content` | Public | Doar dezvoltare | — | 200 items | În afara fluxului staff | Available |
 | Date demo | `GET /v1/public/demo-content/{collection}` | Public | Doar dezvoltare | collection; limit; offset | 200 pagină DemoRecord | În afara fluxului staff | Available |
 | Date demo | `GET /v1/public/demo-content/{collection}/{key}` | Public | Doar dezvoltare | collection; key URL-encoded | 200 DemoRecord | În afara fluxului staff | Available |
@@ -36,7 +35,9 @@ Am verificat Swagger la `http://127.0.0.1:3003/docs`, inițializarea UI și docu
 | Stoc | `GET /v1/staff/inventory/{locationId}/stock` | Staff session | Requires inventory.read and warehouse access. | locationId; limit; offset | 200 items, limit, offset, hasMore | Stocuri | Partially available |
 | Stoc | `POST /v1/staff/inventory/{locationId}/movements` | Staff session | Requires inventory.adjust and warehouse access. | locationId; variantId, delta, reason | 201 StockMovement | Stocuri | Partially available |
 | Vânzări | `POST /v1/public/sales/enquiries` | Public | — | Idempotency-Key; enquiryType, contact, context, message? | 201 Receipt | În afara fluxului staff | Available |
-| Atelier | `POST /v1/public/workshop/appointment-requests` | Public | — | Idempotency-Key; vehicle, vehicleId?, categoryId, description, notes?, preferredDate, workshopLocationId?, contact | 201 Receipt | În afara fluxului staff | Available |
+| Atelier | `POST /v1/public/workshop/service-requests` | Public, sesiune WEB opțională | reCAPTCHA v3 și limite pe server | Idempotency-Key, payload multipart, atașamente opționale | 201 cu referința SR persistată | Solicitări service | Available |
+| Atelier | `GET /v1/staff/workshop/intake/{id}/attachments/{attachmentId}` | Staff session | Requires workshop.appointments.read and locations.all. | id, attachmentId | 200 fișier privat | Solicitări service | Available |
+| Atelier | `POST /v1/public/workshop/appointment-requests` | Legacy local | 410 în producție | Contractul local existent | 201 Receipt local | Solicitări service | Deprecated |
 | Vânzări | `GET /v1/staff/sales/enquiries` | Staff session | Requires sales.enquiries.read. | limit; offset; status | 200 items, limit, offset, hasMore | Solicitări și lead-uri | Partially available |
 | Vânzări | `GET /v1/staff/sales/enquiries/{id}` | Staff session | Requires sales.enquiries.read. | id | 200 SalesDetail | Solicitări și lead-uri | Partially available |
 | Vânzări | `POST /v1/staff/sales/enquiries/{id}/assignment` | Staff session | Requires sales.enquiries.assign. | id; staffId, expectedVersion | 201 RequestDetail | Solicitări și lead-uri | Partially available |
@@ -91,8 +92,9 @@ Am verificat Swagger la `http://127.0.0.1:3003/docs`, inițializarea UI și docu
 | Identitate | `GET /v1/staff/me` | Staff session | — | — | 200 id, email, name, permissions | Acces și ieșire | Available |
 | Identitate | `POST /v1/staff/session/local-login` | Staff session | Dezvoltare locală | — | 200 expiresAt | Prelungește la 24 de ore tokenul de dezvoltare încă activ. Auto-loginul KM0 reutilizează ruta. Tokenurile expirate sau revocate se reemit prin CLI. | Available |
 | Identitate | `POST /v1/staff/session/logout` | Staff session | — | — | 204 — | Acces și ieșire | Available |
-| Locații | `GET /v1/staff/locations` | Staff session | Requires locations.read. Results are scoped to assigned locations unless locations.all is granted. | — | 200 items, hasMore | Magazine și locații / Stocuri | Available |
-| Locații | `POST /v1/staff/locations` | Staff session | Requires locations.manage and locations.all. | slug, name, capabilities | 201 Location | Magazine și locații / Stocuri | Available |
+| Locații | `GET /v1/staff/locations` | Staff session | Requires locations.read. Results are scoped to assigned locations unless locations.all is granted. | limit, offset, q?, includeInactive? | 200 items, limit, offset, hasMore | Magazine și locații / Stocuri | Available |
+| Locații | `POST /v1/staff/locations` | Staff session | Requires locations.manage and locations.all. | slug?, name, address?, capabilities, serviceBookingEnabled? | 201 Location | Magazine și locații / Stocuri | Available |
+| Locații | `GET /v1/staff/locations/{id}` și `PATCH /v1/staff/locations/{id}` | Staff session | Citire cu scope de locație. Editarea cere locations.manage și locations.all. | id, revision, name, address?, capabilities, active, serviceBookingEnabled? | 200 Location | Magazine și locații | Available |
 | Sănătate | `GET /health` | Public | — | — | 200 Health | În afara fluxului staff | Available |
 | Sănătate | `GET /health/live` | Public | — | — | 200 Health | În afara fluxului staff | Available |
 | Sănătate | `GET /health/ready` | Public | — | — | 200 Health | În afara fluxului staff | Available |
@@ -104,7 +106,7 @@ Am verificat Swagger la `http://127.0.0.1:3003/docs`, inițializarea UI și docu
 ## Limite pe domenii
 
 - **Identitate** — Sesiuni emise prin CLI în dezvoltare. Producția nu acceptă aceste sesiuni.
-- **Locații** — Citire cu scope și creare. Lista este plafonată de API.
+- **Locații** — Citire cu scope, căutare paginată, creare și editare auditată.
 - **Compatibilitate** — Evaluări și istoric staff cu dovadă și variante nominale.
 - **Furnizori** — Administrarea curentă creează furnizorul și sursa CSV. Director cu căutare și redenumire.
 - **Importuri** — Staging CSV, rânduri și revizuire. Căutare loturi și revizuire. Publicarea și rollback rămân în lucru.
@@ -122,7 +124,7 @@ Am verificat Swagger la `http://127.0.0.1:3003/docs`, inițializarea UI și docu
 
 - Erorile NestJS pot conține `statusCode`, `message` și `error`. KM0 diferențiază accesul refuzat, validarea, indisponibilitatea și conflictul, cu referința de corelare când API-ul o oferă.
 - Ofertele și programările folosesc aceeași persistență a cererilor ca rutele legacy. Alocarea și confirmarea folosesc `expectedVersion`; la 409 operatorul revede versiunea reîncărcată și poate retrimite. Depunerile publice acceptă `Idempotency-Key`. Nu se aplică retry automat mutațiilor staff care nu promit idempotency.
-- **Blocked** — accesul staff de producție. **Backend required** — comenzile, CMS, Adventure, Garage, loialitate, audit și celelalte domenii din [registru](backend-gap-register.md). **Planned** — integrarea front-end pe măsură ce vor exista rutele și contractele necesare.
+- **Blocked** — accesul staff de producție. **Backend required** — comenzile, Adventure, Garage, loialitate, audit și celelalte domenii din [registru](backend-gap-register.md). **Planned** — integrarea front-end pe măsură ce vor exista rutele și contractele necesare.
 
 ## Actualizări pentru catalog și furnizori
 
@@ -207,7 +209,7 @@ Prezentarea generală combină răspunsurile existente de detaliu, workspace și
 | Workspace | Contract folosit | Acces și dependențe | Stare |
 | --- | --- | --- | --- |
 | Stocuri | `GET /v1/staff/inventory/{locationId}/stock` cu `q`, `limit`, `offset`; `GET /v1/staff/products`, `GET /v1/staff/products/{id}` și `GET /v1/staff/products/{id}/workspace` pentru identificare exactă, media și solduri ale SKU-ului | `inventory.read`, `locations.read`, acces la depozit. Îmbogățirea cere `products.read`. | Parțial operațional. Sold fizic, căutare după nume/SKU, paginare și detalii SKU. Agregatele incomplete și alți identificatori cer backend. |
-| Locații | `GET /v1/staff/locations` și `POST /v1/staff/locations` | Listarea după `locations.read` și locațiile alocate. Crearea cere `locations.manage` și `locations.all` și produce audit. | Parțial operațional. Listare și creare. Editarea, arhivarea și maparea SmartBill cer backend. |
+| Locații | `GET /v1/staff/locations`, `POST /v1/staff/locations` și `PATCH /v1/staff/locations/{id}` | Listarea după `locations.read` și locațiile alocate. Crearea și editarea cer `locations.manage` și `locations.all` și produc audit. | Listare paginată, creare, editare, inactivare și publicare pentru solicitări service. Maparea SmartBill rămâne deschisă. |
 | Mișcări de stoc | `GET /v1/staff/inventory/{locationId}/movements` cu `q`, `variantId`, `movementId`, `limit`, `offset`; `POST` pe aceeași rută cu `variantId`, `delta`, `reason`, `expectedMovementId` | Citire `inventory.read`. Ajustare `inventory.adjust` și acces la depozit. Selectarea din catalog folosește `GET /v1/staff/catalogue-options/skus`. | Operațional pentru ajustări locale auditate și istoric. Transfer, recepție și numărare fizică cer backend. |
 | Rezervări | Niciun contract autorizat de inventar | Politica de rezervare și de disponibilitate așteaptă decizie și contract API. | Backend necesar. |
 | Rapoarte | Situație fizică numai pentru un depozit, dacă lista nefiltrată este completă | Aceleași permisiuni ca pentru stoc. Valorizarea, distribuția globală, exportul și alertele configurabile cer contracte proprii. | Parțial operațional pentru situația fizică a depozitului. |
@@ -285,3 +287,19 @@ Toate rutele de mai jos sunt sub `/v1/staff`. Citirile urmează permisiunile de 
 | Echipă | `/workshop/technical-team`, `/options`, `/member`, `/member/{id}/competency`, `/certifications`, `/requirements`, `/certification-requirements`, `/week`, `/workload`, `/workshop/certification-files/{id}` | Profiluri și reguli independente de autentificare, eligibilitate validată, orare și încărcare, dovadă PDF privată gestionată prin S3. |
 
 În Showroom, scrierea listărilor acceptă `quote_required`, `availability_confirmation` și `enquiry_only`. Citirea staff și filtrele păstrează `direct_purchase` pentru înregistrările istorice. Citirea publică interpretează aceste listări ca `quote_required` și păstrează prețul publicat. `POST /v1/public/sales/enquiries` înregistrează solicitările și păstrează compatibilitatea de idempotency a cererilor de ofertă cu ruta istorică.
+
+## Adventure Hub
+
+| Capability | Scope |
+| --- | --- |
+| Editorial records | Database-backed destination, route and experience management with universe links and revision checks |
+| Publication and verification | Readiness queue, GPX version approval, evidence, withdrawal and restrictions |
+| Experience operations | Organisers, sessions, enquiry intake, confirmed capacity, cancellation and attendance |
+| Daily Tips · Nea Gică | Registru și fișă, ciornă, evaluare, instantaneu public, revizie și retragere. [Contract și operare](daily-tips.md). |
+| External follow-up | [Adventure Hub remaining work](../adventure-hub/remaining-work.md) |
+| Studio editorial · EST-92 | Șabloane, variante de bloc, ordine, referințe, import și revizii validate prin API v1. Progresul personal este separat și inaccesibil din Studio. [Validare locală](../adventure-hub/journal-acceptance.md) |
+| Colecții, ghiduri și analize · EST-92 | Contract v1, referințe geografice, activitate pe versiune, fișe Showroom, simulare, salvare, publicare și previzualizare verificate local. [Teste și limite](../adventure-hub/collections-acceptance.md) |
+
+### EST-92 · Echipamente, Snow și Marine
+
+Studio v1 acceptă equipment-cards, profiles, preparation compact și acțiuni contextuale în discovery. Căutarea autorizată după UUID-ul categoriei întoarce categoryAttributes din specificațiile catalogului. API validează asocierea. Sunt disponibile activitatea Snowmobile și câmpuri nautice ale configurației. [Teste și limite](../adventure-hub/snow-marine-acceptance.md).

@@ -9,7 +9,7 @@
 | `SearchInput`, `FilterToolbar` | Căutare accesibilă cu pictogramă, filtre GET sau automate, resetare și păstrarea contextului |
 | `CataloguePicker` | Selector de SKU, variantă vehicul sau sursă. Listă compactă cu căutare și selectare imediată sau selecție din formular |
 | `packages/ui/select.css` | Aspect comun pentru câmpurile `select` cu o singură alegere. Definește săgeata, lista de opțiuni și stările, cu culori din tema KM0 sau a site-ului public. Păstrează selectorul sistemului în browserele fără suport și în modul de contrast forțat. |
-| `packages/ui/searchable-select.ts` | Adaugă căutare locală fără diacritice la selectoarele cu cel puțin șase opțiuni. Formularul citește valoarea selectorului nativ. `CataloguePicker` rămâne alegerea pentru căutări paginate prin API. |
+| `packages/ui/searchable-select.ts` | Adaugă căutare locală fără diacritice la selectoarele cu cel puțin șase opțiuni sau la cele activate explicit prin `data-searchable-select`. Formularul citește valoarea selectorului nativ. `CataloguePicker` rămâne alegerea pentru căutări paginate prin API. |
 | `ActionLink`, `IconAction`, `Action` | Legătură secundară, acțiune compactă și acțiune de formular autorizată. Etichete, focus și variantă destructivă |
 | `taxonomy-layout`, `taxonomy-section-head`, `table-card`, `summary-card` | Listă–detaliu cu înălțimi independente, antet de secțiune, carduri și rezumate |
 | `VariantDialog`, `TaxonomyDrawer`, `MutationForm` | Dialog, sertar și flux de confirmare prin formular, cu stare în așteptare |

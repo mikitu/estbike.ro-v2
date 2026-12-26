@@ -1,0 +1,419 @@
+{
+  "document": {
+    "title": "Test: Ski-Doo Summit 850 E-TEC — putere în teren extrem?",
+    "titleBreaks": [
+      2,
+      6
+    ],
+    "subtitle": "Motor aspirat, șenilă lungă și suspensie pentru zăpadă adâncă. Analizăm Summit Adrenaline 154 din 2025.",
+    "summary": "Motor aspirat, șenilă lungă și suspensie pentru zăpadă adâncă. Analizăm Summit Adrenaline 154 din 2025.",
+    "composition": "magazine",
+    "template": "vehicle-review",
+    "category": "review",
+    "primaryUniverse": "snow",
+    "universes": [],
+    "seasons": [
+      "iarna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "6529eccc-99a4-5b3e-81a0-93b0ed0afdfb",
+      "alt": "Rider pe un snowmobil de munte în zăpadă adâncă"
+    },
+    "focal": {
+      "x": 78,
+      "y": 9
+    },
+    "ogMedia": {
+      "mediaRef": "6529eccc-99a4-5b3e-81a0-93b0ed0afdfb",
+      "alt": "Rider pe un snowmobil de munte în zăpadă adâncă"
+    },
+    "seoTitle": "Test: Ski-Doo Summit 850 E-TEC — putere în teren extrem?",
+    "seoDescription": "Motor aspirat, șenilă lungă și suspensie pentru zăpadă adâncă. Analizăm Summit Adrenaline 154 din 2025.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "79bee23a-2164-5b10-8aaa-a102c1a2365b",
+        "schemaVersion": 1,
+        "heading": "Pe scurt: Ski-Doo Summit 850 E-TEC",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pe zăpadă afânată, puterea e doar o parte din ecuație. Contează cât de bine rămâne șenila la suprafață și cât loc ai să te miști pe platformă. Pentru Summit Adrenaline, am ales echiparea de 154 de inci din gama europeană."
+          ],
+          "image": {
+            "mediaRef": "861af82f-18a6-5eb6-89b0-54f73b5bd117",
+            "alt": "Snowmobil de munte în zăpadă, imagine ilustrativă"
+          }
+        }
+      },
+      {
+        "id": "40fe39e3-acd5-5647-8826-3074793e0bbd",
+        "schemaVersion": 1,
+        "heading": "Motor și performanță",
+        "anchor": "motor",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "453cfe0f-a589-5dbd-822e-11f7b7802114",
+            "alt": "Carena unui snowmobil în mers"
+          },
+          "closeUp": true,
+          "items": [
+            {
+              "title": "Rotax 850 E-TEC",
+              "description": "Doi cilindri, doi timpi și injecție directă cu injectoare suplimentare.",
+              "icon": "power"
+            },
+            {
+              "title": "Livrarea puterii",
+              "description": "La probă, urmărește cum dozezi accelerația când se schimbă consistența zăpezii.",
+              "icon": "settings"
+            },
+            {
+              "title": "Consum și întreținere",
+              "description": "Ține cont de efortul motorului în zăpadă grea. Verifică uleiul și cureaua conform manualului.",
+              "icon": "fuel"
+            }
+          ]
+        }
+      },
+      {
+        "id": "da72bf7f-d638-540a-87e4-93b38d2f89f6",
+        "schemaVersion": 1,
+        "heading": "Platformă, șasiu și suspensie",
+        "anchor": "platforma",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "f0f08664-30bd-5113-8d94-b21a5584d3e4",
+            "alt": "Detaliu ilustrativ de șenilă pe zăpadă"
+          },
+          "items": [
+            {
+              "title": "Platformă REV Gen5",
+              "description": "Carena îngustă lasă spațiu pentru transferul greutății.",
+              "icon": "layers"
+            },
+            {
+              "title": "Suspensie față RAS 3",
+              "description": "Schiurile Pilot DS 3 au ecartament reglabil.",
+              "icon": "suspension"
+            },
+            {
+              "title": "Suspensie spate tMotion X",
+              "description": "Lucrează împreună cu șenila. Marginile flexibile ajută la înclinarea laterală.",
+              "icon": "settings"
+            }
+          ]
+        }
+      },
+      {
+        "id": "eb5e07c1-b2df-5b1a-8d03-04a1e6ce2bd4",
+        "schemaVersion": 1,
+        "heading": "În teren extrem",
+        "anchor": "teren",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "overlay",
+          "items": [
+            {
+              "title": "Urcări abrupte",
+              "description": "Experiența pilotului și stabilitatea zăpezii cântăresc mai mult decât puterea de vârf.",
+              "icon": "uphill",
+              "image": {
+                "mediaRef": "24a34648-1261-5d86-8ce6-69b230e39037",
+                "alt": "Snowmobil pe pantă"
+              }
+            },
+            {
+              "title": "Zăpadă adâncă (powder)",
+              "description": "O șenilă lungă favorizează flotabilitatea. În viraje strânse, contează și efortul de a schimba direcția.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "e57c4ae1-b08e-5565-8d5f-eee31f2f3368",
+                "alt": "Snowmobil pe zăpadă afânată"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "0714107b-1321-58de-879c-7cbe52fa3eae",
+        "schemaVersion": 1,
+        "anchor": "verificare",
+        "type": "pros-cons",
+        "content": {
+          "advantages": [
+            "Motor aspirat cu injecție directă",
+            "Carenă îngustă pentru mișcare laterală",
+            "Șenilă lungă pentru zăpadă adâncă",
+            "Ecartament reglabil",
+            "Monitorizarea curelei de transmisie"
+          ],
+          "limitations": [
+            "Echipare specializată pentru munte",
+            "Manevrele pe pantă cer experiență",
+            "Masa la plecare include și lichidele",
+            "Autonomia depinde de teren și ritm",
+            "Întreținere specifică unui motor în doi timpi"
+          ],
+          "positiveTitle": "Avantaje",
+          "negativeTitle": "De luat în calcul"
+        }
+      },
+      {
+        "id": "f7fc8d1d-02df-506a-83aa-dbac348fa167",
+        "schemaVersion": 1,
+        "heading": "Specificații — Summit 850 E-TEC",
+        "anchor": "specificatii",
+        "placement": "sidebar",
+        "type": "vehicle-specifications",
+        "content": {
+          "reference": {
+            "kind": "configuration",
+            "id": "47d368af-717e-53bc-8107-91e623e77a09"
+          },
+          "fields": [
+            "tipMotor",
+            "putereHp",
+            "alimentare",
+            "platforma",
+            "suspensieFata",
+            "suspensieSpate",
+            "schiuri",
+            "senila",
+            "profilSenila",
+            "greutate",
+            "rezervor"
+          ],
+          "highlights": [
+            "tipMotor",
+            "greutate",
+            "putereHp",
+            "platforma",
+            "senila"
+          ],
+          "source": {
+            "label": "Fișa BRP · 2025, p. 8",
+            "url": "https://ski-doo.brp.com/content/dam/global/en/ski-doo/my25/documents/brochure-emea/SKI-MY25-Spec-Book-ENEMEA-LR-ENEMEA_01.pdf#page=8"
+          }
+        }
+      },
+      {
+        "id": "c8b278c7-71a1-5deb-8fb4-3f319c59b215",
+        "schemaVersion": 1,
+        "heading": "Evaluare editorială",
+        "anchor": "evaluare",
+        "placement": "sidebar",
+        "type": "feature-grid",
+        "content": {
+          "assessment": "criterii de probă",
+          "items": [
+            {
+              "title": "Putere",
+              "description": "Dozarea accelerației",
+              "icon": "power"
+            },
+            {
+              "title": "Agilitate",
+              "description": "Schimbări de direcție",
+              "icon": "traction"
+            },
+            {
+              "title": "Control",
+              "description": "Transfer de greutate",
+              "icon": "shield"
+            },
+            {
+              "title": "Confort",
+              "description": "Poziția în picioare",
+              "icon": "settings"
+            },
+            {
+              "title": "Versatilitate",
+              "description": "Zăpadă variabilă",
+              "icon": "mountain"
+            }
+          ]
+        }
+      },
+      {
+        "id": "1dc97f00-1c13-5348-8a11-9933de355165",
+        "schemaVersion": 1,
+        "anchor": "model",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Descoperă Ski-Doo Summit 850",
+          "description": "Vezi familia Summit și cere detalii despre echipare.",
+          "cta": {
+            "label": "Vezi modelul",
+            "reference": {
+              "kind": "vehicle",
+              "id": "6ed048cd-eecb-8ca2-a2c6-60f90198c97e"
+            }
+          },
+          "image": {
+            "mediaRef": "453cfe0f-a589-5dbd-822e-11f7b7802114",
+            "alt": "Ski-Doo Summit, ilustrația din Showroom"
+          }
+        }
+      },
+      {
+        "id": "2309c3da-3d44-58cb-8240-187436b5ca8d",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Snow",
+          "description": "Configurează echipamentul pentru ture de iarnă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "freeride"
+          },
+          "image": {
+            "mediaRef": "fd4c5f5d-eb8d-5354-8323-a7b8fd8256ea",
+            "alt": "Rucsac pentru zăpadă"
+          }
+        }
+      },
+      {
+        "id": "9c3f8c15-b6f8-509e-874f-7dd8226b249d",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă comunitatea și ieșirile de iarnă.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "cc9e7a1e-ef72-5aca-8046-ad3c8791e712",
+            "alt": "Oprire pe creastă la apus"
+          }
+        }
+      },
+      {
+        "id": "3f8d5bba-c18d-57e3-84a5-5cbf206f97ce",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat pentru snowmobile",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "reference": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "image": {
+                "mediaRef": "bf9dc7a6-f84e-5e60-8e27-ec9dfcd488e8",
+                "alt": "Cască de iarnă"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "40f94523-b71b-568e-8422-98f2efb8ec7d",
+                "alt": "Ochelari de protecție"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "image": {
+                "mediaRef": "6e04c27e-cff4-53fc-8041-26bbf87e4e6e",
+                "alt": "Geacă de iarnă"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "10909e28-6a48-5394-8b97-f076dc79e1be",
+                "alt": "Mănuși de iarnă"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "6fcdf007-f527-5091-8b1f-26b455a2c3de",
+        "schemaVersion": 1,
+        "heading": "Verdict",
+        "anchor": "verdict",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Summit Adrenaline 154 merită luat în calcul dacă ieșirile tale au loc mai ales în zăpadă adâncă. Compară efortul în viraje și poziția pe platformă înainte să alegi lungimea șenilei."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "a876e9d5-0643-5399-8960-f2b0360cb3c6",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1a82ed0b-6f8b-4d32-99c4-3ab1056e288e"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "22a8936c-d96e-410f-b6f2-f077a3d8c5de"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "fc37926b-7e33-464c-a676-9b43be06f232"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "6ed048cd-eecb-8ca2-a2c6-60f90198c97e"
+      },
+      {
+        "kind": "configuration",
+        "id": "47d368af-717e-53bc-8107-91e623e77a09"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "snow-skidoo-summit-review",
+  "slug": "snow-skidoo-summit-review",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

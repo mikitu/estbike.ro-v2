@@ -3,7 +3,7 @@ import { vehicleLink,vehicleNav,vehiclesPath } from "./vehicles/config";
 import { savedKitsPath } from "./kit/config";
 import { businessContact } from "./business";
 import { serviceHref, servicePath } from "./service/config";
-import { articlePath, hubPath, journalPath, seasonPath } from "./editorial/links";
+import { hubPath, journalPath, seasonPath } from "./editorial/links";
 import { universeHref, universes, type SeasonId, type UniverseId, type VehicleType } from "./adventure";
 import { marineActivities } from "./marine-activities";
 import { categoryHref, offersHref } from "./shop/types";
@@ -51,6 +51,7 @@ export interface Product {
   reviews: number;
   badge?: string;
   image?: string;
+  catalogueOnly?: boolean;
   universes: readonly UniverseId[];
   recommendation?: {
     seasons?: readonly SeasonId[];
@@ -135,13 +136,13 @@ export const companyLinks = [
 export const adventureMap = { name: "Adventure Map", href: "/adventure-map" };
 export const adventureClub = { name: "Adventure Club", href: clubPath };
 export const community = { name: "Comunitate", href: "/#comunitate" };
-export const events = { name: "Evenimente și ture", href: "/evenimente" };
+export const events = { name: "Ride Together", href: "/adventure-hub/ride-together" };
 const hubLinks = [
   { name: "Adventure Hub", href: hubPath },
   { name: "Adventure 365", href: seasonPath() },
   { name: "Articole & Ghiduri", href: journalPath },
   adventureMap,
-  { name: "Review-uri", href: articlePath("review-casca") },
+  { name: "Review-uri", href: journalPath+"?categorie=review" },
   events,
   adventureClub,
   community,

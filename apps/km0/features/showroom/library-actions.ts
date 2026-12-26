@@ -53,13 +53,13 @@ export async function libraryCommand(kind:Kind,verb:Verb,id:string|undefined,tab
       if (verb==="create") next=(await api.post("/v1/staff/showroom-oem",{body:oem()})).id;
       if (verb==="edit") await api.patch("/v1/staff/showroom-oem/{id}",{params,body:{...oem(),expectedRevision}});
       if (verb==="state") await api.patch("/v1/staff/showroom-oem/{id}/lifecycle",{params,body:{expectedRevision,reason:value("reason"),
-        status:choose("status",["draft","review","verified","conflict","rejected","archived"])}});
+        status:choose("status",["draft","review","verified","conflict","rejected","archived"] as const)}});
     } else {
       if (verb==="create") next=(await api.post("/v1/staff/showroom-documents",{body:{
         ...document(),association:value("target")?association():undefined,supersedesId:uuid("supersedesId")}})).id;
       if (verb==="edit") await api.patch("/v1/staff/showroom-documents/{id}",{params,body:{...document(),expectedRevision}});
       if (verb==="state") await api.patch("/v1/staff/showroom-documents/{id}/lifecycle",{params,body:{
-        expectedRevision,status:choose("status",["draft","review","published","archived"])}});
+        expectedRevision,status:choose("status",["draft","review","published","archived"] as const)}});
       if (verb==="association") await api.patch("/v1/staff/showroom-documents/{id}/associations",{params,body:{
         ...association(),expectedRevision,removeId:uuid("removeId")}});
     }

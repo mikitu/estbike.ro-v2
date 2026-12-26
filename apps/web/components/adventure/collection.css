@@ -1,0 +1,6 @@
+.collection-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.collection-chart a:hover path,.collection-chart a:focus path{stroke:white;stroke-width:2}
+.collection-view{display:grid;align-items:center;gap:2em;grid-template-columns:1.5fr 1fr;padding:1em;background:#090d10;color:white}
+.collection-view li{margin-block:.75em}
+.collection-view a:hover{text-decoration:underline}
+@media(max-width:760px){.collection-view{display:block}}

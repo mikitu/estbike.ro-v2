@@ -3,7 +3,11 @@ import { headers } from "next/headers";
 type Query = Record<string, string | string[] | undefined>;
 
 type PageSection = { section: string; collection: string; key: string; payload: unknown };
-type WebsitePage<T> = { sections: PageSection[]; listing: T | null };
+type WebsitePage<T> = {
+  sections: PageSection[];
+  listing: T | null;
+  data?: { hiddenFromStorefront?: boolean; hiddenProductSlugs?: string[] };
+};
 
 export async function websiteApiBase() {
   let base = process.env.ESTBIKE_API_BASE_URL;

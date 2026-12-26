@@ -299,12 +299,12 @@ export const catalogueRepository = {
   }),
 };
 
-export type RecommendedProduct = Pick<ShopProduct, "id" | "slug" | "name" | "price" | "averageRating" | "reviewCount" | "primaryImage" | "universeIds" | "isNew" | "isBestseller" | "discountPercentage">;
+export type RecommendedProduct = Pick<ShopProduct, "id" | "slug" | "name" | "price" | "averageRating" | "reviewCount" | "primaryImage" | "universeIds" | "isNew" | "isBestseller" | "discountPercentage" | "catalogueOnly">;
 
 export function toCarouselProduct(product: RecommendedProduct): Product {
   return {
     slug: product.slug, name: product.name, price: product.price / 100, rating: product.averageRating,
-    reviews: product.reviewCount, image: product.primaryImage, universes: product.universeIds,
+    reviews: product.reviewCount, image: product.primaryImage, universes: product.universeIds, catalogueOnly: product.catalogueOnly,
     badge: product.isNew ? "NOU" : product.discountPercentage ? "−" + product.discountPercentage + "%" : product.isBestseller ? "BESTSELLER" : undefined,
   };
 }

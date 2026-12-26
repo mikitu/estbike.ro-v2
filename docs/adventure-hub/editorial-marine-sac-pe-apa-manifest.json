@@ -1,0 +1,101 @@
+{
+  "document": {
+    "title": "Cum îți organizezi electronicele într-un sac uscat",
+    "subtitle": "Închiderile se comportă diferit în funcție de încărcare și de cât de des desfaci sacul.",
+    "summary": "Închiderile se comportă diferit în funcție de încărcare și de cât de des desfaci sacul.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "marine",
+    "universes": [],
+    "seasons": [
+      "vara"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "567f711d-3267-5c02-8262-b6a034985529",
+      "alt": "Sac pentru bagaje"
+    },
+    "focal": {
+      "x": 72,
+      "y": 42
+    },
+    "ogMedia": {
+      "mediaRef": "567f711d-3267-5c02-8262-b6a034985529",
+      "alt": "Sac pentru bagaje"
+    },
+    "seoTitle": "Cum îți organizezi electronicele într-un sac uscat",
+    "seoDescription": "Închiderile se comportă diferit în funcție de încărcare și de cât de des desfaci sacul.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "bb411299-af48-509d-847e-cf91922aef48",
+        "schemaVersion": 1,
+        "heading": "Grupează pe activități",
+        "anchor": "alegere",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pregătește un compartiment pentru obiecte folosite des și unul pentru rezervă. O husă secundară poate limita umezeala transferată atunci când deschizi bagajul."
+          ],
+          "image": {
+            "mediaRef": "f4405bd2-76bf-52e0-86fc-7548bf236bb7",
+            "alt": "Tură pe apă"
+          }
+        }
+      },
+      {
+        "id": "14ed4c2f-8f08-57a1-8e5e-16fe18fcefe4",
+        "schemaVersion": 1,
+        "heading": "O probă înainte de plecare",
+        "anchor": "proba",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Separă obiectele după frecvența de folosire. Pune documentele și bateria într-o husă interioară. Lasă loc pentru numărul de rulări indicat pe sac.",
+            "Înainte să introduci electronicele, încearcă închiderea cu un prosop uscat. Verifică limitele declarate pentru stropire și scufundare.",
+            "Ține mijlocul de comunicare accesibil. Asigură bagajul conform manualului, departe de comenzi și de punctul de reîmbarcare."
+          ]
+        }
+      },
+      {
+        "id": "5bcca7f7-f194-52f8-86de-d4ecefc83824",
+        "schemaVersion": 1,
+        "heading": "Verificarea închiderii",
+        "anchor": "final",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Lasă spațiu pentru a rula materialul conform instrucțiunilor. Nu atribui unui sac o protecție la imersie pe care producătorul nu o declară."
+          ]
+        }
+      },
+      {
+        "id": "750ed270-fc10-52e3-8719-4ce9726270a1",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Water & Marine",
+          "description": "Pregătește echipamentul de apă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "jet-ski"
+          }
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "marine-sac-pe-apa",
+  "slug": "marine-sac-pe-apa",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

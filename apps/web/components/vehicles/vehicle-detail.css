@@ -60,10 +60,10 @@
 .vd-key-specs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr)); border:1px solid #535d62; border-radius:calc(6 * var(--u)); background:#192126; padding:calc(7 * var(--u)) calc(3 * var(--u)); margin-top:calc(9 * var(--u)); }
 .vd-key-specs > div { display:flex; align-items:center; justify-content:center; gap:calc(6 * var(--u)); padding:0 calc(4 * var(--u)); min-width:0; }
 .vd-key-specs > div + div { border-left:1px solid #515b61; }
-.vd-key-specs > div > div { display:flex; flex-direction:column-reverse; }
+.vd-key-specs > div > div { min-width:0; display:flex; flex-direction:column-reverse; }
 .vd-key-specs svg { width:calc(26 * var(--u)); height:calc(26 * var(--u)); color: var(--primary-text); flex:none; }
 .vd-key-specs dt { font-size:calc(9.8 * var(--u)); }
-.vd-key-specs dd { font:italic 800 calc(16 * var(--u))/1 var(--display); white-space:nowrap; }
+.vd-key-specs dd { font:italic 800 calc(16 * var(--u))/1 var(--display); overflow-wrap:anywhere; }
 .vd-information { margin-top:calc(12 * var(--u)); }
 .vd-tabs { display:flex; overflow:auto; flex-wrap:nowrap; width:fit-content; max-width:100%; scrollbar-width:thin; border:1px solid #4c5357; border-radius:5px; background:#192126; }
 .vd-tabs button { flex:none; padding:calc(7 * var(--u)) calc(14 * var(--u)); font-size:calc(13 * var(--u)); border-bottom:3px solid transparent; }

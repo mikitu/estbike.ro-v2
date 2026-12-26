@@ -95,9 +95,10 @@ function buildFacets(products: readonly ShopProduct[], query: CatalogueQuery) {
   }).filter(({ options }) => options.length > 0);
 }
 
-function CatalogueChips({ query, route, reset }: { query: CatalogueQuery; route: CatalogueRoute; reset: string }) {
+function CatalogueChips({ query, route, reset, groups }: { query: CatalogueQuery; route: CatalogueRoute; reset: string; groups: FacetGroup[] }) {
   const chips = choiceKeys.flatMap((key) => query.choices[key].map((value) => ({
-    name: namedOptions[key]?.find(([id]) => id === value)?.[1] ?? value,
+    name: groups.find((group) => group.key === key)?.options.find((option) => option.value === value)?.name
+      ?? namedOptions[key]?.find(([id]) => id === value)?.[1] ?? value,
     id: key + ":" + value,
     next: { ...query, choices: { ...query.choices, [key]: query.choices[key].filter((option) => option !== value) }, page: 1 },
   })));
@@ -172,6 +173,13 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
     Math.floor(Math.min(...priceSamples, query.min ?? Infinity, query.max ?? Infinity)),
     Math.ceil(Math.max(...priceSamples, query.min ?? 0, query.max ?? 0)),
   ] as const;
+  const previewWithoutPrices = bounds[0] === 0 && bounds[1] === 0 &&
+    !!remote?.items.length && remote.items.every((product) => product.catalogueOnly);
+  const displayedGroups = previewWithoutPrices ? groups.map((group) => group.key === "disponibilitate"
+    ? { ...group, options: group.options.map((option) => option.value === "unavailable"
+      ? { ...option, name: "Stoc necunoscut" }
+      : option) }
+    : group) : groups;
   const heading = route === "/cautare"
     ? query.search ? "Rezultate pentru „" + query.search + "”" : "Caută în catalog"
     : vehicle ? "Accesorii pentru "+vehicle.definition.manufacturer+" "+vehicle.definition.model : contextCategory?.name ?? universe?.name ?? (offersOnly ? "Produse la ofertă" : serviceCatalogue ? "Piese pentru întreținere și reparații" : "Toate echipamentele");
@@ -194,12 +202,12 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
           : <span aria-current="page">{shopBreadcrumbs[route]}</span>}
       </nav>
       <div className="catalogue-layout">
-        <CatalogueFilters groups={groups} query={query} bounds={bounds} route={route} />
+        <CatalogueFilters groups={displayedGroups} query={query} bounds={previewWithoutPrices ? null : bounds} route={route} />
         <section className="catalogue-results" id="catalogue-results" aria-labelledby="catalogue-results-title">
           <div className="catalogue-results-top">
             <div className="catalogue-results-heading">
               <h2 id="catalogue-results-title">{heading}</h2>
-              <p>{total} {total === 1 ? "produs" : "produse"} <span>· Date demonstrative</span></p>
+              <p>{total} {total === 1 ? "produs" : "produse"} <span>· {previewWithoutPrices ? "Catalog importat, previzualizare locală" : "Date demonstrative"}</span></p>
             </div>
             {serviceCatalogue && <ArrowLink href={serviceHref("cerere-produs")}>Nu găsești piesa?</ArrowLink>}
             <CatalogueToolbar query={{ ...query, page }} route={route} />
@@ -212,7 +220,7 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
             {vehicle&&<label>Compatibilitate<select name="potrivire" defaultValue={query.vehicleFit??""}><option value="">Toate</option><option value="verified">Verificată</option><option value="review">Necesită verificare</option><option value="incompatible">Incompatibil</option></select></label>}
             <button type="submit" className="catalogue-small-button"><Search aria-hidden="true" /> Caută</button>
           </form>}
-          <CatalogueChips query={query} route={route} reset={reset} />
+          <CatalogueChips query={query} route={route} reset={reset} groups={displayedGroups} />
           {total > 0 ? <>
             <ProductGrid products={remote?.items ?? matches.slice((page - 1) * pageSize, page * pageSize)} view={query.view} />
             <CataloguePagination query={{ ...query, page }} route={route} totalPages={totalPages} />

@@ -1,0 +1,540 @@
+{
+  "document": {
+    "title": "Cum îți alegi jet ski-ul potrivit? Ghid complet pentru începători",
+    "titleBreaks": [
+      5,
+      8
+    ],
+    "subtitle": "Tot ce trebuie să știi înainte de prima achiziție. Descoperă tipurile de jet ski, criteriile de selecție și echipamentul potrivit pentru aventuri pe apă.",
+    "summary": "Tot ce trebuie să știi înainte de prima achiziție. Descoperă tipurile de jet ski, criteriile de selecție și echipamentul potrivit pentru aventuri pe apă.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "marine",
+    "universes": [],
+    "seasons": [
+      "vara"
+    ],
+    "tags": [
+      "Ghid pentru începători"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "f13f211f-0aa6-54d9-84b0-f7d87522bd64",
+      "alt": "Pilot pe un jet ski turcoaz în apropierea unui mal împădurit"
+    },
+    "focal": {
+      "desktopWidth": 97,
+      "x": 90,
+      "y": 10
+    },
+    "ogMedia": {
+      "mediaRef": "f13f211f-0aa6-54d9-84b0-f7d87522bd64",
+      "alt": "Pilot pe un jet ski turcoaz în apropierea unui mal împădurit"
+    },
+    "seoTitle": "Cum îți alegi jet ski-ul potrivit? Ghid complet pentru începători",
+    "seoDescription": "Tot ce trebuie să știi înainte de prima achiziție. Descoperă tipurile de jet ski, criteriile de selecție și echipamentul potrivit pentru aventuri pe apă.",
+    "highlights": [
+      {
+        "title": "Alegerea corectă",
+        "description": "În funcție de nevoi și stil",
+        "icon": "waves"
+      },
+      {
+        "title": "Tipuri și diferențe",
+        "description": "Recreere, touring, sport",
+        "icon": "settings"
+      },
+      {
+        "title": "Siguranță pe apă",
+        "description": "Echipament și bune practici",
+        "icon": "shield"
+      },
+      {
+        "title": "Costuri reale",
+        "description": "Achiziție și întreținere",
+        "icon": "tools"
+      },
+      {
+        "title": "Experiență completă",
+        "description": "De la primele ture la explorare",
+        "icon": "compass"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "bcfa1a5d-9cbb-5559-86ae-2be6950cb510",
+        "schemaVersion": 1,
+        "heading": "De ce merită un jet ski?",
+        "anchor": "intro",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "O oră de plimbare aproape de ponton sau o zi întreagă pe apă, cu pasager și bagaje? Imaginează-ți o ieșire obișnuită. Distanța, oamenii care te însoțesc și locul unde vei lansa jet ski-ul îți spun ce merită să cauți la prima probă."
+          ],
+          "image": {
+            "mediaRef": "4655becf-ee0f-504d-8c36-017d2c763bc1",
+            "alt": "Plimbare pe lac la apus"
+          }
+        }
+      },
+      {
+        "id": "af6bda0a-f340-57dd-8718-02eacd5fce7d",
+        "schemaVersion": 1,
+        "heading": "Tipuri de jet ski — care ți se potrivește?",
+        "anchor": "tipuri",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "use-cases",
+          "items": [
+            {
+              "itemId": "97ce341f-d2fd-59df-8710-5ef6cd828792",
+              "title": "Recreațional",
+              "description": "Ușor de controlat, pentru plimbări și ieșiri scurte de weekend.",
+              "image": {
+                "mediaRef": "0fd15944-53e2-59cb-8df2-baeb54e52bb8",
+                "alt": "Jet ski pentru recreațional"
+              },
+              "cta": {
+                "label": "Vezi jet ski-uri de agrement",
+                "context": "showroom",
+                "activity": "recreational",
+                "vehicleType": "jet-ski"
+              }
+            },
+            {
+              "itemId": "bdee6329-ff8e-544b-8eb8-142192188ace",
+              "title": "Touring",
+              "description": "Șa confortabilă și loc pentru bagaje în turele lungi.",
+              "image": {
+                "mediaRef": "38308119-7606-57dc-80fc-7f6ebd2795f6",
+                "alt": "Jet ski pentru touring"
+              },
+              "cta": {
+                "label": "Descoperă gama de touring GTX",
+                "reference": {
+                  "kind": "vehicle",
+                  "id": "efebb6c6-c465-8f51-86d3-45a7d3d3f3a2"
+                }
+              }
+            },
+            {
+              "itemId": "b5a26295-900e-57b1-8a36-efa7fcab169f",
+              "title": "Sport / Performanță",
+              "description": "Răspuns rapid la accelerație, pentru piloți cu experiență.",
+              "image": {
+                "mediaRef": "b8c69eba-cb4a-5291-823a-c3a49a7cdc33",
+                "alt": "Jet ski pentru sport / performanță"
+              },
+              "cta": {
+                "label": "Vezi jet ski-uri sport",
+                "context": "showroom",
+                "activity": "sport",
+                "vehicleType": "jet-ski"
+              }
+            },
+            {
+              "itemId": "d5e80bc1-4e31-57a1-8622-d3c8ab95f988",
+              "title": "Familie",
+              "description": "Platformă stabilă și loc pentru pasager, în limita sarcinii admise.",
+              "image": {
+                "mediaRef": "23e56684-e19a-550d-81d4-641760d5eca2",
+                "alt": "Jet ski pentru familie"
+              },
+              "cta": {
+                "label": "Vezi gama de jet ski-uri",
+                "context": "showroom",
+                "vehicleType": "jet-ski"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "2f56f254-94e8-5f58-80cc-cae237fe300b",
+        "schemaVersion": 1,
+        "heading": "Criterii esențiale în alegere",
+        "anchor": "criterii",
+        "type": "feature-grid",
+        "content": {
+          "items": [
+            {
+              "title": "Puterea motorului",
+              "description": "Alege un răspuns la accelerație pe care îl poți controla.",
+              "icon": "engine"
+            },
+            {
+              "title": "Capacitatea",
+              "description": "Verifică locurile și, separat, sarcina cu bagaje.",
+              "icon": "team"
+            },
+            {
+              "title": "Stabilitate și carenă",
+              "description": "Testează echilibrul la oprire și la îmbarcare.",
+              "icon": "waves"
+            },
+            {
+              "title": "Spațiu de stocare",
+              "description": "Verifică volumul util și accesul la bagaje din șa.",
+              "icon": "bag"
+            },
+            {
+              "title": "Tehnologie și dotări",
+              "description": "Întreabă de frânare, marșarier și moduri de pilotaj.",
+              "icon": "settings"
+            },
+            {
+              "title": "Buget total",
+              "description": "Adună prețul, remorca, echipamentul și costurile anuale.",
+              "icon": "coins"
+            }
+          ]
+        }
+      },
+      {
+        "id": "eeb2b2e5-8e78-58cf-87f3-102734f9b348",
+        "schemaVersion": 1,
+        "heading": "Ghid rapid: în 5 pași",
+        "anchor": "sfaturi",
+        "type": "steps",
+        "content": {
+          "presentation": "arrows",
+          "items": [
+            {
+              "title": "Definește scopul",
+              "description": "Plimbări, ture lungi sau ieșiri în familie?",
+              "icon": "target"
+            },
+            {
+              "title": "Alege tipul",
+              "description": "Compară poziția, carena și locurile.",
+              "icon": "compass"
+            },
+            {
+              "title": "Setează bugetul",
+              "description": "Include revizii, carburant și iernare.",
+              "icon": "engine"
+            },
+            {
+              "title": "Compară modelele",
+              "description": "Citește fișele aceleiași generații.",
+              "icon": "levels"
+            },
+            {
+              "title": "Testează și decide",
+              "description": "Cere o probă cu un instructor.",
+              "icon": "waves"
+            }
+          ]
+        }
+      },
+      {
+        "id": "80c5b68e-a16a-5d6f-87a7-697e3572cc0d",
+        "schemaVersion": 1,
+        "heading": "Comparație rapidă — modele populare",
+        "anchor": "comparatie",
+        "type": "comparison-table",
+        "content": {
+          "specFields": [
+            "putereHp",
+            "locuri",
+            "sarcina",
+            "depozitare",
+            "greutate"
+          ],
+          "columns": [
+            {
+              "title": "Configurație",
+              "reference": {
+                "kind": "configuration",
+                "id": "d56571ec-f27f-5376-82e3-806d80971b2b"
+              }
+            },
+            {
+              "title": "Configurație",
+              "reference": {
+                "kind": "configuration",
+                "id": "8ca852d7-ee81-576b-83e5-6dbc33918fbd"
+              }
+            },
+            {
+              "title": "Configurație",
+              "reference": {
+                "kind": "configuration",
+                "id": "4f71266a-61bc-5219-83c9-abeb0e6decf9"
+              }
+            }
+          ],
+          "rows": [],
+          "notes": "Sea-Doo GTX Standard, America de Nord. Puterea indicată de BRP nu este un prag recomandat pentru începători."
+        }
+      },
+      {
+        "id": "47122c08-29b5-5d0c-878d-45bc7c3f29a9",
+        "schemaVersion": 1,
+        "heading": "Echipament esențial pentru jet ski",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "cta": {
+                "label": "Vezi ghidul",
+                "reference": {
+                  "kind": "article",
+                  "id": "600c06e4-6df5-4bec-af13-a8083e70eb64"
+                }
+              },
+              "reference": {
+                "kind": "category",
+                "id": "21e5584b-4660-8d49-9a27-95b13a5848d6"
+              },
+              "image": {
+                "mediaRef": "54113d85-585e-56f4-8f8e-783d71fd9557",
+                "alt": "Vestă de flotabilitate"
+              }
+            },
+            {
+              "cta": {
+                "label": "Configurează kitul",
+                "context": "kit",
+                "activity": "jet-ski"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "36fd09cf-2a5e-530d-8504-6e97abbc112f",
+                "alt": "Ochelari"
+              }
+            },
+            {
+              "cta": {
+                "label": "Configurează kitul",
+                "context": "kit",
+                "activity": "jet-ski"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "c789db71-1b14-5b1d-8e9f-d3fa49952af1",
+                "alt": "Mănuși"
+              }
+            },
+            {
+              "cta": {
+                "label": "Vezi ghidul",
+                "reference": {
+                  "kind": "article",
+                  "id": "191332c5-01d1-461b-9cfa-4213e7ed0727"
+                }
+              },
+              "reference": {
+                "kind": "category",
+                "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+              },
+              "image": {
+                "mediaRef": "322dc513-d89c-53e4-86f7-380c6483723a",
+                "alt": "Sac impermeabil"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "58657b85-0977-58cf-85f9-6bad46ede6bd",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Alege după ieșirile pe care le vei face cel mai des. Înainte să cumperi, probează poziția la ghidon, verifică sarcina admisă și cere un deviz pentru primul sezon."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "35226e27-8f35-5938-8884-f465b20f8bba",
+        "schemaVersion": 1,
+        "anchor": "verificari",
+        "placement": "sidebar",
+        "type": "preparation",
+        "content": {
+          "compact": true,
+          "title": "Ghid rapid de selecție",
+          "groups": [
+            {
+              "groupId": "b1d82bf2-a5a3-5a8f-8aa5-6a84557b7b7a",
+              "title": "Înainte să cumperi",
+              "icon": "shield",
+              "entries": [
+                {
+                  "itemId": "ee0f6e97-b396-575f-8f06-2b3124dff39c",
+                  "title": "Stabilește stilul de utilizare și zona de navigație.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "d77e9c63-f887-55a1-838d-69b9d28df8c3",
+                  "title": "Alege puterea potrivită experienței tale.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "fb3bc7d1-789e-5215-8617-5095aecce063",
+                  "title": "Verifică locurile și spațiul de stocare.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "7794e458-a3ac-55c4-8b92-65921bc484bd",
+                  "title": "Compară comenzile și dotările.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "402fdeb4-bbf6-596c-813a-896af5a0c349",
+                  "title": "Calculează costul primului sezon.",
+                  "requirement": "recommended"
+                }
+              ]
+            }
+          ],
+          "activity": "jet-ski"
+        }
+      },
+      {
+        "id": "4926168d-e764-58dd-881a-a567b9a8c150",
+        "schemaVersion": 1,
+        "anchor": "showroom",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Compară jet ski-uri",
+          "description": "Selectează modelele din showroom și vezi diferențele.",
+          "cta": {
+            "label": "Compară modelele",
+            "context": "showroom",
+            "vehicleType": "jet-ski"
+          },
+          "image": {
+            "mediaRef": "d8744310-9428-5225-8fe1-a44106fb654b",
+            "alt": "Două jet ski-uri pe lac"
+          }
+        }
+      },
+      {
+        "id": "c5988d20-5d6e-5aeb-80c5-2a6e32619d1d",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Water & Marine",
+          "description": "Configurează echipamentul pentru apă, de la vestă la bagajul impermeabil.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "jet-ski"
+          },
+          "image": {
+            "mediaRef": "611e292b-1f01-53b9-81ef-ab154875d161",
+            "alt": "Bagaj impermeabil la ponton"
+          }
+        }
+      },
+      {
+        "id": "20f11f58-8b54-593f-82c4-deafb7bec010",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă ieșiri pe apă, evenimente și parteneri de aventură.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "bb25d22a-402b-57f6-8aba-014d0d1e5861",
+            "alt": "Grup de piloți pe apă"
+          }
+        }
+      },
+      {
+        "id": "69468e7a-9a33-515e-8f25-5e9daa885135",
+        "schemaVersion": 1,
+        "heading": "Sfaturi utile pentru începători",
+        "anchor": "inceput",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "presentation": "tips",
+          "items": [
+            {
+              "title": "Poartă o vestă potrivită și neopren."
+            },
+            {
+              "title": "Verifică regulile și zonele de navigație."
+            },
+            {
+              "title": "Începe cu manevre la viteză mică."
+            },
+            {
+              "title": "Urmează un curs introductiv."
+            },
+            {
+              "title": "Verifică vremea înainte de fiecare ieșire."
+            }
+          ]
+        }
+      },
+      {
+        "id": "fe76b3d0-126e-5d24-88bd-ae9ff0745255",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "bec370f9-d979-48b9-aef3-6ab81f5502b8"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "063046aa-f8eb-4d4b-b90a-d188c9344097"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "600c06e4-6df5-4bec-af13-a8083e70eb64"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "efebb6c6-c465-8f51-86d3-45a7d3d3f3a2"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "marine-jet-ski-selection-guide",
+  "slug": "marine-jet-ski-selection-guide",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}
