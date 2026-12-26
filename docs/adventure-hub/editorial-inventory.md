@@ -45,7 +45,7 @@ Am reconstruit lotul de 23 din cele 19 sluguri explicite din [previews.ts](../..
 - Am verificat cele 29 de manifeste prin manifest.parse și AdventureEditorial.import în mod dryRun pe conexiune PostgreSQL read-only. Cheia, slugul, titlul și șablonul corespund reviziilor locale. Zero erori, două manifeste cu avertismente. La Transalpina dosarul Urdele nu are destinație publică. Parâng folosește un circuit fictiv fără geometrie și altitudini verificate. Aceste verificări nu acoperă autentificarea HTTP, randarea sau dreptul de publicare.
 - [Rendererul WEB](../../apps/web/components/editorial/article.tsx), listele preparation, PDF, blocurile comerciale, harta și preview-ul Studio sunt reutilizabile. [Datele WEB vechi](../../apps/web/lib/repository-editorial.ts) conțin priorități, produse, texte, statistici și suprascrieri după slug. De exemplu traseu-montan apare ca listă moto în prototip, dar ca Parâng ATV în Studio. Nu extinde excepțiile. Ruta WEB de detaliu folosește loadArticle.
 - Colecția Snow are cinci destinații, fără cinci trasee autorizate. Titlurile demo cu „Test” nu probează teste fizice. Verifică [limitele comerciale și de acces](remaining-work.md), [colecțiile](collections-acceptance.md), [jurnalul](journal-acceptance.md) și [matricea vehiculelor](snow-marine-acceptance.md).
-- „Pregătirea echipamentului pentru naveta moto pe ploaie” este o schiță topics cu slug derivat moto-naveta-pe-ploaie, fără manifest sau slug în istoricul local la audit. Reconfirmă înainte de import. Păstrează titlul și ideile despre depozitare și uscarea înainte de retur. Nu deduce externalKey sau UUID din prototip.
+- Auditul inițial a găsit naveta pe ploaie în schițele topics. Statutul a fost înlocuit de [aprobarea referinței 01](#referința-aprobată-01--editorial-crew). Pentru o operațiune de import consultă identitatea actuală din Studio.
 
 ## Verificarea redacției
 
@@ -53,11 +53,11 @@ Din rădăcina proiectului, Codex CLI 0.179.0 a raportat prin app-server skills/
 
 ## Lucas · VELO
 
-[Lucas](../../.agents/skills/lucas-cycling/SKILL.md) este specialistul principal pentru VELO în workflow-ul comun. [Auditul de presiune gravel](editorial-gravel-pressure-audit.md) documentează prima misiune. Materialul sursă și capturile sale sunt artefacte de lucru. Auditul rămâne material de lucru, anterior aprobării vizuale și importului. Codex CLI 0.179.0 a listat 13 skilluri Crew active din rădăcina repo-ului, fără erori. O sesiune nouă, pornită din dosarul de materiale cu acces doar de citire, a deschis efectiv Max, Lucas, Samu, Picasso și rolurile comune pentru auditul gravel.
+[Lucas](../../.agents/skills/lucas-cycling/SKILL.md) este specialistul principal pentru VELO în workflow-ul comun. [Auditul de presiune gravel](editorial-gravel-pressure-audit.md) documentează prima misiune. Materialul sursă și capturile sale sunt artefacte de lucru. Auditul rămâne material de lucru, anterior aprobării vizuale și importului. În proba EST-122, Codex CLI 0.179.0 a listat 12 roluri Crew și skillul inițial Nea Gică din rădăcina repo-ului, toate active. O sesiune nouă, pornită din dosarul de materiale cu acces doar de citire, a deschis efectiv Max, Lucas, Samu, Picasso și rolurile comune pentru auditul gravel.
 
 ## Referința aprobată 01 · Editorial Crew
 
-[Pregătirea echipamentului pentru naveta moto pe ploaie](editorial-moto-naveta-pe-ploaie-manifest.json) este prima referință aprobată pentru Adventure Preparation Guide. Articolul are o ciornă demo locală cu UUID `d42e8dc6-ef1d-444e-b81d-5323bd708bfb`, revizia 1. [Previzualizare locală KM0](http://127.0.0.1:3001/editorial-preview/d42e8dc6-ef1d-444e-b81d-5323bd708bfb?revision=1).
+[Pregătirea echipamentului pentru naveta moto pe ploaie](editorial-moto-naveta-pe-ploaie-manifest.json) este prima referință aprobată pentru Adventure Preparation Guide. Revizia 1 are UUID-ul local `d42e8dc6-ef1d-444e-b81d-5323bd708bfb`. Proprietarul a confirmat publicarea locală în sesiunea EST-111. Verifică starea curentă în Studio înainte de orice operațiune. [Previzualizare locală KM0](http://127.0.0.1:3001/editorial-preview/d42e8dc6-ef1d-444e-b81d-5323bd708bfb?revision=1).
 
 Reutilizează deschiderea într-o situație ipotetică recognoscibilă, umorul discret, pașii în ordinea în care îi întâlnește cititorul și finalul cu o probă concretă. Fotografiile explică gesturile pe tot parcursul paginii. Sumarul și panoul folosesc același bloc preparation. Grila comercială preia recomandările din listă. Adaptează subiectele, accentele și ordinea la fiecare ghid. [Lecții editoriale](editorial-lessons.md).
 
