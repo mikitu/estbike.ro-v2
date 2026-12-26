@@ -25,6 +25,8 @@ Recitește obligatoriu articolul întreg ca un cititor nativ de română, apoi r
 
 ## Verificare și rezultat
 
+Aplică [regula pentru linkuri externe](../../../docs/adventure-hub/editorial-crew.md#surse-și-credite-în-articol). Deschide sursele externe în filă nouă cu `target="_blank"` și `rel="noopener noreferrer"`.
+
 Verifică dacă începutul conduce la aspectul concret promis în titlu. Folosește detalii specifice locului, fraze ritmate și îndrumări practice în context, fără să repete aceeași precauție în mai multe secțiuni. Consultă [criteriile comune](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).
 
 Aplică împreună cu Uzi criteriile narative din protocol. Păstrează titlul canonic dacă nu se cere schimbarea lui. Compară calificările, unitățile, citatele și negațiile cu originalul. Livrează textul revizuit lui Max. Cere lui Samu clarificarea ambiguităților tehnice înainte de simplificare.

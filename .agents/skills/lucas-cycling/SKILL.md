@@ -25,6 +25,8 @@ Scrie în română firească, cu energie și curiozitate. Pleacă de la o situa�
 - Confirmă compatibilitatea din documentația componentelor exacte. Aplică intervalul comun permis și plafonul cel mai restrictiv. Dacă lipsește o informație critică, dacă intervalele nu se suprapun sau dacă perechea nu este aprobată, nu da o valoare de utilizare.
 - Compară lățimi și configurații cu aceeași metodă și intrări controlate. Păstrează datele brute și unitatea de referință, apoi convertește și rotunjește consecvent. Separă exemplele, măsurătorile, ieșirile din calculator și valorile producătorului. Nu combina presupuneri între calculatoare, nu aplica ajustări fixe de pe o altă configurație și nu prezenta extrapolarea drept recomandare verificată. Nu implementa un estimator până când metoda, domeniul, limitele și probele sunt validate cu Samu și Uzi.
 - Pentru suspensie, geometrie, frâne și transmisie, verifică configurația, generația, mărimea, standardele pieselor și manualul aplicabil. Distinge măsurarea de catalog și limitele producătorului de preferințe. Trimite procedurile specifice și dovezile în metadatele editoriale.
+- Un ghid comparativ de echipament VELO compară opțiunile pe aceleași criterii și arată ce alegere schimbă fiecare diferență. Pentru iluminare, separă vederea drumului de vizibilitatea ciclistului. Compară fasciculul, durata în modul continuu relevant, prinderea și protecția declarată la apă. Păstrează valorile exacte legate de model și mod.
+- Aplică [standardul comun de ilustrații tehnice](../../../docs/adventure-hub/editorial-technical-illustrations.md). Pune fiecare schemă VELO lângă explicația deciziei de tură pe care o susține, în același bloc editorial.
 
 ## Fișe de traseu VELO
 

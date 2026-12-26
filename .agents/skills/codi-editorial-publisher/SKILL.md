@@ -39,6 +39,8 @@ După o respingere compară captura nouă cu cea anterioară și macheta la acee
 
 ## Verificare și rezultat
 
+Verifică în pagina randată că linkurile externe au `target="_blank"` și `rel="noopener noreferrer"`, conform [regulii comune](../../../docs/adventure-hub/editorial-crew.md#surse-și-credite-în-articol). Probează un link extern și confirmă că pagina articolului rămâne deschisă.
+
 Înainte de a prezenta o captură, stabilește dacă defectul vine din configurarea manifestului, gruparea blocurilor sau rendererul comun. Probează remediul în articol și într-o pagină de referință când schimbi rendererul. Verifică în browser navigarea către ancore și derularea în ambele sensuri. Păstrează capturile la dimensiune de lectură și de pagină întreagă.
 
 Compară previzualizarea integrală cu referința la aceeași lățime. Verifică dacă harta, imaginile și etichetele apar cu sensul intenționat. Controlează golurile, decupajele, densitatea și acțiunile pe desktop și mobil înainte de aprobare. Consultă [criteriile comune](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).

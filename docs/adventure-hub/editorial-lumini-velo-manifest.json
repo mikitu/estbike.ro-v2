@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "title": "Ce compari la luminile pentru bicicletă?",
+    "subtitle": "Autonomia și forma fasciculului sunt mai utile decât o cifră mare pe ambalaj.",
+    "summary": "Autonomia și forma fasciculului sunt mai utile decât o cifră mare pe ambalaj.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [],
+    "tags": [
+      "iluminare",
+      "navetă"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "dc74f226-72fd-4ab5-aeac-dc1a2c6b539a",
+      "alt": "Ciclist pe un drum la amurg, cu farul aprins",
+      "caption": "Ilustrație de deschidere.",
+      "credit": "Adventure Hub · Ilustrație AI"
+    },
+    "focal": {
+      "x": 88,
+      "y": 52
+    },
+    "seoTitle": "Ce compari la luminile pentru bicicletă?",
+    "seoDescription": "Compară fasciculul, autonomia în modul continuu și montajul luminilor pentru bicicletă, de la naveta prin oraș până la poteci.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "882b1053-998f-4b87-aaed-2916d64c43f0",
+        "schemaVersion": 1,
+        "heading": "Uită-te unde ajunge lumina",
+        "anchor": "fascicul",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pe strada iluminată vrei să fii văzut. După ultimul stâlp vrei și să vezi la timp marginea drumului. Aceeași lampă poate răspunde bine la prima nevoie și să lase prea puțin din carosabil vizibil la viteza ta.",
+            "Alege separat farul cu care vezi drumul și stopul care te face vizibil din spate. După aceea, uită-te la fascicul, la durata modului pe care chiar îl folosești și la suportul care îl ține în unghi pe bicicleta ta."
+          ]
+        }
+      },
+      {
+        "id": "4a3b19f4-a281-4136-a45b-ff0bf8fd1aa1",
+        "schemaVersion": 1,
+        "heading": "Lumeni, lux și distribuția fasciculului",
+        "anchor": "distributie",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Lumenii măsoară fluxul luminos total, iar luxul măsoară iluminarea la nivelul suprafeței. Un lux înseamnă un lumen pe metru pătrat. Dacă aceeași cantitate de lumină ajunge pe o zonă mai mică, iluminarea medie pe acea zonă crește. Forma fasciculului îți arată unde ajunge lumina, de exemplu pe banda din față, pe margini sau pe rădăcini.",
+            "Când compari două poze ale fasciculului, caută aceeași suprafață, distanță, înălțime de montaj, expunere și mod de utilizare. Schema arată cum aceeași lumină se poate distribui diferit. Pentru comparația între modele, folosește fotografii și date obținute în condiții identice."
+          ],
+          "illustration": true,
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Definițiile pentru lumen și lux, în documentația BIPM.",
+                  "url": "https://www.bipm.org/documents/20126/27085544/bipm%20publication-ID-3320.pdf/"
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "ad59eb23-dcfb-4932-afa9-ba4de4a7e61e",
+            "alt": "Schema compară un fascicul îngust și unul lat la același flux și aceeași distanță. Primul concentrează lumina pe o zonă mai mică.",
+            "caption": "Schemă conceptuală. Dimensiunea petelor și tonurile nu reprezintă măsurători.",
+            "credit": "Adventure Hub · Schemă editorială"
+          },
+          "mediaSide": "right",
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "0aeb3436-062f-42fa-a60e-39e9af738486",
+        "schemaVersion": 1,
+        "heading": "Trei trasee, trei priorități",
+        "anchor": "unde-mergi",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "compact",
+          "items": [
+            {
+              "title": "Oraș luminat",
+              "description": "Caută o lumină frontală ușor de orientat, care îți arată gropile apropiate fără să îi orbească pe ceilalți. Verifică și stopul din spate cu geanta ori aripa deja montată.",
+              "image": {
+                "mediaRef": "719139db-152d-478b-a689-0b52a6ab8552",
+                "alt": "Ciclist pe o pistă din oraș la amurg",
+                "caption": "Navetă pe o stradă iluminată.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              }
+            },
+            {
+              "title": "Drum neiluminat",
+              "description": "Caută un fascicul care luminează suficient în față și îți lasă vizibilă marginea drumului. O optică cu limită superioară clară ajută la controlul luminii către cei din sens opus.",
+              "image": {
+                "mediaRef": "133ab2f5-2a34-4743-a3d4-15ef26544793",
+                "alt": "Ciclist și fascicul de lumină pe un drum neiluminat",
+                "caption": "Fascicul orientat spre carosabil.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              }
+            },
+            {
+              "title": "Potecă",
+              "description": "Caută lumină și în lateral, ca să citești intrarea în viraj, rădăcinile și terenul din apropiere. Verifică dacă suportul păstrează direcția farului când bicicleta trece peste denivelări.",
+              "image": {
+                "mediaRef": "436b3f04-cfba-4282-a393-bdacd078036c",
+                "alt": "Far de bicicletă care luminează rădăcinile de pe potecă",
+                "caption": "Iluminarea terenului în apropiere.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "084f645a-e49a-4696-a11a-3c96bfaac1a4",
+        "schemaVersion": 1,
+        "heading": "Ce verifici pentru traseul tău",
+        "anchor": "comparatie",
+        "placement": "wide",
+        "type": "comparison-table",
+        "content": {
+          "rowHeading": "Criteriu",
+          "columns": [
+            {
+              "title": "Oraș luminat"
+            },
+            {
+              "title": "Drum neiluminat"
+            },
+            {
+              "title": "Potecă"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Fascicul",
+              "cells": [
+                "Linie superioară controlată, cu lumină în fața roții.",
+                "Lumină în adâncime și spre marginea drumului.",
+                "Lumină lată pentru viraje și relief apropiat."
+              ]
+            },
+            {
+              "label": "Vizibilitate",
+              "cells": [
+                "Stopul rămâne vizibil cu geanta montată.",
+                "Verifică stopul din spate și din unghi lateral.",
+                "La ieșirea pe șosea, aliniază farul și verifică stopul."
+              ]
+            },
+            {
+              "label": "Autonomie",
+              "cells": [
+                "Compară durata modului continuu și rutina de încărcare.",
+                "Acoperă drumul întunecat și păstrează o rezervă.",
+                "Compară curba modului care îți arată relieful."
+              ]
+            },
+            {
+              "label": "Prindere",
+              "cells": [
+                "Verifică spațiul pe ghidon și contactul cu bagajul.",
+                "Suportul păstrează unghiul pe asfalt denivelat.",
+                "Verifică dacă suportul se rotește la vibrații."
+              ]
+            },
+            {
+              "label": "Vreme",
+              "cells": [
+                "Verifică protecția declarată la stropire.",
+                "Verifică indicațiile pentru ploaie și portul de încărcare.",
+                "Verifică protecția la apă și cum se curăță noroiul."
+              ]
+            }
+          ],
+          "wrap": true,
+          "notes": "Alege după segmentele pe care le parcurgi. Pentru apă, consultă clasa IP și instrucțiunile despre portul de încărcare."
+        }
+      },
+      {
+        "id": "e9ebcbc2-370f-4aa8-a7ab-8a23c84ae643",
+        "schemaVersion": 1,
+        "heading": "Citește autonomia pentru modul folosit",
+        "anchor": "autonomie",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Compară durata modului continuu în care vezi suficient pe traseul tău. Pentru două ore de întuneric, două ore declarate pe cutie îți lasă puțin loc pentru ocoluri sau pentru o baterie îmbătrânită. Când producătorul publică un grafic, uită-te cât timp rămâne lumina utilă pe segmentul care îți cere cel mai mult de la far.",
+            "Trek declară pentru Commuter Pro RT 1 h 30 min la 1.000 lm în modul continuu puternic, 3 h la 500 lm în modul continuu redus și 12 h la 300 lm în modul intermitent de zi. Sunt durate declarate pentru moduri distincte. Pentru drumul de întoarcere te interesează cât ține modul continuu în care vezi suficient."
+          ],
+          "illustration": true,
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Fișa Trek Commuter Pro RT, cu modurile și autonomia declarată.",
+                  "url": "https://www.trekbikes.com/emea/en_EM_DS/equipment/bike-accessories/bike-lights/bike-front-lights/trek-commuter-pro-rt-front-bike-light/p/34037/"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "În ANSI/PLATO FL 1-2025, pentru modurile obișnuite, pragul de final al testului este 10% din fluxul măsurat la 30 de secunde după pornire. Modurile cu intensitate sporită de scurtă durată au o procedură separată. Pe bicicletă, lumina poate deveni insuficientă înainte de acest prag. Contează cât timp distingi marginea drumului și obstacolele."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Cum se măsoară autonomia, potrivit ANSI/PLATO FL 1-2025.",
+                  "url": "https://plato-usa.org/ansi-plato-fl-1-2025-getting-the-testing-right/"
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "d69f2dcd-2e31-491c-a25b-d2068ddf81fb",
+            "alt": "Două scenarii conceptuale pornesc de la fluxul măsurat la 30 de secunde. Curba punctată coboară mai devreme, iar ambele ajung la linia de 10%.",
+            "caption": "Schemă conceptuală. Curbele nu reprezintă un produs. Linia de 10% arată pragul pentru modurile obișnuite în FL 1-2025.",
+            "credit": "Adventure Hub · Schemă editorială"
+          },
+          "mediaSide": "right",
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "a0f67471-d0d9-40fe-a5b1-c5f932f4edd7",
+        "schemaVersion": 1,
+        "heading": "Probează luminile pe bicicleta ta",
+        "anchor": "proba",
+        "placement": "wide",
+        "type": "steps",
+        "content": {
+          "presentation": "process",
+          "items": [
+            {
+              "title": "Fixează farul",
+              "description": "Verifică suportul pe ghidonul tău, cu cablurile și geanta la locul lor. Reglează înălțimea fasciculului după manual și verifică dacă rămâne stabil.",
+              "icon": "tools"
+            },
+            {
+              "title": "Privește din spate",
+              "description": "Cu bagajul montat, verifică dacă stopul rămâne vizibil din spate și din unghiurile din care se apropie ceilalți. Probează și butonul cu mănuși. Unul cât un bob de mazăre îți poate testa răbdarea încă din garaj.",
+              "icon": "target"
+            },
+            {
+              "title": "Încearcă modul de tură",
+              "description": "Fă o buclă scurtă pe teren cunoscut, la viteză potrivită luminii. Verifică indicatorul bateriei și dacă producătorul permite încărcarea în timpul utilizării.",
+              "icon": "clock"
+            }
+          ]
+        }
+      },
+      {
+        "id": "b0647841-28c4-4c47-a132-8ddc3e7d6b7e",
+        "schemaVersion": 1,
+        "heading": "Alege separat farul și stopul",
+        "anchor": "iluminare",
+        "placement": "wide",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "topic": "Far pentru bicicletă",
+              "reference": {
+                "kind": "category",
+                "id": "86ac640d-25d7-8e76-ab31-9dda42024997"
+              },
+              "image": {
+                "mediaRef": "afa27cd7-b7ea-4e21-a0d5-17f01352a79a",
+                "alt": "Far frontal alb montat pe ghidonul unei biciclete",
+                "caption": "Imagine ilustrativă",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "imageStyle": "cover",
+              "reason": "Compară fasciculul, autonomia în modul continuu și compatibilitatea suportului cu ghidonul."
+            },
+            {
+              "topic": "Stop pentru bicicletă",
+              "reference": {
+                "kind": "category",
+                "id": "86ac640d-25d7-8e76-ab31-9dda42024997"
+              },
+              "image": {
+                "mediaRef": "c29bbf1f-aae7-44d4-ad7b-a79be82b48dd",
+                "alt": "Stop roșu montat pe tija șeii, vizibil sub borsetă",
+                "caption": "Imagine ilustrativă",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "imageStyle": "cover",
+              "reason": "Verifică dacă rămâne vizibil din spate cu bagajul montat și dacă ai loc pentru suport."
+            }
+          ]
+        }
+      },
+      {
+        "id": "327af6ca-c19a-4516-a0be-7e54a5355bfb",
+        "schemaVersion": 1,
+        "anchor": "kit-lumini",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit · Iluminare",
+          "description": "Deschide configuratorul VELO la iluminare, după ce ai ales farul și stopul potrivite traseului tău.",
+          "cta": {
+            "label": "Deschide Build Your Kit",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "77e7fd2b-10cd-5108-82d9-9f154da899dd",
+            "alt": "Cască de ciclism și rucsac pregătite pentru tură"
+          },
+          "variant": "outline"
+        }
+      },
+      {
+        "id": "c2205854-d0ef-4078-a0fc-f72ffc07f39e",
+        "schemaVersion": 1,
+        "anchor": "alegerea",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Alege după porțiunea cea mai întunecată și după timpul petrecut acolo. Dacă la proba de seară vezi bine drumul, stopul rămâne la vedere și bateria are rezervă, ai găsit setarea pentru tură."
+          ]
+        }
+      },
+      {
+        "id": "357f8b6f-8aaf-4150-a3ec-12c8911f6f26",
+        "schemaVersion": 1,
+        "heading": "Continuă cu alte ghiduri VELO",
+        "anchor": "alte-ghiduri",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "category",
+        "id": "86ac640d-25d7-8e76-ab31-9dda42024997"
+      },
+      {
+        "kind": "article",
+        "id": "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+      },
+      {
+        "kind": "article",
+        "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+      }
+    ],
+    "sidebar": []
+  },
+  "source": "estbike-editorial-crew",
+  "isDemo": true,
+  "externalKey": "lumini-velo",
+  "slug": "lumini-velo",
+  "notes": "Revizia c149ca074d8d aprobată pentru import și publicare condiționată de verificarea vizuală.",
+  "changeSummary": "Ghid VELO de comparație aprobat"
+}

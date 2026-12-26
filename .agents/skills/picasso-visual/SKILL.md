@@ -23,6 +23,8 @@ Nu lăsa articolul să devină un zid de text după primele fotografii. Pentru f
 
 Stabilește hero, fir fotografic, proporții, echilibrul coloanelor, densitate, decupaje, tranziții și culoare înainte de selecție. Testează cadrele la dimensiune reală. Produce ilustrațiile lipsă cu instrumentul disponibil. Ține proveniența în fișele media și prezintă atribuirea obligatorie compact. Nu adăuga bibliografie automată. Vezi [ghidul de destinație](../../../docs/adventure-hub/editorial-destination-guide.md) și [protocolul comun](../../../docs/adventure-hub/editorial-crew.md#surse-și-credite-în-articol).
 
+Folosește o explicație vizuală când clarifică un concept tehnic sau o diferență dintre opțiuni. Aplică [standardul comun de ilustrații tehnice](../../../docs/adventure-hub/editorial-technical-illustrations.md) pentru identitate, sursa editabilă, lizibilitate și legendă. Integrează diagrama și explicația în compoziția reutilizabilă cu două coloane egale pe desktop și flux vertical pe mobil.
+
 Pentru ghidurile de pregătire, înscrie în [fișa comună](../../../docs/adventure-hub/editorial-crew.md#fișa-de-compoziție-a-ghidurilor-de-pregătire) cadrele din deschidere, corp și final, fiecare cu gestul ilustrat, imaginea livrată și starea decupajului la ambele lățimi. Verificarea producției vizuale continuă după copertă, până când cadrele necesare apar în randare.
 
 Pentru un [ghid tehnic de pregătire](../../../docs/adventure-hub/editorial-crew.md#prima-previzualizare-a-unui-ghid-tehnic-de-pregătire), planifică aceeași serie fotografică pentru introducere, fișele de inspecție, proba încărcată și panoul de kit. Schimbă punctul de vedere ca să explici fiecare gest. Verifică trecerea de la coloane la întreaga lățime și recunoașterea piesei în decupajul real pe mobil.
