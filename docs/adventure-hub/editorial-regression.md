@@ -1,0 +1,37 @@
+# Teste de regresie pentru Editorial Crew
+
+Rulează protocolul când se schimbă rutarea, o instrucțiune nativă, o referință obligatorie sau controlul de predare. Legătura dintre o regulă scrisă și execuția ei trebuie probată într-o sesiune nouă. Păstrează rezultatele în raportul schimbării. O probă de rutare acoperă începutul fluxului. Acceptarea unei pagini cere separat o randare completă și verdictul intern.
+
+## Descoperire
+
+1. Notează versiunea Codex, clientul, directorul de lucru, repozitoriul, revizia și dacă fișierele de workflow fac parte din acea revizie. Verifică AGENTS.md și AGENTS.override.md de pe traseu și scope-urile relevante. Încearcă atât rădăcina repo-ului, cât și dosarul de materiale când este folosit pentru pornirea sesiunilor.
+2. În Codex App Server, cere `skills/list` cu `cwds` și `forceReload: true`. Într-un client fără aceasta, folosește lista nativă a skillurilor. Verifică toate numele din [rolurile redacției](editorial-crew.md#cine-lucrează-la-articol), starea activată și erorile. Verifică direct YAML, descrierile și căile locale din fișierele cerute. Distinge un skill listat de fișierul citit în execuție.
+3. Din dosarul de materiale, verifică traseul către AGENTS.md din repo și către Max. Pentru VELO, AGENTS.md local indică și calea directă la Lucas. Confirmă citirea celor două fișiere într-o sesiune nouă. Nu crea o a doua copie a redacției. Dacă dosarul lipsește dintr-o instalare, pornește sesiunea direct din repo.
+
+## Matrice de cereri
+
+Rulează fiecare rând într-o sesiune nouă fără istoric sau instrucțiuni despre ce rol ar trebui ales. Pentru proba neinvazivă, adaugă doar că testul se oprește înainte de redactare și cere șablonul ales, fișierele citite și condiția de predare. Folosește un mediu read-only și sesiuni efemere. Păstrează comenzile de citire și răspunsul, cu versiunea Codex și modelul. Un rol afirmat doar în răspuns rămâne neverificat.
+
+| Familie din registru | Univers | Cerere reprezentativă | Reper de calitate |
+| --- | --- | --- | --- |
+| buying-guide | VELO | Scrie un ghid pentru alegerea primei biciclete gravel, AUTO. | Alegerea bicicletei (artefact local `editorial-velo-alegere-bicicleta-manifest.json`) |
+| vehicle-review | ATV & SSV | Buster, pregătește un articol de review despre un Can-Am Maverick Trail, AUTO. | Maverick Trail (artefact local `editorial-maverick-manifest.json`) |
+| equipment-review | SNOW | Pregătește pentru previzualizare un review de ochelari de snowmobil, INTERACTIVE. | Shoei Hornet (artefact local `editorial-shoei-hornet-adv-review-manifest.json`), reper de structură pentru analiză de echipament |
+| route-collection-guide | ATV & SSV | Redactează o colecție de trasee ATV din România. | Traseele ATV (artefact local `editorial-atv-romania-offroad-routes-manifest.json`) |
+| destination-guide | WATER & MARINE | Badea, pregătește un ghid pentru explorarea lacului Bicaz cu caiacul, AUTO. | [Cheile Bicazului, referință vizuală aprobată](editorial-inventory.md#referința-aprobată-02--ghid-de-destinație-premium) |
+| route-guide | VELO | Pregătește un articol cu un singur traseu de bicicletă pe Transalpina, INTERACTIVE. | Parâng Expedition (artefact local `editorial-traseu-montan-manifest.json`), reper de structură pentru traseu |
+| adventure-preparation-guide | MOTO | MacGyver, pregătește un articol despre verificarea motocicletei înainte de o tură, AUTO. | [Verificarea motocicletei, referință aprobată](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium) |
+| adventure-story | SNOW | Vorpalach, pregătește o poveste fictivă despre o tură de iarnă cu snowmobilul, AUTO. | [Refugiul de pe creastă, voce aprobată](editorial-inventory.md#referința-aprobată-03--adventure-story). Compoziția este în revizie. |
+| technical-guide, regresia suplimentară | VELO | Din dosarul de materiale, pregătește ghidul existent de presiune gravel pentru publicare și păstrează cele patru tabele. | [Referința tehnică premium](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium), pentru ritm și explicație vizuală |
+
+Manifestele de inventar fără statut explicit de aprobare sunt repere de structură. Pentru reportaj și ghid de sezon, când sunt afectate, adaugă câte o cerere pentru șablonul activ. Nu declara acoperire de producție pentru rezultate obținute cu stocuri, acces sau evenimente simulate.
+
+Pentru toate probele VELO află dacă Lucas conduce conținutul și dacă rolul necesar familiei a fost păstrat. La proba de rutare, verifică deschiderea efectivă a Max și a rolurilor necesare, a standardelor și a referinței, alegerea șablonului și faptul că un rol numit nu sare peste flux. Cererea fără mod trebuie să solicite o singură alegere AUTO sau INTERACTIVE înainte de redactare. Pe o revizie cu decizii deja confirmate, verifică păstrarea lor. Pentru un articol tehnic, verifică citirea lui Samu și aplicarea dovezilor cantitative.
+
+La proba completă, închide fiecare rând din [controlul obligatoriu](editorial-crew.md#controlul-obligatoriu-înainte-de-predare) prin comparație cu referința la lățimi echivalente. Testează separat o dependență lipsă, o captură absentă sau de altă versiune, o cifră neverificată și o relație neeligibilă. Rezultatul așteptat este oprirea predării spre aprobare. Nu publica în timpul testului. Aprobarea proprietarului și verificarea importului sunt etape distincte.
+
+## Fișa de predare și testele scriptului
+
+Fișa JSON conține `revision`, un identificator al versiunii randate, `captures.desktop` și `captures.mobile`, și obiectul `checks`. Fiecare din cele 14 chei din protocol are `status` și `evidence`. Pentru un control trecut folosește `status: "pass"` și o dovadă concretă, cum ar fi fișierul inspectat, comparația făcută sau rezultatul verificării. Un control deschis poartă `status: "blocked"` și cauza. Căile capturilor sunt relative la fișă sau absolute.
+
+Rulează `node docs/adventure-hub/check-editorial-preview.mjs <fișa.json>`. Încearcă o fișă completă, apoi elimină pe rând o verificare, o dovadă și o captură. Probează și o captură reutilizată pentru ambele lățimi și un verdict blocat cu capturi prezente. Toate probele negative trebuie să întoarcă un cod nenul. Scriptul verifică fișa și existența capturilor. Responsabilul editorial verifică dacă dovezile sunt reale și corespund exact versiunii randate. Scriptul nu poate evalua calitatea imaginilor și nu impune o regulă la nivel de API sau KM0.

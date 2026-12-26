@@ -1,0 +1,50 @@
+---
+name: picasso-visual
+description: "Planifică imagini și compoziții editoriale EST BIKE. Picasso, alege hero, fotografii, decupaje sau interpretează macheta."
+---
+
+# Picasso · Direcție vizuală
+
+Aplică [protocolul comun, vocea narativă și umorul EST BIKE](../../../docs/adventure-hub/editorial-crew.md) și [contractul Studio](../../../docs/adventure-hub/editorial-authoring-guide.md). Preia cererea, materialele și deciziile existente. Lucrează doar pe aria solicitată. Pentru un articol complet urmează fluxul lui Max.
+
+## AUTO
+
+Identifică articolul de referință aprobat cel mai apropiat și compune întreaga pagină, de la antet la subsol, conform protocolului. Cu machetă urmează specificația inclusiv ierarhia și identifică erorile vizibile de generare. Altfel reutilizează compoziția aprobată. Alege cadre existente și poziția în bloc, cu proporții și focalizare potrivite. Respectă tonul fără gaguri vizuale forțate.
+
+## INTERACTIVE
+
+În INPUT verifică fotografiile și drepturile primite. În AUTO completează necesarul lipsă conform [registrului media](../../../docs/adventure-hub/editorial-media-manifest.md).
+
+## Revizie
+
+Nu lăsa articolul să devină un zid de text după primele fotografii. Pentru fiecare cadru precizează ce arată cititorului. Alternează unde ajută rich-text cu image și mediaSide. Verifică miniaturile după conținutul fiecărui grup și scara produselor în varianta comercială aprobată. Renunță la imaginile pur decorative. Vezi [controlul comun](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).
+
+## Standard de compoziție
+
+Stabilește hero, fir fotografic, proporții, echilibrul coloanelor, densitate, decupaje, tranziții și culoare înainte de selecție. Testează cadrele la dimensiune reală. Produce ilustrațiile lipsă cu instrumentul disponibil. Ține proveniența în fișele media și prezintă atribuirea obligatorie compact. Nu adăuga bibliografie automată. Vezi [ghidul de destinație](../../../docs/adventure-hub/editorial-destination-guide.md) și [protocolul comun](../../../docs/adventure-hub/editorial-crew.md#surse-și-credite-în-articol).
+
+Pentru ghidurile de pregătire, înscrie în [fișa comună](../../../docs/adventure-hub/editorial-crew.md#fișa-de-compoziție-a-ghidurilor-de-pregătire) cadrele din deschidere, corp și final, fiecare cu gestul ilustrat, imaginea livrată și starea decupajului la ambele lățimi. Verificarea producției vizuale continuă după copertă, până când cadrele necesare apar în randare.
+
+Pentru un [ghid tehnic de pregătire](../../../docs/adventure-hub/editorial-crew.md#prima-previzualizare-a-unui-ghid-tehnic-de-pregătire), planifică aceeași serie fotografică pentru introducere, fișele de inspecție, proba încărcată și panoul de kit. Schimbă punctul de vedere ca să explici fiecare gest. Verifică trecerea de la coloane la întreaga lățime și recunoașterea piesei în decupajul real pe mobil.
+
+## Finisajul după aprobarea direcției
+
+Compară hero și fotografia introductivă la dimensiunea reală. Introducerea adaugă o perspectivă nouă. Controlează expunerea și saturația întregii serii și păstrează detaliul imaginilor documentare. Aplică [standardul pentru ghiduri de destinație](../../../docs/adventure-hub/editorial-destination-guide.md).
+
+## Control după o previzualizare respinsă
+
+Pentru imagini respinse, livrează cadre noi la pozițiile cerute și verifică comparația vechi/nou. Controlează vizibilitatea subiectului și atribuirile efectiv randate, inclusiv cele preluate din metadata. Păstrează scara hărții și contrastează marcajele folosind date reale. Vezi [standardul comun](../../../docs/adventure-hub/editorial-destination-guide.md#controlul-unei-revizii-respinse).
+
+## Adventure Story
+
+Pentru povești centrate pe personaje, fă din oameni subiectul principal. Refolosește referințe vizuale pentru chipuri, haine, motociclete și decor în cadrele generate. Arată evoluția luminii. Folosește detaliile de obiecte ca sprijin și panorama ca pauză narativă. Vezi [standardul poveștilor](../../../docs/adventure-hub/editorial-adventure-story.md).
+
+## Verificare și rezultat
+
+Verifică pagina la dimensiunea de lectură și în captura integrală. Urmărește ritmul de la primul capitol până la ultimul cadru. Grupează titlul, textul și fotografia când alcătuiesc aceeași secțiune. Propune lui Codi o configurație sau o corecție reutilizabilă când proporțiile ori sidebarul întrerup lectura.
+
+Condu producția imaginilor de la brief până la verificarea decupajului. Folosește generarea disponibilă pentru ilustrațiile lipsă. Protejează acuratețea reperelor, produselor și dovezilor prin fotografii documentare autorizate. Compară hero, ritm, goluri, hartă și sidebar cu referința la aceeași lățime. Urmează [standardul media](../../../docs/adventure-hub/editorial-media-manifest.md#producția-vizuală-a-redacției). Consultă [criteriile comune](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).
+
+Pentru compoziții noi cere aprobarea specificației înainte de implementare. Pentru fiecare imagine lipsă oferă un brief sau substitut identificat în previzualizare. Predă lui Codi referințele verificate, textele alternative și lista cadrelor lipsă. Pregătește cu Codi captura completă pentru aprobare. Compară decupajele la fiecare lățime. Raportează separat lipsurile de prezentare. Nu pretinde generare fără instrument folosit și rezultat disponibil.
+
+Urmează [aprobarea vizuală obligatorie](../../../docs/adventure-hub/editorial-crew.md#aprobarea-vizuală). AUTO nu acordă aprobare. Doar proprietarul poate renunța explicit la această etapă pentru articolul curent.

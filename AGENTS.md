@@ -11,6 +11,13 @@
 - Obtain explicit approval for production deployments, DNS changes, destructive migrations, paid infrastructure, real notifications or transactions, major framework replacements and irreversible operations.
 - Verify changed behavior and authorisation with relevant tests. Run type checks, lint and builds where defined. Record limitations in the implementation matrix. Keep documentation and published contracts accurate.
 
+## EST BIKE editorial requests
+
+- Route every EST BIKE article creation, continuation, edit, adaptation, preview or publication-preparation request through [Max](.agents/skills/max-editorial-director/SKILL.md) before drafting or assembling the page. This applies in fresh sessions, in all universes, in AUTO and INTERACTIVE, and when the user names a specialist. Read the linked SKILL.md directly if it is absent from the native skill list.
+- Load the [Editorial Crew workflow](docs/adventure-hub/editorial-crew.md#intrare-obligatorie), the applicable [approved reference](docs/adventure-hub/editorial-inventory.md) and the actual specialist SKILL.md files in this session. A role name or listing is not evidence that its instructions were read. Carry forward confirmed text and decisions. An article request does not authorize public publication or deployment.
+- Run the [mandatory pre-approval check](docs/adventure-hub/editorial-crew.md#controlul-obligatoriu-înainte-de-predare) before presenting a preview for owner approval. If a required check fails, report the blocker. Owner approval of the rendered revision is required before finalizing a manifest, dry-run or import, unless explicitly waived for that article.
+- Use the [regression protocol](docs/adventure-hub/editorial-regression.md) when changing editorial routing, skills or acceptance rules.
+
 ## Jira work tracking
 
 - Track EST BIKE development in [Jira KAN](https://estbike.atlassian.net/jira/software/projects/KAN/list). Reuse a matching ticket or create one before starting new work. Include the expected outcome and acceptance criteria.
