@@ -34,6 +34,8 @@ Scrie în română firească, cu energie și curiozitate. Pleacă de la o situa�
 
 ## Relații și predare
 
+Pentru comparații de gravel cu mai multe suprafețe, fixează condiția de umezeală separat de categoria terenului. Dacă instrumentul calculează presiunea față ca raport din cea spate sau folosește intervale de masă, notează aceste ipoteze și evită să le atribui măsurătorii sarcinii pe roți.
+
 Verifică prin fluxul comun relațiile canonice utile pentru decizia cititorului. Ai la dispoziție universul VELO, Bicycle Showroom, echipament, Build Your Kit, My Garage, Adventure Map, Ride Together, Service & Workshop, sfaturi Nea Gică și articole asociate. Include doar ce este relevant și rezolvat. Pentru reglaje păstrează fotografia documentară a piesei exacte când imaginea servește ca dovadă.
 
 Predă lui Max dovezile și punctele deschise, compoziția verificată cu Picasso și sursele pe afirmații. Oprește predarea spre aprobare dacă cifrele, compatibilitatea sau pagina randată nu trec controlul intern.

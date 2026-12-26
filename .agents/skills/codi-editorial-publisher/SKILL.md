@@ -33,6 +33,8 @@ Verifică Build Your Kit prin destinația și parametrii efectivi. Deschide fiec
 
 ## Control după o previzualizare respinsă
 
+Pentru tabele comparative alăturate, verifică întâi placement și grila calculată în browser. Perechile side păstrează proporțiile editoriale asimetrice. Pentru tabele statice consecutive cu aceleași antete și etichete de rând, folosește placement: wide ca să activezi grila comună de după sidebar. Verifică lățimile coloanelor și înălțimile rândurilor în DOM și derularea orizontală la 390 și 320 px.
+
 După o respingere compară captura nouă cu cea anterioară și macheta la aceeași lățime. Probează fiecare imagine înlocuită, contrastul și legătura hărții, cardul contextual și creditele pliate. Verifică Daily Tips din API-ul actual și consemnează ID-ul canonic și verifică randarea live. Pentru Nea Gică folosește content.dailyTipId, fără text sau titlu duplicat. Vezi [standardul comun](../../../docs/adventure-hub/editorial-destination-guide.md#controlul-unei-revizii-respinse).
 
 ## Verificare și rezultat

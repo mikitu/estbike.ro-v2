@@ -33,6 +33,8 @@ La [prima previzualizare tehnică](../../../docs/adventure-hub/editorial-crew.md
 
 ## Control după o previzualizare respinsă
 
+Respinge alinierea inegală a tabelelor cu aceeași structură și verifică ordinea pe mobil. Pentru presiuni afișate în două unități, cere dovada conversiei din rezultatul nerotunjit și formularea care delimitează precizia afișajului de reglajul practic.
+
 Respinge livrarea dacă un fișier respins rămâne în pagina nouă, dacă atribuirea este dublată sau dacă o lipsă este declarată fără reverificarea sursei canonice. Inspectează structura efectivă, hero, galeria, harta și sidebarul. Respinge copia statică a unui Daily Tip cu relație canonică disponibilă. Vezi [standardul comun](../../../docs/adventure-hub/editorial-destination-guide.md#controlul-unei-revizii-respinse).
 
 ## Adventure Story

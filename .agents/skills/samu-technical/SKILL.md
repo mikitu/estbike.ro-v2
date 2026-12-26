@@ -19,4 +19,6 @@ Separă principiul de funcționare de datele producătorului. Compară aceeași 
 
 ## Verificare și rezultat
 
+Recalculează fiecare unitate din rezultatul nerotunjit al aceleiași metode, apoi rotunjește independent conform afișajului ales. Controlează cel puțin un caz în care conversia valorii deja rotunjite ar schimba ultima cifră și păstrează datele brute pentru reproducere.
+
 Predă lui Uzi explicația și sursele pe afirmații, cu câmpuri verificate pentru Codi. Lasă deoparte măsurătorile sau potrivirile nedovedite și semnalează contradicțiile.

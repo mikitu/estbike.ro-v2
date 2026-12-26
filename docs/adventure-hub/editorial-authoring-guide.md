@@ -43,6 +43,8 @@ curl --fail-with-body -H "Authorization: Bearer $ESTBIKE_STAFF_TOKEN" \
 
 Blocurile folosesc `id` UUID, tip, versiune de schemă, titlu opțional, ancoră opțională și configurație structurată. Registrul include introducere, text formatat, imagine, galerie, video prin link aprobat, carduri comparative, criterii, tabel, avantaje și limite, checklist, pași, notă, citat, FAQ, recomandări de catalog și Adventure, CTA, articole asociate și concluzie. Șabloanele pornesc de la combinații de blocuri pe care editorul le poate modifica.
 
+Pentru tabele comparative statice cu aceleași antete și etichete de rând, folosește blocuri consecutive `comparison-table` cu `placement: wide`. Rendererul le grupează după sidebar în două coloane egale pe desktop și într-o coloană pe ecrane înguste. Blocurile `side` rămân destinate perechilor editoriale asimetrice.
+
 Alege referințe folosind rezultatele căutării API. Prețurile, ratingurile, stocul, specificațiile și condițiile de acces nu fac parte din manifest. Linkurile externe acceptă HTTPS. Verifică sursa fiecărei afirmații tehnice și marchează materialele ilustrative în registrul media.
 
 Vezi exemplul executabil [Ghid ATV](../../apps/api/scripts/editorial/atv-buying-guide.cjs) și [manifestul importabil](editorial-atv-manifest.json).

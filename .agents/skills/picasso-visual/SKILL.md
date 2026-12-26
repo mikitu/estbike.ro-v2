@@ -33,6 +33,8 @@ Compară hero și fotografia introductivă la dimensiunea reală. Introducerea a
 
 ## Control după o previzualizare respinsă
 
+Când cadrele explică diferențe de suprafață, păstrează scara și unghiul comparabile și verifică textura vizibilă în decupajul comun. O fotografie de măsurare trebuie să păstreze instrumentul și piesa în cadru, la o scară la care cititorul înțelege gestul.
+
 Pentru imagini respinse, livrează cadre noi la pozițiile cerute și verifică comparația vechi/nou. Controlează vizibilitatea subiectului și atribuirile efectiv randate, inclusiv cele preluate din metadata. Păstrează scara hărții și contrastează marcajele folosind date reale. Vezi [standardul comun](../../../docs/adventure-hub/editorial-destination-guide.md#controlul-unei-revizii-respinse).
 
 ## Adventure Story
