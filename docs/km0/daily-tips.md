@@ -1,5 +1,7 @@
 # Sfaturi Nea Gică în KM0
 
+Pentru redactare și control editorial, urmează [ghidul Nea Gică](../adventure-hub/daily-tips-authoring.md).
+
 Deschide **Experiență digitală → Sfaturi Nea Gică** sau `/operatiuni/adventure-sfaturi`.
 
 1. Creează o ciornă cu titlu, text, univers și categorie. Titlul acceptă 100 de caractere, iar textul 600.

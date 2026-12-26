@@ -45,7 +45,7 @@ Am reconstruit lotul de 23 din cele 19 sluguri explicite din [previews.ts](../..
 - Am verificat cele 29 de manifeste prin manifest.parse și AdventureEditorial.import în mod dryRun pe conexiune PostgreSQL read-only. Cheia, slugul, titlul și șablonul corespund reviziilor locale. Zero erori, două manifeste cu avertismente. La Transalpina dosarul Urdele nu are destinație publică. Parâng folosește un circuit fictiv fără geometrie și altitudini verificate. Aceste verificări nu acoperă autentificarea HTTP, randarea sau dreptul de publicare.
 - [Rendererul WEB](../../apps/web/components/editorial/article.tsx), listele preparation, PDF, blocurile comerciale, harta și preview-ul Studio sunt reutilizabile. [Datele WEB vechi](../../apps/web/lib/repository-editorial.ts) conțin priorități, produse, texte, statistici și suprascrieri după slug. De exemplu traseu-montan apare ca listă moto în prototip, dar ca Parâng ATV în Studio. Nu extinde excepțiile. Ruta WEB de detaliu folosește loadArticle.
 - Colecția Snow are cinci destinații, fără cinci trasee autorizate. Titlurile demo cu „Test” nu probează teste fizice. Verifică [limitele comerciale și de acces](remaining-work.md), [colecțiile](collections-acceptance.md), [jurnalul](journal-acceptance.md) și [matricea vehiculelor](snow-marine-acceptance.md).
-- „Pregătirea echipamentului pentru naveta moto pe ploaie” este o schiță topics cu slug derivat moto-naveta-pe-ploaie, fără manifest sau slug în istoricul local la audit. Reconfirmă înainte de import. Păstrează titlul și ideile despre depozitare și uscarea înainte de retur. Nu deduce externalKey sau UUID din prototip.
+- Auditul inițial a găsit naveta pe ploaie în schițele topics. Statutul a fost înlocuit de [aprobarea referinței 01](#referința-aprobată-01--editorial-crew). Pentru o operațiune de import consultă identitatea actuală din Studio.
 
 ## Verificarea redacției
 
@@ -53,7 +53,7 @@ Din rădăcina proiectului, Codex CLI 0.179.0 a raportat prin app-server skills/
 
 ## Lucas · VELO
 
-[Lucas](../../.agents/skills/lucas-cycling/SKILL.md) este specialistul principal pentru VELO în workflow-ul comun. [Auditul de presiune gravel](editorial-gravel-pressure-audit.md) documentează prima misiune. Materialul sursă și capturile sale sunt artefacte de lucru. Auditul rămâne material de lucru, anterior aprobării vizuale și importului. Codex CLI 0.179.0 a listat 13 skilluri Crew active din rădăcina repo-ului, fără erori. O sesiune nouă, pornită din dosarul de materiale cu acces doar de citire, a deschis efectiv Max, Lucas, Samu, Picasso și rolurile comune pentru auditul gravel.
+[Lucas](../../.agents/skills/lucas-cycling/SKILL.md) este specialistul principal pentru VELO în workflow-ul comun. [Auditul de presiune gravel](editorial-gravel-pressure-audit.md) documentează prima misiune. Materialul sursă și capturile sale sunt artefacte de lucru. Auditul rămâne material de lucru, anterior aprobării vizuale și importului. În proba EST-122, Codex CLI 0.179.0 a listat 12 roluri Crew și skillul inițial Nea Gică din rădăcina repo-ului, toate active. O sesiune nouă, pornită din dosarul de materiale cu acces doar de citire, a deschis efectiv Max, Lucas, Samu, Picasso și rolurile comune pentru auditul gravel.
 
 ## Referința aprobată 01 · Editorial Crew
 
