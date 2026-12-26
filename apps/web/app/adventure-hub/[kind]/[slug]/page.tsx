@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { AdventureHub } from "../../../../components/editorial";
 import { AdventureDetail, AdventureUnavailable } from "../../../../components/adventure/hub";
 import { adventurePaths, adventureRead, detailHref } from "../../../../lib/adventure-hub";
 
@@ -20,7 +21,10 @@ export async function generateMetadata({params}:Props):Promise<Metadata> {
 export default async function DetailPage({params}:Props) {
   const {kind,slug}=await params;
   const result=await load(kind,slug);
-  if (result.data) return <AdventureDetail item={result.data}/>;
+  if (result.data) return <>
+    <AdventureDetail item={result.data}/>
+    <AdventureHub relatedTo={result.data.id} title="Articole asociate"/>
+  </>;
   if (result.missing) notFound();
   return <AdventureUnavailable/>;
 }

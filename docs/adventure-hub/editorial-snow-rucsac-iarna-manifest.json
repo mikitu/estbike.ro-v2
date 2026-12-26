@@ -1,0 +1,126 @@
+{
+  "document": {
+    "title": "Organizarea rucsacului pentru o ieșire de iarnă",
+    "subtitle": "Echipamentul des folosit ar trebui să fie la îndemână chiar când porți mănuși.",
+    "summary": "Echipamentul des folosit ar trebui să fie la îndemână chiar când porți mănuși.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "snow",
+    "universes": [],
+    "seasons": [
+      "iarna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "e4323aea-e963-5109-8fe5-89c1ec149f7c",
+      "alt": "Rider cu rucsac pe zăpadă"
+    },
+    "focal": {
+      "x": 70,
+      "y": 42
+    },
+    "ogMedia": {
+      "mediaRef": "e4323aea-e963-5109-8fe5-89c1ec149f7c",
+      "alt": "Rider cu rucsac pe zăpadă"
+    },
+    "seoTitle": "Organizarea rucsacului pentru o ieșire de iarnă",
+    "seoDescription": "Echipamentul des folosit ar trebui să fie la îndemână chiar când porți mănuși.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "eb55e1b6-a386-5bda-8e46-80536d6276ec",
+        "schemaVersion": 1,
+        "heading": "Saci separați",
+        "anchor": "pregatire",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Separă obiectele uscate de cele ude. Pune lângă deschidere stratul de rezervă și lucrurile pe care le vei folosi la opriri."
+          ],
+          "image": {
+            "mediaRef": "24a34648-1261-5d86-8ce6-69b230e39037",
+            "alt": "Snowmobil în mișcare"
+          }
+        }
+      },
+      {
+        "id": "f98a5287-035a-5865-87e8-d44380297f2e",
+        "schemaVersion": 1,
+        "heading": "Proba de la prima oprire",
+        "anchor": "proba",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Împarte obiectele după momentul în care ai nevoie de ele. Cu mănușile puse, încearcă să scoți stratul de rezervă fără să așezi restul bagajului pe zăpadă. Dacă trebuie să desfaci tot rucsacul, schimbă ordinea compartimentelor."
+          ]
+        }
+      },
+      {
+        "id": "6d47ae8c-f086-54fc-85c8-fd8fe9167e2b",
+        "schemaVersion": 1,
+        "heading": "Ce verifici înainte de tură",
+        "anchor": "verificare",
+        "type": "checklist",
+        "content": {
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Păstrează un buzunar pentru lucrurile pe care le folosești la fiecare oprire."
+            },
+            {
+              "title": "Separă ochelarii de rezervă de obiectele rigide."
+            },
+            {
+              "title": "Rezervă un sac pentru hainele umede."
+            },
+            {
+              "title": "Verifică accesul la buzunare cu geaca și protecțiile îmbrăcate."
+            }
+          ]
+        }
+      },
+      {
+        "id": "41c205e1-551d-5c99-8844-70ed0edfb4fe",
+        "schemaVersion": 1,
+        "heading": "Ordinea de sus în jos",
+        "anchor": "detalii",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Păstrează greutatea aproape de spate și evită obiectele libere. Verifică dacă rucsacul rămâne stabil în poziția în care îl vei folosi."
+          ]
+        }
+      },
+      {
+        "id": "bc1ce144-2641-56ba-841f-b1887a79bcc4",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Snow",
+          "description": "Alege echipamentul pentru o ieșire de iarnă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "fd4c5f5d-eb8d-5354-8323-a7b8fd8256ea",
+            "alt": "Rucsac de iarnă"
+          }
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "snow-rucsac-iarna",
+  "slug": "snow-rucsac-iarna",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

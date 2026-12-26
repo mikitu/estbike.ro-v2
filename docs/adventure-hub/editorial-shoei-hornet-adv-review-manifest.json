@@ -1,0 +1,346 @@
+{
+  "document": {
+    "title": "Test: Shoei Hornet ADV — partenerul perfect de touring?",
+    "subtitle": "Ce oferă Hornet ADV 06 pentru ture pe asfalt și pietriș? O analiză a fișei europene SHOEI, înainte de proba în mers.",
+    "summary": "Cum alegi o cască pentru asfalt și drumuri de pietriș? Analizăm versiunea europeană Hornet ADV 06 pe baza documentației SHOEI. Testul fizic rămâne neconfirmat.",
+    "template": "equipment-review",
+    "category": "review",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara"
+    ],
+    "tags": [
+      "Căști",
+      "Analiză documentară"
+    ],
+    "featured": true,
+    "author": "Redacția EST BIKE Adventure",
+    "hero": {
+      "mediaRef": "1fbcd31f-dd88-5745-8d2c-45be94d7b71c",
+      "alt": "Cască adventure cu munții reflectați în vizieră"
+    },
+    "focal": {
+      "x": 85,
+      "y": 32
+    },
+    "seoTitle": "Test: Shoei Hornet ADV — partenerul perfect de touring?",
+    "seoDescription": "Cum alegi o cască pentru asfalt și drumuri de pietriș? Analizăm versiunea europeană Hornet ADV 06 pe baza documentației SHOEI. Testul fizic rămâne neconfirmat.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "51621c1d-b8ff-5f3e-8b59-acd4f2ec5834",
+        "schemaVersion": 1,
+        "heading": "Ce merită evaluat",
+        "anchor": "evaluare",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pe asfalt, cozorocul intră în curentul de aer de deasupra parbrizului. Pe pietriș, te interesează cât vezi în fața roții când te ridici pe scărițe. Ia la probă mănușile și ochelarii pe care îi porți în tură."
+          ]
+        }
+      },
+      {
+        "id": "7141776b-17a5-5723-8606-e8123ac048aa",
+        "schemaVersion": 1,
+        "anchor": "criterii",
+        "placement": "side",
+        "type": "feature-grid",
+        "content": {
+          "assessment": "criterii de probă",
+          "items": [
+            {
+              "title": "Potrivire",
+              "description": "Frunte și obraji",
+              "icon": "helmet"
+            },
+            {
+              "title": "Ventilație",
+              "description": "Acces la comenzi",
+              "icon": "settings"
+            },
+            {
+              "title": "Vizibilitate",
+              "description": "Privire laterală",
+              "icon": "compass"
+            },
+            {
+              "title": "Cozoroc",
+              "description": "Poziție la ghidon",
+              "icon": "shield"
+            },
+            {
+              "title": "Confort",
+              "description": "Puncte de presiune",
+              "icon": "layers"
+            }
+          ]
+        }
+      },
+      {
+        "id": "be9636c1-4c21-5780-87ef-04aff5a225b7",
+        "schemaVersion": 1,
+        "heading": "Construcție și materiale",
+        "anchor": "constructie",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "SHOEI combină o calotă din straturi de fibre cu o căptușeală EPS de densități diferite. La probă, fixează cureaua prin ambele inele, conform manualului. Vezi dacă poți repeta gestul fără să prinzi marginea cagulei."
+          ],
+          "photoId": "96c39961-acd4-4864-a6ef-a1710d5710d3",
+          "focusY": 18,
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "5fff14d5-59ce-5b64-8007-2bb459512a09",
+        "schemaVersion": 1,
+        "heading": "Ventilație",
+        "anchor": "ventilatie",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Prizele sunt amplasate la bărbie, pe frunte și în partea de sus a căștii. Aerul iese prin spate. Încearcă reglajele cu mănuși groase. Cât aer ajunge la tine în spatele parbrizului, la viteza unei urcări lente, rămâne de verificat în mers."
+          ],
+          "photoId": "969d71bf-5526-4a3f-a536-d0c9c8bfb305",
+          "focusY": 8,
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "c99ca0e1-05e1-54b3-87b1-897d3afb37ad",
+        "schemaVersion": 1,
+        "heading": "Vizieră și câmp vizual",
+        "anchor": "viziera",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Ridică viziera cu o singură mână și urmărește unde se oprește marginea ei. Cu viziera închisă, întoarce capul ca atunci când verifici unghiul mort. Pentru o lentilă antiaburire, verifică în catalog codul exact al vizierei înainte de comandă."
+          ],
+          "photoId": "dd434c29-1698-4aaa-83cf-7d76e6041f33",
+          "focusY": 48,
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "97d905d0-586d-587c-8132-7b9b89497be9",
+        "schemaVersion": 1,
+        "heading": "Confort în utilizare",
+        "anchor": "confort",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Păstrează casca pe cap câteva minute. Observă dacă presiunea se concentrează la tâmple sau dacă brațele ochelarilor apasă în spatele urechilor. Pernele de obraz și zona centrală se pot scoate pentru spălare. Zgomotul și oboseala după o zi de drum rămân întrebări deschise."
+          ],
+          "photoId": "4f75d4e4-7258-4d69-b099-4179fd8bf5d5",
+          "focusY": 78,
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "08069381-17cf-5639-8134-fdce4dcba83b",
+        "schemaVersion": 1,
+        "heading": "Avantaje și limite",
+        "anchor": "bilant",
+        "type": "pros-cons",
+        "content": {
+          "advantages": [
+            "Interior demontabil pentru întreținere",
+            "Vizieră cu sistem Pinlock",
+            "Prize de aer în trei zone"
+          ],
+          "limitations": [
+            "Accesul la comenzi cu mănuși",
+            "Efectul cozorocului la vânt lateral",
+            "Presiunea pe frunte după o purtare mai lungă"
+          ],
+          "positiveTitle": "Dotări documentate",
+          "negativeTitle": "De verificat la probă"
+        }
+      },
+      {
+        "id": "068b90bb-75d6-5682-887e-d6b716e4bff9",
+        "schemaVersion": 1,
+        "heading": "Specificații tehnice",
+        "anchor": "specificatii",
+        "placement": "sidebar",
+        "type": "product-specifications",
+        "content": {
+          "reference": {
+            "kind": "product",
+            "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+          },
+          "fields": [
+            {
+              "attributeId": "b241fb27-1bb5-4844-8f25-5b5dabdf7651",
+              "icon": "helmet"
+            },
+            {
+              "attributeId": "9334836f-3738-49b6-ada4-3668cae4701d",
+              "label": "Greutate · M",
+              "icon": "load"
+            },
+            {
+              "attributeId": "b26136ca-c710-46bd-9ee4-a1c0a78df256",
+              "icon": "settings"
+            },
+            {
+              "attributeId": "b57282e8-f6de-47ed-922c-d2e202c86b0b",
+              "icon": "compass"
+            },
+            {
+              "attributeId": "e7dc8c5e-3105-45ef-9463-d6f25aa81bfc",
+              "icon": "shield"
+            },
+            {
+              "attributeId": "f82cca59-be92-4010-bdf2-26b0c40d7d79"
+            },
+            {
+              "attributeId": "719c23dc-ad32-486d-ae54-67eeff0e2099"
+            },
+            {
+              "attributeId": "77843e69-4985-4250-98f2-7566b6c7722f"
+            },
+            {
+              "attributeId": "b0f2f16d-0081-46f6-a219-31f4c403ff82"
+            },
+            {
+              "attributeId": "d4a3a7e0-8e4b-4ab9-9ce0-587dae88770c"
+            }
+          ],
+          "source": {
+            "label": "Catalogul SHOEI Europe · p. 54",
+            "url": "https://www.shoei-europe.com/shop/media/pdf/df/a5/24/Shoei_Katalog_2026.pdf#page=54"
+          }
+        }
+      },
+      {
+        "id": "7bd92c22-8ebb-55c6-8939-6f779423d8e6",
+        "schemaVersion": 1,
+        "heading": "Galerie foto",
+        "anchor": "galerie",
+        "placement": "sidebar",
+        "type": "gallery",
+        "content": {
+          "items": [],
+          "photos": [
+            {
+              "photoId": "dd434c29-1698-4aaa-83cf-7d76e6041f33"
+            },
+            {
+              "photoId": "96c39961-acd4-4864-a6ef-a1710d5710d3"
+            },
+            {
+              "photoId": "969d71bf-5526-4a3f-a536-d0c9c8bfb305"
+            },
+            {
+              "photoId": "4cdac57a-aa5f-435e-98ec-6134e5e1cdb0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "52131341-94a8-5cf6-8327-a365023c9908",
+        "schemaVersion": 1,
+        "heading": "Alternative pentru touring",
+        "anchor": "comparatie",
+        "placement": "wide",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "7c4c7266-1e88-4e8a-8675-10db0cac2d60"
+              },
+              "reason": "Integrală sport-touring pentru comparația pe asfalt.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "4fd0b314-51d0-494a-9cbd-b812668aa6ac"
+              },
+              "reason": "Modulară pentru cei care preferă bărbia rabatabilă.",
+              "classification": "recommended"
+            }
+          ],
+          "reviewed": {
+            "kind": "product",
+            "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+          },
+          "category": {
+            "kind": "category",
+            "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+          },
+          "featuredHeading": "Produsul analizat",
+          "actionLabel": "Vezi produsul în catalog"
+        }
+      },
+      {
+        "id": "819db98d-4921-55cc-8356-1f019c378ca3",
+        "schemaVersion": 1,
+        "heading": "Verdict",
+        "anchor": "verdict",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Hornet ADV 06 merită probată dacă alternezi asfaltul cu pietrișul și vrei o cască cu vizieră și cozoroc. Înainte să alegi, verifică poziția cozorocului în câmpul vizual și potrivirea cu ochelarii. Documentația nu poate prezice cât de silențioasă va fi pe motocicleta ta."
+          ],
+          "image": {
+            "mediaRef": "e4fe9d1a-076e-57a5-8ce9-5536a19d442c",
+            "alt": "Lumina apusului peste munți"
+          }
+        }
+      },
+      {
+        "id": "6bad1281-a74a-5c92-83a2-6c113e2a054d",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "3b920603-17d8-4286-a6ed-98a335d0ff39"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1654326b-0bfa-4322-9897-dd46c4b91676"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "category",
+        "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "previousSlug": "review-casca",
+  "schemaVersion": 1,
+  "externalKey": "review-casca",
+  "slug": "shoei-hornet-adv-review",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

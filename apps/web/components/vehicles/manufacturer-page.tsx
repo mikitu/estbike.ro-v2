@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { universes, type UniverseId } from "../../lib/adventure";
 import { articlePath, editorialHref, journalPath } from "../../lib/editorial/links";
 import { kitHref } from "../../lib/kit/config";
-import { editorialRepository } from "../../lib/repository-editorial";
+import { loadArticles } from "../../lib/editorial/api";
 import { serviceHref, servicePath } from "../../lib/service/config";
 import { vehicleBrandPath, vehicleLink, vehicleModelPath, vehiclesPath } from "../../lib/vehicles/config";
 import { vehicleRepository } from "../../lib/vehicles/data";
@@ -38,7 +38,7 @@ function switchCatalogueUniverse(query: VehicleQuery, universe: UniverseId, entr
   return parseVehicleQuery(Object.fromEntries(requested), brand);
 }
 
-export function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:VehicleSearchParams}){
+export async function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:VehicleSearchParams}){
   const active=manufacturerTab(params.tab);
   const savedFilters=typeof params.catalog==="string"?new URLSearchParams(params.catalog.slice(0,1200)):undefined;
   const catalogueParams=savedFilters?Object.fromEntries(savedFilters):params;
@@ -61,7 +61,7 @@ export function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:Vehic
   const introduction=content?.introduction??brand.description;
   const heritage=content?.heritage??brand.description;
   const highlights=content?.highlights??[{icon:"range",label:displayUniverse??"Vehicule"},{icon:"equipment",label:"Modele și variante"}] as const;
-  const findArticles=(content?.editorialSlugs??[]).flatMap(slug=>{const article=editorialRepository.get(slug);return article?[article]:[];});
+  const findArticles=(await loadArticles({ universe:query.universe,limit:8 }))?.items.filter(article=>content?.editorialSlugs?.includes(article.slug)) ?? [];
   const catalogueSearch=serializeVehicleQuery(query);
   const savedCatalogue = (search: URLSearchParams, selection: VehicleQuery) =>
     search.size > 2 || selection.currency !== parseVehicleQuery({ univers: selection.universe }, brand).currency

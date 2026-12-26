@@ -12,6 +12,7 @@ import { ApiFailure, Feedback, Shell } from "../../../../components/management";
 import { Showroom } from "../../../../features/showroom/detail";
 import { Breadcrumb, DirectoryHeading } from "../../../../features/showroom/directory";
 import { Catalogue } from "../../../../features/catalogue";
+import { DigitalActivity } from "../../../../features/digital-activity";
 import { Dashboard } from "../../../../features/dashboard";
 import { CompatibilityHeading, GlobalCompatibility } from "../../../../features/global-compatibility";
 import { OperationalData } from "../../../../features/inventory";
@@ -27,7 +28,6 @@ import { SalesRegister } from "../../../../features/sales-register";
 import { ReferencesConfig } from "../../../../features/references-config";
 import { StaffOperations } from "../../../../features/staff-operations";
 import { Requests } from "../../../../features/requests";
-import { isWebsiteSection, WebsiteContent } from "../../../../features/website-content";
 import { canOpen, findEntry, routeFor } from "../../../../lib/navigation";
 import { requireSession } from "../../../../lib/session";
 
@@ -61,8 +61,7 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   const options = { ...session, path, id, query };
   let content;
   try {
-    if (section in adventureSections) content = await AdventureWorkspace({ ...options, section:section as AdventureSection });
-    else if (isWebsiteSection(section)) content = await WebsiteContent({ ...options, section });
+    if (section in adventureSections) content = await AdventureWorkspace({ ...options, section: section as AdventureSection });
     else switch (section) {
       case "dashboard":
       case "rapoarte":
@@ -71,6 +70,9 @@ export default async function ManagementPage({ params, searchParams }: PageProps
       case "activitate": case "audit": case "sarcini": case "notificari": case "utilizatori":
       case "roluri": case "performanta-service":
         content = await StaffOperations({ ...options,section });
+        break;
+      case "activitate-digitala":
+        content = await DigitalActivity(options);
         break;
       case "echipa":
         content = await TechnicalTeam(options);

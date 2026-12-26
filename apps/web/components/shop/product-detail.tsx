@@ -15,10 +15,11 @@ import { CatalogueRating } from "./catalogue-product-card";
 import { ProductGallery } from "./product-gallery";
 import { useShop } from "./shop-provider";
 
-export function ProductDetail({ product, brand }: { product: ShopProduct; brand: string }) {
+export function ProductDetail({ product, brand, variantId }: { product: ShopProduct; brand: string; variantId?:string }) {
   const catalogueOnly = product.catalogueOnly === true;
-  const [size, setSize] = useState("");
-  const [colour, setColour] = useState("");
+  const initial = variantId ? product.variants.find(item=>item.id===variantId) : undefined;
+  const [size, setSize] = useState((catalogueOnly ? initial?.sizeLabel : undefined) ?? initial?.size ?? "");
+  const [colour, setColour] = useState(initial?.colour ?? "");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const guide = useRef<HTMLDialogElement>(null);

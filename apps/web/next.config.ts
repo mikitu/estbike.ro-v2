@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 const repository = resolve(__dirname, "../..");
 
 const config: NextConfig = {
+  distDir: process.env.ESTBIKE_WEB_DIST_DIR ?? ".next",
   turbopack: { root: repository },
   outputFileTracingRoot: repository,
   agentRules: false,

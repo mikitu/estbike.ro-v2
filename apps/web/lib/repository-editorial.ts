@@ -7,10 +7,10 @@ import type { EditorialQuery } from "./editorial/links";
 
 const groups = [homePreviews, moto, velo, atv, snow, marine];
 const defaultSeason = { moto: "primavara", velo: "primavara", "atv-ssv": "toamna", snow: "iarna", marine: "vara" } as const;
-const featurePriority = ["transalpina-legenda", "review-casca", "ghid-atv"];
+const featurePriority = ["transalpina-legenda", "shoei-hornet-adv-review", "ghid-atv"];
 const journalPriority = ["traseu-montan", "ghete-galed-adventure-gtx", "echipament-tura-trei-zile", "o-noapte-la-2000-m"];
 const products: Record<string, readonly string[]> = {
-  "review-casca": ["shoei-hornet-adv", "airoh-commander-2"],
+  "shoei-hornet-adv-review": ["shoei-hornet-adv-06"],
   "ghid-atv": ["warn-vrx-45", "rigid-sr-series-20"],
   "velo-trek-fuel-ex": ["trek-fuel-ex-8", "garmin-edge-840"],
   "snow-equipment-guide": ["klim-ripsa-jacket", "fxr-x-cross-boa"],
@@ -19,7 +19,7 @@ const products: Record<string, readonly string[]> = {
 };
 const notes: Record<string, string> = {
   "traseu-montan": "Compară o traversare alpină, un defileu, o regiune de dealuri și două ieșiri scurte în jurul aceleiași baze. Distanța spune puțin despre timpul petrecut în localități și la opriri.",
-  "review-casca": "La probă, urmărește cum se așază obrajii și fruntea după câteva minute. Încearcă deschiderea vizierei cu mănuși și verifică dacă cozorocul îți schimbă câmpul vizual.",
+  "shoei-hornet-adv-review": "La probă, urmărește cum se așază obrajii și fruntea după câteva minute. Încearcă deschiderea vizierei cu mănuși și verifică dacă cozorocul îți schimbă câmpul vizual.",
   "ghid-atv": "Pentru utilizare practică, compară sarcina admisă și configurația suporturilor. Pentru agrement, compară raza de întoarcere, poziția la ghidon și accesul la comenzi.",
   "ghid-mtb": "Pregătește o listă cu potecile pe care le parcurgi cel mai des și cu porțiunile care te obosesc. Compară geometria și echiparea în raport cu acele ieșiri, apoi probează mărimea.",
   "moto-bmw-r1300gs": "Compară poziția la ghidon în șezut și în picioare. La o probă statică, urmărește cum ajungi la sol și cât de ușor manevrezi motocicleta atunci când are bagaje.",
@@ -38,7 +38,7 @@ const notes: Record<string, string> = {
   "marine-jet-ski-selection-guide": "Alege întâi tipul de utilizare: o plimbare scurtă, ieșire cu pasager sau transport frecvent pe remorcă. Verifică apoi dimensiunile și cerințele declarate.",
   "marine-romania-destinations": "Lacul, delta și litoralul au condiții diferite. Pentru o vizită reală confirmă din surse locale activitățile permise, starea apei și restricțiile sezoniere.",
 };
-const viewCounts: Record<string, number> = { "traseu-montan": 4210, "review-casca": 2145, "ghid-atv": 1980 };
+const viewCounts: Record<string, number> = { "traseu-montan": 4210, "shoei-hornet-adv-review": 2145, "ghid-atv": 1980 };
 const kitConfigurations: Record<string, NonNullable<Article["kitConfiguration"]>> = {
   "moto-echipament-touring": { univers: "moto", activitate: "adventure", sezon: "vara" },
   "echipament-tura-trei-zile": { univers: "moto", activitate: "adventure", sezon: "vara" },
@@ -48,7 +48,7 @@ const kitConfigurations: Record<string, NonNullable<Article["kitConfiguration"]>
   "marine-jet-ski-selection-guide": { univers: "marine", activitate: "jet-ski", sezon: "vara" },
 };
 const equipmentCategories: Record<string, string> = {
-  "review-casca": "casti",
+  "shoei-hornet-adv-review": "casti",
   "moto-echipament-touring": "imbracaminte",
   "snow-equipment-guide": "imbracaminte",
   "marine-jet-ski-selection-guide": "veste-salvare",
@@ -60,7 +60,7 @@ function fromPreview(item: PreviewArticle): EditorialSeed {
   return {
     ...item,
     title: item.slug === "traseu-montan" ? "Top 5 trasee moto de aventură din România" : item.title,
-    image: "editorial/" + item.slug + ".webp",
+    image: item.image ?? "editorial/" + item.slug + ".webp",
     imageAlt: item.imageAlt ?? "Imagine ilustrativă pentru " + item.title,
     tags: [item.category],
     views: viewCounts[item.slug],

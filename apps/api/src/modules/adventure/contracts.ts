@@ -32,6 +32,7 @@ const common = {
 };
 export const contentInput = z.discriminatedUnion('kind', [
   z.strictObject({ ...common, kind: z.literal('destination'), details: z.strictObject({
+    geographyType:short.optional(),surfaceHectares:positive.optional(),geographySource:https.optional(),
     countryCode: z.string().regex(/^[A-Z]{2}$/).optional(), region: short.optional(), locality: short.optional(),
     position: position.optional(), points: z.array(z.strictObject({ name: short, position: position.optional(), description: long.optional() })).max(100).optional(),
     sortOrder: z.number().int().min(0).max(1000000).optional(),
@@ -191,7 +192,7 @@ export const staffContentDetail = contentRow.extend({
 export const publicContentRow = contentRow.pick({ id:true,kind:true,slug:true,title:true,summary:true,featured:true,details:true,universes:true }).extend({
   kind: publicKind, isDemo: z.boolean(), position: position.nullable(),
   blocks: common.blocks.unwrap(), seoTitle: z.string().nullable(), seoDescription: z.string().nullable(),
-  organiser: z.object({ name: z.string(), website: z.string().nullable(), contact: z.string().nullable() }).nullable(),
+  organiser: z.object({ name: z.string(), description: z.string().nullable(), website: z.string().nullable(), contact: z.string().nullable() }).nullable(),
   hero: publicMedia.nullable(),
 });
 export const publicContentDetail = publicContentRow.extend({

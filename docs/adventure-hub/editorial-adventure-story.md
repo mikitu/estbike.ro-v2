@@ -26,6 +26,6 @@ Max verifică ce simte și ce înțelege cititorul despre personaje la final. Uz
 
 ## Referință narativă aprobată
 
-Ultima oră de lumină la refugiul de pe creastă (artefact local `editorial-moto-pauza-la-refugiu-manifest.json`) este referința narativă pentru Vorpalach. Textul din revizia 1 a ciornei locale rămâne acceptat. Compoziția vizuală este în revizie și așteaptă aprobarea proprietarului. Captura reviziei 1 la 1024 px (artefact local `adventure-story-refugiu-approved-reference.jpg`) documentează varianta anterioară și continuitatea cadrelor.
+[Ultima oră de lumină la refugiul de pe creastă](editorial-moto-pauza-la-refugiu-manifest.json) este referința narativă pentru Vorpalach. Textul din revizia 1 a ciornei locale rămâne acceptat. Compoziția vizuală este în revizie și așteaptă aprobarea proprietarului. [Captura reviziei 1 la 1024 px](../../assets/screenshots/editorial/adventure-story-refugiu-approved-reference.jpg) documentează varianta anterioară și continuitatea cadrelor.
 
 Dialogul furnizat de proprietar pornește cu „De vreo oră mă tot gândeam să ne oprim” și lasă ambii prieteni să recunoască aceeași ezitare. Păstrează oralitatea din „aia” și „Păi bine, mă” când verifici cum sună replica. Citește-o împreună cu gestul telefonului întors pe masă și cu a doua cană.

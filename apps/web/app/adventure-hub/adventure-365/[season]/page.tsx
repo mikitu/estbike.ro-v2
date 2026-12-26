@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdventureSeason } from "../../../../components/adventure/discovery";
 import { adventureRead, localAdventurePreview } from "../../../../lib/adventure-hub";
+import { EditorialArticleCard } from "../../../../components/editorial/article";
+import { loadArticles } from "../../../../lib/editorial/api";
 import { EditorialCard } from "../../../../components/editorial";
 import { EventRows, HubHero } from "../../../../components/hub/discovery";
 import { ProductCarousel } from "../../../../components/product-carousel";
@@ -38,7 +40,7 @@ export default async function SeasonPage({ params }: Props) {
     return result.data?<AdventureSeason item={result.data}/>:<main className="hub-shell"><p role="status">Colecția este temporar indisponibilă.</p></main>;
   }
   const recommended = universes.filter(universe => season.universes.some(id => id === universe.slug));
-  const articles = filterArticles({ season: season.slug }).slice(0, 4);
+  const published = await loadArticles({ season: season.slug, limit: 4 });
   const destinations = recommended.flatMap(item => editorialRepository.destinations(item.slug).slice(0, 2));
   const products = recommended.flatMap(item => catalogueRepository.all().filter(product => product.isFeatured && product.universeIds.includes(item.slug)).slice(0, recommended.length === 1 ? 5 : 2));
   const events = demoEvents.filter(item => item.season === season.slug);
@@ -57,7 +59,10 @@ export default async function SeasonPage({ params }: Props) {
       </section>
       <section className="hub-related" aria-label="Articole de sezon">
         <h2 className="eyebrow">De citit în acest sezon</h2>
-        <div className="hub-article-grid">{articles.map(article => <EditorialCard key={article.slug} article={article} presentation="journal" />)}</div>
+        <div className="hub-article-grid">
+          {published?.items.length ? published.items.map(item => <EditorialArticleCard key={item.id} item={item} />)
+            : filterArticles({ season: season.slug }).slice(0, 4).map(article => <EditorialCard key={article.slug} article={article} presentation="journal" />)}
+        </div>
         <ArrowLink href={editorialHref(journalPath, { season: season.slug })}>Vezi articolele de sezon</ArrowLink>
       </section>
       <section className="hub-related" aria-label="Idei de destinații">

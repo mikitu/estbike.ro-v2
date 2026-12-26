@@ -1,0 +1,689 @@
+{
+  "document": {
+    "title": "Cum îți alegi echipamentul potrivit pentru snowmobile?",
+    "titleBreaks": [
+      3,
+      5
+    ],
+    "subtitle": "Ghid practic pentru alegerea echipamentului de snowmobil, de la straturile de îmbrăcăminte și protecții până la accesoriile utile în zăpadă.",
+    "summary": "Ghid practic pentru alegerea echipamentului de snowmobil, de la straturile de îmbrăcăminte și protecții până la accesoriile utile în zăpadă.",
+    "composition": "magazine",
+    "template": "buying-guide",
+    "category": "ghid",
+    "primaryUniverse": "snow",
+    "universes": [],
+    "seasons": [
+      "iarna"
+    ],
+    "tags": [
+      "Ghid complet"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "fc617d02-003c-5f81-82db-8512801ee4b0",
+      "alt": "Rider cu cască și ochelari lângă un snowmobil în munți"
+    },
+    "focal": {
+      "desktopWidth": 90,
+      "x": 80,
+      "y": 10
+    },
+    "ogMedia": {
+      "mediaRef": "fc617d02-003c-5f81-82db-8512801ee4b0",
+      "alt": "Rider cu cască și ochelari lângă un snowmobil în munți"
+    },
+    "seoTitle": "Cum îți alegi echipamentul potrivit pentru snowmobile?",
+    "seoDescription": "Ghid practic pentru alegerea echipamentului de snowmobil, de la straturile de îmbrăcăminte și protecții până la accesoriile utile în zăpadă.",
+    "highlights": [
+      {
+        "title": "Protecție completă",
+        "description": "Cască și protecții",
+        "icon": "helmet",
+        "blockId": "22315681-7915-5c39-834c-3431a46af047"
+      },
+      {
+        "title": "Sistem în straturi",
+        "description": "Căldură și confort",
+        "icon": "layers",
+        "blockId": "6c4c2417-fd5c-53c7-82e8-30cfd2eadf7e"
+      },
+      {
+        "title": "Echipament tehnic",
+        "description": "Pentru zăpadă",
+        "icon": "snowflake",
+        "blockId": "50f4b91b-d1cd-5d77-8940-3a91ec2cccd1"
+      },
+      {
+        "title": "Vizibilitate optimă",
+        "description": "Ochelari și vizieră",
+        "icon": "goggles",
+        "blockId": "22315681-7915-5c39-834c-3431a46af047"
+      },
+      {
+        "title": "Accesorii esențiale",
+        "description": "Hidratare și orientare",
+        "icon": "backpack",
+        "blockId": "53bd83bb-682b-5742-84e7-f45919a570fb"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "fc5e0142-05d3-55fb-89ce-979931ab8698",
+        "schemaVersion": 1,
+        "heading": "De ce contează echipamentul?",
+        "anchor": "alegere",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pe o urcare activă transpiri. La prima oprire, vântul răcește hainele umede. Alege straturi care lasă umezeala să iasă și păstrează o piesă izolatoare pentru pauze. Probează protecțiile la ghidon. Ai nevoie de libertate de mișcare și de vizibilitate când vremea se schimbă."
+          ],
+          "image": {
+            "mediaRef": "cc9e7a1e-ef72-5aca-8046-ad3c8791e712",
+            "alt": "Snowmobil la apus pe o culme înzăpezită"
+          }
+        }
+      },
+      {
+        "id": "6c4c2417-fd5c-53c7-82e8-30cfd2eadf7e",
+        "schemaVersion": 1,
+        "heading": "Sistemul în straturi – baza confortului",
+        "anchor": "straturi",
+        "type": "equipment-cards",
+        "content": {
+          "presentation": "layers",
+          "items": [
+            {
+              "itemId": "515caa4e-efd1-5d3e-8b26-e5a411c93c95",
+              "title": "Stratul de bază",
+              "description": "Conduce umezeala de la piele spre exterior.",
+              "purpose": "Încearcă o bluză și colanți din fibre sintetice sau lână merinos, aproape de piele, fără să strângă. Alege o țesătură mai subțire la efort intens. Schimbă piesele ude la oprire.",
+              "image": {
+                "mediaRef": "51692b62-11f4-5d92-89bc-f8dddec09776",
+                "alt": "Stratul de bază pentru snowmobil"
+              },
+              "category": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "article": {
+                "kind": "article",
+                "id": "1a82ed0b-6f8b-4d32-99c4-3ab1056e288e"
+              },
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "3ef768e9-b8c4-5480-837c-ebad8f85c58d",
+              "title": "Stratul intermediar",
+              "description": "Păstrează căldura când scade ritmul.",
+              "purpose": "Un polar subțire permite mișcarea brațelor. Pentru opriri lungi ia o jachetă izolată. Scoate sau adaugă o piesă după efort și temperatură.",
+              "image": {
+                "mediaRef": "a057a0d2-6dd9-5d6a-8265-3ca20785da72",
+                "alt": "Stratul intermediar pentru snowmobil"
+              },
+              "category": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "article": {
+                "kind": "article",
+                "id": "1a82ed0b-6f8b-4d32-99c4-3ab1056e288e"
+              },
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "3d6b6a81-7bf3-5a27-8f96-f445e596fbe8",
+              "title": "Stratul exterior",
+              "description": "Ține vântul și zăpada la distanță.",
+              "purpose": "Caută croială pentru snowmobil, material respirabil, manșete etanșe și ventilații reglabile. Un combinezon sau o jachetă cu izolație poate îndeplini două roluri. Adaptează numărul de piese la vreme.",
+              "image": {
+                "mediaRef": "4f62d1df-6538-544d-8522-e8ffec8b2db9",
+                "alt": "Stratul exterior pentru snowmobil"
+              },
+              "category": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "article": {
+                "kind": "article",
+                "id": "1a82ed0b-6f8b-4d32-99c4-3ab1056e288e"
+              },
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "22315681-7915-5c39-834c-3431a46af047",
+        "schemaVersion": 1,
+        "heading": "Echipamentul esențial",
+        "anchor": "esential",
+        "type": "equipment-cards",
+        "content": {
+          "presentation": "essentials",
+          "items": [
+            {
+              "itemId": "c9773e8f-c646-55b7-8568-05038fe7b755",
+              "title": "Cască",
+              "description": "Fixare, ventilație și loc pentru ochelari.",
+              "purpose": "Verifică utilizarea declarată de producător și mărimea. Casca trebuie să stea ferm, fără puncte de presiune. Probeaz-o cu propria cagulă și protecție pentru ochi.",
+              "image": {
+                "mediaRef": "629ca367-fdbc-51bf-8049-34cdf0398903",
+                "alt": "Cască pentru snowmobil"
+              },
+              "icon": "helmet",
+              "category": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03",
+                "77843e69-4985-4250-98f2-7566b6c7722f",
+                "b57282e8-f6de-47ed-922c-d2e202c86b0b"
+              ],
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "b75e48d2-2c17-5fe9-8e5b-5df340f12636",
+              "title": "Ochelari / vizieră",
+              "description": "Câmp vizual larg și controlul aburirii.",
+              "purpose": "Alege lentila după lumină și verifică protecția UV în fișa ei. Probează rama cu casca. Verifică etanșarea, aerisirea și compatibilitatea vizierei înainte de cumpărare.",
+              "image": {
+                "mediaRef": "a6766c3d-c79c-500c-89e8-db0a3ed2cd3e",
+                "alt": "Ochelari / vizieră pentru snowmobil"
+              },
+              "icon": "goggles",
+              "category": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03",
+                "77843e69-4985-4250-98f2-7566b6c7722f",
+                "b57282e8-f6de-47ed-922c-d2e202c86b0b"
+              ],
+              "article": {
+                "kind": "article",
+                "id": "22a8936c-d96e-410f-b6f2-f077a3d8c5de"
+              },
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "c7616da3-efed-56b2-8c40-3e221115e35a",
+              "title": "Jachetă",
+              "description": "Protecție la vânt și aerisiri accesibile.",
+              "purpose": "Verifică rezistența la umezeală, întăriturile și suprapunerea peste pantaloni. Deschide fermoarele cu mănușile puse.",
+              "image": {
+                "mediaRef": "ed6b275a-8228-5709-863a-0332b9d7d3ab",
+                "alt": "Jachetă pentru snowmobil"
+              },
+              "icon": "jacket",
+              "category": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "73a92dba-0bb3-5cd4-8509-ba1011bbd69b",
+              "title": "Pantaloni",
+              "description": "Genunchi mobili și talie acoperită.",
+              "purpose": "Probează pantalonii sau salopeta în șezut și în picioare. Caută întărituri în zonele de frecare, izolație potrivită și parazăpezi care acoperă ghetele.",
+              "image": {
+                "mediaRef": "0e45390b-2388-504d-8483-9472a75915a1",
+                "alt": "Pantaloni pentru snowmobil"
+              },
+              "icon": "shield",
+              "category": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "91fe8f7a-6944-5794-8f06-da21e801a13a",
+              "title": "Mănuși",
+              "description": "Izolație și priză bună pe ghidon.",
+              "purpose": "Testează comenzile cu motorul oprit. Alege manșete care împiedică intrarea zăpezii, material rezistent la apă și o pereche uscată de rezervă.",
+              "image": {
+                "mediaRef": "23818979-6272-5b89-80a9-b29948081cbe",
+                "alt": "Mănuși pentru snowmobil"
+              },
+              "icon": "gloves",
+              "category": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            },
+            {
+              "itemId": "4b9ac61f-5603-5144-8036-6f80c4f15888",
+              "title": "Ghete / cizme",
+              "description": "Izolație și sprijin la gleznă.",
+              "purpose": "Probează încălțămintea cu șosete de iarnă. Verifică aderența tălpii, protecția la umezeală și spațiul pentru degete. Călcâiul trebuie să rămână stabil.",
+              "image": {
+                "mediaRef": "8398248f-554d-59da-864d-2965eb6f8798",
+                "alt": "Ghete / cizme pentru snowmobil"
+              },
+              "icon": "footwear",
+              "category": {
+                "kind": "category",
+                "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+              },
+              "attributeIds": [
+                "2654016c-19d0-41bc-aa6a-d2fc39fe2cb9",
+                "3315274b-4b37-490c-96df-b59863c04c03"
+              ],
+              "cta": {
+                "label": "Pregătește kitul",
+                "context": "kit"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "50f4b91b-d1cd-5d77-8940-3a91ec2cccd1",
+        "schemaVersion": 1,
+        "heading": "Cum alegi în funcție de stilul tău",
+        "anchor": "stil",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "profiles",
+          "items": [
+            {
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                },
+                {
+                  "kind": "category",
+                  "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+                },
+                {
+                  "kind": "category",
+                  "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                },
+                {
+                  "kind": "category",
+                  "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+                }
+              ],
+              "title": "Freeride",
+              "description": "Mobilitate, ventilație reglabilă și protecții pentru efort intens.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "453cfe0f-a589-5dbd-822e-11f7b7802114",
+                "alt": "Snowmobil în mers · Freeride"
+              },
+              "cta": {
+                "label": "Kit pentru Freeride",
+                "context": "kit",
+                "activity": "mountain"
+              }
+            },
+            {
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                },
+                {
+                  "kind": "category",
+                  "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+                },
+                {
+                  "kind": "category",
+                  "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                },
+                {
+                  "kind": "category",
+                  "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+                }
+              ],
+              "title": "Touring",
+              "description": "Izolație, protecție la vânt și loc pentru bagaje la drum lung.",
+              "icon": "route",
+              "image": {
+                "mediaRef": "e1e68cb8-f7b0-5d2e-8e3b-414e387a1fe4",
+                "alt": "Snowmobil în mers · Touring"
+              },
+              "cta": {
+                "label": "Kit pentru Touring",
+                "context": "kit",
+                "activity": "trail"
+              }
+            },
+            {
+              "categories": [
+                {
+                  "kind": "category",
+                  "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                },
+                {
+                  "kind": "category",
+                  "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+                },
+                {
+                  "kind": "category",
+                  "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                },
+                {
+                  "kind": "category",
+                  "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+                }
+              ],
+              "title": "Expediție",
+              "description": "Straturi de rezervă, navigație și resurse pentru opriri lungi.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "24a34648-1261-5d86-8ce6-69b230e39037",
+                "alt": "Snowmobil în mers · Expediție"
+              },
+              "cta": {
+                "label": "Kit pentru Expediție",
+                "context": "kit",
+                "activity": "expeditie"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "53bd83bb-682b-5742-84e7-f45919a570fb",
+        "schemaVersion": 1,
+        "heading": "Check-list înainte de tură",
+        "anchor": "pregatire",
+        "placement": "sidebar",
+        "type": "preparation",
+        "content": {
+          "compact": true,
+          "title": "Check-list înainte de tură",
+          "groups": [
+            {
+              "groupId": "27fabcd3-9736-5f15-8f03-2ef7d17b3174",
+              "title": "Pregătire",
+              "icon": "snowflake",
+              "entries": [
+                {
+                  "itemId": "85d45fa8-427b-58ae-8078-f28dcf09e6d0",
+                  "title": "Verifică starea căștii și a protecțiilor.",
+                  "description": "Închide catarama și verifică viziera.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                  },
+                  "kitSlot": "helmet"
+                },
+                {
+                  "itemId": "34fa2a0f-fb4d-5bb7-8ee6-8e6cd1dda2f7",
+                  "title": "Consultă prognoza și condițiile locale.",
+                  "description": "Pentru teren cu risc de avalanșă, verifică buletinul local actual. Fiecare membru are nevoie de instruire și practică cu detector, sondă și lopată. Echipamentul singur nu elimină riscul.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "dc271d7c-24ff-5a7d-8f03-9e8e8af769b1",
+                  "title": "Alege straturile după vreme și efort.",
+                  "description": "Păstrează un strat uscat pentru opriri.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                  },
+                  "article": {
+                    "kind": "article",
+                    "id": "1a82ed0b-6f8b-4d32-99c4-3ab1056e288e"
+                  },
+                  "kitSlot": "jacket"
+                },
+                {
+                  "itemId": "935b87fb-0c27-51a6-87d2-9a25398f74f1",
+                  "title": "Ia apă, trusă de urgență, GPS și mijloace de comunicare.",
+                  "description": "Protejează telefonul de frig. Descarcă harta și ia o baterie de rezervă.",
+                  "requirement": "recommended",
+                  "article": {
+                    "kind": "article",
+                    "id": "fc37926b-7e33-464c-a676-9b43be06f232"
+                  }
+                },
+                {
+                  "itemId": "42f0ff1c-2594-56e2-819c-dd9b7feced2c",
+                  "title": "Testează comenzile cu mănușile puse.",
+                  "description": "Ia și o pereche de rezervă.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+                  },
+                  "kitSlot": "gloves"
+                }
+              ]
+            }
+          ],
+          "season": "iarna",
+          "kit": {
+            "title": "Build Your Kit — Snow",
+            "description": "Configurează echipamentul pentru freeride, touring sau expediție.",
+            "image": {
+              "mediaRef": "72664295-2ea8-5062-8415-348afbdea809",
+              "alt": "Rucsac pentru ture de iarnă"
+            },
+            "actionLabel": "Creează kitul tău"
+          }
+        }
+      },
+      {
+        "id": "1ea9b6c7-44a6-58b7-8db1-0c9f412987ae",
+        "schemaVersion": 1,
+        "heading": "Recomandări de produse",
+        "anchor": "produse",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "image": {
+                "mediaRef": "284e0489-a17e-5253-8843-77ef7d418f08",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Verifică ventilația"
+            },
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "image": {
+                "mediaRef": "755d42cf-ed50-56c1-8e04-e0906cfe9bb6",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Compară straturile"
+            },
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "61ca4d82-f651-542b-81fa-76d2496f8399",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Testează priza"
+            },
+            {
+              "allUniverses": true,
+              "reference": {
+                "kind": "category",
+                "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+              },
+              "image": {
+                "mediaRef": "03a5dc5a-3d1b-5dc0-8691-58fdc6a6a64d",
+                "alt": "Exemplu de echipament de iarnă"
+              },
+              "reason": "Verifică talpa"
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "c7ed1d49-c802-5520-830c-4f5f6663fbc5",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă evenimente de iarnă și întâlnește alți pasionați de snowmobile.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "64e0f333-a01c-55c4-8c0a-06872a6d57a3",
+            "alt": "Grup de rideri pe snowmobile"
+          }
+        }
+      },
+      {
+        "id": "54697f41-9ff3-5f3b-856d-86dad4d0fef9",
+        "schemaVersion": 1,
+        "heading": "Sfaturi rapide",
+        "anchor": "accesorii",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "presentation": "tips",
+          "items": [
+            {
+              "title": "Probează casca împreună cu ochelarii."
+            },
+            {
+              "title": "Acoperă fața și verifică vederea laterală."
+            },
+            {
+              "title": "Reglează ventilația înainte de urcare."
+            },
+            {
+              "title": "Ține mănușile de rezervă la îndemână."
+            }
+          ]
+        }
+      },
+      {
+        "id": "5fe4fd07-de4c-57bd-8787-0d4aadc3c874",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Începe cu proba la ghidon. Dacă poți întoarce capul, folosi comenzile și regla aerisirile fără să scoți mănușile, mai rămâne să alegi izolația pentru cea mai lungă pauză."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "fd5c22e0-af22-5c4c-8bf0-b379a28e2d6c",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "30776cc0-763c-45a2-b072-80115839a592"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1a82ed0b-6f8b-4d32-99c4-3ab1056e288e"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "22a8936c-d96e-410f-b6f2-f077a3d8c5de"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "6ed048cd-eecb-8ca2-a2c6-60f90198c97e"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "snow-equipment-guide",
+  "slug": "snow-equipment-guide",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

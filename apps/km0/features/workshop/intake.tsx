@@ -14,6 +14,7 @@ import { keys,link,universeLabels } from "../showroom/model";
 import { IntakeFields,WorkshopForm,WorkshopPanel,WorkshopStatus,WorkshopTabs } from "./controls";
 import { appointments,calendar,dateKey,intake,intakeStates,priority,serviceName,sources,today,type WorkContext } from "./model";
 
+const serviceDay = new Intl.DateTimeFormat("ro-RO", { dateStyle: "medium", timeZone: "UTC" });
 const tabs=[["","Toate solicitările"],["new","Noi"],["assessment","În evaluare"],["waiting_customer","În așteptare client"],["ready","Programabile"],
   ["scheduled","Programate"],["closed","Soluționate"]] as const;
 export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:string}) {
@@ -134,12 +135,17 @@ async function IntakeDetail({api,principal,query,id,write}:WorkContext&{id:strin
     </WorkshopPanel>:<div className="showroom-panels">
       <WorkshopPanel title="Client și vehicul"><ValueList fields={[
         ["Client",item.client],["Telefon",item.phone],["Email",item.email],["Tip vehicul",item.vehicleType],
-        ["Vehicul",[item.manufacturer,item.model,item.vehicleYear].filter(Boolean).join(" ")],["Locație",item.location],
+        ["Vehicul",[item.manufacturer,item.model,item.vehicleYear].filter(Boolean).join(" ")],["Configurație",item.configuration],
+        ["Locație",item.location],["Data preferată",item.preferredDate && serviceDay.format(new Date(item.preferredDate))],
+        ["Data alternativă",item.alternativeDate && serviceDay.format(new Date(item.alternativeDate))],
+        ["Dată flexibilă",item.flexibleDate ? "Da" : "Nu"],
       ]}/></WorkshopPanel>
       <WorkshopPanel title="Serviciu solicitat"><ValueList fields={[
         ["Tip intervenție",serviceName(item.category)],["Sesizarea clientului",item.description],["Note inițiale",item.customerNotes],
         ["Responsabil",item.assignee],["Canal",item.source?sources[item.source]:null],["Primită la",dateTime(item.createdAt)],
-      ]}/></WorkshopPanel>
+      ]}/>{(item.attachments?.length ?? 0) > 0 && <div className="showroom-actions" role="group" aria-label="Atașamente">{item.attachments.map(file =>
+        <ActionLink key={file.id} href={"/workshop-request-file/" + item.id + "/" + file.id}>{file.filename}</ActionLink>
+      )}</div>}</WorkshopPanel>
       {(item.appointmentReference||item.orderId)&&<WorkshopPanel title="Operațiuni asociate">
         {item.appointmentReference&&<ActionLink href={appointments+"/"+id}>Programare {item.appointmentReference}</ActionLink>}
         {item.orderId&&<ActionLink href={link("/operatiuni/ordine",{orderId:item.orderId})}>Ordin de lucru</ActionLink>}

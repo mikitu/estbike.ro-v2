@@ -1,0 +1,372 @@
+{
+  "document": {
+    "title": "Test: Galed Adventure GTX — confort și protecție reală",
+    "subtitle": "Cum alegi ghetele pentru o zi în șa și opriri pe jos? Folosim un model ilustrativ pentru a arăta ce merită verificat înainte de o tură lungă.",
+    "summary": "Cum alegi ghetele pentru o zi în șa și opriri pe jos? Folosim un model ilustrativ pentru a arăta ce merită verificat înainte de o tură lungă.",
+    "template": "equipment-review",
+    "category": "review",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara"
+    ],
+    "tags": [
+      "Încălțăminte",
+      "Model ilustrativ"
+    ],
+    "featured": true,
+    "author": "Redacția EST BIKE Adventure",
+    "hero": {
+      "mediaRef": "4b146f86-1ac3-5a2a-86b0-61da3e447b5d",
+      "alt": "Ilustrație cu ghete adventure pe stâncă, la apus"
+    },
+    "focal": {
+      "x": 80,
+      "y": 52
+    },
+    "seoTitle": "Test: Galed Adventure GTX — confort și protecție reală",
+    "seoDescription": "Cum alegi ghetele pentru o zi în șa și opriri pe jos? Folosim un model ilustrativ pentru a arăta ce merită verificat înainte de o tură lungă.",
+    "highlights": [
+      {
+        "title": "Construcție",
+        "description": "Cusături și pliuri",
+        "icon": "layers",
+        "blockId": "521ca6ef-d66e-52e5-8098-b700d8832c2a"
+      },
+      {
+        "title": "Ploaie",
+        "description": "Membrană și tiv",
+        "icon": "leaf",
+        "blockId": "e58f09e8-5aa4-55a2-8229-a7c1dda05ab7"
+      },
+      {
+        "title": "Protecție",
+        "description": "Marcaje și fixare",
+        "icon": "shield",
+        "blockId": "7a5f1a0d-42f4-5f5e-821c-6d2e72ad1b6e"
+      },
+      {
+        "title": "Confort",
+        "description": "Poziție pe scărițe",
+        "icon": "settings",
+        "blockId": "86398a07-2dc2-554c-8084-b3676db1cf25"
+      },
+      {
+        "title": "Talpă",
+        "description": "Profil și mobilitate",
+        "icon": "mountain",
+        "blockId": "a224b9f0-6503-5d7b-89db-75a6deba1270"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "7d8bef9a-b51d-585e-8a4f-c6a9eae28829",
+        "schemaVersion": 1,
+        "heading": "Ce observi la probă",
+        "anchor": "evaluare",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Probează ambele ghete cu șosetele de tură. Ridică-te pe vârfuri, apoi așază călcâiele pe podea. Simți că piciorul alunecă în față? Repetă mișcarea după ce reglezi închiderea și compară cele două picioare."
+          ]
+        }
+      },
+      {
+        "id": "b7219c7b-2851-5799-8fea-3651195a21c7",
+        "schemaVersion": 1,
+        "anchor": "criterii",
+        "placement": "side",
+        "type": "feature-grid",
+        "content": {
+          "assessment": "criterii de probă",
+          "items": [
+            {
+              "title": "Confort",
+              "description": "Spațiu la degete",
+              "icon": "layers"
+            },
+            {
+              "title": "Susținere",
+              "description": "Călcâi și gleznă",
+              "icon": "shield"
+            },
+            {
+              "title": "Ploaie",
+              "description": "Documentație",
+              "icon": "leaf"
+            },
+            {
+              "title": "Aderență",
+              "description": "Profilul tălpii",
+              "icon": "mountain"
+            },
+            {
+              "title": "Touring",
+              "description": "Acces la comenzi",
+              "icon": "settings"
+            }
+          ]
+        }
+      },
+      {
+        "id": "521ca6ef-d66e-52e5-8098-b700d8832c2a",
+        "schemaVersion": 1,
+        "heading": "Construcție și materiale",
+        "anchor": "constructie",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Îndoaie ușor glezna și urmărește unde se formează pliul deasupra degetelor. O cusătură sau o margine rigidă în acel punct se poate simți la fiecare pas. Compară eticheta cu fișa producătorului pentru a identifica materialele și modul de întreținere."
+          ],
+          "image": {
+            "mediaRef": "1308594c-9bbd-55c5-8609-119b39d8ff88",
+            "alt": "Cusături și prinderea șiretului"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "e58f09e8-5aa4-55a2-8229-a7c1dda05ab7",
+        "schemaVersion": 1,
+        "heading": "Impermeabilitate și respirabilitate",
+        "anchor": "ploaie",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Literele GTX din numele ilustrativ nu confirmă existența unei membrane. Caută în fișa modelului real până unde urcă bariera împotriva apei. Probează și pantalonii de ploaie peste ghete. Când îndoi genunchiul, tivul mai acoperă marginea de sus?"
+          ],
+          "image": {
+            "mediaRef": "7265b516-00df-582e-87f0-33f50dac42af",
+            "alt": "Picături de apă pe vârful ghetei"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "7a5f1a0d-42f4-5f5e-821c-6d2e72ad1b6e",
+        "schemaVersion": 1,
+        "heading": "Protecție și siguranță",
+        "anchor": "protectie",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Localizează pe picior zonele care acoperă glezna, călcâiul și vârful. Verifică dacă rămân la locul lor după câțiva pași. Cere declarația de conformitate pentru codul exact al modelului. O fotografie nu poate confirma certificarea sau nivelul de protecție."
+          ],
+          "image": {
+            "mediaRef": "0c2eaaaa-d55c-5bfd-813d-682a16b38ce7",
+            "alt": "Exemplu de ghete cu vârf acoperit"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "86398a07-2dc2-554c-8084-b3676db1cf25",
+        "schemaVersion": 1,
+        "heading": "Confort în ture lungi",
+        "anchor": "confort",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Închide ghetele peste șosetele obișnuite și fă câțiva pași pe o treaptă. Verifică dacă marginea apasă pe gambă. Pe motocicleta staționată, cu motorul oprit și motocicleta stabilă, urmărește dacă poți trece vârful pe sub schimbător fără să ridici tot piciorul."
+          ],
+          "image": {
+            "mediaRef": "41981dce-532b-5e6a-807a-c6261dce8767",
+            "alt": "Marginea interioară a ghetei"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "a224b9f0-6503-5d7b-89db-75a6deba1270",
+        "schemaVersion": 1,
+        "heading": "Aderență și talpă",
+        "anchor": "talpa",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Privește unde se așază scărița între crampoane. Profilul care te ajută să te sprijini când stai în picioare poate schimba și felul în care muți talpa spre pedală. Din adâncimea desenului nu poți deduce aderența pe asfalt ud."
+          ],
+          "image": {
+            "mediaRef": "0a5ece61-c109-5726-82dc-4feeb78c05bc",
+            "alt": "Profilul tălpii"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "4ac5a50b-cefc-56dc-8635-1ff95ed1abbd",
+        "schemaVersion": 1,
+        "heading": "Repere pentru alegere",
+        "anchor": "bilant",
+        "type": "pros-cons",
+        "content": {
+          "advantages": [
+            "Călcâiul rămâne fix când faci un pas",
+            "Vârful încape sub schimbător",
+            "Închiderea se reglează și cu mănuși"
+          ],
+          "limitations": [
+            "Comportamentul la ploaie prelungită",
+            "Confortul după mai multe ore",
+            "Aderența pe suprafețe ude"
+          ],
+          "positiveTitle": "Ce poți verifica la probă",
+          "negativeTitle": "Ce rămâne de confirmat"
+        }
+      },
+      {
+        "id": "0563c6d4-4bc0-527a-8f81-4e8c5dfbd14d",
+        "schemaVersion": 1,
+        "heading": "Ce cauți în fișa tehnică",
+        "anchor": "documente",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "items": [
+            {
+              "title": "Codul modelului și mărimea"
+            },
+            {
+              "title": "Materiale și întreținere"
+            },
+            {
+              "title": "Membrana declarată"
+            },
+            {
+              "title": "Marcajele de protecție"
+            },
+            {
+              "title": "Tipul tălpii și al închiderii"
+            }
+          ]
+        }
+      },
+      {
+        "id": "a024e0a0-d028-5e1e-877d-65868454c056",
+        "schemaVersion": 1,
+        "heading": "Galerie ilustrativă",
+        "anchor": "galerie",
+        "placement": "sidebar",
+        "type": "gallery",
+        "content": {
+          "items": [
+            {
+              "mediaRef": "1308594c-9bbd-55c5-8609-119b39d8ff88",
+              "alt": "Cusături și prinderea șiretului"
+            },
+            {
+              "mediaRef": "7265b516-00df-582e-87f0-33f50dac42af",
+              "alt": "Picături de apă pe vârful ghetei"
+            },
+            {
+              "mediaRef": "41981dce-532b-5e6a-807a-c6261dce8767",
+              "alt": "Marginea interioară a ghetei"
+            },
+            {
+              "mediaRef": "0a5ece61-c109-5726-82dc-4feeb78c05bc",
+              "alt": "Profilul tălpii"
+            }
+          ]
+        }
+      },
+      {
+        "id": "0a8ef7f5-1a99-5437-8f01-e804cc3bf980",
+        "schemaVersion": 1,
+        "heading": "Alternative pentru touring",
+        "anchor": "comparatie",
+        "placement": "wide",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d6033a35-c9b4-49c8-9778-15d40b6e4e59"
+              },
+              "reason": "Compară zona gleznei și profilul tălpii.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "da8d44d7-04d6-48aa-be4d-2c1f02f37dbc"
+              },
+              "reason": "Verifică forma vârfului și mărimile pentru touring.",
+              "classification": "recommended"
+            }
+          ],
+          "category": {
+            "kind": "category",
+            "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+          },
+          "featuredHeading": "Încălțăminte moto",
+          "actionLabel": "Descoperă ghetele adventure"
+        }
+      },
+      {
+        "id": "44a02225-d3b0-5628-8d28-96127189cae5",
+        "schemaVersion": 1,
+        "heading": "Verdict",
+        "anchor": "verdict",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Pentru o tură care combină ore în șa cu opriri pe jos, probează aceeași pereche în ambele poziții. Dacă alegi între două mărimi, compară fixarea călcâiului și spațiul de la degete. Recomandarea privește metoda de probă. Modelul Galed nu a fost identificat în catalog."
+          ],
+          "image": {
+            "mediaRef": "e4fe9d1a-076e-57a5-8ce9-5536a19d442c",
+            "alt": "Lumina apusului peste munți"
+          }
+        }
+      },
+      {
+        "id": "d174849e-6f87-5997-8cf7-7fa0212276d8",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1654326b-0bfa-4322-9897-dd46c4b91676"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a209f687-66e7-47b6-a0f5-f7d459e1dccc"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "category",
+        "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "ghete-galed-adventure-gtx",
+  "slug": "ghete-galed-adventure-gtx",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

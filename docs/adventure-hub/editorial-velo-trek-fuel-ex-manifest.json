@@ -1,0 +1,428 @@
+{
+  "document": {
+    "title": "Test: Trek Fuel EX 8 — versatilitate fără compromisuri",
+    "subtitle": "O bicicletă de trail pentru zilele în care urci pe cont propriu și cobori pe poteci tehnice. Cum alegi cadrul, reglezi suspensia și compari echipările.",
+    "summary": "O bicicletă de trail pentru zilele în care urci pe cont propriu și cobori pe poteci tehnice. Cum alegi cadrul, reglezi suspensia și compari echipările.",
+    "composition": "magazine",
+    "template": "vehicle-review",
+    "category": "review",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "471e437c-374c-563a-8b6a-a8cb38be20f1",
+      "alt": "Ciclist în tricou roșu pe o coborâre de munte"
+    },
+    "focal": {
+      "x": 76,
+      "y": 12
+    },
+    "ogMedia": {
+      "mediaRef": "471e437c-374c-563a-8b6a-a8cb38be20f1",
+      "alt": "Ciclist în tricou roșu pe o coborâre de munte"
+    },
+    "seoTitle": "Test: Trek Fuel EX 8 — versatilitate fără compromisuri",
+    "seoDescription": "O bicicletă de trail pentru zilele în care urci pe cont propriu și cobori pe poteci tehnice. Cum alegi cadrul, reglezi suspensia și compari echipările.",
+    "highlights": [
+      {
+        "title": "Trail versatil",
+        "description": "Urcare și coborâre",
+        "icon": "mountain"
+      },
+      {
+        "title": "Full suspension",
+        "description": "Control și tracțiune",
+        "icon": "suspension"
+      },
+      {
+        "title": "Cadru",
+        "description": "Poziție și geometrie",
+        "icon": "layers"
+      },
+      {
+        "title": "Componente",
+        "description": "Reglaje pentru teren",
+        "icon": "settings"
+      },
+      {
+        "title": "Pentru rideri activi",
+        "description": "Poteci și ture lungi",
+        "icon": "bike"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "a78666bf-1f6c-5a30-8faa-693dd24c0fa1",
+        "schemaVersion": 1,
+        "heading": "Pe scurt: Trek Fuel EX 8",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "O tură de trail începe adesea cu o oră de urcare pentru câteva minute de coborâre. Fuel EX 8 se adresează celor care vor să se bucure de ambele. La probă, caută o poziție din care poți pedala așezat, dar ai și loc să te miști când poteca se înclină."
+          ],
+          "image": {
+            "mediaRef": "076a6c3f-3287-5dd2-8898-6adab270263e",
+            "alt": "Bicicletă de trail la apus"
+          }
+        }
+      },
+      {
+        "id": "d9924916-4fa2-56fe-837b-e2f96cb86b81",
+        "schemaVersion": 1,
+        "heading": "Cadru, suspensie și construcție",
+        "anchor": "constructie",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "8e335a8a-9836-5fdc-8787-50f3e38598db",
+            "alt": "Detaliu ilustrativ al amortizorului spate"
+          },
+          "items": [
+            {
+              "title": "Cadru",
+              "description": "În configurația analizată, cadrul este din aluminiu.",
+              "icon": "layers"
+            },
+            {
+              "title": "Suspensie",
+              "description": "Reglează furca și amortizorul cu echipamentul de tură pe tine.",
+              "icon": "suspension"
+            },
+            {
+              "title": "Geometrie",
+              "description": "Compară poziția la ghidon pe două mărimi apropiate.",
+              "icon": "size"
+            }
+          ]
+        }
+      },
+      {
+        "id": "774c92f2-67f8-544c-87c7-d04d2daff6a4",
+        "schemaVersion": 1,
+        "heading": "În urcare și în coborâre",
+        "anchor": "teren",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "overlay",
+          "items": [
+            {
+              "title": "În urcare",
+              "description": "Pe rădăcini, caută o cadență constantă și urmărește cât de bine păstrează roata spate contactul cu solul.",
+              "icon": "uphill",
+              "image": {
+                "mediaRef": "634ba9c7-16d3-5622-8744-30bbdae55299",
+                "alt": "Ciclist la urcare prin pădure"
+              }
+            },
+            {
+              "title": "În coborâre",
+              "description": "Într-un viraj denivelat, observă cât spațiu ai între șa și corp când schimbi direcția.",
+              "icon": "downhill",
+              "image": {
+                "mediaRef": "d2ad43c4-7647-552b-8413-5f2d3bff54ba",
+                "alt": "Ciclist într-un viraj pe potecă"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "42ec40c2-cc1a-57fc-8337-493ccff1137f",
+        "schemaVersion": 1,
+        "heading": "Geometrie și componente",
+        "anchor": "geometrie",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "ef277c24-f0aa-5f48-831c-b010cc4f189e",
+            "alt": "Reach și stack indică distanțele pe orizontală și pe verticală de la pedalier la partea de sus a tubului de direcție."
+          },
+          "items": [
+            {
+              "title": "Componente",
+              "description": "Compară raportul cel mai scurt și cursa manetelor de frână.",
+              "icon": "settings"
+            },
+            {
+              "title": "Roți și anvelope",
+              "description": "Verifică profilul și spațiul liber în cadru.",
+              "icon": "wheel"
+            },
+            {
+              "title": "Geometrie",
+              "description": "Reach arată lungimea utilă în picioare, stack înălțimea părții frontale.",
+              "icon": "ruler"
+            },
+            {
+              "title": "Compatibilitate",
+              "description": "Pentru o tijă telescopică, verifică diametrul și adâncimea de inserție.",
+              "icon": "tools"
+            }
+          ]
+        }
+      },
+      {
+        "id": "c4c1e9cf-feba-5566-81f3-e6cd3689d8c3",
+        "schemaVersion": 1,
+        "anchor": "verificare",
+        "type": "pros-cons",
+        "content": {
+          "advantages": [
+            "Suspensie pe ambele roți",
+            "Reglaje pentru greutatea riderului",
+            "Poziție de trail pentru ture variate",
+            "Posibilitatea de a adapta anvelopele"
+          ],
+          "limitations": [
+            "Pentru XC pur, compară și un hardtail",
+            "Buget pentru revizia amortizorului",
+            "Echiparea diferă între generații",
+            "Mărimea se confirmă la probă"
+          ],
+          "positiveTitle": "Avantaje",
+          "negativeTitle": "De luat în calcul"
+        }
+      },
+      {
+        "id": "d4aef5ab-32e3-531d-8c11-dc3f92e04b92",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat pentru trail",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "reference": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "image": {
+                "mediaRef": "70316b8b-104c-5345-8c0e-e6d016d02179",
+                "alt": "Cască de trail"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "40f94523-b71b-568e-8422-98f2efb8ec7d",
+                "alt": "Ochelari MTB"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "6e5b212b-f76d-561c-8cbc-1ab85a863052",
+                "alt": "Mănuși de ciclism"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "95c8930c-1763-838f-9927-8ca5b5854214"
+              },
+              "image": {
+                "mediaRef": "c36a5597-59c6-50d0-88c1-e41e2cda94bc",
+                "alt": "Genunchiere"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "a05075c2-d612-5465-8271-e4b35dad14d1",
+        "schemaVersion": 1,
+        "heading": "Verdict",
+        "anchor": "verdict",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Fuel EX 8 merită o probă dacă urci la pedale și cauți control pe coborâri cu rădăcini și pietre. Înainte să alegi echiparea, verifică poziția pe cadru și cât de ușor te poți mișca deasupra bicicletei."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "26c03560-e9ee-50f6-8409-9800bdc05377",
+        "schemaVersion": 1,
+        "heading": "Specificații — Trek Fuel EX 8",
+        "anchor": "specificatii",
+        "placement": "sidebar",
+        "type": "vehicle-specifications",
+        "content": {
+          "reference": {
+            "kind": "configuration",
+            "id": "4e359685-4621-8873-8e6f-647fa466e97a"
+          },
+          "fields": [
+            "cadru",
+            "marimeCadru",
+            "suspensie",
+            "roti",
+            "asistenta"
+          ]
+        }
+      },
+      {
+        "id": "c50f6544-2e1c-5ae1-8b37-b30e03a7283b",
+        "schemaVersion": 1,
+        "heading": "Evaluare editorială",
+        "anchor": "evaluare",
+        "placement": "sidebar",
+        "type": "feature-grid",
+        "content": {
+          "assessment": "repere la probă",
+          "items": [
+            {
+              "title": "Urcare",
+              "description": "Tracțiune",
+              "icon": "mountain"
+            },
+            {
+              "title": "Control",
+              "description": "Viraje strânse",
+              "icon": "target"
+            },
+            {
+              "title": "Confort",
+              "description": "Rădăcini",
+              "icon": "suspension"
+            },
+            {
+              "title": "Componente",
+              "description": "Reglaje",
+              "icon": "settings"
+            },
+            {
+              "title": "Buget",
+              "description": "Costul reviziilor",
+              "icon": "coins"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4b5aa04e-42f6-54be-87d7-75bb08144f31",
+        "schemaVersion": 1,
+        "anchor": "model",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Descoperă Trek Fuel EX 8",
+          "description": "Vezi detaliile și configurația din magazin.",
+          "cta": {
+            "label": "Vezi modelul",
+            "reference": {
+              "kind": "vehicle",
+              "id": "dcaaaec4-fef3-8c06-b1f7-4b78fdeeda8e"
+            }
+          },
+          "image": {
+            "mediaRef": "1bc81bcf-7ef5-5938-84f7-26302566bf22",
+            "alt": "Trek Fuel EX 8"
+          }
+        }
+      },
+      {
+        "id": "fa3b7aea-eead-531a-80f2-7bfeebe8bde6",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit",
+          "description": "Configurează echipamentul pentru trail și ture montane.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "mtb"
+          },
+          "image": {
+            "mediaRef": "77e7fd2b-10cd-5108-82d9-9f154da899dd",
+            "alt": "Rucsac și cască pentru MTB"
+          }
+        }
+      },
+      {
+        "id": "00034270-ecb4-512b-8481-a5f8a52795c3",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă ieșirile comunității și alți pasionați de ciclism.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "b554b1d1-1801-5873-882b-429e2315c0c4",
+            "alt": "Grup de cicliști pe potecă"
+          }
+        }
+      },
+      {
+        "id": "bb54b725-6c91-58d3-8832-dcfefa9f499f",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "61573e9a-45d1-4197-88af-da2ebcb0c1e8"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "8879b5e2-a6ad-4f32-90df-9b7a84ec8fab"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "dcaaaec4-fef3-8c06-b1f7-4b78fdeeda8e"
+      },
+      {
+        "kind": "configuration",
+        "id": "4e359685-4621-8873-8e6f-647fa466e97a"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "velo-trek-fuel-ex",
+  "slug": "velo-trek-fuel-ex",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

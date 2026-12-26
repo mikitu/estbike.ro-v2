@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AdventureHub } from "../../../../components/editorial";
 import { ModelDetails } from "../../../../components/vehicles/model";
 import { vehicleBrandPath,vehicleLink,vehicleModelPath,vehiclesPath } from "../../../../lib/vehicles/config";
 import { vehicleRepository } from "../../../../lib/vehicles/data";
@@ -32,5 +33,7 @@ export default async function Page(props:Props){
   const brandPath=vehicleBrandPath(brand.slug);
   const brandHref=origin==="marca"&&scoped?brandPath+"?"+scoped:vehicleLink({...context,sursa:"vehicle_details"},brandPath);
   const listHref=origin==="lista"&&scoped?vehiclesPath+"?"+scoped:vehicleLink(context);
-  return <ModelDetails brandHref={brandHref} listHref={listHref} displayCurrency={displayCurrency} key={entry.definition.id+"-"+[get("varianta"),get("an"),get("culoare")].join("-")} entry={entry} criteria={{id:get("varianta"),year:get("an"),colour:get("culoare")}} initialTab={get("tab")} initialSelection={typeof query.configuratie==="string"?query.configuratie.slice(0,1800):undefined} />;
+  return <><ModelDetails requestQuote={get("solicitare")==="oferta"} brandHref={brandHref} listHref={listHref} displayCurrency={displayCurrency} key={entry.definition.id+"-"+[get("varianta"),get("an"),get("culoare"),get("solicitare")].join("-")} entry={entry} criteria={{id:get("varianta"),year:get("an"),colour:get("culoare")}} initialTab={get("tab")} initialSelection={typeof query.configuratie==="string"?query.configuratie.slice(0,1800):undefined} />
+    {definition.canonicalId && <AdventureHub title="Articole asociate" universe={definition.universe} relatedTo={definition.canonicalId}/>}
+  </>;
 }

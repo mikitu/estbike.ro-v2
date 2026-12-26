@@ -66,6 +66,29 @@ export function KitBuilder({ params }: { params: Params }) {
   const {vehicles}=useGarageData();
   const saved=storage.saved.find(item=>item.id===params.salvat);
   const base=saved?.config??sourceConfig(params,storage.current,vehicles);
+  const [preparation,setPreparation]=useState<{universe:string;slots:{slot:string;intent:string}[]}>();
+  useEffect(()=>{
+    if(params.sursa!=="pregatire") return;
+    const frame=requestAnimationFrame(()=>{
+      try {
+        const key="estbike:kit:preparation";
+        const context=JSON.parse(sessionStorage.getItem(key)??"null");
+        sessionStorage.removeItem(key);
+        if(context && Array.isArray(context.slots) && Date.now()-context.created<60000) setPreparation(context);
+      } catch { /* Storage is optional. */ }
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[params.sursa]);
+  if(!saved && preparation?.universe===base.universe){
+    for(const slot of kitTemplates[base.universe]){
+      const choice=preparation.slots.find(s=>s?.slot===slot.id);
+      if(choice?.intent!=="owned" && choice?.intent!=="explore")continue;
+      base.omitted=base.omitted.filter(id=>id!==slot.id);
+      base.enabled=Array.from(new Set([...base.enabled,slot.id]));
+      base.owned=base.owned.filter(id=>id!==slot.id);
+      if(choice.intent==="owned")base.owned.push(slot.id);
+    }
+  }
   const [active,setActive]=useState<KitConfig>();
   const [draft,setDraft]=useState<KitConfig>();
   const [manual,setManual]=useState<VehicleSnapshot>();
@@ -85,6 +108,9 @@ export function KitBuilder({ params }: { params: Params }) {
   const publicVehicle=publicEntry?{...publicEntry.definition,...(publicVariant?{year:publicVariant.year,version:publicVariant.version}:{})}:undefined;
   const publicDraft=editing.definitionId?vehicleRepository.byId(editing.definitionId)?.definition:undefined;
   const vehicle=activeManual??activeVehicle??publicVehicle;
+  const suggestions = params.sursa==="articol" && kitId(params.articol) && params.univers===config.universe
+    ? kitTemplates[config.universe].filter(slot=>slot.category===params.categorie) : [];
+  const focus = suggestions.length===1 ? suggestions[0] : undefined;
   const result=calculateKit(config,vehicle);
   const altConfig=(value:Level):KitConfig=>({...config,level:value,choices:{}});
   const alternatives=kitLevels.filter(([value])=>value!==config.level).map(([level])=>({level,result:calculateKit(altConfig(level),vehicle)}));
@@ -212,6 +238,12 @@ export function KitBuilder({ params }: { params: Params }) {
           {saved&&<p className="kit-notice">{saved.name} · {saved.total!==result.total?"Total anterior "+formatMoney(saved.total)+". Prețurile au fost recalculate.":"Prețurile, stocurile și variantele au fost reverificate în catalogul demo."}</p>}
           {navTabs.map(([id])=><div key={id} id={"kit-panel-"+id} role="tabpanel" aria-labelledby={"kit-tab-"+id} hidden={tab!==id} className="kit-tabpanel">
           {tab===id&&id==="recommended"&&<>
+            {focus && <div className="kit-notice">
+              <strong>{focus.label}</strong> {focus.fit && "Verifică prinderile și piesele necesare pentru vehiculul ales. "}
+              {candidatesFor(focus,config,vehicle).some(c=>c.available)
+                ? <button type="button" className="arrow-link" onClick={()=>{setSelectedSlot(focus.id);setDialog("replace");}}>Vezi opțiunile</button>
+                : <button type="button" className="arrow-link" onClick={()=>setDialog("consult")}>Cere ajutorul unui specialist</button>}
+            </div>}
             <ul className="kit-card-grid">{result.items.map(item=><li key={item.slot.id}><KitCard item={item} onChange={()=>{setSelectedSlot(item.slot.id);setDialog("replace");}} onOwned={()=>toggleOwned(item)} onRemove={!item.owned&&item.candidate&&(!item.slot.required||item.manual)?()=>remove(item):undefined} /></li>)}</ul>
             <details className="kit-expander kit-optional-controls"><summary>Echipament opțional</summary>
               <div className="kit-optional">{kitTemplates[config.universe].filter(slot=>!slot.required).map(slot=><button className="site-action" key={slot.id} type="button" onClick={()=>{setSelectedSlot(slot.id);setDialog("replace");}}>{slot.label}</button>)}</div>

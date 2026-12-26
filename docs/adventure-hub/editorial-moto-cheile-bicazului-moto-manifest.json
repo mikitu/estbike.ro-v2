@@ -1,0 +1,398 @@
+{
+  "document": {
+    "title": "Cheile Bicazului, o oprire fotografică în Carpații Orientali",
+    "titleBreaks": [
+      2,
+      5
+    ],
+    "summary": "Șoseaua se strecoară printre pereți de calcar, lumina se schimbă după fiecare curbă, iar la Lacul Roșu privirea coboară spre apă. O tură moto cu timp pentru fotografie.",
+    "composition": "magazine",
+    "template": "destination-guide",
+    "category": "destinatii",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [],
+    "tags": [
+      "Fotografie",
+      "Carpații Orientali"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "b44bced4-1c5e-44ba-b8de-a5d2bfbda554",
+      "alt": "Ilustrație cu motociclist în prim plan pe o șosea între pereții înalți ai cheilor"
+    },
+    "focal": {
+      "x": 79,
+      "y": 61
+    },
+    "seoTitle": "Cheile Bicazului, o oprire fotografică în Carpații Orientali",
+    "seoDescription": "Șoseaua se strecoară printre pereți de calcar, lumina se schimbă după fiecare curbă, iar la Lacul Roșu privirea coboară spre apă. O tură moto cu timp pentru fotografie.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "80e30816-38ba-4c23-99d5-df6ec281e01d",
+        "schemaVersion": 1,
+        "heading": "De ce merită să te oprești aici",
+        "anchor": "inceput",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Să zicem că vii dinspre Bicaz. Pădurea se strânge, pereții se apropie și, pentru o clipă, prin vizieră încape mai multă stâncă decât cer. După următorul viraj, un petic de lumină schimbă tot ce tocmai voiai să fotografiezi. Obiectivul n-are nicio vină.",
+            "În Munții Hășmaș, râul Bicaz a tăiat defileul în calcar, iar DN12C îl urmează printre pereți. De pe motocicletă simți mai ales schimbarea de scară. La un cot ai pădure în câmpul vizual. La următorul, copacii par mici cât niște semne de carte."
+          ],
+          "image": {
+            "mediaRef": "7ad5965d-8da1-5dcc-8c28-9237160868ff",
+            "alt": "Ilustrație cu șoseaua șerpuind între pereții de calcar ai cheilor",
+            "caption": "Imagine ilustrativă · ImageGen"
+          },
+          "mediaSide": "right",
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "de8a747e-85b7-4672-9a1d-9e9af38e3c3b",
+        "schemaVersion": 1,
+        "heading": "Stâncă, lumină și perspectivă",
+        "anchor": "perspectiva",
+        "type": "gallery",
+        "content": {
+          "items": [
+            {
+              "mediaRef": "bd54cbf8-3df1-407f-a68b-8c83c955b088",
+              "alt": "Ilustrație cu Piatra Altarului deasupra pădurii"
+            },
+            {
+              "mediaRef": "a57279af-cc18-493d-b820-8d6e8628a3f9",
+              "alt": "Ilustrație din perspectiva unui motociclist privind înainte pe șoseaua dintre pereții cheilor"
+            },
+            {
+              "mediaRef": "962b4d0b-9282-4e64-84c2-c64284ee05bb",
+              "alt": "Ilustrație cu apa Bicazului curgând printre bolovani la baza unui perete de calcar",
+              "caption": "Triptic ilustrativ · ImageGen"
+            }
+          ]
+        }
+      },
+      {
+        "id": "622ec526-d20a-4442-9d48-f567606a375b",
+        "schemaVersion": 1,
+        "anchor": "lumina",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Piatra Altarului se ridică deasupra pădurii și îți dă un reper de scară pentru un cadru larg. Mai jos, linia șoselei duce privirea printre pereți, iar apa mută atenția la detaliile de la bază. Când norii estompează contrastele, încearcă să fotografiezi textura calcarului. Când intră soarele în vale, urmărește marginea luminii și lasă-i loc în cadru."
+          ]
+        }
+      },
+      {
+        "id": "b6abf531-9244-4f73-995b-757c8fd40fbd",
+        "schemaVersion": 1,
+        "heading": "Lacul Roșu — extensia firească",
+        "anchor": "lacul-rosu",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "La Lacul Roșu, privirea coboară spre apă. O alunecare a barat valea Bicazului, iar trunchiurile ieșite din lac sunt urme ale pădurii inundate.",
+            "Încearcă un cadru jos, de pe un mal accesibil, cu un trunchi în prim-plan și reflexia pădurii mai departe. În chei privești în sus. Aici merită să aștepți să se așeze apa."
+          ],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Dacă îți pregătești tura, verifică"
+                },
+                {
+                  "text": "informările despre DN12C",
+                  "url": "https://politiaromana.ro/ro/info-trafic"
+                },
+                {
+                  "text": "și"
+                },
+                {
+                  "text": "accesul în parc",
+                  "url": "https://cheilebicazului-hasmas.ro/acces"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "3165bee2-3606-44a7-a834-dec3bffe7711",
+            "alt": "Ilustrație panoramică a Lacului Roșu cu trunchiuri ieșind din apă și reflexii de pădure",
+            "caption": "Imagine ilustrativă · ImageGen"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "5bf6a1b6-168f-432f-aeb6-6b9f92f52fde",
+        "schemaVersion": 1,
+        "heading": "Sfaturi pentru o oprire reușită",
+        "anchor": "sfaturi",
+        "type": "feature-grid",
+        "content": {
+          "items": [
+            {
+              "title": "Alege lumina",
+              "description": "Pentru textură, caută lumină laterală. Pe cer acoperit, încearcă detalii de stâncă.",
+              "icon": "clock"
+            },
+            {
+              "title": "Ieși din trafic",
+              "description": "Oprește într-un loc permis, complet în afara carosabilului.",
+              "icon": "shield"
+            },
+            {
+              "title": "Ține aparatul la îndemână",
+              "description": "Husă și lavetă, accesibile cu motocicleta oprită.",
+              "icon": "target"
+            },
+            {
+              "title": "Verifică vremea",
+              "description": "Ia un strat de ploaie și protejează aparatul înainte să se schimbe vremea.",
+              "icon": "weather"
+            }
+          ]
+        }
+      },
+      {
+        "id": "029b1a1b-1e6f-45a6-82bb-6c6833f86034",
+        "schemaVersion": 1,
+        "heading": "Build Your Kit — pentru o zi în chei",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+              },
+              "reason": "Geacă touring cu membrană detașabilă."
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+              },
+              "reason": "Mănuși moto cu membrană GORE-TEX."
+            }
+          ]
+        }
+      },
+      {
+        "id": "0627ba81-25e2-5fa9-8b77-5fbdbe749775",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "type": "cta",
+        "content": {
+          "title": "Pregătește kitul pentru o zi pe șosea",
+          "cta": {
+            "label": "Deschide Build Your Kit",
+            "context": "kit",
+            "activity": "touring"
+          }
+        }
+      },
+      {
+        "id": "31151ebb-7563-48a5-b099-aa422f19ab1f",
+        "schemaVersion": 1,
+        "heading": "Pe scurt",
+        "anchor": "pe-scurt",
+        "placement": "sidebar",
+        "type": "facts",
+        "content": {
+          "items": [
+            {
+              "icon": "pin",
+              "label": "Locație",
+              "value": "Cheile Bicazului, în Munții Hășmaș"
+            },
+            {
+              "icon": "route",
+              "label": "Acces",
+              "value": "DN12C, între Bicaz și Gheorgheni"
+            },
+            {
+              "icon": "mountain",
+              "label": "Drum",
+              "value": "Asfalt, curbe, sectoare înguste"
+            },
+            {
+              "icon": "target",
+              "label": "Pentru",
+              "value": "Tură moto, fotografie, pauză la lac"
+            }
+          ]
+        }
+      },
+      {
+        "id": "48f58faf-7ea9-4aa9-996d-71bf2344f657",
+        "schemaVersion": 1,
+        "heading": "Harta zonei",
+        "anchor": "harta",
+        "placement": "sidebar",
+        "type": "geography",
+        "content": {
+          "reference": {
+            "kind": "destination",
+            "id": "aec70687-f1b5-5a3d-839d-0f9049cf28d4"
+          },
+          "image": {
+            "mediaRef": "f9d754e6-c2f6-4591-94c4-5a81699e4f4f",
+            "alt": "Hartă de orientare cu DN12C, Lacul Roșu și reperul Cheile Bicazului"
+          }
+        }
+      },
+      {
+        "id": "6edc6762-3387-4335-b7ce-9d063e4e99ed",
+        "schemaVersion": 1,
+        "heading": "Bine de știut",
+        "anchor": "bine-de-stiut",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Verifică DN12C și prognoza înainte să pleci."
+            },
+            {
+              "title": "Respectă semnalizarea. Pentru fotografie, rămâi în afara carosabilului."
+            },
+            {
+              "title": "Pune aparatul la loc și fixează bagajul înainte să pornești."
+            }
+          ]
+        }
+      },
+      {
+        "id": "52b3eef7-274c-48ac-a992-e76f6a2571f6",
+        "schemaVersion": 1,
+        "anchor": "credit-imagini",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "moreTitle": "Credite foto",
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Coperta, introducerea, tripticul și panorama lacului · ilustrații ImageGen / EST BIKE, documentate după imagini reale. Vezi referințele:"
+                },
+                {
+                  "text": "DN12C",
+                  "url": "https://commons.wikimedia.org/wiki/File:Cheile_Bicazului_-_panoramio.jpg"
+                },
+                {
+                  "text": "·"
+                },
+                {
+                  "text": "Piatra Altarului",
+                  "url": "https://commons.wikimedia.org/wiki/File:Chei_Bicaz_075.jpg"
+                },
+                {
+                  "text": "·"
+                },
+                {
+                  "text": "Râul Bicaz",
+                  "url": "https://commons.wikimedia.org/wiki/File:Stra%C3%9Fe_und_Fluss_in_der_Bikas-Schlucht.JPG"
+                },
+                {
+                  "text": "·"
+                },
+                {
+                  "text": "Lacul Roșu",
+                  "url": "https://commons.wikimedia.org/wiki/File:Lacu_Rosu.JPG"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Hartă de orientare ·"
+                },
+                {
+                  "text": "© OpenStreetMap contributors",
+                  "url": "https://www.openstreetmap.org/copyright"
+                },
+                {
+                  "text": ". Marcajul reprezintă reperul canonic Adventure Map."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "828453cb-ad7f-400f-afa7-5c7371d8f5cc",
+        "schemaVersion": 1,
+        "heading": "Continuă explorarea",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "2303c835-a555-4ad3-8dbc-7e2d6e07307c"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "e09d001c-19f4-4e0f-9add-8332dd764863"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "01f14704-c3fb-5d7b-b1e0-faa52c80aa4c",
+        "schemaVersion": 1,
+        "heading": "Nea Gică zice…",
+        "anchor": "nea-gica",
+        "placement": "sidebar",
+        "type": "quote",
+        "content": {
+          "dailyTipId": "541eab20-090a-4e39-8026-31a3b6770e13",
+          "style": "highlight",
+          "image": {
+            "mediaRef": "1292099c-8614-5c02-a0d4-3aa0a53d6526",
+            "alt": "Portretul personajului editorial Nea Gică"
+          }
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "destination",
+        "id": "aec70687-f1b5-5a3d-839d-0f9049cf28d4"
+      }
+    ],
+    "sidebar": []
+  },
+  "notes": "Aprobare vizuală acordată pentru compoziția magazine. Păstrează identitatea existentă.\nDN12C și acces: https://cheilebicazului-hasmas.ro/acces . Repere: https://cheilebicazului-hasmas.ro/trasee-turistice . Lacul Roșu: https://www.visitharghita.ro/ro/places/redlake . Restricții la plecare: https://politiaromana.ro/ro/info-trafic .\nCoperta, introducerea, tripticul și panorama lacului: ilustrații originale ImageGen. Referințele de documentare și statutul ilustrativ apar în controlul Credite foto.\nHartă de orientare © OpenStreetMap contributors, https://www.openstreetmap.org/copyright . Marcaj canonic Adventure Map. Fără geometrie navigabilă în manifest.\nPortret Nea Gică din biblioteca WEB EST BIKE. Textul se rezolvă din Daily Tips după ID, fără copie în articol.\nREV’IT! Outback 5 H2O (FJT435) și Dominator 3 GTX (FGS159) din catalogul demonstrativ și documentația producătorului.",
+  "changeSummary": "Ghid de destinație premium aprobat",
+  "schemaVersion": 1,
+  "externalKey": "moto-cheile-bicazului-moto",
+  "slug": "moto-cheile-bicazului-moto",
+  "isDemo": true,
+  "source": "estbike-editorial-crew"
+}

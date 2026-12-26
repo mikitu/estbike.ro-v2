@@ -6,6 +6,8 @@ import type { PublicAdventureCard, PublicAdventureRecord, PublicAdventureSession
 import { asset, shop } from "../../lib/home";
 import { universes, type UniverseId } from "../../lib/adventure";
 import { adventureFilters, adventureKinds, adventureRead, adventureUniverseNames, adventureUniverseDetails, browseHref, detailHref, mediaHref, roDate, sessionState, localAdventurePreview } from "../../lib/adventure-hub";
+import { AdventureHub } from "../editorial";
+import { queryHref, ridePath } from "../../lib/ride-together";
 import { AdventureEnquiryForm } from "./enquiry";
 import { kitHref } from "../../lib/kit/config";
 import { AdventureTrack } from "./track";
@@ -101,9 +103,11 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
       <Button primary href={upcoming?detailHref(upcoming.kind,upcoming.slug):browseHref({kind:"experience",universe})}>
         {local&&upcoming?"Vezi experiența":"Explorează experiențele"}
       </Button>
+      {!local&&<Button href={queryHref(ridePath,{universe})}>Ride Together</Button>}
       <Button href={local?"/snow":"#universuri"}>{local?"Descoperă universul SNOW":"Descoperă universurile"}</Button>
       {destination&&!local&&<Link href={detailHref("destination",destination.slug)} className="ah-next"><MapPin/><span>Următoarea descoperire<strong>{destination.title}</strong></span><ArrowRight/></Link>}
     </Hero>
+    {!local&&<AdventureHub title="Articole & Ghiduri" universe={universe}/>}
     <div className="ah-shell ah-stack">
       {local?<div className="ah-values">{[[Compass,"Destinații de iarnă"],[Map,demo?"Trasee demonstrative":"Trasee verificate"],[Users,"Experiențe ghidate"],[ShieldCheck,"Echipament de sezon"]].map(([Symbol,title])=>{
         const Icon=Symbol as typeof Compass;
@@ -140,7 +144,7 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
       </div>
       {!demo&&<AdventureEnquiryForm context={{kind:"interest"}} captchaKey={captchaKey()} privacyHref={privacyHref}/>}
       <div className="ah-actions"><Button href="/adventure-hub/articole">Adventure Journal</Button>
-        <Button href="/adventure-hub/adventure-365">Adventure 365</Button><Button href="/evenimente">Ride Together</Button><Button href="/adventure-map">Adventure Map</Button></div>
+        <Button href="/adventure-hub/adventure-365">Adventure 365</Button>{(local||demo)&&<Button href="/evenimente">Ride Together</Button>}<Button href="/adventure-map">Adventure Map</Button></div>
     </div>
   </main>;
 }
@@ -318,7 +322,7 @@ export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
       image={mediaImage(item)??(!item.isDemo?asset(item.universes[0]?heroAssets[item.universes[0]]:"hero/adventure-hub-hero.webp"):undefined)}>
       {item.kind==="experience"&&<Button primary href="#solicitare">{item.isDemo?"Vezi detaliile sesiunilor":item.details.mode==="participation"?"Solicită participarea":"Detalii și contact"}</Button>}
       {item.kind==="destination"&&<Button primary href="#explorare">Explorează destinația</Button>}
-      {item.hero?.illustrative&&<span className="ah-tag">Imagine ilustrativă</span>}
+      {(item.hero?.illustrative||(!item.isDemo&&!item.hero))&&<span className="ah-tag">Imagine ilustrativă</span>}
     </Hero>
     <div className="ah-shell ah-stack" id="explorare">
       {item.kind==="route"&&<RouteDetail item={item}/>}

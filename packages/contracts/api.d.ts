@@ -17095,6 +17095,10 @@ export interface operations {
                     /** @constant */
                     kind: "destination";
                     details: {
+                        geographyType?: string;
+                        surfaceHectares?: number;
+                        /** Format: uri */
+                        geographySource?: string;
                         countryCode?: string;
                         region?: string;
                         locality?: string;
@@ -17551,6 +17555,10 @@ export interface operations {
                     /** @constant */
                     kind: "destination";
                     details: {
+                        geographyType?: string;
+                        surfaceHectares?: number;
+                        /** Format: uri */
+                        geographySource?: string;
                         countryCode?: string;
                         region?: string;
                         locality?: string;
@@ -19999,6 +20007,7 @@ export interface operations {
                                 seoDescription: string | null;
                                 organiser: {
                                     name: string;
+                                    description: string | null;
                                     website: string | null;
                                     contact: string | null;
                                 } | null;
@@ -20047,6 +20056,7 @@ export interface operations {
                                 seoDescription: string | null;
                                 organiser: {
                                     name: string;
+                                    description: string | null;
                                     website: string | null;
                                     contact: string | null;
                                 } | null;
@@ -20095,6 +20105,7 @@ export interface operations {
                                 seoDescription: string | null;
                                 organiser: {
                                     name: string;
+                                    description: string | null;
                                     website: string | null;
                                     contact: string | null;
                                 } | null;
@@ -20194,6 +20205,7 @@ export interface operations {
                             seoDescription: string | null;
                             organiser: {
                                 name: string;
+                                description: string | null;
                                 website: string | null;
                                 contact: string | null;
                             } | null;
@@ -20288,6 +20300,7 @@ export interface operations {
                             seoDescription: string | null;
                             organiser: {
                                 name: string;
+                                description: string | null;
                                 website: string | null;
                                 contact: string | null;
                             } | null;
@@ -20375,6 +20388,7 @@ export interface operations {
                         seoDescription: string | null;
                         organiser: {
                             name: string;
+                            description: string | null;
                             website: string | null;
                             contact: string | null;
                         } | null;
@@ -20619,6 +20633,7 @@ export interface operations {
                         seoDescription: string | null;
                         organiser: {
                             name: string;
+                            description: string | null;
                             website: string | null;
                             contact: string | null;
                         } | null;

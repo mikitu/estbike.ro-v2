@@ -402,3 +402,54 @@
   body:has(.ed-article[data-journal]) .footer-group li {margin-bottom:0;line-height:1.32}
   body:has(.ed-article[data-journal]) :is(.site-header,.site-footer) {background:#0c1013}
 }
+
+/* Adventure Story chapters keep their heading and media in one reading unit. */
+.ed-article[data-journal][data-editorial-template="adventure-story"] {
+  & .ed-split:is([data-media-side="left"], [data-media-side="right"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(14px, 2vw, 26px);
+  }
+  & .ed-split:is([data-media-side="left"], [data-media-side="right"]) figure {
+    margin-top: 0;
+  }
+  & .ed-split:is([data-media-side="left"], [data-media-side="right"]) img {
+    aspect-ratio: var(--ed-media-ratio, 16 / 9) !important;
+    object-position: center;
+  }
+  & .ed-section:has(.ed-split[data-media-side="right"]) > .ed-heading {
+    max-width: none;
+  }
+  & .ed-wide-sections {
+    margin-top: clamp(18px, 2vw, 32px);
+  }
+  & .ed-sidebar .ed-toc { position: static; }
+  & .ed-story-flow .ed-prose { font-family: var(--body, Arial), sans-serif; letter-spacing: .015em; font-size: 1.06em; }
+  & .ed-wide-sections .ed-prose {
+    max-width: 70ch;
+    margin-inline: auto;
+  }
+  & .ed-wide-sections > .ed-section {
+    width: min(100%, 1140px);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 900px) {
+  .ed-article[data-journal][data-editorial-template="adventure-story"] {
+    & .ed-story-flow { display: flex; flex-direction: column; gap: 1em; }
+    & .ed-story-flow .ed-layout { display: contents; }
+    & .ed-story-flow .ed-body,
+    & .ed-story-flow .ed-sidebar { width: min(94.2%, 1740px); margin-inline: auto; }
+    & .ed-story-flow .ed-body { order: 0; padding-top: 1em; }
+    & .ed-story-flow .ed-wide-sections { order: 1; margin-top: 0; transform: none; }
+    & .ed-story-flow .ed-sidebar { order: 2; }
+  }
+}
+@media (max-width: 650px) {
+  .ed-article[data-journal][data-editorial-template="adventure-story"] {
+    & .ed-split:is([data-media-side="left"], [data-media-side="right"]) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .8em;
+    }
+  }
+}

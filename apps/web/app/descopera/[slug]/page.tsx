@@ -206,7 +206,14 @@ export default async function DiscoverPage({ params, searchParams }: PageProps &
     if (destination.data) return <AdventureDetail item={destination.data}/>;
   }
   if (slug === "adventure-club") permanentRedirect(editorialHref(clubPath, { universe:editorialQuery(await searchParams).universe }));
-  if (slug === "evenimente") permanentRedirect("/evenimente");
+  if (slug === "evenimente") {
+    const query = await searchParams;
+    const target = new URLSearchParams();
+    const { universe } = editorialQuery(query);
+    if (universe) target.set("univers", universe);
+    if (typeof query.previzualizare === "string") target.set("previzualizare", query.previzualizare);
+    permanentRedirect("/evenimente" + (target.size ? "?" + target : ""));
+  }
   if (slug === "articole") permanentRedirect(journalPath);
   if (editorialRepository.get(slug)) permanentRedirect(articlePath(slug));
   const season = editorialRepository.season(slug);

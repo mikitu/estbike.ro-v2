@@ -60,6 +60,8 @@ export function RecordEditor({record,kind,path,canManage,canPublish,organisers,t
       <TextField key={name} name={name==="safety"?"blockSafety":name} label={label} value={blocks[name]} optional max={12000}/>)}</>),
     localizare:grid(<>{input(data,"countryCode","Cod țară ISO")}{input(data,"region","Regiune")}{input(data,"locality","Localitate")}
       {input(data.position as Record<string,unknown> ?? {},"latitude","Latitudine")}{input(data.position as Record<string,unknown> ?? {},"longitude","Longitudine")}
+      {input(data,"geographyType","Tip de reper geografic")}{input(data,"surfaceHectares","Suprafață de referință a lacului (ha)","number")}
+      {input(data,"geographySource","Sursă geografică (HTTPS)")}
       {input(data,"sortOrder","Ordine de afișare","number")}
       <TextField name="points" label="Puncte de interes (denumire | descriere, câte unul pe rând)" optional
         value={Array.isArray(data.points)?data.points.map(point=>[point.name,point.description].filter(Boolean).join(" | ")).join("\n"):undefined}/></>),

@@ -7,6 +7,8 @@ import { universeHref, universes } from "../../../lib/adventure";
 import { type RecommendedProduct, catalogueRepository, findBrand, shopCategory, toCarouselProduct } from "../../../lib/shop/repository";
 import { categoryHref, productHref, type ShopProduct } from "../../../lib/shop/types";
 import { sectionPayload, websitePage } from "../../../lib/website-api";
+import { loadArticles } from "../../../lib/editorial/api";
+import { articlePath } from "../../../lib/editorial/links";
 import "./product.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,13 +44,16 @@ function recommendationItems(ids: string[], records?: RecommendedProduct[], cata
   });
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params,searchParams }: Props & {searchParams:Promise<{varianta?:string}>}) {
   const { slug } = await params;
   const remote = await websitePage(productHref(slug));
   if (remote?.data?.hiddenFromStorefront) notFound();
   const imported = sectionPayload<ShopProduct>(remote, "detail");
   const product = imported ?? catalogueRepository.getBySlug(slug);
   if (!product) notFound();
+  const variantId = (await searchParams).varianta;
+  const reading = imported && /^[0-9a-f-]{36}$/.test(imported.id)
+    ? await loadArticles({relatedTo:imported.id,template:"equipment-review",limit:3}) : undefined;
   const recommended=sectionPayload<RecommendedProduct[]>(remote,"recommendation-products");
   const universe = universes.find(({ slug }) => slug === product.universeIds[0]);
   const category = shopCategory(product.categoryId);
@@ -62,8 +67,12 @@ export default async function ProductPage({ params }: Props) {
           <li aria-current="page">{product.name}</li>
         </ol>
       </nav>
-      <ProductDetail product={product} brand={sectionPayload<{name:string}>(remote,"product-brand")?.name??findBrand(product.brandId)} />
+      <ProductDetail variantId={variantId} key={variantId} product={product} brand={sectionPayload<{name:string}>(remote,"product-brand")?.name??findBrand(product.brandId)} />
       <ProductInformation product={product} />
+      {!!reading?.items.length && <section className="site-panel">
+        <h2 className="site-section-title">Din Adventure Hub</h2>
+        {reading.items.map(item=><p key={item.id}><Link href={articlePath(item.slug)}>{item.title}</Link></p>)}
+      </section>}
       <RelatedCarousel title="Produse similare" items={recommendationItems(product.relatedProductIds,recommended,product.catalogueOnly)} />
       <RelatedCarousel title="Completează-ți echipamentul" items={recommendationItems(product.complementaryProductIds,recommended,product.catalogueOnly)} />
       <RecentlyViewed current={toCarouselProduct(product)} />

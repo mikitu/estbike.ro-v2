@@ -15,7 +15,7 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata> {
 
 export default async function BuildYourKitPage({searchParams}:Props) {
   const query=await searchParams;
-  const keys=["univers","activitate","sezon","vehicleId","vehicleDefinitionId","vehicleVariantId","productId","variantId","kit","salvat","sursa"];
+  const keys=["univers","activitate","sezon","vehicleId","vehicleDefinitionId","vehicleVariantId","productId","variantId","kit","salvat","sursa","articol","categorie"];
   const params=Object.fromEntries(keys.flatMap(key=>{
     const value=query[key];
     return typeof value==="string"&&value.length<=(key==="kit"?6000:128)?[[key,value]]:[];

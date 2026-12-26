@@ -166,7 +166,7 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   await call('GET',publicPath+'/media/'+publicRoute.gpxMediaId,404,undefined,null);
   await publish(route,'published',409);
   const organiser=(await call('POST',staffPath+'/organisers',201,{name:'QA '+suffix,kind:'provider',verified:true,
-    relationship:'active',publicContact:'adventure@example.invalid',internalContact:'Private contact',notes:'Private organiser note'})).id;
+    relationship:'active',description:'QA public profile',publicContact:'adventure@example.invalid',internalContact:'Private contact',notes:'Private organiser note'})).id;
   organiserIds.push(organiser);
   const experienceBody=seed('experience',{organiserId:organiser,links:[{id:destination,role:'destination'}],details:{mode:'interest'}});
   const experience=await record(experienceBody);
@@ -191,13 +191,33 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   const {id:session}=await call('POST',staffPath+'/sessions',201,{experienceId:experience,status:'open',capacity:2,
     startsAt:new Date(Date.now()+86400000).toISOString(),endsAt:new Date(Date.now()+90000000).toISOString()});
   sessionIds.push(session);
+  const ridePath=publicPath+'/events';
+  const events=()=>call('GET',ridePath+'?experienceId='+experience,200,undefined,null);
+  const beforeRequests=(await events()).items[0];
+  assert.equal(beforeRequests.id,session);
+  assert.equal(beforeRequests.participation,'open');
+  assert.equal(beforeRequests.session.confirmed,0);
+  assert.equal(beforeRequests.session.slug,experienceBody.slug);
+  assert.equal(beforeRequests.session.isDemo,false);
+  assert.equal(beforeRequests.session.position,null);
+  assert.deepEqual(beforeRequests.session.hero,beforeRequests.hero);
+  assert.equal(beforeRequests.destination.slug,destinationBody.slug);
+  assert.equal(beforeRequests.destination.region,'Regiune de test');
+  const eventDetail=await call('GET',ridePath+'/'+experienceBody.slug,200,undefined,null);
+  assert.equal(eventDetail.id,experience);
+  assert.equal(eventDetail.organiser.description,'QA public profile');
+  assert.ok(!JSON.stringify(eventDetail).includes('Private'));
+  const authRequest=await submit({kind:'participation',contentId:experience,sessionId:session,participantCount:1,message:'account participation'},websiteToken,201);
+  enquiryIds.push(authRequest.id);
+  assert.equal((await db.query('SELECT website_account_id FROM adventure_enquiries WHERE id=$1',[authRequest.id])).rows[0].website_account_id,account);
   for(const message of ['first','second']) {
     const receipt=await submit({kind:'participation',contentId:experience,sessionId:session,participantCount:2,message},null,201);
     enquiryIds.push(receipt.id);
   }
   const candidates=enquiryIds.slice(-2);
   const queue=await call('GET',staffPath+'/enquiries?sessionId='+session,200);
-  assert.equal(queue.total,2);
+  assert.equal(queue.total,3);
+  assert.equal((await events()).items[0].session.confirmed,0);
   const change=(id,status)=>fetch(base+staffPath+'/enquiries/'+id+'/participation',{
     method:'POST',headers:{authorization:'Bearer '+staffToken,'content-type':'application/json'},body:JSON.stringify({status}),
   });
@@ -210,8 +230,23 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   assert.equal(publicSessions.items[0].available,0);
   assert.equal(publicSessions.items[0].status,'full');
   assert.ok(!('confirmed' in publicSessions.items[0]));
+  const fullEvent=(await events()).items[0];
+  assert.equal(fullEvent.participation,'full');
+  assert.equal(fullEvent.session.confirmed,2);
+  await submit({kind:'participation',contentId:experience,sessionId:session,participantCount:1,message:'beyond capacity'},null,409);
+  const sessionBody=await call('GET',staffPath+'/sessions/'+session,200);
+  await call('PATCH',staffPath+'/sessions/'+session,200,{experienceId:experience,status:'cancelled',capacity:2,
+    startsAt:sessionBody.starts_at,endsAt:sessionBody.ends_at,cancellationReason:'QA',expectedRevision:sessionBody.revision});
+  assert.equal((await events()).items[0].participation,'cancelled');
+  assert.equal((await events()).items[0].session.acceptingRequests,false);
+  await submit({kind:'participation',contentId:experience,sessionId:session,participantCount:1,message:'after cancellation'},null,404);
+  const outside=await call('GET',ridePath+'?experienceId='+experience+'&until=2020-01-01',200,undefined,null);
+  assert.equal(outside.total,0);
   const publicExperience=await call('GET',publicPath+'/content/experience/'+experienceBody.slug,200,undefined,null);
   assert.ok(!JSON.stringify(publicExperience).includes('Private'));
+  await publish(experience,'archived');
+  await call('GET',ridePath+'/'+experienceBody.slug,404,undefined,null);
+  assert.equal((await events()).total,0);
   const registry=await call('GET',staffPath+'/content/destination?limit=1&q='+suffix+'&universe=velo',200);
   assert.equal(registry.items[0].id,destination);
   assert.equal(registry.total,1);

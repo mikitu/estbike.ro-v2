@@ -9,6 +9,8 @@ export type PublicAdventurePage = Get<'browsePublicAdventure'>;
 export type PublicAdventureRecord = Get<'getPublicAdventure'>;
 export type PublicAdventureCard = PublicAdventurePage['items'][number];
 export type PublicAdventureSession = Get<'listPublicAdventureSessions'>['items'][number];
+export type RideTogetherEvent = Get<'listRideTogetherEvents'>['items'][number];
+export type RideTogetherQuery = Query<'listRideTogetherEvents'>;
 export type AdventureBrowseQuery = Query<'browsePublicAdventure'>;
 
 export function createAdventureClient(baseUrl: string) {
@@ -23,6 +25,8 @@ export function createAdventureClient(baseUrl: string) {
     landing: (query: Query<'getPublicAdventureLanding'>) => read<Get<'getPublicAdventureLanding'>>('/content',query),
     browse: (query: AdventureBrowseQuery) => read<PublicAdventurePage>('/browse',query),
     detail: (kind: PublicAdventureCard['kind'], slug: string) => read<PublicAdventureRecord>('/content/'+kind+'/'+encodeURIComponent(slug)),
+    events: (query: RideTogetherQuery) => read<Get<'listRideTogetherEvents'>>('/events',query),
+    event: (slug: string) => read<Get<'getRideTogetherExperience'>>('/events/'+encodeURIComponent(slug)),
     sessions: (query: Query<'listPublicAdventureSessions'>) => read<Get<'listPublicAdventureSessions'>>('/sessions',query),
     submit(body: AdventureEnquiry, key: string, token?: string) {
       const headers = new Headers({ 'idempotency-key':key });

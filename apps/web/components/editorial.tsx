@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, Clock3, Eye, Route } from "lucide-react";
 import { featuredArticles, type Article } from "../lib/home";
-import { articlePath, editorialHref, hubPath, type EditorialQuery } from "../lib/editorial/links";
+import { articlePath, editorialHref, journalPath, type EditorialQuery } from "../lib/editorial/links";
+import { loadArticles } from "../lib/editorial/api";
+import { EditorialArticleCard } from "./editorial/article";
 import { adventureRead, localAdventurePreview, mediaHref } from "../lib/adventure-hub";
 import type { PublicAdventureCard } from "../../../packages/api-client/adventure";
 import type { UniverseId } from "../lib/adventure";
@@ -40,17 +42,25 @@ export function EditorialCard({ article, presentation = "preview", query }: {
 export async function AdventureHub({
   universe,
   title = "Adventure Hub",
-  description = "Trasee, ghiduri, review-uri și povești din comunitate.",
-  items = featuredArticles,
-  browseHref = hubPath,
+  description = "Ghiduri, review-uri și povești din comunitate.",
+  relatedTo,
+  featured = false,
+  items = featured ? featuredArticles : [],
+  browseHref = editorialHref(journalPath,{universe}),
 }: {
   universe?: UniverseId;
   title?: string;
   description?: string;
+  relatedTo?: string;
+  featured?: boolean;
   items?: readonly Article[];
   browseHref?: string;
 }) {
-  const demo = localAdventurePreview();
+  const demo = !relatedTo && localAdventurePreview();
+  const published = demo ? undefined : await loadArticles({
+    universe, relatedTo, featured: featured ? "true" : undefined, limit: 3, sort: "featured",
+  });
+  if (!demo && !published?.items.length && (relatedTo || !items.length)) return null;
   const records = demo ? await adventureRead(client=>client.browse({kind:"article",universe,limit:4,sort:"featured"})) : undefined;
   return (
     <section className="shell adventure-hub" id="adventure-hub" aria-labelledby="hub-title">
@@ -60,7 +70,9 @@ export async function AdventureHub({
         <ArrowLink href={browseHref}>Explorează toate articolele</ArrowLink>
       </div>
       <div className="editorial-grid">
-        {demo ? records?.data?.items.map(item=><AdventureEditorialCard key={item.id} item={item} query={{universe}}/>) : items.map(article => <EditorialCard key={article.slug} article={article} />)}
+        {demo ? records?.data?.items.map(item=><AdventureEditorialCard key={item.id} item={item} query={{universe}}/>)
+          : published?.items.length ? published.items.map(item=><EditorialArticleCard key={item.id} item={item}/>)
+          : items.map(article => <EditorialCard key={article.slug} article={article} />)}
       </div>
     </section>
   );

@@ -20,10 +20,6 @@ Rulează `npm run typecheck`, `npm run lint` și `npm run build`. Folosește `KM
 
 Vezi [arhitectura](../../docs/km0/architecture.md), [matricea API](../../docs/km0/api-capability-matrix.md), [starea implementării](../../docs/km0/implementation-status.md) și [registrul dependențelor](../../docs/km0/backend-gap-register.md).
 
-## Conținutul site-ului
-
-`/operatiuni/cms` inventariază rutele din `apps/web`. Configurează `ESTBIKE_SITE_BASE_URL` pentru linkurile către paginile publice. În mediu local, ecranul necesită grantul de bootstrap și citește conținutul paginii din API-ul public de website. [Detalii despre CMS și integrare](../../docs/km0/website-content.md).
-
 ## Proprietățile produselor din filtrele magazinului
 
 Produsul configurează categoria, marca, universurile, tipul, materialul, stilul și precomanda. Mărimea și culoarea se introduc pe SKU. Fișa arată starea rezultată pentru toate filtrele magazinului, inclusiv prețul și promoția din fișa SKU, disponibilitatea bazată pe stoc, evaluarea și compatibilitatea. Informațiile fără sursă rămân necompletate.

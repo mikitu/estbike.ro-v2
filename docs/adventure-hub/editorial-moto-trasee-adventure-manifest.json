@@ -1,0 +1,365 @@
+{
+  "document": {
+    "title": "5 trasee moto de adventure de neratat în România",
+    "subtitle": "De la șoselele de altitudine până la coturile Dunării, descoperă cinci idei de tură. Compară peisajele, alege opririle și lasă loc în program pentru drumurile care merită parcurse pe îndelete.",
+    "summary": "De la șoselele de altitudine până la coturile Dunării, descoperă cinci idei de tură. Compară peisajele, alege opririle și lasă loc în program pentru drumurile care merită parcurse pe îndelete.",
+    "composition": "magazine",
+    "template": "route-collection-guide",
+    "category": "ghid",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Trasee Adventure"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "bdbd68ee-8bd1-5f57-8464-176d57c29573",
+      "alt": "Motociclist cu bagaje pe un drum de creastă"
+    },
+    "focal": {
+      "x": 78,
+      "y": 6
+    },
+    "ogMedia": {
+      "mediaRef": "bdbd68ee-8bd1-5f57-8464-176d57c29573",
+      "alt": "Motociclist cu bagaje pe un drum de creastă"
+    },
+    "seoTitle": "5 trasee moto de adventure de neratat în România",
+    "seoDescription": "De la șoselele de altitudine până la coturile Dunării, descoperă cinci idei de tură. Compară peisajele, alege opririle și lasă loc în program pentru drumurile care merită parcurse pe îndelete.",
+    "highlights": [
+      {
+        "title": "Trasee diverse",
+        "description": "Creste, chei, maluri",
+        "icon": "mountain",
+        "blockId": "e38c7fcf-f1a4-5344-83fa-4de255e15cc9"
+      },
+      {
+        "title": "Peisaje unice",
+        "description": "Munți, lacuri, păduri",
+        "icon": "pin",
+        "blockId": "cec63c49-daba-5b79-8028-f61220c5b037"
+      },
+      {
+        "title": "Nivel de dificultate",
+        "description": "Ce verifici înainte",
+        "icon": "layers",
+        "blockId": "86259669-66aa-5009-889a-5f6a0c2eb9c4"
+      },
+      {
+        "title": "Itinerare și repere",
+        "description": "Compară opririle",
+        "icon": "route",
+        "blockId": "e38c7fcf-f1a4-5344-83fa-4de255e15cc9"
+      },
+      {
+        "title": "Sfaturi de pregătire",
+        "description": "Echipament și vreme",
+        "icon": "helmet",
+        "blockId": "7046590e-530e-57e0-83d1-3dd6129199c6"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "db8dcf22-98aa-528b-8da2-116cdcb52854",
+        "schemaVersion": 1,
+        "heading": "De ce să explorezi România pe două roți",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "În Făgăraș, drumul se strânge în ace de păr. În Clisură, urmează malul Dunării de la un golf la altul. Alege șoselele publice după experiența ta, vreme și echipament. Pe hartă, două etape la fel de lungi pot arăta identic. La ghidon, pot însemna zile foarte diferite."
+          ],
+          "image": {
+            "mediaRef": "4125bffb-f55e-5fe6-8f82-6d92017089df",
+            "alt": "Popas la apus, deasupra văii"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "e38c7fcf-f1a4-5344-83fa-4de255e15cc9",
+        "schemaVersion": 1,
+        "heading": "Top 5 trasee adventure în România",
+        "anchor": "trasee",
+        "type": "route-collection",
+        "content": {
+          "entries": [
+            {
+              "itemId": "d8143b9a-b3cc-5263-8843-61455a99bc87",
+              "reference": {
+                "kind": "destination",
+                "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+              },
+              "title": "Transalpina — Drumul Regelui",
+              "summary": "Deasupra pădurii, șoseaua urcă spre Pasul Urdele. Alege o zi senină și verifică restricțiile înainte de plecare.",
+              "image": {
+                "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+                "alt": "Șosea de creastă"
+              },
+              "context": "Panorame alpine"
+            },
+            {
+              "itemId": "b674e6e6-6240-5092-85b4-d84ab3de14cf",
+              "reference": {
+                "kind": "destination",
+                "id": "7f33b654-20f8-5965-89ea-4efd7d86ba03"
+              },
+              "title": "Transfăgărășan — serpentine spre Bâlea",
+              "summary": "Pe versantul nordic, virajele se succed până la lac. Accesul pe sectorul înalt depinde de sezon și de vreme.",
+              "image": {
+                "mediaRef": "5f3c05a9-4733-52c4-807b-888905f9bbb5",
+                "alt": "Serpentine într-o vale glaciară"
+              },
+              "context": "Serpentine"
+            },
+            {
+              "itemId": "8868aeb0-d227-5556-8c49-46891ba09466",
+              "reference": {
+                "kind": "destination",
+                "id": "e1f83db1-a53c-5fa1-847b-4f70c9fe5fdc"
+              },
+              "title": "Munții Apuseni — spre Padiș",
+              "summary": "Din satele de pe vale urci printre păduri și poieni. Rămâi pe drumurile deschise circulației și explorează platoul pe jos.",
+              "image": {
+                "mediaRef": "8bdcd0f2-4c57-5b69-8112-0638501ce0cd",
+                "alt": "Drum între brazi și poieni"
+              },
+              "context": "Plimbări pe platou"
+            },
+            {
+              "itemId": "747e4910-86b6-524f-8042-f7699d55a020",
+              "reference": {
+                "kind": "destination",
+                "id": "381ea8d8-fb59-51af-8dca-d785f7214b28"
+              },
+              "title": "Clisura Dunării — Cazanele și golfurile",
+              "summary": "Între Orșova și Dubova, drumul urmărește golfurile. Păstrează timp pentru o oprire la mal și o privire spre pereții de calcar.",
+              "image": {
+                "mediaRef": "f4e7f2a3-bfd5-57ff-8226-3fb717180d3c",
+                "alt": "Fluviu între versanți calcaroși"
+              },
+              "context": "Opriri la mal"
+            },
+            {
+              "itemId": "a6921680-67b2-58e6-8727-b129ee62974b",
+              "reference": {
+                "kind": "destination",
+                "id": "aec70687-f1b5-5a3d-839d-0f9049cf28d4"
+              },
+              "title": "Cheile Bicazului — Lacul Roșu",
+              "summary": "Valea se îngustează între pereți de stâncă. Lasă motocicleta într-o parcare și continuă plimbarea pe malul Lacului Roșu.",
+              "image": {
+                "mediaRef": "3aba1386-a510-5e0f-8b56-fd472c4ed408",
+                "alt": "Drum într-un defileu"
+              },
+              "context": "Chei și lac"
+            }
+          ],
+          "fields": [
+            "destination",
+            "region"
+          ],
+          "columns": [
+            "destination",
+            "region",
+            "context"
+          ],
+          "comparisonTitle": "Comparația traseelor"
+        }
+      },
+      {
+        "id": "cec63c49-daba-5b79-8028-f61220c5b037",
+        "schemaVersion": 1,
+        "heading": "Harta traseelor",
+        "anchor": "harta",
+        "placement": "sidebar",
+        "type": "collection-map",
+        "content": {
+          "actionLabel": "Vezi traseele pe hartă",
+          "tracks": false
+        }
+      },
+      {
+        "id": "86259669-66aa-5009-889a-5f6a0c2eb9c4",
+        "schemaVersion": 1,
+        "heading": "Cum te pregătești pentru traseu",
+        "anchor": "verificare",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "cta": {
+            "label": "Deschide lista de pregătire",
+            "reference": {
+              "kind": "article",
+              "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+            }
+          },
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Verifică anvelopele, frânele și transmisia."
+            },
+            {
+              "title": "Consultă prognoza și starea drumului."
+            },
+            {
+              "title": "Alege protecții potrivite pentru vreme."
+            },
+            {
+              "title": "Planifică pauzele și alimentarea."
+            },
+            {
+              "title": "Salvează hărțile offline și ia trusa medicală."
+            }
+          ]
+        }
+      },
+      {
+        "id": "850df4bd-aa2e-5479-8faf-f690a371e90c",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Touring",
+          "description": "Configurează echipamentul pentru turele tale de adventure touring.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "adventure"
+          },
+          "image": {
+            "mediaRef": "94c84bdb-fa57-53bb-8d2d-b4668b848ae1",
+            "alt": "Bagaj pregătit pentru o tură moto"
+          }
+        }
+      },
+      {
+        "id": "8145a234-2fb6-5e04-847a-af760b50c596",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă turele comunității și întâlnește alți pasionați de moto.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "6b09ba44-7c4c-5d76-86b0-b439dcc15b26",
+            "alt": "Motocicliști pe un drum de munte"
+          }
+        }
+      },
+      {
+        "id": "7046590e-530e-57e0-83d1-3dd6129199c6",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+              },
+              "reason": "Cască de touring",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+              },
+              "reason": "Geacă de tură",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+              },
+              "reason": "Mănuși moto",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d6033a35-c9b4-49c8-9778-15d40b6e4e59"
+              },
+              "reason": "Ghete moto",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d174bbe3-01f0-4148-9b62-1ab8f2217329"
+              },
+              "reason": "Rucsac pentru opriri",
+              "classification": "recommended"
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "d1896eb3-3fc3-5c33-8842-e239c57672b4",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "O zi pe creastă cere alt ritm decât o după-amiază pe malul Dunării. Alege o etapă pe care o poți parcurge în tihnă, verifică accesul și lasă timp pentru o oprire neplanificată."
+          ]
+        }
+      },
+      {
+        "id": "60b8e26f-0fda-5e8b-893d-f09cf2690b2c",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "8f01a437-7a66-48ba-ae66-d19c8cfe98f3"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "moto-trasee-adventure",
+  "slug": "moto-trasee-adventure",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

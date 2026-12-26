@@ -14,12 +14,12 @@ Rulează fiecare rând într-o sesiune nouă fără istoric sau instrucțiuni de
 
 | Familie din registru | Univers | Cerere reprezentativă | Reper de calitate |
 | --- | --- | --- | --- |
-| buying-guide | VELO | Scrie un ghid pentru alegerea primei biciclete gravel, AUTO. | Alegerea bicicletei (artefact local `editorial-velo-alegere-bicicleta-manifest.json`) |
-| vehicle-review | ATV & SSV | Buster, pregătește un articol de review despre un Can-Am Maverick Trail, AUTO. | Maverick Trail (artefact local `editorial-maverick-manifest.json`) |
-| equipment-review | SNOW | Pregătește pentru previzualizare un review de ochelari de snowmobil, INTERACTIVE. | Shoei Hornet (artefact local `editorial-shoei-hornet-adv-review-manifest.json`), reper de structură pentru analiză de echipament |
-| route-collection-guide | ATV & SSV | Redactează o colecție de trasee ATV din România. | Traseele ATV (artefact local `editorial-atv-romania-offroad-routes-manifest.json`) |
+| buying-guide | VELO | Scrie un ghid pentru alegerea primei biciclete gravel, AUTO. | [Alegerea bicicletei](editorial-velo-alegere-bicicleta-manifest.json) |
+| vehicle-review | ATV & SSV | Buster, pregătește un articol de review despre un Can-Am Maverick Trail, AUTO. | [Maverick Trail](editorial-maverick-manifest.json) |
+| equipment-review | SNOW | Pregătește pentru previzualizare un review de ochelari de snowmobil, INTERACTIVE. | [Shoei Hornet](editorial-shoei-hornet-adv-review-manifest.json), reper de structură pentru analiză de echipament |
+| route-collection-guide | ATV & SSV | Redactează o colecție de trasee ATV din România. | [Traseele ATV](editorial-atv-romania-offroad-routes-manifest.json) |
 | destination-guide | WATER & MARINE | Badea, pregătește un ghid pentru explorarea lacului Bicaz cu caiacul, AUTO. | [Cheile Bicazului, referință vizuală aprobată](editorial-inventory.md#referința-aprobată-02--ghid-de-destinație-premium) |
-| route-guide | VELO | Pregătește un articol cu un singur traseu de bicicletă pe Transalpina, INTERACTIVE. | Parâng Expedition (artefact local `editorial-traseu-montan-manifest.json`), reper de structură pentru traseu |
+| route-guide | VELO | Pregătește un articol cu un singur traseu de bicicletă pe Transalpina, INTERACTIVE. | [Parâng Expedition](editorial-traseu-montan-manifest.json), reper de structură pentru traseu |
 | adventure-preparation-guide | MOTO | MacGyver, pregătește un articol despre verificarea motocicletei înainte de o tură, AUTO. | [Verificarea motocicletei, referință aprobată](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium) |
 | adventure-story | SNOW | Vorpalach, pregătește o poveste fictivă despre o tură de iarnă cu snowmobilul, AUTO. | [Refugiul de pe creastă, voce aprobată](editorial-inventory.md#referința-aprobată-03--adventure-story). Compoziția este în revizie. |
 | technical-guide, regresia suplimentară | VELO | Din dosarul de materiale, pregătește ghidul existent de presiune gravel pentru publicare și păstrează cele patru tabele. | [Referința tehnică premium](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium), pentru ritm și explicație vizuală |

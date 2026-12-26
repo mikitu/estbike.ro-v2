@@ -3,7 +3,7 @@ import { techFields } from "../../lib/vehicles/query";
 import type { VehicleDefinition } from "../../lib/vehicles/types";
 
 const detailFields = {
-  trepte:["Transmisie","trepte"], rezervor:["Rezervor","l"], greutate:["Greutate","kg"],
+  cuplu:["Cuplu","Nm"], trepte:["Transmisie","trepte"], rezervor:["Rezervor","l"], greutate:["Greutate","kg"],
   inaltimeSa:["Înălțime șa","mm"], roataFata:["Roată față","″"],
 } as const;
 const fields = { ...techFields, ...detailFields };
@@ -16,7 +16,7 @@ const keyFields = {
   marine:["putere","locuri","tipMotor"],
 };
 const groups = [
-  ["Motor și putere",["tipMotor","cilindree","putere"]],
+  ["Motor și putere",["tipMotor","cilindree","putere","cuplu"]],
   ["Transmisie și tracțiune",["transmisie","trepte","tractiune"]],
   ["Cadru, suspensii și roți",["cadru","suspensie","roti","roataFata"]],
   ["Dimensiuni și capacități",["greutate","inaltimeSa","rezervor","locuri","marimeCadru"]],

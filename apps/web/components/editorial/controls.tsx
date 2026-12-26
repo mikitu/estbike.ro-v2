@@ -7,23 +7,26 @@ export function Contents({sections,mobile=false}:{sections:{id:string;heading:st
   const [current,setCurrent] = useState(sections[0]?.id);
   useEffect(()=>{
     function update() {
-      // A sidebar section can precede a main-column section on screen.
+      const readingLine=Math.min(180,window.innerHeight*.24);
       let active=sections[0]?.id;
       let closest=-Infinity;
       for (const {id} of sections) {
-        const top=document.getElementById(id)?.getBoundingClientRect().top;
-        if (top===undefined || top>180) continue;
-        if (location.hash==="#"+id && top>=75) {active=id;break;}
-        if (top>closest) {active=id;closest=top;}
+        const target=document.getElementById(id);
+        if (!target?.getClientRects().length) continue;
+        const top=target.getBoundingClientRect().top;
+        // In paired rows, keep the first heading if two targets share the same start.
+        if (top<=readingLine && top>closest) {active=id;closest=top;}
       }
       setCurrent(active);
     }
     update();
     window.addEventListener("scroll",update,{passive:true});
     window.addEventListener("resize",update);
+    window.addEventListener("hashchange",update);
     return ()=>{
       window.removeEventListener("scroll",update);
       window.removeEventListener("resize",update);
+      window.removeEventListener("hashchange",update);
     };
   },[sections]);
   const links = <nav aria-label="Cuprins articol">{sections.map(({id,heading})=>
