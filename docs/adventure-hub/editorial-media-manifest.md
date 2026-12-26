@@ -109,7 +109,7 @@ Celelalte fotografii de iarnă și nautice provin din biblioteca WEB existentă.
 
 ## EST-92 · MOTO și WATER & MARINE
 
-Ilustrații locale generate în `apps/web/public/assets/editorial/`, în format WebP. Manifeste, texte alternative și cadre finale în raport (artefact local `water-choices-acceptance.md`). Pentru publicare externă se cer imagini cu drepturi confirmate, identitate de produs și locație verificată. Păstrează subiectul în dreapta pentru antet, cu spațiu pentru text în stânga. Dimensiuni recomandate la înlocuire 2400 × 600 pentru antet, 1200 × 500 pentru introducere, 1200 × 360 pentru rânduri geografice, 960 × 540 pentru opțiuni și 800 × 800 pentru obiecte.
+Ilustrații locale generate în `apps/web/public/assets/editorial/`, în format WebP. Manifeste, texte alternative și cadre finale în [raport](water-choices-acceptance.md). Pentru publicare externă se cer imagini cu drepturi confirmate, identitate de produs și locație verificată. Păstrează subiectul în dreapta pentru antet, cu spațiu pentru text în stânga. Dimensiuni recomandate la înlocuire 2400 × 600 pentru antet, 1200 × 500 pentru introducere, 1200 × 360 pentru rânduri geografice, 960 × 540 pentru opțiuni și 800 × 800 pentru obiecte.
 
 | Prefix | Cadre |
 |---|---|

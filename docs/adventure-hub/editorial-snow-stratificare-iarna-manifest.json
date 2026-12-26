@@ -1,0 +1,126 @@
+{
+  "document": {
+    "title": "Trei straturi pentru echipamentul de iarnă",
+    "subtitle": "Alege straturile după ritmul activității, vânt, umezeală și durata pauzelor.",
+    "summary": "Alege straturile după ritmul activității, vânt, umezeală și durata pauzelor.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "snow",
+    "universes": [],
+    "seasons": [
+      "iarna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "2db05056-8d8a-5277-82a0-b46269c5bf75",
+      "alt": "Echipament de iarnă pe munte"
+    },
+    "focal": {
+      "x": 70,
+      "y": 42
+    },
+    "ogMedia": {
+      "mediaRef": "2db05056-8d8a-5277-82a0-b46269c5bf75",
+      "alt": "Echipament de iarnă pe munte"
+    },
+    "seoTitle": "Trei straturi pentru echipamentul de iarnă",
+    "seoDescription": "Alege straturile după ritmul activității, vânt, umezeală și durata pauzelor.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "fb8a8ffb-0d90-5332-8946-3263f530a877",
+        "schemaVersion": 1,
+        "heading": "Stratul de bază",
+        "anchor": "pregatire",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Țesătura trebuie să rămână confortabilă sub echipamentul exterior. Verifică la probă libertatea de mișcare și zonele unde cusăturile se suprapun."
+          ],
+          "image": {
+            "mediaRef": "24a34648-1261-5d86-8ce6-69b230e39037",
+            "alt": "Snowmobil în mișcare"
+          }
+        }
+      },
+      {
+        "id": "89dc2d67-0d61-5f7c-8e6e-0cc99d12c8b7",
+        "schemaVersion": 1,
+        "heading": "Proba în mișcare",
+        "anchor": "proba",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Îmbracă toate piesele pe care vrei să le porți. Așază-te cu brațele întinse ca la ghidon, apoi ridică-te și rotește trunchiul. Dacă geaca se ridică peste talie sau manșeta trage de mănușă, schimbă ordinea straturilor și repetă proba."
+          ]
+        }
+      },
+      {
+        "id": "a36909e3-1cfc-5890-8939-c6767a0e665f",
+        "schemaVersion": 1,
+        "heading": "Ce verifici înainte de tură",
+        "anchor": "verificare",
+        "type": "checklist",
+        "content": {
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Încearcă bluza de bază și cu protecția pentru spate."
+            },
+            {
+              "title": "Probează stratul intermediar sub geacă. Verifică dacă poți ridica brațele."
+            },
+            {
+              "title": "Deschide și închide ventilațiile cu mănușile puse."
+            },
+            {
+              "title": "Pune stratul pentru opriri într-un compartiment uscat și ușor de deschis."
+            }
+          ]
+        }
+      },
+      {
+        "id": "907c87f1-2f7c-55fa-8cef-b9024566b968",
+        "schemaVersion": 1,
+        "heading": "Stratul exterior",
+        "anchor": "detalii",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Lasă loc pentru izolație fără să comprimi restul stratului. Verifică închiderea de la mâneci și gât când porți mănușile și casca."
+          ]
+        }
+      },
+      {
+        "id": "50efff7e-e9fc-5b42-86f1-7ef729d28c67",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Snow",
+          "description": "Alege echipamentul pentru o ieșire de iarnă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "fd4c5f5d-eb8d-5354-8323-a7b8fd8256ea",
+            "alt": "Rucsac de iarnă"
+          }
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "snow-stratificare-iarna",
+  "slug": "snow-stratificare-iarna",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

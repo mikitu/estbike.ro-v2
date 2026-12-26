@@ -43,7 +43,7 @@ Blocurile folosesc `id` UUID, tip, versiune de schemă, titlu opțional, ancoră
 
 Alege referințe folosind rezultatele căutării API. Prețurile, ratingurile, stocul, specificațiile și condițiile de acces nu fac parte din manifest. Linkurile externe acceptă HTTPS. Verifică sursa fiecărei afirmații tehnice și marchează materialele ilustrative în registrul media.
 
-Vezi exemplul executabil Ghid ATV (artefact local `atv-buying-guide.cjs`) și manifestul importabil (artefact local `editorial-atv-manifest.json`).
+Vezi exemplul executabil [Ghid ATV](../../apps/api/scripts/editorial/atv-buying-guide.cjs) și [manifestul importabil](editorial-atv-manifest.json).
 
 ## Persistență și seed local
 
@@ -67,7 +67,7 @@ Se calculează un minut la 220 de cuvinte din rezumat și blocurile vizibile, ro
 - HTTP pe PostgreSQL local. Import idempotent, referință inexistentă, link cu schemă neacceptată, reordonare, conflict la salvare, previzualizare autentificată, aprobarea reviziei, publicare, păstrarea reviziei publice în timpul editării și restaurare în ciornă.
 - Produsul recomandat SHOEI Hornet ADV 06, articolul și experiența Ride Together au răspuns pe rutele locale canonice.
 
-Capturi WEB desktop (artefact local `ghid-atv-1440.png`), WEB mobil (artefact local `ghid-atv-390.png`), editor KM0 (artefact local `km0-ghid-atv-editor.png`) și previzualizare KM0 (artefact local `km0-ghid-atv-preview.png`).
+Capturi [WEB desktop](../../assets/screenshots/editorial/ghid-atv-1440.png), [WEB mobil](../../assets/screenshots/editorial/ghid-atv-390.png), [editor KM0](../../assets/screenshots/editorial/km0-ghid-atv-editor.png) și [previzualizare KM0](../../assets/screenshots/editorial/km0-ghid-atv-preview.png).
 
 ## Limite curente
 
@@ -82,9 +82,9 @@ Capturi WEB desktop (artefact local `ghid-atv-1440.png`), WEB mobil (artefact lo
 
 Blocul `vehicle-specifications` citește locurile și tracțiunea din configurația Showroom selectată. Manifestul păstrează UUID-ul configurației și cheile câmpurilor. Pentru Maverick Trail se folosește fișa Standard 2025. Cilindreea rămâne în afara articolului până la confirmarea concordanței dintre fișa locală și varianta producătorului. Rezumatul este analiză editorială bazată pe documentație.
 
-- Manifest importabil Can-Am Maverick Trail (artefact local `editorial-maverick-manifest.json`)
-- Exemplu de seed (artefact local `maverick-trail.cjs`)
-- Capturi desktop (artefact local `maverick-trail-1440.png`), mobil (artefact local `maverick-trail-390.png`) și KM0 (artefact local `km0-maverick-trail-preview.png`)
+- [Manifest importabil Can-Am Maverick Trail](editorial-maverick-manifest.json)
+- [Exemplu de seed](../../apps/api/scripts/editorial/maverick-trail.cjs)
+- Capturi [desktop](../../assets/screenshots/editorial/maverick-trail-1440.png), [mobil](../../assets/screenshots/editorial/maverick-trail-390.png) și [KM0](../../assets/screenshots/editorial/km0-maverick-trail-preview.png)
 
 Pentru publicarea doar a articolului Can-Am în mediul local:
 
@@ -98,8 +98,8 @@ Verificarea locală acoperă cele cinci lățimi din brief, navigarea galeriei, 
 
 ## Ghid de destinație și ghid de traseu
 
-- Manifest Transalpina (artefact local `editorial-transalpina-legenda-manifest.json`) leagă articolul de reperele canonice Pasul Urdele și Rânca. Fișa de documentare rutieră rămâne vizibilă editorilor, iar WEB afișează punctul geografic public și sursa oficială pentru starea drumului.
-- Manifest Parâng Expedition (artefact local `editorial-traseu-montan-manifest.json`) păstrează slugul `traseu-montan` și folosește fișa existentă Munții Parâng. Pentru verificarea locală, câmpul `example` din `route-details` alege circuitul fictiv `circuit-v1`. Harta, etapele, distanțele și profilul folosesc același set local de puncte. Exemplul nu are coordonate geografice sau acces GPX. Legătura separată către Adventure Map deschide reperul real. Durata, dificultatea și profilul real necesită o versiune validată pentru ATV & SSV.
+- [Manifest Transalpina](editorial-transalpina-legenda-manifest.json) leagă articolul de reperele canonice Pasul Urdele și Rânca. Fișa de documentare rutieră rămâne vizibilă editorilor, iar WEB afișează punctul geografic public și sursa oficială pentru starea drumului.
+- [Manifest Parâng Expedition](editorial-traseu-montan-manifest.json) păstrează slugul `traseu-montan` și folosește fișa existentă Munții Parâng. Pentru verificarea locală, câmpul `example` din `route-details` alege circuitul fictiv `circuit-v1`. Harta, etapele, distanțele și profilul folosesc același set local de puncte. Exemplul nu are coordonate geografice sau acces GPX. Legătura separată către Adventure Map deschide reperul real. Durata, dificultatea și profilul real necesită o versiune validată pentru ATV & SSV.
 - Blocul `geography` preferă geometria aprobată a traseului și permite un reper de destinație ca alternativă. `route-details` citește activitatea, versiunea aprobată și distanța calculată din segmentele aceleiași geometrii. `access-conditions` leagă data de valabilitate de dovezile active și documentează sursa pentru consultare.
 - Panourile laterale sunt editabile în KM0. Adventure Map primește slugul reperului și rezolvă fișa canonică. Exportul GPX apare numai când versiunea publică eligibilă are un fișier atașat. Prognoza live, basemapul și seria de altitudine rămân dependențe deschise.
 
@@ -107,16 +107,16 @@ Pentru publicarea individuală locală, rulează `node --env-file=.env scripts/s
 
 Verificările Chromium au trecut la 1920, 1440, 1024, 768 și 390 px, inclusiv linkuri de produs și destinație, contextul Adventure Map și previzualizarea KM0. Testul PostgreSQL rulat într-o tranzacție anulată a verificat calculul distanței din geometria aprobată și eliminarea datelor de navigare când dovada expiră sau este retrasă. Ambele seeduri au fost reluate cu aceeași identitate și revizie.
 
-Capturi Transalpina [desktop](../../assets/screenshots/editorial/transalpina-legenda-1440.png), mobil (artefact local `transalpina-legenda-390.png`) și KM0 (artefact local `km0-transalpina-legenda-preview.png`).
+Capturi Transalpina [desktop](../../assets/screenshots/editorial/transalpina-legenda-1440.png), [mobil](../../assets/screenshots/editorial/transalpina-legenda-390.png) și [KM0](../../assets/screenshots/editorial/km0-transalpina-legenda-preview.png).
 
-Capturi Parâng Expedition desktop (artefact local `traseu-montan-1440.png`), mobil (artefact local `traseu-montan-390.png`) și KM0 (artefact local `km0-traseu-montan-preview.png`).
+Capturi Parâng Expedition [desktop](../../assets/screenshots/editorial/traseu-montan-1440.png), [mobil](../../assets/screenshots/editorial/traseu-montan-390.png) și [KM0](../../assets/screenshots/editorial/km0-traseu-montan-preview.png).
 
 ## Analiză echipament
 
 În registrul KM0 alege **Analiză echipament**. Configurează universul și fotografia în Setări. Alege produsul sau varianta în blocul **Specificații din catalog**. Câmpurile se aleg după nume. O pictogramă lângă o caracteristică o include în banda tehnică, în ordinea câmpurilor, cu maximum șase pictograme. Editorul are acces la fișa produsului. Reconfirmă selecția câmpurilor și a fotografiilor când schimbi varianta.
 
-- Manifestul Shoei (artefact local `editorial-shoei-hornet-adv-review-manifest.json`) selectează Hornet ADV 06 european, zece câmpuri vizibile, fotografii de catalog, galeria și alternativele de touring. [Catalogul european SHOEI, pagina 54](https://www.shoei-europe.com/shop/media/pdf/df/a5/24/Shoei_Katalog_2026.pdf#page=54) documentează generația. Greutatea afișată se referă la M.
-- Manifestul pentru încălțăminte (artefact local `editorial-ghete-galed-adventure-gtx-manifest.json`) păstrează categoria, folosește o listă de verificare în locul datelor necunoscute și trimite la categoria moto. Fotografiile generate sunt ilustrații. Rândul de produse prezintă două modele SECA din catalog.
+- [Manifestul Shoei](editorial-shoei-hornet-adv-review-manifest.json) selectează Hornet ADV 06 european, zece câmpuri vizibile, fotografii de catalog, galeria și alternativele de touring. [Catalogul european SHOEI, pagina 54](https://www.shoei-europe.com/shop/media/pdf/df/a5/24/Shoei_Katalog_2026.pdf#page=54) documentează generația. Greutatea afișată se referă la M.
+- [Manifestul pentru încălțăminte](editorial-ghete-galed-adventure-gtx-manifest.json) păstrează categoria, folosește o listă de verificare în locul datelor necunoscute și trimite la categoria moto. Fotografiile generate sunt ilustrații. Rândul de produse prezintă două modele SECA din catalog.
 - Blocul de criterii folosește câmpul assessment pentru titlu și afișează numărul criteriilor. Scorurile editoriale și agregatele clienților nu sunt disponibile. Un titlu cu termenul Test este blocat la publicarea unei analize de echipament în afara clasificării locale.
 - În blocul products alege reviewed pentru produsul analizat sau category pentru o categorie. Selectează în items alternativele și motivele comparației. Schimbă ordinea din săgeți. Fiecare alternativă vizibilă trebuie să fie distinctă și din aceeași categorie. Selecția mărimii rămâne în pagina produsului.
 - Așezarea sidebar trimite blocul sub cuprins. Galeria se deschide în dialog, cu tastele săgeți pentru navigare și Escape pentru închidere. Verdictul și produsele folosesc întreaga lățime. Salvează, verifică previzualizarea, trimite spre verificare și publică folosind permisiunile existente.
@@ -136,8 +136,8 @@ Seedul validează fiecare analiză prin dry-run înainte de import. Modificăril
 
 | Articol | Desktop | Mobil | Previzualizare |
 | --- | --- | --- | --- |
-| Shoei | 1440 (artefact local `shoei-hornet-adv-review-1440.png`) | 390 (artefact local `shoei-hornet-adv-review-390.png`) | KM0 (artefact local `km0-shoei-hornet-adv-review-preview.png`) |
-| Galed | 1440 (artefact local `ghete-galed-adventure-gtx-1440.png`) | 390 (artefact local `ghete-galed-adventure-gtx-390.png`) | KM0 (artefact local `km0-ghete-galed-adventure-gtx-preview.png`) |
+| Shoei | [1440](../../assets/screenshots/editorial/shoei-hornet-adv-review-1440.png) | [390](../../assets/screenshots/editorial/shoei-hornet-adv-review-390.png) | [KM0](../../assets/screenshots/editorial/km0-shoei-hornet-adv-review-preview.png) |
+| Galed | [1440](../../assets/screenshots/editorial/ghete-galed-adventure-gtx-1440.png) | [390](../../assets/screenshots/editorial/ghete-galed-adventure-gtx-390.png) | [KM0](../../assets/screenshots/editorial/km0-ghete-galed-adventure-gtx-preview.png) |
 
 ## Pregătire, povești și cumpărare
 
@@ -151,10 +151,10 @@ node --env-file=.env scripts/seed-editorial-local.cjs ghid-mtb
 
 Scriptul înregistrează resursele locale, validează manifestul prin dry run, apoi face importul și publicarea. Pentru validare fără publicare folosește importul Studio în mod dry run cu manifestul de mai jos. O versiune manuală în lucru blochează înlocuirea. Nu schimba externalKey la modificarea titlului.
 
-- Ghid de pregătire (artefact local `editorial-echipament-tura-trei-zile-manifest.json`). Creează un bloc preparation. În KM0 adaugă grupe, apoi elemente. Deschide rândul pentru a modifica denumirea, cantitatea, unitatea, iconul, imaginea, legăturile sau condiția. Reordonează în aceeași listă prin tragerea titlului ori prin săgeți. Păstrează groupId și itemId la redenumire și reordonare. O intrare conditional necesită condition. KitSlot indică o poziție din universul ales. Pune products cu fromChecklist și carousel pe toată lățimea. Alege points și tips pentru cele două liste de lectură. Verifică modificările în preview, unde bifele nu sunt salvate.
-- Ghid tehnic de pregătire premium (artefact local `editorial-moto-control-inainte-de-tura-manifest.json`). Leagă introducerea ilustrată de sumarul și panoul unui singur bloc `preparation`. În corp, folosește fișe fotografice `comparison-cards` pe toată lățimea, `cta` către Service când e cazul, `rich-text` cu fotografie pentru probă și `quote` cu `dailyTipId`. Verifică PDF-ul, kitul și relațiile înainte de predare. [Capturi și criterii](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium).
-- Poveste Adventure (artefact local `editorial-o-noapte-la-2000-m-manifest.json`). Folosește rich-text cu mediaSide panorama, left sau right, quote cu stil highlight, apoi feature-grid. Alege poziția sidebar pentru facts, gallery și cta. Leagă ghidul prin articolul canonic și comunitatea prin contextul ride-together. O poveste fictivă are clasificare în antet și nu generează trasee, participanți sau evenimente.
-- Ghid MTB (artefact local `editorial-ghid-mtb-manifest.json`). Alege același buying-guide folosit de ATV (artefact local `editorial-atv-manifest.json`), compoziția magazine și universul velo. Cardurile comparative folosesc overlay sau compact. În rich-text selectează imaginea din bibliotecă, activează illustration și completează moreTitle și sections pentru explicațiile extensibile. Alege poziția side pentru comparația în paralel. Folosește steps cu process pentru secvența conectată. Linkurile pot indica un singur context, o referință canonică sau un bloc. Pentru mărime alege blocul diagramei. Pentru produse folosește items și, separat, discovery pentru modele sau categorii. Publică numai referințe vizibile. Pentru legăturile spre showroom și kit folosește activitatea mtb.
+- [Ghid de pregătire](editorial-echipament-tura-trei-zile-manifest.json). Creează un bloc preparation. În KM0 adaugă grupe, apoi elemente. Deschide rândul pentru a modifica denumirea, cantitatea, unitatea, iconul, imaginea, legăturile sau condiția. Reordonează în aceeași listă prin tragerea titlului ori prin săgeți. Păstrează groupId și itemId la redenumire și reordonare. O intrare conditional necesită condition. KitSlot indică o poziție din universul ales. Pune products cu fromChecklist și carousel pe toată lățimea. Alege points și tips pentru cele două liste de lectură. Verifică modificările în preview, unde bifele nu sunt salvate.
+- [Ghid tehnic de pregătire premium](editorial-moto-control-inainte-de-tura-manifest.json). Leagă introducerea ilustrată de sumarul și panoul unui singur bloc `preparation`. În corp, folosește fișe fotografice `comparison-cards` pe toată lățimea, `cta` către Service când e cazul, `rich-text` cu fotografie pentru probă și `quote` cu `dailyTipId`. Verifică PDF-ul, kitul și relațiile înainte de predare. [Capturi și criterii](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium).
+- [Poveste Adventure](editorial-o-noapte-la-2000-m-manifest.json). Folosește rich-text cu mediaSide panorama, left sau right, quote cu stil highlight, apoi feature-grid. Alege poziția sidebar pentru facts, gallery și cta. Leagă ghidul prin articolul canonic și comunitatea prin contextul ride-together. O poveste fictivă are clasificare în antet și nu generează trasee, participanți sau evenimente.
+- [Ghid MTB](editorial-ghid-mtb-manifest.json). Alege același buying-guide folosit de [ATV](editorial-atv-manifest.json), compoziția magazine și universul velo. Cardurile comparative folosesc overlay sau compact. În rich-text selectează imaginea din bibliotecă, activează illustration și completează moreTitle și sections pentru explicațiile extensibile. Alege poziția side pentru comparația în paralel. Folosește steps cu process pentru secvența conectată. Linkurile pot indica un singur context, o referință canonică sau un bloc. Pentru mărime alege blocul diagramei. Pentru produse folosește items și, separat, discovery pentru modele sau categorii. Publică numai referințe vizibile. Pentru legăturile spre showroom și kit folosește activitatea mtb.
 
 La revizie verifică imaginile, ordinea cuprinsului, condițiile și legăturile în previzualizare. Trimite ciorna la verificare, apoi publică prin rolul autorizat. [Comparații în Chromium](journal-acceptance.md).
 
@@ -164,7 +164,7 @@ La revizie verifică imaginile, ordinea cuprinsului, condițiile și legăturile
 
 ### Colecții de trasee și destinații
 
-Exemple complete pentru MOTO (artefact local `editorial-moto-trasee-adventure-manifest.json`), VELO (artefact local `editorial-velo-trasee-romania-manifest.json`) și ATV & SSV (artefact local `editorial-atv-romania-offroad-routes-manifest.json`).
+Exemple complete pentru [MOTO](editorial-moto-trasee-adventure-manifest.json), [VELO](editorial-velo-trasee-romania-manifest.json) și [ATV & SSV](editorial-atv-romania-offroad-routes-manifest.json).
 
 1. Alege route-collection-guide și universul principal. Adaugă introducerea cu mediaSide right. Păstrează o singură colecție route-collection vizibilă.
 2. În Repere geografice caută o destinație sau un traseu. Verifică înregistrarea din Adventure Hub. Completează titlul, fotografia, rezumatul și contextul. Păstrează itemId la mutare. Poți folosi săgețile sau tragerea elementului.
@@ -175,17 +175,17 @@ Exemple complete pentru MOTO (artefact local `editorial-moto-trasee-adventure-ma
 
 ### Analize de vehicule și ghid de cumpărare
 
-- Refolosește vehicle-review pentru BMW (artefact local `editorial-moto-bmw-r1300gs-manifest.json`), Trek (artefact local `editorial-velo-trek-fuel-ex-manifest.json`), Ski-Doo (artefact local `editorial-snow-skidoo-summit-review-manifest.json`) și Maverick (artefact local `editorial-maverick-manifest.json`). În relationships alege modelul și configurația. În vehicle-specifications selectează configurația, câmpurile, sursa și opțional highlights. Verifică anul, echiparea, unitatea puterii și tipul masei. Pentru șenilă folosește senila și profilSenila din aceeași echipare. Nu amesteca variantele. Evaluarea calitativă folosește feature-grid cu assessment.
-- În ghidul de cumpărare VELO (artefact local `editorial-velo-alegere-bicicleta-manifest.json`), folosește buying-guide, comparison-cards cu presentation guide și câte o cheie distinctă în criteria. Nivelurile sunt orientative. Setează fromCards pe comparison-table, feature-grid și products. Configurează cheile coloanelor și lasă rows gol. Alege modelul numai dacă există public. Pentru propulsie folosește filtrul e-bike. Pașii folosesc arrows.
+- Refolosește vehicle-review pentru [BMW](editorial-moto-bmw-r1300gs-manifest.json), [Trek](editorial-velo-trek-fuel-ex-manifest.json), [Ski-Doo](editorial-snow-skidoo-summit-review-manifest.json) și [Maverick](editorial-maverick-manifest.json). În relationships alege modelul și configurația. În vehicle-specifications selectează configurația, câmpurile, sursa și opțional highlights. Verifică anul, echiparea, unitatea puterii și tipul masei. Pentru șenilă folosește senila și profilSenila din aceeași echipare. Nu amesteca variantele. Evaluarea calitativă folosește feature-grid cu assessment.
+- În [ghidul de cumpărare VELO](editorial-velo-alegere-bicicleta-manifest.json), folosește buying-guide, comparison-cards cu presentation guide și câte o cheie distinctă în criteria. Nivelurile sunt orientative. Setează fromCards pe comparison-table, feature-grid și products. Configurează cheile coloanelor și lasă rows gol. Alege modelul numai dacă există public. Pentru propulsie folosește filtrul e-bike. Pașii folosesc arrows.
 - În products selectează produse publice sau discovery cu referințe de categorie. Verifică legăturile, eligibilitatea și sursa fiecărei afirmații înainte de a trimite la revizie. Previzualizarea arată ultima ciornă salvată. Publicarea necesită rolul corespunzător.
 
 Pentru reproducere locală, după inițializarea registrului Adventure și compilarea API, rulează din apps/api comanda `node --env-file=.env scripts/seed-editorial-local.cjs` cu DATABASE_URL local. Fără argument se rezolvă și dependențele. Pentru un articol cu dependențele deja publicate poți adăuga slugul la comandă. Verifică rezultatul simulării înainte de import în Studio. Un conflict cu o editare manuală se rezolvă prin revizie.
 
-Raport și capturi (artefact local `collections-acceptance.md`)
+[Raport și capturi](collections-acceptance.md)
 
 ## Echipament, iarnă și vehicule nautice
 
-Pornește de la ghidul complet de echipament (artefact local `editorial-snow-equipment-guide-manifest.json`), colecția de iarnă (artefact local `editorial-snow-romania-routes-manifest.json`) sau analiza GTX (artefact local `editorial-marine-seadoo-gtx-review-manifest.json`). Toate sunt manifeste v1 validate. Pentru o reproducere în baza locală deja inițializată, după compilarea API, rulează din apps/api cu DATABASE_URL local.
+Pornește de la [ghidul complet de echipament](editorial-snow-equipment-guide-manifest.json), [colecția de iarnă](editorial-snow-romania-routes-manifest.json) sau [analiza GTX](editorial-marine-seadoo-gtx-review-manifest.json). Toate sunt manifeste v1 validate. Pentru o reproducere în baza locală deja inițializată, după compilarea API, rulează din apps/api cu DATABASE_URL local.
 
 ```sh
 node --env-file=.env scripts/seed-editorial-local.cjs snow-equipment-guide
@@ -205,7 +205,7 @@ Aceste comenzi importă și publică local după simulare. Pentru simpla validar
 5. Pentru route-collection-guide folosește o singură colecție. În universul snow selectează Snowmobile numai pentru o versiune eligibilă cu acea activitate. Pentru destinații nu completa activitatea. Verifică separat permisiunile și sezonul operațional.
 6. În vehicle-review alege vehiculul și configurația exactă. Selectează în vehicle-specifications câmpurile pentru carenă, propulsie, afișaj, depozitare și sarcină. Folosește putereHp pentru hp declarați. Verifică anul, piața și opțiunile în documentația producătorului.
 
-Rezultatele validării și capturile (artefact local `snow-marine-acceptance.md`)
+[Rezultatele validării și capturile](snow-marine-acceptance.md)
 
 ## EST-92 · Comparații de echipamente și colecții nautice
 
@@ -213,4 +213,4 @@ Rezultatele validării și capturile (artefact local `snow-marine-acceptance.md`
 2. Pentru un tabel calitativ activează fromCards și byCriterion. Fiecare criteriu are aceeași cheie în opțiuni și în coloanele tabelului. Configurează nivelul, explicația accesibilă, pictograma și observația. Pentru comparația tehnică folosește în schimb configurații individuale și specFields, cu an, piață și unități verificabile.
 3. În products alege produse vizibile. Opțional selectează atributul public al produsului care documentează compatibilitatea. La schimbarea piesei selectează din nou dovada. Păstrează gol în absența dovezii. Pentru categorii fără ofertă, folosește discovery cu subiect, ilustrație și acțiune validă. O singură categorie rezolvată permite acces direct la opțiunile ei în kit.
 4. Pentru o colecție de destinații ordonează o singură dată reperele în route-collection. Harta și tabelul preiau ordinea. În fișa destinației completează tipul și sursa geografică. Introdu doar suprafețe documentate în hectare. Confirmă separat accesul pe apă înainte de a indica o activitate.
-5. Verifică lista de pregătire cu identificatori stabili, cuprinsul, CTA-urile și cele trei legături editoriale în previzualizare și pe mobil. Manifeste și capturi (artefact local `water-choices-acceptance.md`)
+5. Verifică lista de pregătire cu identificatori stabili, cuprinsul, CTA-urile și cele trei legături editoriale în previzualizare și pe mobil. [Manifeste și capturi](water-choices-acceptance.md)

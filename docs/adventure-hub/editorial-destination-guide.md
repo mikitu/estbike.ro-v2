@@ -7,7 +7,7 @@ Pentru MOTO, VELO, ATV & SSV, SNOW și WATER & MARINE, ghidul pornește de la o 
 | Referință | Când se folosește | Structură |
 |---|---|---|
 | [Transalpina](../../assets/screenshots/editorial/transalpina-legenda-1440.png) | Ghid cu mai multe repere și pregătire | Hero, highlights, introducere ilustrată, repere, hartă și pregătire, sidebar de navigare, final |
-| Macheta proprietarului pentru Cheile Bicazului (artefact local `destination-guide-cheile-bicazului-reference.png`) | Reportaj de destinație centrat pe fotografie | Hero lat, introducere cu fotografie, triptic, cadru regional, sfaturi compacte, carduri comerciale și lecturi în coloana principală. Sidebar cu repere, hartă și sfaturi |
+| [Macheta proprietarului pentru Cheile Bicazului](../../assets/screenshots/editorial/destination-guide-cheile-bicazului-reference.png) | Reportaj de destinație centrat pe fotografie | Hero lat, introducere cu fotografie, triptic, cadru regional, sfaturi compacte, carduri comerciale și lecturi în coloana principală. Sidebar cu repere, hartă și sfaturi |
 
 Pentru a doua compoziție folosește destination-guide cu composition magazine. Refolosește introduction și rich-text cu imagine și mediaSide, gallery, feature-grid, products și related. Folosește facts, geography și checklist cu placement sidebar pentru panourile laterale. Activează formatul clasic pentru ghiduri care au nevoie de o bandă de highlights și cuprins. Păstrează elementele relevante. Drepturile, statusurile de verificare și datele provizorii rămân în Studio.
 

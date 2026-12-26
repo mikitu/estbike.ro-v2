@@ -41,7 +41,8 @@ function content(form: FormData, previous: Record<string,unknown> = {}): Adventu
   };
   if (kind === "destination") {
     const latitude = number("latitude"), longitude = number("longitude");
-    return { ...common,kind,details:{ ...jsonDefaults,countryCode:optional("countryCode"),region:optional("region"),locality:optional("locality"),
+    return { ...common,kind,details:{ ...jsonDefaults,geographyType:optional("geographyType"),surfaceHectares:number("surfaceHectares"),geographySource:optional("geographySource"),
+      countryCode:optional("countryCode"),region:optional("region"),locality:optional("locality"),
       sortOrder:number("sortOrder"),position:latitude === undefined && longitude === undefined ? undefined : {latitude:latitude!,longitude:longitude!},
       points:read("points").split("\n").filter(Boolean).map(line => {
         const [name,...description] = line.split("|");

@@ -1,0 +1,415 @@
+{
+  "document": {
+    "title": "Top 5 trasee off-road pentru ATV & SSV în România",
+    "titleBreaks": [
+      4,
+      8
+    ],
+    "subtitle": "De la Parâng la Dunăre, descoperă cinci zone și află cum alegi o tură organizată pentru ATV sau SSV.",
+    "summary": "De la Parâng la Dunăre, descoperă cinci zone și află cum alegi o tură organizată pentru ATV sau SSV.",
+    "composition": "magazine",
+    "template": "route-collection-guide",
+    "category": "trasee",
+    "primaryUniverse": "atv-ssv",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Trasee"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "2837c6ec-5518-5e4c-857b-829abba452e7",
+      "alt": "Un SSV și un ATV pe teren pietros, între munți"
+    },
+    "focal": {
+      "x": 76,
+      "y": 12
+    },
+    "ogMedia": {
+      "mediaRef": "2837c6ec-5518-5e4c-857b-829abba452e7",
+      "alt": "Un SSV și un ATV pe teren pietros, între munți"
+    },
+    "seoTitle": "Top 5 trasee off-road pentru ATV & SSV în România",
+    "seoDescription": "De la Parâng la Dunăre, descoperă cinci zone și află cum alegi o tură organizată pentru ATV sau SSV.",
+    "highlights": [
+      {
+        "title": "5 zone off-road",
+        "description": "Munți, păduri și văi",
+        "icon": "mountain"
+      },
+      {
+        "title": "ATV & SSV",
+        "description": "Alegerea vehiculului",
+        "icon": "vehicle"
+      },
+      {
+        "title": "Niveluri diferite",
+        "description": "Ritm și experiență",
+        "icon": "levels"
+      },
+      {
+        "title": "Detalii utile",
+        "description": "Repere și regiuni",
+        "icon": "map"
+      },
+      {
+        "title": "Sfaturi din teren",
+        "description": "Echipare și pregătire",
+        "icon": "helmet"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "42a80342-bb70-5ec0-8a79-83c70feb9678",
+        "schemaVersion": 1,
+        "heading": "De ce merită să explorezi România off-road cu ATV & SSV",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "O vale îngustă și un platou alpin cer planuri diferite. Cere organizatorului traseul permis pentru vehiculul tău. Un SSV poate cere mai mult spațiu decât un ATV. Verifică lățimea pasajelor și locurile de oprire."
+          ],
+          "image": {
+            "mediaRef": "3a819413-1d56-58d0-85bc-c3f0ce5d6afd",
+            "alt": "Un ATV și un SSV la apus, cu munții în depărtare"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "f1f4e210-442c-5cfe-8521-dd9b20499888",
+        "schemaVersion": 1,
+        "heading": "Cele 5 trasee recomandate",
+        "anchor": "trasee",
+        "type": "route-collection",
+        "content": {
+          "compact": true,
+          "numbered": true,
+          "entries": [
+            {
+              "itemId": "7a466165-b533-51a4-87e4-72edeb273d9b",
+              "reference": {
+                "kind": "destination",
+                "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+              },
+              "title": "Transalpina – Pasul Urdele",
+              "summary": "Creste deschise și serpentine. Pentru o ieșire dincolo de șosea, cere un itinerar autorizat separat.",
+              "image": {
+                "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+                "alt": "Șosea pe creasta muntelui"
+              },
+              "context": "Panorame alpine"
+            },
+            {
+              "itemId": "f13124f7-7fa1-5e78-87a9-d1ac27330bb8",
+              "reference": {
+                "kind": "destination",
+                "id": "e1f83db1-a53c-5fa1-847b-4f70c9fe5fdc"
+              },
+              "title": "Munții Apuseni – Padiș",
+              "summary": "Între păduri și poieni, întreabă organizatorul ce segmente sunt permise și unde poate întoarce un SSV.",
+              "image": {
+                "mediaRef": "8bdcd0f2-4c57-5b69-8112-0638501ce0cd",
+                "alt": "Drum sinuos între dealuri împădurite"
+              },
+              "context": "Peisaj carstic"
+            },
+            {
+              "itemId": "685ff8d5-b029-5753-8a08-20232d764f57",
+              "reference": {
+                "kind": "destination",
+                "id": "fddf97f4-10cc-5098-8627-93ac9533e732"
+              },
+              "title": "Bușteni – Munții Bucegi",
+              "summary": "Abruptul Bucegilor domină valea. Pentru o primă tură, caută un circuit privat cu instructor și zonă de probă.",
+              "image": {
+                "mediaRef": "f35fc70b-2a65-5d30-82e7-b79687202b70",
+                "alt": "ATV într-o pădure luminată de soare"
+              },
+              "context": "Vederi spre abrupt"
+            },
+            {
+              "itemId": "2966bcf0-a615-58f4-861a-1d8ff1d14ce7",
+              "reference": {
+                "kind": "destination",
+                "id": "381ea8d8-fb59-51af-8dca-d785f7214b28"
+              },
+              "title": "Clisura Dunării – Cazanele Dunării",
+              "summary": "Șoseaua urmărește fluviul printre stânci. Verifică unde se termină drumul public și unde începe terenul privat.",
+              "image": {
+                "mediaRef": "f4e7f2a3-bfd5-57ff-8226-3fb717180d3c",
+                "alt": "Fluviul între pereți de stâncă"
+              },
+              "context": "Defileul Dunării"
+            },
+            {
+              "itemId": "6e02005a-31de-5717-8d9d-cae2ba1fbb82",
+              "reference": {
+                "kind": "destination",
+                "id": "cad9f3e4-30c1-51d2-8cf1-6dc51738115a"
+              },
+              "title": "Bucovina – Vatra Dornei",
+              "summary": "Pajiști și culmi împădurite în jurul depresiunii. Cere ghidului o variantă de întoarcere dacă plouă.",
+              "image": {
+                "mediaRef": "fff0b5e1-1904-533b-8c32-4e7f8112727b",
+                "alt": "Drum de munte la marginea pădurii"
+              },
+              "context": "Văi"
+            }
+          ],
+          "fields": [
+            "destination",
+            "region",
+            "context",
+            "activity"
+          ],
+          "columns": [
+            "destination",
+            "region",
+            "context",
+            "activity",
+            "distance",
+            "maximum",
+            "difficulty"
+          ],
+          "comparisonTitle": "Comparația traseelor"
+        }
+      },
+      {
+        "id": "23673fa7-3ddf-579a-8cd5-a1265891b0d7",
+        "schemaVersion": 1,
+        "heading": "Sfaturi pentru o tură reușită",
+        "anchor": "sfaturi",
+        "type": "steps",
+        "content": {
+          "presentation": "icons",
+          "items": [
+            {
+              "title": "Pregătește vehiculul",
+              "description": "Verifică frânele, direcția și pneurile conform manualului.",
+              "icon": "tools"
+            },
+            {
+              "title": "Urmărește vremea",
+              "description": "Verifică prognoza pentru fiecare etapă.",
+              "icon": "weather"
+            },
+            {
+              "title": "Planifică traseul",
+              "description": "Confirmă accesul, autonomia și opririle.",
+              "icon": "map"
+            },
+            {
+              "title": "Mergi în grup",
+              "description": "Stabiliți semnalele și locurile de regrupare.",
+              "icon": "team"
+            },
+            {
+              "title": "Respectă natura",
+              "description": "Rămâi pe traseul permis și ia deșeurile cu tine.",
+              "icon": "leaf"
+            }
+          ]
+        }
+      },
+      {
+        "id": "afbacb82-51da-598c-880c-835535a92c92",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "reference": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "image": {
+                "mediaRef": "553ff3dd-5c67-52c3-8f87-fd10fc66f063",
+                "alt": "Cască off-road"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "40f94523-b71b-568e-8422-98f2efb8ec7d",
+                "alt": "Ochelari de protecție"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+              },
+              "image": {
+                "mediaRef": "3f53a652-2653-5e15-8ae8-5e789ab123ab",
+                "alt": "Geacă off-road"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "a5bdd1ec-70ba-8126-8f44-95e04405cf47"
+              },
+              "image": {
+                "mediaRef": "2e2fb797-e301-51aa-8b22-e179bfb843db",
+                "alt": "Troliu pentru vehicul"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "8c9f9510-d360-508c-81f0-a2b881c68802",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Alege peisajul care te atrage, apoi cere traseul exact, cu puncte de oprire și întoarcere. Confirmă separat accesul pentru ATV sau SSV și adaptează ritmul la experiența grupului."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "8293d90c-02f7-5082-8870-547b6cfec16f",
+        "schemaVersion": 1,
+        "heading": "Harta traseelor",
+        "anchor": "harta",
+        "placement": "sidebar",
+        "type": "collection-map",
+        "content": {
+          "actionLabel": "Vezi traseele pe hartă",
+          "relief": true,
+          "tracks": false
+        }
+      },
+      {
+        "id": "e5fe0582-126d-54b0-80b6-f704e0406461",
+        "schemaVersion": 1,
+        "heading": "Cum te pregătești pentru traseu",
+        "anchor": "verificare",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "cta": {
+            "label": "Ghid de echipament pentru off-road",
+            "reference": {
+              "kind": "article",
+              "id": "3b920603-17d8-4286-a6ed-98a335d0ff39"
+            }
+          },
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Verifică starea tehnică a vehiculului."
+            },
+            {
+              "title": "Consultă prognoza și condițiile de teren."
+            },
+            {
+              "title": "Probează casca, ochelarii și mănușile."
+            },
+            {
+              "title": "Planifică opririle și alimentarea."
+            },
+            {
+              "title": "Verifică dacă echipamentul de recuperare se potrivește vehiculului."
+            },
+            {
+              "title": "Confirmă accesul și acordul proprietarilor."
+            }
+          ]
+        }
+      },
+      {
+        "id": "87f80786-0e74-5148-8091-d55e0b854254",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — ATV & SSV",
+          "description": "Pregătește echipamentul pentru o tură off-road, de la protecții la bagaje.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "off-road"
+          },
+          "image": {
+            "mediaRef": "1406cc9b-4405-595e-8dfb-9538a2bc8b98",
+            "alt": "Cutie de bagaje pentru ATV"
+          }
+        }
+      },
+      {
+        "id": "5ac0df3f-7d7c-50a5-844b-2f97c5d496b6",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă comunitatea ATV & SSV, ieșiri în grup și evenimente.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "b19bad26-e9e0-56c6-8211-c14f87069944",
+            "alt": "Grup pe ATV-uri prin pădure"
+          }
+        }
+      },
+      {
+        "id": "8d0f93e2-50ea-5b33-870e-4dca530c8529",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "4d05c259-154a-4367-919c-9f1ec62dcda3"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "33f27458-79b4-405e-ab25-7166cb740f6e"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "3b920603-17d8-4286-a6ed-98a335d0ff39"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "atv-romania-offroad-routes",
+  "slug": "atv-romania-offroad-routes",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

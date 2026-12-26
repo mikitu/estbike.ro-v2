@@ -1,0 +1,393 @@
+{
+  "document": {
+    "title": "Test: BMW R 1300 GS — regele adventure?",
+    "subtitle": "Ce aduce nou boxerul BMW și ce merită verificat la ghidon, de la serpentinele pe asfalt până la primii kilometri pe pietriș.",
+    "summary": "Ce aduce nou boxerul BMW și ce merită verificat la ghidon, de la serpentinele pe asfalt până la primii kilometri pe pietriș.",
+    "composition": "magazine",
+    "template": "vehicle-review",
+    "category": "review",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Adventure touring"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "21d989d7-adb3-5d58-8aec-972c858e5f25",
+      "alt": "Motociclist pe o șosea de munte în lumina serii"
+    },
+    "focal": {
+      "x": 78,
+      "y": 0
+    },
+    "ogMedia": {
+      "mediaRef": "21d989d7-adb3-5d58-8aec-972c858e5f25",
+      "alt": "Motociclist pe o șosea de munte în lumina serii"
+    },
+    "seoTitle": "Test: BMW R 1300 GS — regele adventure?",
+    "seoDescription": "Ce aduce nou boxerul BMW și ce merită verificat la ghidon, de la serpentinele pe asfalt până la primii kilometri pe pietriș.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "d000da52-1a45-522a-8918-7c6860be8cf4",
+        "schemaVersion": 1,
+        "heading": "Ce merită evaluat",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Cât de ușor întorci motocicleta într-o parcare în pantă? Dar după ce ai prins bagajele și a urcat pasagerul? Pentru o zi întreagă de serpentine, aceste două întrebări spun la fel de mult ca puterea motorului."
+          ],
+          "image": {
+            "mediaRef": "584dba51-c500-5198-81c3-8e75cdeaa150",
+            "alt": "Motocicletă adventure cu motor boxer, din trei sferturi"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "5810d188-f3fa-59ce-82e6-ce3c1370fcc8",
+        "schemaVersion": 1,
+        "heading": "Stadiul testului",
+        "anchor": "verificare",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Pornim de la fișa BMW pentru versiunea standard cu schimbător manual. La proba pe drum vom urmări răspunsul la turații joase, protecția la vânt și poziția în picioare pe scărițe."
+          ]
+        }
+      },
+      {
+        "id": "3d4e03b4-eac5-5740-8234-5f397a30a9b5",
+        "schemaVersion": 1,
+        "heading": "BMW R 1300 GS — pe scurt",
+        "anchor": "pe-scurt",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Cutia de viteze se mută sub boxerul cu doi cilindri. În față, BMW folosește EVO Telelever, iar în spate, EVO Paralever. Suspensia cu reglaj dinamic DSA rămâne opțională."
+          ],
+          "framed": true,
+          "image": {
+            "mediaRef": "6e262a42-7843-5019-813e-9a586a9603bc",
+            "alt": "Detaliu al carenajului GS"
+          },
+          "mediaSide": "left"
+        }
+      },
+      {
+        "id": "96ae14d7-8e04-591c-8b54-a5743822da41",
+        "schemaVersion": 1,
+        "heading": "Pe teren — ce urmărești la probă",
+        "anchor": "utilizare",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "62061f6f-78b8-5cdf-8a17-4e4ef04a4fa0",
+            "alt": "Motociclist pe un drum de pietriș în pădure"
+          },
+          "items": [
+            {
+              "title": "Pe asfalt",
+              "description": "În modul Road, urmărește cât de lin reiei accelerația la ieșirea din viraj.",
+              "icon": "route"
+            },
+            {
+              "title": "Pe drumuri de pietriș",
+              "description": "Pe un sector permis, compară dozarea gazului în modul Enduro cu cea din Road.",
+              "icon": "mountain"
+            },
+            {
+              "title": "Confort la drum lung",
+              "description": "Încearcă parbrizul în poziții diferite și observă unde se simte curentul de aer.",
+              "icon": "suspension"
+            }
+          ]
+        }
+      },
+      {
+        "id": "5b02b13f-d6d6-5ce0-8901-29bf60e40783",
+        "schemaVersion": 1,
+        "heading": "Avantaje și limitări",
+        "anchor": "avantaje",
+        "type": "pros-cons",
+        "content": {
+          "advantages": [
+            "Distribuție variabilă BMW ShiftCam",
+            "Transmisie finală prin cardan",
+            "Moduri Eco, Rain, Road și Enduro",
+            "ABS Pro integral și control al tracțiunii",
+            "Parbriz reglabil"
+          ],
+          "limitations": [
+            "Masa la manevrele pe loc",
+            "Lățimea boxerului în spații înguste",
+            "Costul echipării cu DSA",
+            "Asistența cu radar este opțională"
+          ],
+          "positiveTitle": "Puncte forte",
+          "negativeTitle": "De luat în calcul"
+        }
+      },
+      {
+        "id": "146350fd-0e30-5e9a-85ca-f25b7f8b171b",
+        "schemaVersion": 1,
+        "heading": "Specificații principale",
+        "anchor": "specificatii",
+        "placement": "sidebar",
+        "type": "vehicle-specifications",
+        "content": {
+          "reference": {
+            "kind": "configuration",
+            "id": "b9547791-f1e2-5ccd-8001-f86d2b472bd9"
+          },
+          "fields": [
+            "tipMotor",
+            "putere",
+            "cuplu",
+            "transmisie",
+            "greutate",
+            "rezervor"
+          ],
+          "highlights": [
+            "tipMotor",
+            "putere",
+            "cuplu",
+            "greutate",
+            "rezervor",
+            "transmisie"
+          ],
+          "source": {
+            "label": "Fișa BMW Motorrad România",
+            "url": "https://www.bmw-motorrad.ro/ro/models/adventure/r1300gs/technicaldata.html"
+          }
+        }
+      },
+      {
+        "id": "d1b8d594-7487-5ffb-863e-7a3e8074ee41",
+        "schemaVersion": 1,
+        "heading": "Evaluare preliminară",
+        "anchor": "evaluare",
+        "placement": "sidebar",
+        "type": "feature-grid",
+        "content": {
+          "assessment": "criterii de probă",
+          "items": [
+            {
+              "title": "Motor",
+              "description": "Reprize",
+              "icon": "engine"
+            },
+            {
+              "title": "Manevrabilitate",
+              "description": "Viraje strânse",
+              "icon": "compass"
+            },
+            {
+              "title": "Confort",
+              "description": "Cu pasager",
+              "icon": "suspension"
+            },
+            {
+              "title": "Comenzi",
+              "description": "Cu mănuși",
+              "icon": "settings"
+            },
+            {
+              "title": "Bagaje",
+              "description": "Acces la opriri",
+              "icon": "bag"
+            }
+          ]
+        }
+      },
+      {
+        "id": "11235262-5e42-5a29-8724-3a871575cfc9",
+        "schemaVersion": 1,
+        "heading": "Verdict",
+        "anchor": "verdict",
+        "placement": "sidebar",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Merită o probă dacă alternezi ture lungi cu drumuri de pietriș. Pentru naveta zilnică, începe cu o întoarcere în spațiu îngust."
+          ]
+        }
+      },
+      {
+        "id": "51083f55-ab16-5f29-8d80-a35b6e0b26f7",
+        "schemaVersion": 1,
+        "anchor": "modele",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Modele adventure",
+          "cta": {
+            "label": "Vezi gama adventure",
+            "context": "showroom",
+            "activity": "adventure"
+          },
+          "image": {
+            "mediaRef": "584dba51-c500-5198-81c3-8e75cdeaa150",
+            "alt": "Motocicletă de touring"
+          }
+        }
+      },
+      {
+        "id": "e9bf305c-1dc1-5e4c-81ca-af2543ab8620",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit",
+          "description": "Configurează echipamentul pentru turele tale de adventure touring.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "adventure"
+          },
+          "image": {
+            "mediaRef": "94c84bdb-fa57-53bb-8d2d-b4668b848ae1",
+            "alt": "Bagaj pregătit pentru o tură moto"
+          }
+        }
+      },
+      {
+        "id": "e881ea1e-5edf-560b-8266-6cd40db980bc",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă turele comunității și întâlnește alți pasionați de moto.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "6b09ba44-7c4c-5d76-86b0-b439dcc15b26",
+            "alt": "Motocicliști pe un drum de munte"
+          }
+        }
+      },
+      {
+        "id": "a94d44fe-9874-58d7-89ab-f11c385d800f",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat pentru BMW R 1300 GS",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+              },
+              "reason": "Cască de touring",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+              },
+              "reason": "Geacă de tură",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+              },
+              "reason": "Mănuși moto",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d6033a35-c9b4-49c8-9778-15d40b6e4e59"
+              },
+              "reason": "Ghete moto",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d174bbe3-01f0-4148-9b62-1ab8f2217329"
+              },
+              "reason": "Rucsac pentru opriri",
+              "classification": "recommended"
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "4e836a81-91d6-5246-87fc-e1c0f8204e68",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Înainte să alegi pachetele opționale, încearcă versiunea standard pe un drum cunoscut. O întoarcere strânsă, câteva denivelări și o porțiune în bătaia vântului te ajută să decizi ce ai schimba pentru turele tale."
+          ]
+        }
+      },
+      {
+        "id": "ecb466a4-c070-552a-8bd5-8445a0556e9e",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a209f687-66e7-47b6-a0f5-f7d459e1dccc"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "5d9ba047-2c75-5d07-82fd-bdfba38e106b"
+      },
+      {
+        "kind": "configuration",
+        "id": "b9547791-f1e2-5ccd-8001-f86d2b472bd9"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "moto-bmw-r1300gs",
+  "slug": "moto-bmw-r1300gs",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

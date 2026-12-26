@@ -32,10 +32,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const {slug}=await params;
   const {article: published} = await loadArticle(slug);
   if (published) {
-    const {document} = published;
-    return {title:document.seoTitle??document.title,description:document.seoDescription??document.summary,
-      alternates:{canonical:articlePath(published.slug)},robots:{index:!published.isDemo,follow:!published.isDemo},
-      openGraph:{type:"article",images:published.hero?[published.hero.href]:[]}};
+    const { document: doc } = published;
+    const og = published.media.find(item => item.mediaRef === doc.ogMedia?.mediaRef) ?? published.hero;
+    const title = doc.seoTitle ?? doc.title;
+    const description = doc.seoDescription ?? doc.summary;
+    return {
+      title, description, alternates: { canonical: articlePath(published.slug) },
+      robots: { index: !published.isDemo, follow: !published.isDemo },
+      authors: doc.author ? [{ name: doc.author }] : undefined,
+      openGraph: {
+        url: articlePath(published.slug), type: "article", title, description, locale: "ro_RO",
+        publishedTime: published.publishedAt ?? undefined, modifiedTime: published.updatedAt,
+        images: og ? [{ url: og.href, alt: og.alt }] : undefined,
+      },
+    };
   }
   if (localAdventurePreview()) {
     const demo=await adventureRead(client=>client.detail("article",slug));
@@ -43,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots:{index:false,follow:false},openGraph:{images:demo.data.hero?[mediaHref(demo.data.hero)]:[]}};
   }
   const article = editorialRepository.get(slug);
-  if (!article) notFound();
+  if (!article) return { title: "Articol Adventure Hub", robots: { index: false, follow: false } };
   return {
     title: article.title, description: article.summary, alternates: { canonical: articlePath(article.slug) },
     openGraph: { type: "article", locale: "ro_RO", title: article.title, description: article.summary, images: [{ url: asset(article.image), alt: article.imageAlt }] },
@@ -52,14 +62,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params, searchParams }: Props) {
   const {slug}=await params;
-  const {article: published} = await loadArticle(slug);
-  if (published) return <main id="continut"><EditorialArticle data={published}/></main>;
+  const { article: published, unavailable } = await loadArticle(slug);
+  if (published) {
+    const markup = !published.isDemo && published.publishedAt ? {
+      "@context": "https://schema.org", "@type": "Article", headline: published.title, description: published.summary,
+      datePublished: published.publishedAt, dateModified: published.updatedAt,
+      author: published.author ? { "@type": "Organization", name: published.author } : undefined,
+      image: published.hero?.href, mainEntityOfPage: articlePath(published.slug),
+    } : null;
+    return <main>
+      {markup && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(markup).replace(/</g,"\\u003c")}}/>}
+      <EditorialArticle data={published}/>
+    </main>;
+  }
   if (localAdventurePreview()) {
     const demo=await adventureRead(client=>client.detail("article",slug));
     if (demo.data) return <AdventureArticle item={demo.data}/>;
     if (demo.unavailable) return <main className="hub-shell"><p role="status">Articolul este temporar indisponibil.</p></main>;
   }
   const article = editorialRepository.get(slug);
+  if (!article && unavailable) return <main id="continut" className="shell site-panel">
+    <h1>Articol indisponibil momentan</h1><Link href={journalPath}>Înapoi la Articole &amp; Ghiduri</Link>
+  </main>;
   if (!article) notFound();
   const selected = editorialQuery(await searchParams).universe;
   const universe = universes.find(item => item.slug === (selected && article.universes.includes(selected) ? selected : article.universes[0]))!;

@@ -104,6 +104,7 @@ export class AdventureOperations {
       coalesce(loc.name,d.title) AS location, s.meeting_point AS "meetingPoint",s.starts_at AS "startsAt",
       state.participation,
       CASE WHEN s.id IS NOT NULL THEN jsonb_build_object(
+        'slug',c.slug,'isDemo',c.is_demo,'position',coalesce(c.details->'position',d.position),'hero',${publicHero},
         'id',s.id,'experienceId',c.id,'title',c.title,'startsAt',s.starts_at,'endsAt',s.ends_at,'timezone',s.timezone,
         'status',CASE WHEN state.participation='full' THEN 'full' ELSE s.status END,
         'capacity',s.capacity,'confirmed',cap.confirmed,'available',greatest(s.capacity-cap.confirmed,0),
@@ -115,7 +116,7 @@ export class AdventureOperations {
       LEFT JOIN business_locations loc ON loc.id=s.location_id
       LEFT JOIN adventure_organisers o ON o.id=s.organiser_id
       LEFT JOIN LATERAL (
-        SELECT target.slug,target.title,target.details->>'region' AS region FROM adventure_links l
+        SELECT target.slug,target.title,target.details->>'region' AS region,target.details->'position' AS position FROM adventure_links l
         JOIN ${source} target ON target.id=l.target_id
         WHERE l.source_id=c.id AND l.role='destination' AND (c.is_demo OR NOT target.is_demo)
         ORDER BY target.title,target.id LIMIT 1
@@ -217,6 +218,7 @@ export class AdventureOperations {
   async submit(input: Enquiry, key: string, account: string | null) {
     if (input.consentReference !== 'adventure-intake-v1') throw new BadRequestException('Versiunea informării privind datele este invalidă.');
     const fingerprint = digest(JSON.stringify([account,input]));
+    const demo = localDemoDatabaseEnabled();
     return this.db.transaction(async db => {
       // Serialise both retries with the same key and duplicate payloads submitted with a fresh key.
       await db.query('SELECT pg_advisory_xact_lock(701,hashtext($1))',[key]);
@@ -232,23 +234,22 @@ export class AdventureOperations {
       if (duplicate) return { id: duplicate.id, status: 'received' as const };
       if (input.contentId) {
         const result = await db.query<{ kind: string; mode: string | null }>(
-          "SELECT kind,details->>'mode' AS mode FROM adventure_public_content WHERE id=$1",[input.contentId]);
+          `SELECT kind,details->>'mode' AS mode FROM ${eventContentSource('$2',false)} c WHERE id=$1`,[input.contentId,demo]);
         if (!result.rowCount) throw new NotFoundException();
         if (input.kind === 'participation' && result.rows[0].mode !== 'participation')
           throw new ConflictException('Experiența nu primește cereri de participare.');
       }
       if (input.sessionId) {
-        const session = await db.query(`SELECT 1 FROM adventure_sessions s JOIN adventure_public_content c ON c.id=s.experience_id
-          WHERE s.id=$1 AND s.experience_id=$2 AND s.starts_at>now() AND s.status IN ('scheduled','open')`,
-        [input.sessionId,input.contentId]);
+        const session = await db.query(`SELECT 1 FROM adventure_sessions s JOIN ${eventContentSource('$3',false)} c ON c.id=s.experience_id
+          WHERE s.id=$1 AND s.experience_id=$2 AND s.starts_at>now() AND s.status IN ('scheduled','open') FOR SHARE OF s`,
+        [input.sessionId,input.contentId,demo]);
         if (!session.rowCount) throw new NotFoundException();
         if (input.kind === 'participation') {
-          const open = await db.query(`SELECT 1 FROM adventure_sessions s JOIN adventure_public_content c ON c.id=s.experience_id
+          const open = await db.query(`SELECT 1 FROM adventure_sessions s JOIN ${eventContentSource('$3',false)} c ON c.id=s.experience_id
             JOIN adventure_session_capacity cap ON cap.id=s.id LEFT JOIN adventure_organisers o ON o.id=s.organiser_id
             WHERE s.id=$1 AND s.status='open' AND (s.opens_at IS NULL OR s.opens_at<=now()) AND (s.closes_at IS NULL OR s.closes_at>now())
-            AND c.details->>'operationalStatus'='active' AND c.details ?& ARRAY['eligibility','safety','cancellation']
-            AND (s.organiser_id IS NULL OR (o.verified AND o.relationship='active' AND NOT o.is_demo))
-            AND cap.confirmed+$2<=s.capacity`,[input.sessionId,input.participantCount]);
+            AND ${eventIntakeEligible} AND ${eventOrganiserEligible}
+            AND cap.confirmed+$2<=s.capacity`,[input.sessionId,input.participantCount,demo]);
           if (!open.rowCount) throw new ConflictException('Sesiunea nu mai acceptă cereri pentru acest număr de participanți.');
         }
       }

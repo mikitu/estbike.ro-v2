@@ -1,0 +1,356 @@
+{
+  "document": {
+    "title": "O noapte la 2.000 m — lecții despre echipă și răbdare",
+    "summary": "Poveste fictivă despre o noapte în care echipa a ales să schimbe planul și a descoperit cât de mult contează să ai răbdare cu oamenii de lângă tine.",
+    "template": "adventure-story",
+    "category": "povesti",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "vara"
+    ],
+    "tags": [
+      "Poveste fictivă"
+    ],
+    "featured": true,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "4a16ad64-35d0-5a62-8769-96f26f3de519",
+      "alt": "Tabără ilustrativă, cu cort la apus în munți"
+    },
+    "focal": {
+      "x": 75,
+      "y": 45
+    },
+    "seoTitle": "O noapte la 2.000 m — lecții despre echipă și răbdare",
+    "seoDescription": "Poveste fictivă despre o noapte în care echipa a ales să schimbe planul și a descoperit cât de mult contează să ai răbdare cu oamenii de lângă tine.",
+    "highlights": [
+      {
+        "title": "Altitudine maximă",
+        "description": "2.000 m",
+        "icon": "mountain"
+      },
+      {
+        "title": "Durată",
+        "description": "2 zile / 1 noapte",
+        "icon": "route"
+      },
+      {
+        "title": "Tip traseu",
+        "description": "Mixt (asfalt + forestier)",
+        "icon": "bike"
+      },
+      {
+        "title": "Echipă",
+        "description": "3 rideri",
+        "icon": "team"
+      },
+      {
+        "title": "Cazare",
+        "description": "Camping",
+        "icon": "tent"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "7e7dd265-4635-571c-801a-6ea176563551",
+        "schemaVersion": 1,
+        "heading": "Începutul planului",
+        "anchor": "plan",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Ioana încercuise cu roșu un loc pe hartă. Acolo urma să bem cafeaua, la răsărit. Aveam două zile, trei motociclete și o noapte la cort. La plecare am verificat din nou chingile. Cafeaua o luaserăm toți trei. Fiecare se temuse că ceilalți doi o vor uita."
+          ],
+          "image": {
+            "mediaRef": "35982ab2-eec5-5490-80ab-e42183e18a5f",
+            "alt": "Cele trei motociclete la marginea pădurii, în lumina serii"
+          },
+          "mediaSide": "panorama"
+        }
+      },
+      {
+        "id": "21d4e206-e283-5076-85b8-dcd6fc687e2e",
+        "schemaVersion": 1,
+        "heading": "Când planul se schimbă",
+        "anchor": "schimbare",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "După asfalt, pe drumul forestier, vântul a început să împingă norii peste culme. „Mai aveți chef de o oră în șa?” a întrebat Ioana când ne-am oprit. Mă chinuiam de un sfert de oră să găsesc curajul să întreb același lucru."
+          ]
+        }
+      },
+      {
+        "id": "eefec307-f64e-5703-8dcd-9042d99ff7bd",
+        "schemaVersion": 1,
+        "anchor": "citat",
+        "type": "quote",
+        "content": {
+          "quote": "„Eu credeam că voi vreți să mergem mai departe.” Am spus-o aproape în cor. Apoi ne-a bufnit râsul.",
+          "style": "highlight"
+        }
+      },
+      {
+        "id": "31852581-7104-5e7c-8a41-9508e3079fad",
+        "schemaVersion": 1,
+        "heading": "O noapte la 2.000 m",
+        "anchor": "lumina",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Am ales împreună locul mai apropiat, la 2.000 m. Ioana întindea cortul, eu țineam bețele. Radu a împărțit supa și singura lingură. Până s-a stins lumina pe celălalt versant, vorbeam deja în șoaptă."
+          ],
+          "image": {
+            "mediaRef": "3c4fa018-5690-5e78-80fe-7926e9148187",
+            "alt": "Cort portocaliu sub Calea Lactee"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "4065da7b-2bad-52e7-8148-8df677a2f1d7",
+        "schemaVersion": 1,
+        "heading": "Dimineața care merită totul",
+        "anchor": "dimineata",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Dimineața, Ioana a mutat cercul roșu pe hartă până sub degetul meu. „Aici am băut cafeaua.” Am strâns cortul pe îndelete. De atunci, la fiecare oprire, ne întrebăm cum ne e înainte să întrebăm câți kilometri mai avem."
+          ],
+          "image": {
+            "mediaRef": "084d6d54-b313-5dc2-8e51-cd7c02e73de0",
+            "alt": "Brațe întinse spre răsărit, lângă motocicletă"
+          },
+          "mediaSide": "left"
+        }
+      },
+      {
+        "id": "a7273f0d-15bd-51f8-87fa-82dfa8ee5aa2",
+        "schemaVersion": 1,
+        "heading": "Lecții din această aventură",
+        "anchor": "lectii",
+        "type": "feature-grid",
+        "content": {
+          "items": [
+            {
+              "title": "Echipă",
+              "description": "O întrebare sinceră le dă și celorlalți curaj să răspundă.",
+              "icon": "team"
+            },
+            {
+              "title": "Răbdare",
+              "description": "Lasă timp de gândire înainte să hotărâți următoarea etapă.",
+              "icon": "compass"
+            },
+            {
+              "title": "Adaptare",
+              "description": "Păstrează o variantă mai scurtă pentru zilele cu vreme schimbătoare.",
+              "icon": "mountain"
+            }
+          ]
+        }
+      },
+      {
+        "id": "f741390e-ba4f-5794-8bbf-12c62d8ff575",
+        "schemaVersion": 1,
+        "heading": "Echipament pentru o aventură similară",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d174bbe3-01f0-4148-9b62-1ab8f2217329"
+              },
+              "reason": "Rucsac pentru opriri",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+              },
+              "reason": "Pentru zile cu ploaie",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+              },
+              "reason": "Geacă pentru vreme schimbătoare",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "7f395392-9e0a-49a7-9ca5-98396684a2b4"
+              },
+              "reason": "Acte la îndemână",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d6033a35-c9b4-49c8-9778-15d40b6e4e59"
+              },
+              "reason": "Încălțăminte pentru tură",
+              "classification": "recommended"
+            }
+          ],
+          "description": "Câteva idei pentru o noapte la cort și două zile pe drum.",
+          "carousel": true
+        }
+      },
+      {
+        "id": "10893e53-0d60-529f-8f52-7c2cf0adcb73",
+        "schemaVersion": 1,
+        "heading": "Detalii tură",
+        "anchor": "detalii",
+        "placement": "sidebar",
+        "type": "facts",
+        "content": {
+          "items": [
+            {
+              "icon": "pin",
+              "label": "Zonă",
+              "value": "Creastă montană"
+            },
+            {
+              "icon": "mountain",
+              "label": "Altitudine max.",
+              "value": "2.000 m"
+            },
+            {
+              "icon": "team",
+              "label": "Echipă",
+              "value": "3 motocicliști"
+            },
+            {
+              "icon": "clock",
+              "label": "Durată",
+              "value": "2 zile / 1 noapte"
+            },
+            {
+              "icon": "bike",
+              "label": "Tip traseu",
+              "value": "Asfalt și forestier"
+            }
+          ]
+        }
+      },
+      {
+        "id": "5d6ec0c6-9075-5974-8012-dd493941c161",
+        "schemaVersion": 1,
+        "heading": "Galerie foto",
+        "anchor": "galerie",
+        "placement": "sidebar",
+        "type": "gallery",
+        "content": {
+          "items": [
+            {
+              "mediaRef": "4a16ad64-35d0-5a62-8769-96f26f3de519",
+              "alt": "Tabără ilustrativă, cu cort la apus în munți"
+            },
+            {
+              "mediaRef": "35982ab2-eec5-5490-80ab-e42183e18a5f",
+              "alt": "Cele trei motociclete la marginea pădurii, în lumina serii"
+            },
+            {
+              "mediaRef": "b2387388-6ca6-583d-8e43-6bd50ede7a17",
+              "alt": "Flăcări și scântei în amurg"
+            },
+            {
+              "mediaRef": "084d6d54-b313-5dc2-8e51-cd7c02e73de0",
+              "alt": "Brațe întinse spre răsărit, lângă motocicletă"
+            },
+            {
+              "mediaRef": "3c4fa018-5690-5e78-80fe-7926e9148187",
+              "alt": "Cort portocaliu sub Calea Lactee"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7f8fe5d9-e8b2-5c19-8a0f-737167d72226",
+        "schemaVersion": 1,
+        "anchor": "pregatire",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Pregătește tura ta",
+          "description": "Vezi ghidul de echipament și checklistul interactiv pentru o tură de 3 zile.",
+          "cta": {
+            "label": "Ghidul de pregătire",
+            "reference": {
+              "kind": "article",
+              "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+            }
+          },
+          "image": {
+            "mediaRef": "5d1481d0-a5df-5739-8ff7-7b46380901a5",
+            "alt": "Bagaje de tură la lizieră"
+          }
+        }
+      },
+      {
+        "id": "03671403-b6d4-5447-84f8-ebef10589e98",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă turele comunității EST BIKE Adventure și găsește oameni cu care să pornești la drum.",
+          "cta": {
+            "label": "Descoperă turele",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "2b7e779b-efa2-50b6-821d-edeea3c5bf39",
+            "alt": "Doi motocicliști la o pauză de seară"
+          }
+        }
+      },
+      {
+        "id": "761c095c-61df-5574-8950-6e077f7af9b0",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1654326b-0bfa-4322-9897-dd46c4b91676"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "o-noapte-la-2000-m",
+  "slug": "o-noapte-la-2000-m",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

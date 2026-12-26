@@ -1,0 +1,278 @@
+{
+  "document": {
+    "title": "Ultima oră de lumină la refugiul de pe creastă",
+    "titleBreaks": [
+      4,
+      7
+    ],
+    "subtitle": "Poveste fictivă despre doi prieteni care învață să renunțe la o etapă prea lungă.",
+    "summary": "Poveste fictivă despre doi prieteni care învață să renunțe la o etapă prea lungă.",
+    "template": "adventure-story",
+    "category": "povesti",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [],
+    "tags": [
+      "Poveste fictivă"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "424fd989-8508-426c-afb4-530b86945a39",
+      "alt": "Refugiu de lemn și două motociclete pe o creastă, deasupra unei văi acoperite de nori"
+    },
+    "focal": {
+      "x": 76,
+      "y": 51
+    },
+    "seoTitle": "Ultima oră de lumină la refugiul de pe creastă",
+    "seoDescription": "Poveste fictivă despre doi prieteni care învață să renunțe la o etapă prea lungă.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "b1f79aaa-acb6-443d-9a80-49f63efc5850",
+        "schemaVersion": 1,
+        "heading": "Drumul pe care încă îl mai aveau de făcut",
+        "anchor": "ultimul-segment",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Radu a oprit motorul și a rămas cu mâna pe cheie. De la refugiu, drumul cotea după un umăr de munte. Pe hartă mai rămânea o bucată de traseu. De pe șa vedea doar până la curbă.",
+            "Anca și-a scos casca. O șuviță îi rămăsese lipită de obraz. A netezit-o cu dosul mănușii și s-a uitat la ultima dungă de lumină de pe coasta din față.",
+            "Pe telefonul lui, traseul se numea încă „Prima pe anul ăsta”. Așa îi spusese într-o seară de februarie. Îi trimisese Ancăi trei versiuni, până când bucla arătase bine chiar și pe harta micșorată.",
+            "— Cât mai avem, după socoteala ta?",
+            "Radu a mărit harta. La scara asta, chiar părea puțin. A micșorat-o la loc."
+          ],
+          "image": {
+            "mediaRef": "de60c749-6f2a-415f-bfce-99947c403ada",
+            "alt": "Anca și Radu privesc valea de lângă refugiu și discută cu harta coborâtă"
+          },
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "8f1a84c0-c59e-444a-9812-0e44db3f4aa2",
+        "schemaVersion": 1,
+        "heading": "Norii peste vale",
+        "anchor": "norii-peste-vale",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Înăuntru, Anca a pus termosul pe pervaz. Când a deșurubat capacul, a ieșit un fir de abur. Radu s-a uitat din nou la cer. Din vale se ridicau norii care, cu un sfert de oră înainte, păreau să stea cuminți sub ei.",
+            "— Putem lăsa bucata aia pe mâine, a zis Anca.",
+            "Radu a împins cana spre ea. De la prânz tot calcula cum să recupereze timpul pierdut. Pauza de masă se întinsese. Pe drumul ocolitor merseseră o vreme după o dubă din care venea miros de pâine caldă. Luate pe rând, întârzierile păruseră mici."
+          ],
+          "image": {
+            "mediaRef": "ed95d22a-488d-409c-9068-7b14d80327a3",
+            "alt": "Termos de inox, cană și mănuși pe pervazul refugiului"
+          },
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "d850b5db-1ef9-485a-8970-114689763246",
+        "schemaVersion": 1,
+        "anchor": "discutia-de-la-refugiu",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "— De vreo oră mă tot gândeam să ne oprim, a zis Anca. Dar nu voiam să fiu eu aia care scurtează tura.",
+            "Radu a întors telefonul pe masă, cu ecranul în jos.",
+            "— Și eu mă gândeam cum să-ți propun același lucru.",
+            "Anca a râs.",
+            "— Păi bine, mă, și noi de ce ne mai uităm la hartă?",
+            "A turnat ceai și în a doua cană."
+          ]
+        }
+      },
+      {
+        "id": "dad09bdc-4e72-4a2f-8b67-817283f02b6b",
+        "schemaVersion": 1,
+        "anchor": "ultima-lumina",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Au băut ceaiul la fereastră, până s-a stins lumina de pe creasta din față."
+          ],
+          "image": {
+            "mediaRef": "352b1aa2-b90a-4715-a083-1753427d7fe0",
+            "alt": "Norii se ridică deasupra versanților, sub ultima fâșie arămie a serii"
+          },
+          "mediaSide": "panorama",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "951b53b9-4b75-4d69-82e2-f6d8689b24e4",
+        "schemaVersion": 1,
+        "heading": "O alegere pentru mâine",
+        "anchor": "o-alegere-pentru-maine",
+        "type": "image",
+        "content": {
+          "image": {
+            "mediaRef": "d1a6a498-0892-4ae5-bb46-1860c5a34a58",
+            "alt": "Un caiet de tură și o mână cu un creion, în lumina dimineții"
+          },
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "9184152e-64dd-44d8-b4ee-7bb557426b22",
+        "schemaVersion": 1,
+        "anchor": "planul-din-caiet",
+        "placement": "side",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Anca a deschis caietul pe masă. A notat pauza de masă, ocolul și, pe al treilea rând, discuția pe care o amânaseră până la refugiu.",
+            "— La cât trec discuția? a întrebat Radu.",
+            "— Pune-o la timp câștigat.",
+            "Au ales pe hartă o răscruce mai apropiată. Dacă ajungeau acolo târziu, se întorceau. Radu a încercuit-o și a lăsat desenul traseului așa cum era, în creion."
+          ]
+        }
+      },
+      {
+        "id": "3b8fa987-27f3-4390-9dbb-65e56101a6a0",
+        "schemaVersion": 1,
+        "heading": "Cercul din caiet",
+        "anchor": "cercul-din-caiet",
+        "type": "image",
+        "content": {
+          "image": {
+            "mediaRef": "01468eab-0a89-4f68-ac4b-a51cff1dfca5",
+            "alt": "Anca și Radu se pregătesc de plecare lângă cele două motociclete, dimineața"
+          },
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "1fd1e383-11dd-49f0-b039-f4dab5fac243",
+        "schemaVersion": 1,
+        "anchor": "plecarea",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Dimineața, valea ieșea pe bucăți din ceață. Pe bancă, lângă ușă, cele două căști se încălzeau într-o fâșie de soare. Anca a pus caietul în buzunarul de sus al genții. De data asta încăpea acolo, fără să scoată nimic.",
+            "La răscruce au ajuns devreme. Radu a ridicat viziera și a arătat cu bărbia spre drumul de întoarcere. Dincolo de cot abia se lumina valea pe care nu o văzuseră cu o seară înainte. Anca a dat din cap. Aveau timp și pentru o cafea."
+          ]
+        }
+      },
+      {
+        "id": "802071cc-bb71-419b-864d-1aec85f08968",
+        "schemaVersion": 1,
+        "heading": "În poveste",
+        "anchor": "detalii-poveste",
+        "placement": "sidebar",
+        "type": "facts",
+        "content": {
+          "items": [
+            {
+              "icon": "team",
+              "label": "Personaje",
+              "value": "Anca și Radu"
+            },
+            {
+              "icon": "mountain",
+              "label": "Decor",
+              "value": "Refugiu fictiv pe creastă"
+            },
+            {
+              "icon": "clock",
+              "label": "Moment",
+              "value": "Seară și dimineață"
+            },
+            {
+              "icon": "target",
+              "label": "Imagini",
+              "value": "Ilustrații generate cu ImageGen"
+            }
+          ]
+        }
+      },
+      {
+        "id": "81454c19-8d90-429a-89ef-1a64d86a0512",
+        "schemaVersion": 1,
+        "heading": "La refugiu",
+        "anchor": "replica-refugiu",
+        "placement": "sidebar",
+        "type": "quote",
+        "content": {
+          "quote": "Pune-o la timp câștigat.",
+          "style": "highlight",
+          "attribution": "Anca · replică din poveste"
+        }
+      },
+      {
+        "id": "4013d5b7-9549-4714-9acd-1c77dbd0d42a",
+        "schemaVersion": 1,
+        "heading": "Dimineața la refugiu",
+        "anchor": "dimineata-refugiu",
+        "placement": "sidebar",
+        "type": "image",
+        "content": {
+          "image": {
+            "mediaRef": "dd155ada-39dd-4031-8035-92a33be90c11",
+            "alt": "Două căști moto pe banca de lângă refugiu"
+          },
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "8c9b12f4-895f-491c-8515-353be2454e1d",
+        "schemaVersion": 1,
+        "anchor": "pregateste-tura",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Pregătește tura ta",
+          "description": "Un ghid practic pentru echipament și bagaje când ai mai multe zile la dispoziție.",
+          "cta": {
+            "label": "Vezi ghidul de pregătire",
+            "reference": {
+              "kind": "article",
+              "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+            }
+          }
+        }
+      },
+      {
+        "id": "ac5143c4-c128-45c1-a82e-20a5e781177e",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "330a60ef-a4e9-475e-8dcc-32e985d121f1"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "86e433b2-f133-485b-b18b-8bead49190e8"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "19058707-765a-47ac-a13f-0b2cd0284385"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "notes": "Poveste fictivă. Anca și Radu, refugiul, dialogul și parcursul sunt fictive. Direcție vizuală aprobată, cu alternarea cadrului caietului și control integral de limbă română.\nReplica Ancăi despre oprire și dialogul care urmează au fost furnizate de proprietar. Replica din sidebar apare identic în poveste.\nCele șapte cadre sunt ilustrații originale ImageGen. Coperta, întâlnirea la refugiu și plecarea folosesc același decor imaginar și aceleași referințe de personaje, echipament și motociclete. Imaginile nu constituie dovezi geografice sau fotografii dintr-o tură reală.\nLecturi canonice: O noapte la 2.000 m, Cheile Bicazului și Echipamentul esențial pentru o tură de 3 zile.",
+  "changeSummary": "Adventure Story aprobată · finisaj vizual și revizie de limbă",
+  "schemaVersion": 1,
+  "externalKey": "moto-pauza-la-refugiu",
+  "slug": "moto-pauza-la-refugiu",
+  "isDemo": true,
+  "source": "estbike-editorial-crew"
+}

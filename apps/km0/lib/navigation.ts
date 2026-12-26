@@ -3,7 +3,6 @@ import { hasAllPermissions, type Principal } from "./access";
 
 type Entry = { id: string; label: string; permissions?: readonly string[]; children?: readonly Entry[]; partial?: boolean };
 
-const planned = (id: string, label: string): Entry => ({ id, label });
 const section = (id: string, label: string, permissions: string[], partial = false): Entry => ({ id, label, permissions, partial });
 export const reportPermissions = ["reports.read", "locations.all", "sales.enquiries.read", "workshop.appointments.read"];
 const workshopPermissions = ["workshop.appointments.read", "locations.all"];
@@ -39,18 +38,12 @@ export const navigation: ReadonlyArray<{ id: string; label: string; entries: rea
     section("devize", "Devize", workshopPermissions), section("consumabile", "Piese și consumabile", [...workshopPermissions,"inventory.read","locations.read"]), section("istoric", "Istoric service", workshopPermissions),
     section("echipa", "Echipă tehnică", workshopPermissions),
   ] },
-  { id: "digital", label: "Experiența digitală", entries: [
-    section("cms", "Website și CMS", ["catalogue.bootstrap.read"], true), section("homepage", "Homepage", ["catalogue.bootstrap.read"], true), section("universuri", "Universuri", ["catalogue.bootstrap.read"], true),
-    section("navigatie", "Navigație", ["catalogue.bootstrap.read"], true), section("campanii", "Bannere și campanii", ["catalogue.bootstrap.read"], true), section("hub", "Adventure Hub", ["catalogue.bootstrap.read"], true),
-    section("harta", "Adventure Map", ["catalogue.bootstrap.read"], true), section("ride", "Ride Together", ["catalogue.bootstrap.read"], true), section("club", "Adventure Club", ["catalogue.bootstrap.read"], true),
-    section("kit", "Build Your Kit", ["catalogue.bootstrap.read"], true), section("media", "Bibliotecă media", ["catalogue.bootstrap.read"], true),
-  ] },
-  { id: "adventure", label: "Adventure Hub", entries: Object.entries(adventureSections).map(([id,label]) =>
+  { id: "experienta-digitala", label: "Experiență digitală", entries: Object.entries(adventureSections).map(([id,label]) =>
     section(id,label,[id==="adventure-solicitari"?"adventure.enquiries":"adventure.read"])) },
   { id: "analiza", label: "Analiză", entries: [
     section("rapoarte", "Rapoarte și statistici", reportPermissions, true), section("performanta-vanzari", "Performanță comercială", ["sales.enquiries.read","reports.read"]),
     section("performanta-service", "Performanță service", [...workshopPermissions,"reports.read"]), section("performanta-catalog", "Performanță catalog", ["products.read"], true),
-    section("activitate-clienti", "Activitate clienți", ["sales.enquiries.read","customers.read"]), planned("activitate-digitala", "Activitate digitală"),
+    section("activitate-clienti", "Activitate clienți", ["sales.enquiries.read","customers.read"]), section("activitate-digitala", "Activitate digitală", [...workshopPermissions,"reports.read"], true),
   ] },
   { id: "administrare", label: "Administrare", entries: [
     section("utilizatori", "Utilizatori", ["staff.directory.read"]), section("roluri", "Roluri și permisiuni", ["staff.directory.read"]),

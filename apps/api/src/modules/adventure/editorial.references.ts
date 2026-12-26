@@ -87,11 +87,14 @@ const vehicleSpecifications = `jsonb_strip_nulls(jsonb_build_object(
   'drive',CASE WHEN jsonb_typeof(w.specifications->'tractiune')='string'
     THEN left(w.specifications->>'tractiune',160) END
 ))`;
+// The article's demo scope is passed as $1 at query time. Its approved local
+// references can use the seeded dataset independently of public WEB browsing.
+const editorialEventSource = eventContentSource('$1', true);
 const experience = (kind: 'destination' | 'route' | 'experience' | 'event') => {
   const contentKind = kind === 'event' ? 'experience' : kind;
   const path = { destination:'destinatii',route:'trasee',experience:'experiente',event:'ride-together' }[kind];
   // Public destination and event routes already admit approved local demonstrations.
-  const publicSource = kind === 'destination' || kind === 'event' ? eventContentSource('$1') : 'adventure_public_content';
+  const publicSource = kind === 'destination' || kind === 'event' ? editorialEventSource : 'adventure_public_content';
   const geography = kind === 'route' ? `,CASE WHEN visible.id IS NOT NULL AND NOT c.is_demo THEN
       '/adventure-map?traseu='||c.slug END AS "mapHref",
     CASE WHEN visible.id IS NOT NULL AND NOT c.is_demo AND v.id IS NOT NULL THEN jsonb_build_object(
@@ -147,7 +150,7 @@ const sources: Record<Ref['kind'],string> = {
     to_char(s.starts_at AT TIME ZONE 'Europe/Bucharest','DD.MM.YYYY HH24:MI') AS detail,null::text AS image
     FROM adventure_sessions s JOIN adventure_content c ON c.id=s.experience_id
     LEFT JOIN adventure_organisers o ON o.id=s.organiser_id
-    LEFT JOIN ${eventContentSource('$1')} visible ON visible.id=c.id WHERE ($1 OR NOT c.is_demo)`,
+    LEFT JOIN ${editorialEventSource} visible ON visible.id=c.id WHERE ($1 OR NOT c.is_demo)`,
   organiser:`SELECT id,name AS title,name AS search,null::text AS href,
     CASE WHEN verified THEN 'Verificat' END AS detail,null::text AS image FROM adventure_organisers WHERE ($1 OR NOT is_demo)`,
   media:`SELECT m.id,coalesce(m.alt,m.caption,m.reference,m.id::text) AS title,m.provenance AS search,

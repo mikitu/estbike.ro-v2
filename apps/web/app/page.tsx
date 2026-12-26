@@ -6,8 +6,8 @@ import { AdventureUniverses, Hero } from "../components/hero";
 import { EquipmentCategories } from "../components/equipment";
 import { PlatformFeatures, RideTogether } from "../components/community";
 import { FeaturedVehicles } from "../components/vehicles/showroom";
-import { StoreLocations } from "../components/stores";
 import { NeaGica } from "../components/nea-gica/nea-gica";
+import { StoreLocations } from "../components/stores";
 import { loadDailyTips, neaGicaArchive, presentDailyTip } from "../lib/nea-gica";
 
 async function HomeDailyTip() {
@@ -25,7 +25,7 @@ export default function Home() {
       <EquipmentCategories />
       <AdventurePicks />
       <Adventure365 />
-      <AdventureHub />
+      <AdventureHub featured />
       <RideTogether />
       <PlatformFeatures />
       <StoreLocations />

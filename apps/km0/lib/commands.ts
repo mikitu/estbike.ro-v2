@@ -365,10 +365,21 @@ async function perform(api: Km0Api, operation: Operation, target: string | undef
       const location = await api.post("/v1/staff/locations", { body: { name: required("name"), capabilities: ["warehouse"] } });
       return { location: location.id };
     }
-    case "location": {
-      const location = await api.post("/v1/staff/locations", { body: {
-        name: required("name"), capabilities: locationCapabilities.filter((entry) => form.getAll("capabilities").includes(entry)),
-      } });
+    case "location":
+    case "editLocation": {
+      const values = {
+        name: required("name"), address: field("address") ?? null,
+        capabilities: locationCapabilities.filter(entry => form.getAll("capabilities").includes(entry)),
+        serviceBookingEnabled: form.get("locationDirectory") === "1" ? form.has("serviceBookingEnabled") : undefined,
+      };
+      if (!values.capabilities.length) throw new InvalidForm("Alege cel puțin o funcție pentru locație.");
+      if (operation === "editLocation") {
+        await api.patch("/v1/staff/locations/{id}", {
+          params: { id: id() }, body: { ...values, active: form.has("active"), revision: number("revision") },
+        });
+        break;
+      }
+      const location = await api.post("/v1/staff/locations", { body: values });
       return form.get("returnInventory") === "1" ? { location: location.id } : undefined;
     }
   }
@@ -381,7 +392,7 @@ const fieldNames: Record<string, string> = {
   parentId: "categorie părinte", categoryId: "categorie", description: "descriere", sku: "SKU", attributes: "atribute",
   csv: "conținut CSV", currency: "monedă", amountMinor: "sumă", baseCurrency: "monedă de bază",
   quoteCurrency: "monedă cotată", rate: "curs", effectiveDate: "data intrării în vigoare", source: "sursă",
-  basisPoints: "puncte de bază", delta: "cantitate", reason: "motiv", capabilities: "funcții",
+  basisPoints: "puncte de bază", delta: "cantitate", reason: "motiv", capabilities: "funcții", address: "adresă",
   brandId: "marcă", storefront: "filtre de magazin", size: "mărime", colour: "culoare", compareAtMinor: "preț de referință",
   vehicleVariantId: "variantă vehicul", productVariantId: "variantă produs", verdict: "verdict", evidence: "dovadă",
 };
@@ -399,6 +410,7 @@ export async function runCommand(operation: Operation, target: string | undefine
         revalidatePath("/operatiuni/[[...slug]]", "page");
         return { message: "Cererea a fost modificată între timp. Verifică versiunea actualizată și retrimite după ce ai revizuit datele." };
       }
+      if (error.status === 409 && operation === "editLocation") return { message: "Locația a fost modificată între timp. Redeschide formularul și verifică datele înainte de a salva." };
       if (error.status === 409 && operation === "price") return { message: "Prețul pentru această monedă s-a schimbat între timp. Reîncarcă formularul și verifică ultima înregistrare înainte de a salva." };
       if (error.status === 409 && operation === "renameSupplier") return { message: "Furnizorul a fost modificat între timp. Reîncarcă fișa și verifică datele înainte de a salva." };
       if (error.status === 409 && operation === "supplier") return { message: "Codul de furnizor este deja folosit. Alege un cod distinct." };
@@ -467,6 +479,14 @@ export async function runCommand(operation: Operation, target: string | undefine
     const back = form.get("returnSupplier");
     const supplier = typeof back === "string" ? reference(back) : undefined;
     redirect("/operatiuni/importuri/" + target + "?salvat=1" + (supplier ? "&returnSupplier=" + supplier : ""));
+  }
+  if (operation === "editLocation" || (operation === "location" && form.get("locationDirectory") === "1")) {
+    const query = new URLSearchParams({ salvat: "1" });
+    for (const field of ["q", "offset", "limit"]) {
+      const value = form.get(field);
+      if (typeof value === "string" && value) query.set(field, value.slice(0, 120));
+    }
+    redirect("/operatiuni/locatii?" + query);
   }
   if (operation === "location" && reference(references?.location)) {
     redirect("/operatiuni/stocuri?view=locatii&location=" + references!.location + "&locatie=salvata");

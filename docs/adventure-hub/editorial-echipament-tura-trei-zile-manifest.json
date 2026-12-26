@@ -1,0 +1,499 @@
+{
+  "document": {
+    "title": "Echipamentul esențial pentru o tură de 3 zile",
+    "summary": "Organizează bagajele în jurul etapelor, opririlor și lucrurilor de care ai nevoie zilnic, fără să cari inutil.",
+    "template": "adventure-preparation-guide",
+    "category": "ghid",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "primavara"
+    ],
+    "tags": [
+      "Pregătire tură"
+    ],
+    "featured": true,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "94c84bdb-fa57-53bb-8d2d-b4668b848ae1",
+      "alt": "Bagaje textile negre prinse cu chingi portocalii"
+    },
+    "focal": {
+      "x": 65,
+      "y": 52
+    },
+    "seoTitle": "Echipamentul esențial pentru o tură de 3 zile",
+    "seoDescription": "Organizează bagajele în jurul etapelor, opririlor și lucrurilor de care ai nevoie zilnic, fără să cari inutil.",
+    "highlights": [
+      {
+        "title": "Durată",
+        "description": "3 zile / 2 nopți",
+        "icon": "calendar"
+      },
+      {
+        "title": "Tip tură",
+        "description": "Asfalt + off-road ușor",
+        "icon": "route"
+      },
+      {
+        "title": "Sezon recomandat",
+        "description": "Primăvară – Toamnă",
+        "icon": "weather"
+      },
+      {
+        "title": "Nivel experiență",
+        "description": "Începător – Avansat",
+        "icon": "bag"
+      },
+      {
+        "title": "Focus",
+        "description": "Echipament, organizare, greutate",
+        "icon": "scale"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "9c7e3882-00c9-5d8c-83da-722190a8f232",
+        "schemaVersion": 1,
+        "heading": "De ce contează o planificare bună",
+        "anchor": "planificare",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "O tură de 3 zile nu înseamnă mult bagaj, ci bagaj potrivit. Alege ce iei după vreme, unde dormi și cât de des te poți opri pentru apă și provizii."
+          ]
+        }
+      },
+      {
+        "id": "4ea63aac-e4f6-5667-851a-71de66bea361",
+        "schemaVersion": 1,
+        "heading": "Lista de echipamente, pe categorii",
+        "anchor": "echipament",
+        "type": "preparation",
+        "content": {
+          "title": "Checklist tură de 3 zile",
+          "description": "Tot ce ai nevoie, organizat logic, cu recomandări și exemple din magazin.",
+          "groups": [
+            {
+              "groupId": "ef12c3b0-566d-5422-8155-05e41e32acaa",
+              "title": "Protecție & siguranță",
+              "icon": "helmet",
+              "image": {
+                "mediaRef": "1f82e4fc-28bd-5e90-8f2d-6fe466ab9de2",
+                "alt": "Cască moto la apus"
+              },
+              "entries": [
+                {
+                  "itemId": "ed1946e3-e940-599c-8590-3cae084347e1",
+                  "title": "Cască (adventure / touring)",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+                  },
+                  "article": {
+                    "kind": "article",
+                    "id": "a209f687-66e7-47b6-a0f5-f7d459e1dccc"
+                  },
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+                      },
+                      "reason": "Cască pentru touring",
+                      "classification": "recommended"
+                    }
+                  ],
+                  "kitSlot": "helmet"
+                },
+                {
+                  "itemId": "3ca9a025-c359-594a-8fa7-732a241b9e4e",
+                  "title": "Geacă moto cu protecții",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                  },
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+                      },
+                      "reason": "Geacă pentru vreme schimbătoare",
+                      "classification": "recommended"
+                    }
+                  ],
+                  "kitSlot": "jacket"
+                },
+                {
+                  "itemId": "b8236630-8758-5975-8a9a-1e514ae48100",
+                  "title": "Pantaloni moto",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "87230b96-1f62-8b2e-95af-7d97480c1d67"
+                  },
+                  "kitSlot": "trousers"
+                },
+                {
+                  "itemId": "89e7a012-7b22-5133-8994-f6383ed77a73",
+                  "title": "Mănuși",
+                  "requirement": "required",
+                  "quantity": 2,
+                  "unit": "perechi",
+                  "notes": "Ține o pereche de schimb uscată.",
+                  "category": {
+                    "kind": "category",
+                    "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+                  },
+                  "kitSlot": "gloves"
+                },
+                {
+                  "itemId": "a91eafee-024e-505c-8f8e-f219e2f1b035",
+                  "title": "Ghete impermeabile",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "144808d2-d783-8162-8c03-50f9c773a90a"
+                  },
+                  "article": {
+                    "kind": "article",
+                    "id": "ee785838-2b4c-4249-8617-d050c90e8faf"
+                  },
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "d6033a35-c9b4-49c8-9778-15d40b6e4e59"
+                      },
+                      "reason": "Încălțăminte pentru tură",
+                      "classification": "recommended"
+                    }
+                  ],
+                  "kitSlot": "footwear"
+                }
+              ]
+            },
+            {
+              "groupId": "3abadd2a-c942-52ae-84fe-485a3c305cc3",
+              "title": "Bagaje & organizare",
+              "icon": "bag",
+              "image": {
+                "mediaRef": "728f9464-80bb-5393-81b4-b49b17da772a",
+                "alt": "Geantă de voiaj prinsă pe motocicletă"
+              },
+              "category": {
+                "kind": "category",
+                "id": "2395e5f7-dc32-8326-a4a7-3cdfc1c3cf6a"
+              },
+              "entries": [
+                {
+                  "itemId": "a4f78c77-7a3d-5067-879a-23ff2c6646c2",
+                  "title": "Geantă roll sau top case",
+                  "requirement": "recommended",
+                  "notes": "Verifică prinderile și sarcina admisă pentru modelul tău.",
+                  "kitSlot": "luggage"
+                },
+                {
+                  "itemId": "841ff438-6119-5f9b-886f-a87689423f68",
+                  "title": "Genți laterale / soft bags",
+                  "requirement": "optional"
+                },
+                {
+                  "itemId": "8bd2c3e9-bb23-5fe1-8d59-1ac9690462d2",
+                  "title": "Saci impermeabili (dry bags)",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "52aa2194-01ce-50e7-84df-95c6bcdde9b8",
+                  "title": "Rucsac compact",
+                  "requirement": "optional",
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "d174bbe3-01f0-4148-9b62-1ab8f2217329"
+                      },
+                      "reason": "Rucsac pentru opriri",
+                      "classification": "recommended"
+                    }
+                  ]
+                },
+                {
+                  "itemId": "d5fd20c5-eb6a-5e75-8122-c82d55a6f4f6",
+                  "title": "Organizator pentru acte",
+                  "requirement": "recommended",
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "7f395392-9e0a-49a7-9ca5-98396684a2b4"
+                      },
+                      "reason": "Acte la îndemână",
+                      "classification": "recommended"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "groupId": "e3fbb8ff-b216-559c-8661-6fd84fa9cc78",
+              "title": "Cazare & confort",
+              "icon": "tent",
+              "image": {
+                "mediaRef": "1a01d82d-6fbf-5f6c-828b-0d039fbccf01",
+                "alt": "Cort iluminat în amurg"
+              },
+              "entries": [
+                {
+                  "itemId": "b37715d0-7fab-5d44-8495-4ae2e3edfac2",
+                  "title": "Cort ușor pentru campare",
+                  "requirement": "conditional",
+                  "condition": "Doar dacă dormi la cort. Dacă ai rezervat o cameră, alege „Nu se aplică”."
+                },
+                {
+                  "itemId": "00cb0970-89d3-5dbc-8355-501b0385b551",
+                  "title": "Sac de dormit potrivit vremii",
+                  "requirement": "conditional",
+                  "condition": "Doar dacă dormi la cort. Dacă ai rezervat o cameră, alege „Nu se aplică”."
+                },
+                {
+                  "itemId": "3a77a33c-ac97-5cb4-8d8a-fb13392c1dda",
+                  "title": "Izopren / saltea",
+                  "requirement": "conditional",
+                  "condition": "Doar dacă dormi la cort. Dacă ai rezervat o cameră, alege „Nu se aplică”."
+                },
+                {
+                  "itemId": "3fd3b9e9-9917-5960-892f-1e09ec9ce17a",
+                  "title": "Pernă compactă",
+                  "requirement": "conditional",
+                  "condition": "Doar dacă dormi la cort. Dacă ai rezervat o cameră, alege „Nu se aplică”."
+                },
+                {
+                  "itemId": "04dcfb6f-7aab-5652-8a66-12e6b99087bb",
+                  "title": "Lanternă / frontală",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "86ac640d-25d7-8e76-ab31-9dda42024997"
+                  }
+                }
+              ]
+            },
+            {
+              "groupId": "d711b677-4584-532e-8830-d996e49c4296",
+              "title": "Esențiale zilnice",
+              "icon": "food",
+              "image": {
+                "mediaRef": "40b2f356-4608-5af1-820b-527c66b798cb",
+                "alt": "Vas compact pe arzător"
+              },
+              "entries": [
+                {
+                  "itemId": "83436319-7ab8-5a12-8155-a564637a4965",
+                  "title": "Apă și gustări",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "9c449f2e-fcb0-574a-8bed-b119c430fb97",
+                  "title": "Acte și datele cazării",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "a8fbe981-0c69-536f-8819-2ea6e62e83ab",
+                  "title": "Haine uscate de schimb",
+                  "requirement": "recommended",
+                  "recommendations": [
+                    {
+                      "reference": {
+                        "kind": "product",
+                        "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+                      },
+                      "reason": "Pentru zile cu ploaie",
+                      "classification": "recommended"
+                    }
+                  ]
+                },
+                {
+                  "itemId": "8a27543a-16b2-5655-853d-778090898214",
+                  "title": "Strat de ploaie",
+                  "requirement": "conditional",
+                  "condition": "Dacă echipamentul de drum nu este impermeabil și se anunță ploaie."
+                },
+                {
+                  "itemId": "47cb9209-5256-5050-8f5b-1b0fea2984a6",
+                  "title": "Produse de igienă",
+                  "requirement": "recommended"
+                }
+              ]
+            },
+            {
+              "groupId": "66845adc-5136-5c3f-8ea8-ceaa852d7c04",
+              "title": "Întreținere & urgențe",
+              "icon": "tools",
+              "image": {
+                "mediaRef": "9f60fa26-086f-5896-864b-890a7a09bc47",
+                "alt": "Unealtă multifuncțională"
+              },
+              "category": {
+                "kind": "category",
+                "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+              },
+              "entries": [
+                {
+                  "itemId": "54ee1b90-29f6-51d1-8cc7-4494c78ad6f5",
+                  "title": "Trusă de scule de bază",
+                  "requirement": "recommended",
+                  "notes": "Alege dimensiunile din manualul motocicletei."
+                },
+                {
+                  "itemId": "7973dff4-9869-5dfd-805f-452187f387d7",
+                  "title": "Kit de pană compatibil",
+                  "requirement": "conditional",
+                  "condition": "Verifică dacă anvelopa are cameră și dacă metoda de reparație este permisă de producător."
+                },
+                {
+                  "itemId": "1e162b2c-03c3-55ba-885b-54bae340a3d8",
+                  "title": "Contact de urgență",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "77f9891e-c430-512e-89cf-bd72571ac078",
+                  "title": "Trusă de prim ajutor",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "5a43f60e-dc2f-5b17-8dc7-45f2c2acd4a7",
+                  "title": "Încărcător și cabluri",
+                  "requirement": "recommended"
+                }
+              ]
+            }
+          ],
+          "activity": "adventure",
+          "season": "vara",
+          "days": 3,
+          "kit": {
+            "title": "Build Your Kit",
+            "description": "Creează-ți propriul kit pentru tura ta de 3 zile, direct din magazin. Adaugă, compară și salvează configurația.",
+            "image": {
+              "mediaRef": "50a4ef85-8b3a-5802-834f-e5f807c041cd",
+              "alt": "Bagaje etanșe și accesorii de camping la apus"
+            },
+            "actionLabel": "Creează kitul tău"
+          }
+        }
+      },
+      {
+        "id": "f33aa2de-651c-58b9-8fc6-5dcfd5de3a0e",
+        "schemaVersion": 1,
+        "heading": "Recomandări din magazin",
+        "anchor": "recomandari",
+        "placement": "wide",
+        "type": "products",
+        "content": {
+          "items": [],
+          "description": "Selecție de echipamente potrivite pentru o tură de 3 zile.",
+          "fromChecklist": true,
+          "carousel": true
+        }
+      },
+      {
+        "id": "3e00b464-7af7-5a6f-8d5f-0bad1e9110cb",
+        "schemaVersion": 1,
+        "heading": "Cum îți organizezi bagajul",
+        "anchor": "bagaj",
+        "placement": "wide",
+        "type": "checklist",
+        "content": {
+          "presentation": "points",
+          "image": {
+            "mediaRef": "245a617f-5a04-581d-837c-543b2970f341",
+            "alt": "Compartimente cu haine, truse și accesorii grupate separat"
+          },
+          "items": [
+            {
+              "title": "Grupează pe categorii (haine, campare, tech)"
+            },
+            {
+              "title": "Folosește saci impermeabili și de compresie"
+            },
+            {
+              "title": "Pune lucrurile grele cât mai jos și central"
+            },
+            {
+              "title": "Ține la îndemână ce folosești des (haine de ploaie, documente, gustări)"
+            }
+          ]
+        }
+      },
+      {
+        "id": "e1ed1271-c428-547a-8f26-c3e93ff254bc",
+        "schemaVersion": 1,
+        "heading": "Sfaturi rapide",
+        "anchor": "sfaturi",
+        "placement": "wide",
+        "type": "checklist",
+        "content": {
+          "presentation": "tips",
+          "items": [
+            {
+              "title": "Verifică prognoza meteo înainte de plecare"
+            },
+            {
+              "title": "Testează echipamentul nou înainte de tură"
+            },
+            {
+              "title": "Verifică sarcina admisă în manualul motocicletei"
+            },
+            {
+              "title": "Ia doar ce folosești cu adevărat"
+            },
+            {
+              "title": "Verifică actele, încărcătoarele și trusa de urgență"
+            }
+          ]
+        }
+      },
+      {
+        "id": "54b02ddb-68f0-5df1-8e91-6f41d0930c4d",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "f66da55d-6d27-4136-b3e0-754220339ab2"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "1654326b-0bfa-4322-9897-dd46c4b91676"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "ee785838-2b4c-4249-8617-d050c90e8faf"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "echipament-tura-trei-zile",
+  "slug": "echipament-tura-trei-zile",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

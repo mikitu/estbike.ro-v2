@@ -3,6 +3,7 @@ import type { VehicleSnapshot } from "../service/requests";
 import type { TransactionMode, VehicleStatus } from "./config";
 export type VehicleBrand={id:string;slug:string;name:string;universeIds:readonly UniverseId[];description:string;relationship:"demonstration"|"pending"|"confirmed";logo?:string;officialWebsite?:string;aliases?:readonly string[];documents?:readonly VehicleDocument[]};
 export type VehicleDefinition=VehicleSnapshot&{
+  canonicalId?:string;
   id:string; brandId:string; slug:string; universe:UniverseId; typeId:string; year:string; segment:string;
   description:string; image:string; gallery:readonly string[]; specs:Record<string,string|number>; verified:false;
   accessoryIds:readonly string[]; oemAccessoryIds?:readonly string[]; documents?:readonly VehicleDocument[];
@@ -18,6 +19,6 @@ export type VehicleVariant={
 };
 export type VehicleListing={
   id:string;definitionId:string;mode:TransactionMode;price?:VehiclePrice;variants:readonly VehicleVariant[];
-  primaryVariantId:string;featuredRank?:number;manufacturerRank?:number;badge?:string;shopProductId?:string;isDemo:true;
+  primaryVariantId:string;featuredRank?:number;manufacturerRank?:number;badge?:string;shopProductId?:string;isDemo:boolean;
 };
 export type VehicleEntry={definition:VehicleDefinition;listing:VehicleListing;brand:VehicleBrand};

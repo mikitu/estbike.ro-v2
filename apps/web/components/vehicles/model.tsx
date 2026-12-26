@@ -65,13 +65,13 @@ function Overview({entry,variant}:{entry:VehicleEntry;variant:VehicleVariant}){
     <div className="vd-overview">
       <div><h2 className="vd-heading">{details?.overviewTitle??"Prezentarea modelului"}</h2><p>{details?.introduction??definition.description}</p></div>
       <div className="vd-overview-photo"><Photo file={details?.actionImage??variant.image??definition.image} sizes="(max-width: 690px) 92vw, 34vw" alt={details?.actionImage?"Motocicletă de aventură pe un drum montan":"Imagine ilustrativă de model"} /></div>
-      <ul>{(details?.highlights??[segmentsLabel(definition.universe,definition.segment),definition.year,statusLabel(variant)]).map(item=><li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
+      <ul>{(details?.highlights??[segmentsLabel(definition.universe,definition.segment),variant.year,statusLabel(variant)]).map(item=><li key={item}><Check aria-hidden="true" />{item}</li>)}</ul>
     </div>
     <DetailAccessories key={variant.id} entry={entry} variant={variant} />
   </>;
 }
 
-export function ModelDetails({entry,criteria,initialTab,initialSelection,displayCurrency,brandHref,listHref}:{entry:VehicleEntry;displayCurrency?:VehicleCurrency;brandHref:string;listHref:string;criteria?:{id?:string;year?:string;colour?:string};initialTab?:string;initialSelection?:string}){
+export function ModelDetails({entry,criteria,initialTab,initialSelection,displayCurrency,brandHref,listHref,requestQuote}:{entry:VehicleEntry;requestQuote?:boolean;displayCurrency?:VehicleCurrency;brandHref:string;listHref:string;criteria?:{id?:string;year?:string;colour?:string};initialTab?:string;initialSelection?:string}){
   const {definition,listing,brand}=entry;
   const owned=useGarageVehicles().find(item=>item.definitionId===definition.id);
   const [id,setId]=useState(()=>pickVehicleVariant(listing.variants,listing.primaryVariantId,criteria).id);
@@ -122,20 +122,20 @@ export function ModelDetails({entry,criteria,initialTab,initialSelection,display
           <DetailPrice price={selectedPrice} currency={displayCurrency} />
           <div className="vd-availability">
             <strong data-status={variant.availability}>{statusLabel(variant)}</strong>
-            <p>Disponibilitate demonstrativă</p>
+            {listing.isDemo&&<p>Disponibilitate demonstrativă</p>}
             {variant.locationIds.length>0&&<div><MapPin aria-hidden="true" />{variant.locationIds.map(location=>location==="furnizor"?<span key={location}>Furnizor · de confirmat</span>:<Link key={location} href="/#magazine">{locationLabel(location)}</Link>)}</div>}
           </div>
-          {listing.variants.length>1&&<fieldset className="vd-colours"><legend>Culoare</legend><div>
+          {listing.isDemo&&listing.variants.length>1&&<fieldset className="vd-colours"><legend>Culoare</legend><div>
             {listing.variants.map(option=><button key={option.id} type="button" aria-pressed={variant.id===option.id} onClick={()=>selectVariant(option)}>
               <span className="vd-colour-image"><Photo file={option.image??definition.image} sizes="(max-width: 690px) 28vw, 11vw" /></span>
               <span>{option.colour}</span>
             </button>)}
           </div></fieldset>}
           {!listing.variants.every(item=>item.year===listing.variants[0].year&&item.version===listing.variants[0].version)&&
-            <label className="vd-variant-select">Variantă și culoare<select aria-label="Variantă și culoare" value={variant.id} onChange={event=>{const chosen=listing.variants.find(item=>item.id===event.target.value);if(chosen)selectVariant(chosen);}}>
-              {listing.variants.map(item=><option key={item.id} value={item.id}>{item.version} · {item.colour} · {item.year}</option>)}</select></label>}
+            <label className="vd-variant-select">{listing.isDemo?"Variantă și culoare":"An model"}<select aria-label={listing.isDemo?"Variantă și culoare":"An model"} value={variant.id} onChange={event=>{const chosen=listing.variants.find(item=>item.id===event.target.value);if(chosen)selectVariant(chosen);}}>
+              {listing.variants.map(item=><option key={item.id} value={item.id}>{listing.isDemo?[item.version,item.colour,item.year].join(" · "):item.year}</option>)}</select></label>}
           <div className="vd-actions">
-            <CommercialAction entry={entry} variant={variant} detailed />
+            <CommercialAction entry={entry} variant={variant} detailed requestQuote={requestQuote} />
             <Link className="vehicle-button outline" href={kit} onClick={()=>trackVehicle("kit",{model:definition.id})}><Layers aria-hidden="true" />Configurează echipamentul</Link>
             {testRide&&<TestRideAction entry={entry} variant={variant} />}
             {owned&&<Link className="vehicle-button outline" href={"/my-garage/vehicule/"+encodeURIComponent(owned.id)}>Vezi în My Garage</Link>}
@@ -153,7 +153,7 @@ export function ModelDetails({entry,criteria,initialTab,initialSelection,display
         </div>
         {tabs.map(([key])=><section key={key} id={"vd-panel-"+key} role="tabpanel" aria-labelledby={"vd-tab-"+key} tabIndex={0} hidden={key!==tab}>
           {key==="prezentare"&&<Overview entry={entry} variant={variant} />}
-          {key==="specificatii"&&<><h2 className="vd-heading">Specificații tehnice</h2><p className="vehicle-note">Date tehnice demonstrative pentru versiunea selectată.</p><TechnicalSpecs specs={spec} /></>}
+          {key==="specificatii"&&<><h2 className="vd-heading">Specificații tehnice</h2><p className="vehicle-note">{listing.isDemo?"Date tehnice demonstrative pentru versiunea selectată.":Object.keys(spec).length?"Datele pot varia în funcție de echipare.":"Specificațiile tehnice sunt în curs de verificare."}</p><TechnicalSpecs specs={spec} /></>}
           {key==="tehnologii"&&<><h2 className="vd-heading">Echipare & tehnologii</h2>
             {definition.detail?.features.length?<div className="vd-feature-grid">{definition.detail.features.filter(item=>!item.variantIds||item.variantIds.includes(variant.id)).map(item=><article className="vehicle-panel" key={item.title}>
               {item.image&&<div><Photo file={item.image} sizes="(max-width: 690px) 90vw, 31vw" /></div>}<h3>{item.title}</h3><p>{item.description}</p></article>)}</div>:<p className="vehicle-panel vd-empty">Informațiile despre echiparea acestei versiuni sunt în curs de confirmare.</p>}

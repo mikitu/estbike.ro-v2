@@ -1,0 +1,385 @@
+{
+  "document": {
+    "title": "Transalpina – legenda drumului dintre nori",
+    "subtitle": "Serpentine, culmi deschise și repere din Parâng pentru o tură moto pe șoseaua de altitudine.",
+    "summary": "Ghid editorial Transalpina cu repere din Parâng, Pasul Urdele, pregătire pentru o tură moto și surse pentru verificarea stării DN67C.",
+    "template": "destination-guide",
+    "category": "destinatii",
+    "primaryUniverse": "moto",
+    "universes": [],
+    "seasons": [
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Tură moto",
+      "DN67C"
+    ],
+    "featured": true,
+    "author": "Redacția EST BIKE Adventure",
+    "hero": {
+      "mediaRef": "aa06b077-f49f-5994-8c3f-74cccb94477e",
+      "alt": "Motociclist pe o șosea alpină, cu munți în depărtare"
+    },
+    "focal": {
+      "x": 72,
+      "y": 57
+    },
+    "seoTitle": "Transalpina – ghid de destinație | EST BIKE Adventure",
+    "seoDescription": "Ghid editorial Transalpina cu repere din Parâng, Pasul Urdele, pregătire pentru o tură moto și surse pentru verificarea stării DN67C.",
+    "highlights": [
+      {
+        "title": "Un drum de legendă",
+        "description": "DN67C, de la pădure spre golul alpin",
+        "icon": "compass",
+        "blockId": "ef816f47-3c2e-5cb9-880b-db15c8bcf9d3"
+      },
+      {
+        "title": "Peisaje deschise",
+        "description": "Serpentine și priveliști spre culmi",
+        "icon": "mountain",
+        "blockId": "8d78dd91-4ad6-57be-8c01-e96d858ba961"
+      },
+      {
+        "title": "Repere pentru opriri",
+        "description": "Urdele, Rânca și Valea Lotrului",
+        "icon": "flag",
+        "blockId": "57ac5d37-f5d9-5480-854e-c193085654b1"
+      },
+      {
+        "title": "Tură pregătită",
+        "description": "Starea drumului și condițiile locale",
+        "icon": "shield",
+        "blockId": "cc919ba8-8497-5cbd-8ed1-b6faf5ed0d6d"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "ef816f47-3c2e-5cb9-880b-db15c8bcf9d3",
+        "schemaVersion": 1,
+        "heading": "Povestea Transalpinei",
+        "anchor": "povestea",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "DN67C, cunoscut ca Transalpina, trece prin zona înaltă a Munților Parâng. Succesiunea de pădure, curbe și porțiuni deschise schimbă perspectiva pe măsură ce urci. Pasul Urdele este reperul alpin, iar Rânca și Obârșia Lotrului apar frecvent în comunicările despre sectorul de altitudine.",
+            "O tură reușită lasă timp și pentru opriri. În loc să fixezi o oră rigidă pentru traversare, alege punctele pe care vrei să le vezi și pregătește o variantă de întoarcere. Lumina, temperatura și vizibilitatea pot fi diferite sus față de locul de plecare."
+          ],
+          "image": {
+            "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+            "alt": "Imagine ilustrativă cu o șosea montană și serpentine"
+          },
+          "mediaSide": "right",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "8d78dd91-4ad6-57be-8c01-e96d858ba961",
+        "schemaVersion": 1,
+        "heading": "De ce este specială?",
+        "anchor": "ce-o-face-speciala",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Șoseaua urmărește relieful, iar trecerea dintre pădure și golul alpin deschide priveliștea spre culmi și văi. Pe două roți, acest contrast se simte și prin schimbările de temperatură și vânt."
+          ],
+          "sections": [
+            {
+              "type": "unordered",
+              "items": [
+                "Priveliști deschise în zona alpină",
+                "Serpentine care cer un ritm adaptat condițiilor",
+                "Repere distincte pentru opriri scurte",
+                "Peisaje diferite spre Valea Lotrului"
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "aa06b077-f49f-5994-8c3f-74cccb94477e",
+            "alt": "Motociclist pe o șosea alpină, cu munți în depărtare"
+          },
+          "mediaSide": "left",
+          "ratio": "5 / 2"
+        }
+      },
+      {
+        "id": "57ac5d37-f5d9-5480-854e-c193085654b1",
+        "schemaVersion": 1,
+        "heading": "Ce poți descoperi în zonă",
+        "anchor": "repere",
+        "type": "comparison-cards",
+        "content": {
+          "items": [
+            {
+              "title": "Lacul Vidra",
+              "description": "Reper de explorat separat, în zona Voineasa, spre Valea Lotrului. Ia în calcul devierea și verifică accesul înainte de a o adăuga în plan.",
+              "icon": "leaf",
+              "image": {
+                "mediaRef": "df411a1c-4fc2-5034-8403-31a6d4e5ea28",
+                "alt": "Peisaj lacustru montan, imagine ilustrativă"
+              }
+            },
+            {
+              "title": "Pasul Urdele",
+              "description": "Reperul de altitudine al șoselei. Pentru fotografii, caută un loc de oprire permis cu vizibilitate bună și spațiu în afara carosabilului.",
+              "icon": "mountain",
+              "image": {
+                "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+                "alt": "Imagine ilustrativă cu o șosea montană și serpentine"
+              },
+              "reference": {
+                "kind": "destination",
+                "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+              }
+            },
+            {
+              "title": "Rânca",
+              "description": "Reper pentru organizarea urcării dinspre Novaci. Confirmă local programul și serviciile de care depinzi înainte de plecare.",
+              "icon": "compass",
+              "image": {
+                "mediaRef": "f65a657a-afb8-54fa-8714-eff3a22df9d4",
+                "alt": "Peisaj montan reprezentativ pentru o tură moto"
+              },
+              "reference": {
+                "kind": "destination",
+                "id": "c48ce8bd-ed40-5777-878b-d7adcfbbd3f2"
+              }
+            },
+            {
+              "title": "Obârșia Lotrului",
+              "description": "Punct de orientare pentru continuarea sau întoarcerea din tura ta. Verifică sectorul exact pe care vrei să îl parcurgi.",
+              "icon": "flag",
+              "image": {
+                "mediaRef": "e4fe9d1a-076e-57a5-8ce9-5536a19d442c",
+                "alt": "Lumină de seară peste un peisaj montan"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "d0f3f424-0ad2-584f-884f-6c433ca1b77b",
+        "schemaVersion": 1,
+        "heading": "Transalpina pe hartă",
+        "anchor": "harta",
+        "type": "geography",
+        "content": {
+          "reference": {
+            "kind": "route",
+            "id": "6e1d9109-753b-5415-8f59-59e753a3313b"
+          },
+          "fallbackReference": {
+            "kind": "destination",
+            "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+          },
+          "image": {
+            "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+            "alt": "Imagine ilustrativă cu o șosea montană și serpentine"
+          },
+          "note": "Pasul Urdele este afișat ca reper geografic. Pentru planificarea deplasării, consultă informațiile despre sectorul rutier ales."
+        }
+      },
+      {
+        "id": "16a8d8a3-d7ad-5942-8636-7742f4c873c6",
+        "schemaVersion": 1,
+        "heading": "Pregătirea pentru tură",
+        "anchor": "pregatire",
+        "placement": "side",
+        "type": "checklist",
+        "content": {
+          "items": [
+            {
+              "title": "Confirmă starea DN67C pentru segmentul ales",
+              "important": true
+            },
+            {
+              "title": "Verifică prognoza la altitudine și vizibilitatea",
+              "important": true
+            },
+            {
+              "title": "Verifică motocicleta conform manualului înainte de plecare"
+            },
+            {
+              "title": "Pregătește un strat termic, apă și mănuși de rezervă"
+            },
+            {
+              "title": "Planifică opririle, alimentarea și o alternativă de întoarcere"
+            }
+          ]
+        }
+      },
+      {
+        "id": "cc919ba8-8497-5cbd-8ed1-b6faf5ed0d6d",
+        "schemaVersion": 1,
+        "heading": "Starea drumului",
+        "anchor": "starea-drumului",
+        "type": "access-conditions",
+        "content": {
+          "reference": {
+            "kind": "route",
+            "id": "6e1d9109-753b-5415-8f59-59e753a3313b"
+          },
+          "note": "Starea actuală a sectorului trebuie confirmată înainte de plecare. Restricțiile pot diferi între Rânca, Obârșia Lotrului și sectoarele adiacente. Caută DN67C în informările oficiale și urmează semnalizarea din teren.",
+          "source": {
+            "label": "Consultă INFOTRAFIC",
+            "url": "https://politiaromana.ro/ro/info-trafic"
+          }
+        }
+      },
+      {
+        "id": "cbbe4d8c-7456-5f8d-86ce-af83c6aedb02",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat pentru Transalpina",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "product",
+                "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd"
+              },
+              "reason": "Compară potrivirea căștii și câmpul vizual cu viziera coborâtă.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91"
+              },
+              "reason": "Alege o geacă ce permite mișcarea brațelor și folosirea straturilor.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024"
+              },
+              "reason": "Probează mănușile la comenzi și ține rezerva ușor accesibilă.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "40867a58-174c-4ce3-965c-befd69f417d2"
+              },
+              "reason": "Verifică mobilitatea la comenzi și confortul la opriri.",
+              "classification": "recommended"
+            },
+            {
+              "reference": {
+                "kind": "product",
+                "id": "d174bbe3-01f0-4148-9b62-1ab8f2217329"
+              },
+              "reason": "Planifică spațiu pentru apă și un strat uscat. Verifică fixarea și limitele de încărcare.",
+              "classification": "recommended"
+            }
+          ]
+        }
+      },
+      {
+        "id": "218a716e-088f-55b5-8cbd-30c3f1102f01",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Alege o zi în care poți schimba planul dacă vremea, vizibilitatea sau restricțiile se modifică. Când ai confirmat sectorul, echipamentul și alternativa de întoarcere, ai mai mult timp să te bucuri de peisaj."
+          ],
+          "title": "Lasă loc pentru opriri",
+          "image": {
+            "mediaRef": "e4fe9d1a-076e-57a5-8ce9-5536a19d442c",
+            "alt": "Lumină de seară peste un peisaj montan"
+          }
+        }
+      },
+      {
+        "id": "c9a5728b-940a-5522-884d-4464d3acc0e3",
+        "schemaVersion": 1,
+        "heading": "Surse",
+        "anchor": "surse",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Consiliul Județean Vâlcea · documentație turistică",
+                  "url": "https://cjvalcea.ro/images/cjvalcea/anunturi/2022/ORIZONT2030_11-10-2022.pdf#page=326"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "b0bc04dd-4a86-5348-8ebd-9fdb46e9d9b2",
+        "schemaVersion": 1,
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": []
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "destination",
+        "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+      },
+      {
+        "kind": "destination",
+        "id": "c48ce8bd-ed40-5777-878b-d7adcfbbd3f2"
+      },
+      {
+        "kind": "route",
+        "id": "6e1d9109-753b-5415-8f59-59e753a3313b"
+      },
+      {
+        "kind": "article",
+        "id": "411f836b-e64d-49fb-91ad-f43c8258a84c"
+      }
+    ],
+    "sidebar": [
+      {
+        "type": "destination",
+        "title": "Pasul Urdele",
+        "description": "Descoperă reperul alpin din fișa Adventure Hub.",
+        "reference": {
+          "kind": "destination",
+          "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+        },
+        "image": {
+          "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+          "alt": "Imagine ilustrativă cu o șosea montană și serpentine"
+        }
+      },
+      {
+        "type": "map",
+        "description": "Localizează Pasul Urdele ca reper informativ.",
+        "reference": {
+          "kind": "destination",
+          "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+        }
+      },
+      {
+        "type": "events",
+        "description": "Explorează activitățile moto publicate în comunitate."
+      },
+      {
+        "type": "club",
+        "description": "Ghiduri și experiențe pentru comunitatea EST BIKE."
+      }
+    ]
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "transalpina-legenda",
+  "slug": "transalpina-legenda",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

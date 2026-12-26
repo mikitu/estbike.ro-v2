@@ -32,13 +32,13 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
   const category=Object.entries(editorialCategories).find(([,value])=>value.id===query.category)?.[0];
   const remoteDemo=demo ? await adventureRead(client=>client.browse({kind:"article",universe:query.universe,
     q:query.search,category,season:query.season,sort:query.sort==="noi"?"updated":"featured",limit:pageSize,
-    offset:(Math.min(query.page??1,1000)-1)*pageSize})) : undefined;
+    offset:(requestedPage-1)*pageSize})) : undefined;
   const remote = demo || published ? undefined : await websiteListing<{items: ReturnType<typeof filterArticles>; total: number; totalPages: number;
     query: {page: number}}>(journalPath, params);
   const articles = demo || remote || published ? [] : filterArticles(query);
   const total = published?.total ?? remoteDemo?.data?.total ?? remote?.total ?? articles.length;
   const pages = remote?.totalPages ?? Math.max(1, Math.ceil(total / pageSize));
-  const page = (published ? requestedPage : undefined) ?? remote?.query.page ?? (demo ? query.page??1 : Math.min(query.page ?? 1, pages));
+  const page = demo || published ? requestedPage : remote?.query.page ?? Math.min(requestedPage, pages);
   return <main className="hub-page hub-listing" id="continut" data-listing-source={(demo||remote||published)?"api":"fixture"}>
     <HubHero compact title="Adventure Journal" description="Articole, review-uri, ghiduri și povești din lumea aventurii." />
     <div className="hub-shell">
@@ -55,7 +55,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
           ))}
         </div> : <div className="hub-empty"><p>Niciun articol nu corespunde filtrelor.</p><ArrowLink href={journalPath}>Șterge filtrele</ArrowLink></div>}
         {pages > 1 && <nav className="hub-pagination" aria-label="Paginare articole">
-          {Array.from({ length: pages }, (_, i) => i + 1).map(number => (
+          {Array.from({ length: Math.min(7, pages) }, (_, i) => Math.max(1, Math.min(page - 3, pages - 6)) + i).map(number => (
             <Link key={number} aria-label={"Pagina " + number} aria-current={number === page ? "page" : undefined} href={editorialHref(journalPath, { ...query, page: number }, "article-results")}>{number}</Link>
           ))}
         </nav>}

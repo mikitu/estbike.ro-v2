@@ -400,3 +400,9 @@ The canonical manufacturer experience is resolved through the shared vehicle rep
 - `club/adventure-club-hero.webp` (2172 × 724) and `club/club-gift.webp` are independently generated photographs based on the approved `adventure-club-layout.png`. The campfire group and gift are illustrations for the prototype.
 - The benefit and reward cards, event previews, gallery, and closing panorama use existing equipment, universe, route, community, manufacturer and account imagery. The navigation screen comes from the Account Mega Menu assets. Icons and all interface elements are rendered separately.
 - Calendar cards use the shared Ride Together demonstrations and their configured dates, so their subjects and dates can differ from the design image. The gallery depicts illustrative activities, and the closing banner uses four community themes in place of unverified statistics.
+
+## Nea Gică
+
+Portretul aprobat provine din [macheta Nea Gică](../../assets/screenshots/nea-gica/reference.png), la 1178 × 1335 px. Decupajul de la x24, y405, cu dimensiunea 429 × 255 px, este livrat ca `editorial/nea-gica-portrait.webp`. Cardul, avatarul și viitoarea arhivă reutilizează acest fișier. Textul și comenzile din card sunt HTML.
+
+`editorial/nea-gica-workshop.webp` conține detaliul de atelier din dreapta, decupat de la x962, y463, cu dimensiunea 192 × 196 px.

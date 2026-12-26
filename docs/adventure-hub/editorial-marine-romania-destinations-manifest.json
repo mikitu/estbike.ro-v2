@@ -1,0 +1,464 @@
+{
+  "document": {
+    "title": "Top 5 destinații pentru aventuri pe apă în România",
+    "titleBreaks": [
+      4
+    ],
+    "subtitle": "Lacuri de munte și canale din Delta Dunării. Descoperă cinci destinații pentru plimbări, fotografie și explorare, de la mal sau cu un ghid local.",
+    "summary": "Lacuri de munte și canale din Delta Dunării. Descoperă cinci destinații pentru plimbări, fotografie și explorare, de la mal sau cu un ghid local.",
+    "composition": "magazine",
+    "template": "route-collection-guide",
+    "category": "trasee",
+    "primaryUniverse": "marine",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [
+      "Destinații pe apă"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "61ce9aac-a6a6-5631-880d-298a1476eace",
+      "alt": "Pilot cu vestă pe un jet ski în lumina apusului"
+    },
+    "focal": {
+      "desktopWidth": 99,
+      "x": 81,
+      "y": 5
+    },
+    "ogMedia": {
+      "mediaRef": "61ce9aac-a6a6-5631-880d-298a1476eace",
+      "alt": "Pilot cu vestă pe un jet ski în lumina apusului"
+    },
+    "seoTitle": "Top 5 destinații pentru aventuri pe apă în România",
+    "seoDescription": "Lacuri de munte și canale din Delta Dunării. Descoperă cinci destinații pentru plimbări, fotografie și explorare, de la mal sau cu un ghid local.",
+    "highlights": [
+      {
+        "title": "5 destinații de top",
+        "description": "Pe apă, în România",
+        "icon": "waves"
+      },
+      {
+        "title": "Pe apă și pe mal",
+        "description": "Idei pentru explorare",
+        "icon": "compass"
+      },
+      {
+        "title": "Peisaje spectaculoase",
+        "description": "Lacuri, râu și deltă",
+        "icon": "mountain"
+      },
+      {
+        "title": "Informații utile",
+        "description": "Acces și pregătire",
+        "icon": "map"
+      },
+      {
+        "title": "Idei de aventură",
+        "description": "Relaxare și fotografie",
+        "icon": "team"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "c654b662-5708-5499-812a-a88b875c05f8",
+        "schemaVersion": 1,
+        "heading": "De ce să explorezi România pe apă?",
+        "anchor": "intro",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "De pe apă, pădurile de la munte se văd până la linia crestelor. În Deltă, o cotitură ascunde un întreg canal. Alege locul după peisaj și ritmul dorit, apoi confirmă dacă poți folosi acolo un caiac, o barcă sau un jet ski."
+          ],
+          "image": {
+            "mediaRef": "1278b8a0-b6f5-51ab-88b1-1e1b4cfdf3d0",
+            "alt": "Caiac între maluri cu stuf, la apus"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "186a7aaf-a256-5563-8aaa-d50f9cf34232",
+        "schemaVersion": 1,
+        "heading": "Cele 5 destinații recomandate",
+        "anchor": "destinatii",
+        "type": "route-collection",
+        "content": {
+          "compact": true,
+          "numbered": true,
+          "entries": [
+            {
+              "itemId": "9d48358c-9f89-54ab-833f-4d0e8a68236b",
+              "reference": {
+                "kind": "destination",
+                "id": "8eb701e9-822b-5366-8aa6-730dc68f1986"
+              },
+              "title": "Lacul Bicaz (Izvorul Muntelui)",
+              "summary": "Munții se oglindesc în golfurile lacului. Alege un punct de observație cu vedere spre Ceahlău.",
+              "image": {
+                "mediaRef": "1012483a-666a-5ccf-85c6-600452726352",
+                "alt": "Ilustrație de peisaj · Lacul Bicaz (Izvorul Muntelui)"
+              },
+              "context": "Panorame"
+            },
+            {
+              "itemId": "4faee2fc-62f9-5022-86af-f96d7aa6c431",
+              "reference": {
+                "kind": "destination",
+                "id": "fa083481-5fdf-542f-8797-a96d1eb7e859"
+              },
+              "title": "Lacul Vidraru",
+              "summary": "Urmărește curba barajului și versanții abrupți. Verifică accesul în zonă înainte de plecare.",
+              "image": {
+                "mediaRef": "21855af3-4241-556d-89ef-b6eee9fec200",
+                "alt": "Ilustrație de peisaj · Lacul Vidraru"
+              },
+              "context": "Peisaje montane"
+            },
+            {
+              "itemId": "f3e134f5-6798-526f-8d94-bd7102124dee",
+              "reference": {
+                "kind": "destination",
+                "id": "2b8db30e-f4f5-5d19-8246-afcccb69a04c"
+              },
+              "title": "Delta Dunării – Sulina",
+              "summary": "Stuf, păsări și canale la capătul brațului Sulina. Întreabă un ghid local despre itinerarele permise.",
+              "image": {
+                "mediaRef": "0f1864df-8fa2-5e99-8e78-419a5747e663",
+                "alt": "Ilustrație de peisaj · Delta Dunării – Sulina"
+              },
+              "context": "Observarea păsărilor"
+            },
+            {
+              "itemId": "7c154814-997a-57df-8e0b-83e94665b7a9",
+              "reference": {
+                "kind": "destination",
+                "id": "2cfd29a6-bb36-5280-8e8d-5dc5d7bd1bb5"
+              },
+              "title": "Lacul Snagov",
+              "summary": "O insulă cu mănăstire și maluri împădurite aproape de București. Verifică zonele protejate.",
+              "image": {
+                "mediaRef": "e653ae51-ebf6-559f-8591-feeb2ddea650",
+                "alt": "Ilustrație de peisaj · Lacul Snagov"
+              },
+              "context": "Escapade scurte"
+            },
+            {
+              "itemId": "80d8e958-8b6d-5a3e-822e-f6db8c45312b",
+              "reference": {
+                "kind": "destination",
+                "id": "0a1b56bc-b17e-54ab-883e-0f475d6b8783"
+              },
+              "title": "Lacul Colibița",
+              "summary": "Dimineața, caută reflexiile pădurii pe apă. Verifică vântul și locurile de acces public pe mal.",
+              "image": {
+                "mediaRef": "a0b73e92-3214-504e-875f-836576a717c1",
+                "alt": "Ilustrație de peisaj · Lacul Colibița"
+              },
+              "context": "Fotografie"
+            }
+          ],
+          "fields": [
+            "region",
+            "surface",
+            "context"
+          ],
+          "columns": [
+            "type",
+            "region",
+            "surface",
+            "context"
+          ],
+          "comparisonTitle": "Comparația destinațiilor"
+        }
+      },
+      {
+        "id": "d06707c5-122c-5756-8942-69ebd0069a93",
+        "schemaVersion": 1,
+        "heading": "Sfaturi pentru o aventură reușită",
+        "anchor": "sfaturi",
+        "type": "steps",
+        "content": {
+          "presentation": "icons",
+          "items": [
+            {
+              "title": "Siguranța pe apă",
+              "description": "Alege vesta pentru activitatea ta.",
+              "icon": "shield"
+            },
+            {
+              "title": "Verifică vremea",
+              "description": "Consultă vântul și prognoza locală.",
+              "icon": "weather"
+            },
+            {
+              "title": "Planifică ruta",
+              "description": "Confirmă accesul și opririle.",
+              "icon": "map"
+            },
+            {
+              "title": "Mergi în grup",
+              "description": "Stabiliți cum veți comunica.",
+              "icon": "team"
+            },
+            {
+              "title": "Respectă natura",
+              "description": "Păstrează distanța față de păsări.",
+              "icon": "leaf"
+            }
+          ]
+        }
+      },
+      {
+        "id": "dd443050-1f28-5067-8a8d-610c1734e634",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat pentru sporturi nautice",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "cta": {
+                "label": "Vezi ghidul",
+                "reference": {
+                  "kind": "article",
+                  "id": "600c06e4-6df5-4bec-af13-a8083e70eb64"
+                }
+              },
+              "reference": {
+                "kind": "category",
+                "id": "21e5584b-4660-8d49-9a27-95b13a5848d6"
+              },
+              "image": {
+                "mediaRef": "54113d85-585e-56f4-8f8e-783d71fd9557",
+                "alt": "Vestă de flotabilitate"
+              }
+            },
+            {
+              "cta": {
+                "label": "Configurează kitul",
+                "context": "kit"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "36fd09cf-2a5e-530d-8504-6e97abbc112f",
+                "alt": "Ochelari"
+              }
+            },
+            {
+              "cta": {
+                "label": "Configurează kitul",
+                "context": "kit"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "c789db71-1b14-5b1d-8e9f-d3fa49952af1",
+                "alt": "Mănuși"
+              }
+            },
+            {
+              "cta": {
+                "label": "Vezi ghidul",
+                "reference": {
+                  "kind": "article",
+                  "id": "191332c5-01d1-461b-9cfa-4213e7ed0727"
+                }
+              },
+              "reference": {
+                "kind": "category",
+                "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+              },
+              "image": {
+                "mediaRef": "322dc513-d89c-53e4-86f7-380c6483723a",
+                "alt": "Sac impermeabil"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "8315378d-ad64-56f8-8fbd-18c276cc5b0f",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "O dimineață pe un lac de munte și o zi între canalele Deltei cer pregătiri diferite. Alege o activitate permisă în zona vizitată și adaptează echipamentul la vreme și la experiența grupului."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "a78b2818-e6b9-5ad2-80c1-a9b69d7b8e7d",
+        "schemaVersion": 1,
+        "heading": "Harta destinațiilor",
+        "anchor": "harta",
+        "placement": "sidebar",
+        "type": "collection-map",
+        "content": {
+          "actionLabel": "Vezi destinațiile pe hartă",
+          "relief": true,
+          "tracks": false
+        }
+      },
+      {
+        "id": "492fd961-a18e-5000-8cd7-8147c9f75374",
+        "schemaVersion": 1,
+        "anchor": "pregatire",
+        "placement": "sidebar",
+        "type": "preparation",
+        "content": {
+          "compact": true,
+          "title": "Checklist înainte de plecare",
+          "groups": [
+            {
+              "groupId": "1c44ccac-06b2-5973-8a19-5c9e65ff4ea5",
+              "title": "Înainte de plecare",
+              "icon": "waves",
+              "entries": [
+                {
+                  "itemId": "02d59c2e-130e-5a2d-8c5d-9d7183fab222",
+                  "title": "Verifică starea ambarcațiunii.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "dae4ac0e-2066-5820-85ed-9f8eb63dc772",
+                  "title": "Probează vesta de flotabilitate.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "ccf133f8-8265-5fd4-83ef-eac0bc8dfe0b",
+                  "title": "Consultă prognoza meteo.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "132a1277-40d7-5751-857c-7c374e808dd3",
+                  "title": "Pregătește accesoriile pentru activitatea aleasă.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "a12c2be6-5005-5d2a-8f92-e2547929f3ba",
+                  "title": "Confirmă regulile și zonele permise.",
+                  "requirement": "recommended"
+                },
+                {
+                  "itemId": "6e3e63b8-0a0a-52fa-8105-81c5c0f4fe37",
+                  "title": "Planifică opririle și comunicarea.",
+                  "requirement": "recommended"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "16a99021-550c-56d3-8e09-9d2c0a080b0a",
+        "schemaVersion": 1,
+        "anchor": "showroom",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Explorează gama de jet ski-uri",
+          "description": "Descoperă modelele și cere detalii despre configurații.",
+          "cta": {
+            "label": "Vezi gama",
+            "context": "showroom",
+            "activity": "jet-ski"
+          },
+          "image": {
+            "mediaRef": "d8744310-9428-5225-8fe1-a44106fb654b",
+            "alt": "Două scutere de apă"
+          }
+        }
+      },
+      {
+        "id": "132a1277-40d7-5751-857c-7c374e808dd3",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Water & Marine",
+          "description": "Alege activitatea și pregătește vesta, protecția și bagajul.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "611e292b-1f01-53b9-81ef-ab154875d161",
+            "alt": "Rucsac impermeabil"
+          }
+        }
+      },
+      {
+        "id": "7b5c9e8a-940c-55a5-81e5-7d7c82f66f60",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă comunitatea, ieșiri pe apă și parteneri de aventură.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "bb25d22a-402b-57f6-8aba-014d0d1e5861",
+            "alt": "Grup de piloți pe apă"
+          }
+        }
+      },
+      {
+        "id": "9f3c133c-38cc-57bc-8c45-a83ab362935c",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "bec370f9-d979-48b9-aef3-6ab81f5502b8"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "52e3a78a-7772-4537-b55b-beecd4f54b6d"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "600c06e4-6df5-4bec-af13-a8083e70eb64"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "marine-romania-destinations",
+  "slug": "marine-romania-destinations",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

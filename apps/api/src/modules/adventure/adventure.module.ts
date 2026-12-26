@@ -232,7 +232,7 @@ class AdventurePublicController {
 
   @Get('events/:slug')
   event(@Param('slug') value: string) {
-    return this.content.publicDetail('experience',validate(slug,value));
+    return this.content.publicDetail('experience',validate(slug,value),true);
   }
 
   @Get('sessions')

@@ -12,7 +12,7 @@ export function VehicleCard({entry,compact=false,showManufacturer=false,manufact
   const variant=mainVariant(listing);
   const href=vehicleLink(query?{univers:query.universe,moneda:query.currency,din:manufacturerScoped?"marca":"lista",
     catalog:serializeVehicleQuery(query).toString()}:undefined,vehicleModelPath(brand.slug,definition.slug));
-  const displaySpecs=Object.entries(definition.specs).slice(0,2).map(([key,value])=>{
+  const displaySpecs=Object.entries(definition.specs).filter(([key])=>listing.isDemo||["cilindree","putere","baterie"].includes(key)).slice(0,2).map(([key,value])=>{
     const spec=techFields[key as keyof typeof techFields];
     return String(value)+(spec?.[1]?" "+spec[1]:"");
   });

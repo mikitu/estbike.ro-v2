@@ -60,6 +60,11 @@ export function createWebsiteAccountClient(baseUrl: string, bridgeSecret: string
     profile(token: string) {
       return send<WebsiteAccount>('/v1/account/me', { headers: { authorization: 'Bearer ' + token } }, { signal: AbortSignal.timeout(4000) });
     },
+    preparation(token:string,payload:operations['websitePreparation']['requestBody']['content']['application/json']) {
+      return send<operations['websitePreparation']['responses'][200]['content']['application/json']>('/v1/account/preparation', {
+        method:'POST',headers:{authorization:'Bearer '+token},body:JSON.stringify(payload),
+      },{signal:AbortSignal.timeout(5000)});
+    },
     savedLists(token: string) {
       return send<WebsiteSavedLists>('/v1/account/saved', { headers: { authorization: 'Bearer ' + token } }, { signal: AbortSignal.timeout(5000) });
     },

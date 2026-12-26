@@ -199,6 +199,8 @@
 .hub-breadcrumbs > * + *::before { content: "›"; margin-right: .65em; color: var(--primary-text); }
 .hub-listing .hub-category-nav { margin-block: calc(9 * var(--u)); }
 .hub-search-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin: 12px 0 20px; }
+.hub-search-form > .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; white-space: nowrap; }
+.hub-search-form > .button svg { flex: none; width: 1.25em; height: 1.25em; }
 .hub-search-form > div { display: grid; gap: 4px; }
 .hub-search-form input, .hub-search-form select, .hub-article-controls input { background: #171f24; color: var(--paper); min-height: 42px; border: 1px solid var(--hub-edge); border-radius: 5px; padding: 6px 9px; }
 .hub-search-form > div:first-of-type { flex: 1 1 16rem; }

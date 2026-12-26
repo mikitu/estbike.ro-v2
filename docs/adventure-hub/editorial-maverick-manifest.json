@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "externalKey": "atv-canam-maverick-review",
+  "slug": "atv-canam-maverick-review",
+  "isDemo": true,
+  "source": "adventure-local-editorial",
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "document": {
+    "hero": {
+      "alt": "SSV portocaliu și negru într-un cadru montan la apus",
+      "mediaRef": "2e059f94-0434-55d0-8973-cb927332f84c"
+    },
+    "tags": [
+      "Analiză editorială"
+    ],
+    "focal": {
+      "x": 72,
+      "y": 26
+    },
+    "title": "Can-Am Maverick Trail – agil, compact și versatil?",
+    "author": "Redacția EST BIKE Adventure",
+    "blocks": [
+      {
+        "id": "1a603561-5090-5bc8-8fd8-2269502c0ea0",
+        "type": "introduction",
+        "anchor": "prezentare",
+        "content": {
+          "paragraphs": [
+            "Can-Am Maverick Trail este un side-by-side compact pentru explorare și agrement. Arhitectura cu două locuri și caroseria îngustă îl fac interesant pentru echipe de două persoane care pun accent pe dimensiuni și pe organizarea unei ture.",
+            "Analiza pornește de la documentația Can-Am și de la fișa Showroom. Pentru un exemplar concret contează anul, pachetul și echiparea cu care este configurat."
+          ]
+        },
+        "heading": "Prezentare generală",
+        "schemaVersion": 1
+      },
+      {
+        "id": "5423a3b8-70ce-5038-8600-849d26cb0a74",
+        "type": "comparison-cards",
+        "anchor": "utilizare",
+        "content": {
+          "items": [
+            {
+              "icon": "compass",
+              "image": {
+                "alt": "Scenariu ilustrativ de explorare cu un SSV în teren",
+                "mediaRef": "e85c9d45-e86d-58ab-852f-ef33f6e35033"
+              },
+              "title": "Ture și explorare",
+              "description": "Pentru două persoane care vor să parcurgă un traseu permis, cu opriri și bagaj de zi. Compară amprenta vehiculului cu spațiul disponibil pentru trecere, întoarcere și transport."
+            },
+            {
+              "icon": "flag",
+              "image": {
+                "alt": "Scenariu ilustrativ de ieșire off-road",
+                "mediaRef": "3a819413-1d56-58d0-85bc-c3f0ce5d6afd"
+              },
+              "title": "Activități recreaționale",
+              "description": "Cele două scaune pun șoferul și pasagerul alături. La vizionare, probați împreună accesul în cabină, poziția scaunelor și vizibilitatea."
+            },
+            {
+              "icon": "load",
+              "image": {
+                "alt": "Scenariu ilustrativ pentru universul ATV și SSV",
+                "mediaRef": "44cf09fe-50d3-58c4-8f31-7132bad727e3"
+              },
+              "title": "Utilizare ușoară",
+              "description": "Zona de încărcare poate fi luată în calcul pentru echipamentul unei ieșiri scurte. Pentru muncă repetată, compară sarcina și remorcarea din fișa exactă cu un SSV utilitar."
+            }
+          ]
+        },
+        "heading": "Pentru ce este potrivit?",
+        "schemaVersion": 1
+      },
+      {
+        "id": "381d0b5c-fca0-5ac5-8ad6-2496c9100fe7",
+        "type": "rich-text",
+        "anchor": "ergonomie",
+        "content": {
+          "image": {
+            "alt": "SSV portocaliu și negru într-un cadru montan la apus",
+            "mediaRef": "2e059f94-0434-55d0-8973-cb927332f84c"
+          },
+          "ratio": "5 / 2",
+          "mediaSide": "right",
+          "paragraphs": [
+            "Can-Am descrie postul de conducere Ergo-Lok ca o soluție de a folosi spațiul cabinei fără să lărgească vehiculul. La o probă statică, urmărește dacă poți regla poziția pentru acces firesc la pedale și la volan, iar pasagerul se așază confortabil cu echipamentul complet.",
+            "Verifică accesul la afișaj, vizibilitatea laterală și spațiul rămas pentru obiecte după ce ambele locuri sunt ocupate. Poziția la bord și accesul la comenzi merită verificate pe exemplarul ofertat."
+          ]
+        },
+        "heading": "Design și ergonomie",
+        "schemaVersion": 1
+      },
+      {
+        "id": "03d884c2-ac2a-5efa-8332-2939c6f1416a",
+        "type": "rich-text",
+        "anchor": "manevrabilitate",
+        "content": {
+          "image": {
+            "alt": "Scenariu ilustrativ de explorare cu un SSV în teren",
+            "mediaRef": "e85c9d45-e86d-58ab-852f-ef33f6e35033"
+          },
+          "ratio": "4 / 3",
+          "mediaSide": "left",
+          "paragraphs": [
+            "Formatul îngust este un argument de gabarit pe trasee strâmte, acolo unde accesul este permis. Pe teren denivelat contează și spațiul de întoarcere, încărcarea, anvelopele și reglajele configurației exacte. Compară aceste elemente pe ruta pe care chiar intenționezi să o parcurgi.",
+            "Pentru gama 2025, documentația Can-Am descrie tracțiune selectabilă și versiuni cu direcție asistată DPS. Cere confirmarea echipării pe fișa exemplarului înainte de a compara pachetele."
+          ]
+        },
+        "heading": "Pe teren · Manevrabilitate și control",
+        "schemaVersion": 1
+      },
+      {
+        "id": "abbcaf07-1107-5b2c-8196-725c7d775121",
+        "type": "vehicle-specifications",
+        "anchor": "specificatii",
+        "content": {
+          "notes": "Valorile sunt afișate pentru configurația indicată în Showroom. Cere fișa tehnică a exemplarului pentru motor, transmisie și capacități.",
+          "fields": [
+            "locuri",
+            "tractiune"
+          ],
+          "source": {
+            "url": "https://can-am.brp.com/off-road/us/en/models/previous-models/2025/maverick-trail.html",
+            "label": "Documentația Can-Am · Maverick Trail 2025"
+          },
+          "reference": {
+            "id": "cef8cb77-ed23-87f9-8bbb-8788b50aa6dc",
+            "kind": "configuration"
+          }
+        },
+        "heading": "Specificații generale",
+        "placement": "side",
+        "schemaVersion": 1
+      },
+      {
+        "id": "fc7366b9-7fdb-526a-85e6-1d9653696b16",
+        "type": "pros-cons",
+        "anchor": "avantaje-limitari",
+        "content": {
+          "advantages": [
+            "Gabarit compact, relevant pentru transport și accesul prin spații înguste.",
+            "Două locuri alăturate pentru o ieșire în doi.",
+            "Spațiu pentru echipamentul de zi, în limitele declarate ale configurației."
+          ],
+          "limitations": [
+            "Două locuri limitează ieșirile în grup la un singur pasager per vehicul.",
+            "Pentru sarcini frecvente, merită comparat cu un model utilitar dedicat.",
+            "Dotările de direcție, transmisie și tracțiune trebuie verificate pe varianta ofertată."
+          ]
+        },
+        "heading": "Avantaje și limitări",
+        "schemaVersion": 1
+      },
+      {
+        "id": "04f7c3dc-0044-5eb6-8019-79b11bfdf205",
+        "type": "gallery",
+        "anchor": "galerie",
+        "content": {
+          "items": [
+            {
+              "alt": "SSV portocaliu și negru într-un cadru montan la apus",
+              "caption": "Cadru editorial Maverick Trail",
+              "mediaRef": "2e059f94-0434-55d0-8973-cb927332f84c"
+            },
+            {
+              "alt": "Scenariu ilustrativ de explorare cu un SSV în teren",
+              "caption": "Scenariu de explorare",
+              "mediaRef": "e85c9d45-e86d-58ab-852f-ef33f6e35033"
+            },
+            {
+              "alt": "Scenariu ilustrativ de ieșire off-road",
+              "caption": "Ieșire recreațională",
+              "mediaRef": "3a819413-1d56-58d0-85bc-c3f0ce5d6afd"
+            },
+            {
+              "alt": "Scenariu ilustrativ pentru universul ATV și SSV",
+              "caption": "Echipare pentru teren",
+              "mediaRef": "44cf09fe-50d3-58c4-8f31-7132bad727e3"
+            },
+            {
+              "alt": "Peisaj și vehicul reprezentative pentru universul ATV și SSV",
+              "caption": "Peisaj off-road",
+              "mediaRef": "2837c6ec-5518-5e4c-857b-829abba452e7"
+            }
+          ],
+          "layout": "strip"
+        },
+        "heading": "Galerie foto",
+        "schemaVersion": 1
+      },
+      {
+        "id": "092b7dd3-0ca7-5b17-89b7-676790b03b1a",
+        "type": "conclusion",
+        "anchor": "verdict",
+        "content": {
+          "cta": {
+            "label": "Vezi configurațiile în Showroom",
+            "reference": {
+              "id": "cc997a11-b91a-8aca-b0ad-6974b799bf6a",
+              "kind": "vehicle"
+            }
+          },
+          "image": {
+            "alt": "SSV portocaliu și negru într-un cadru montan la apus",
+            "mediaRef": "2e059f94-0434-55d0-8973-cb927332f84c"
+          },
+          "title": "Pentru cine este potrivit?",
+          "paragraphs": [
+            "Maverick Trail merită pus pe listă dacă ieși în doi, ai nevoie de un SSV compact și îți planifici turele pe trasee cu acces permis. Înainte de ofertă, măsoară spațiul de transport, stabilește ce bagaj vei lua și probează poziția celor doi ocupanți.",
+            "Dacă sarcina principală este transportul frecvent de materiale, pune alături o configurație utilitară și compară capacitățile din documentație."
+          ]
+        },
+        "heading": "Verdictul editorial",
+        "schemaVersion": 1
+      },
+      {
+        "id": "8cc64e51-fc35-5469-8e6d-2a7262d92b31",
+        "type": "products",
+        "anchor": "echipament",
+        "content": {
+          "items": [
+            {
+              "reason": "Probează casca împreună cu ochelarii sau viziera și verifică cerințele din manual.",
+              "reference": {
+                "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            },
+            {
+              "reason": "Verifică libertatea de mișcare când porți geaca în poziția de condus.",
+              "reference": {
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            },
+            {
+              "reason": "Testează priza pe volan și accesul la comenzi cu mănușile puse.",
+              "reference": {
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            },
+            {
+              "reason": "Verifică mobilitatea la pedale și stabilitatea la coborârea din cabină.",
+              "reference": {
+                "id": "40867a58-174c-4ce3-965c-befd69f417d2",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            }
+          ]
+        },
+        "heading": "Echipament recomandat",
+        "placement": "wide",
+        "schemaVersion": 1
+      },
+      {
+        "id": "6f0ef255-44d1-5add-8f4f-0d69a2406dbc",
+        "type": "related",
+        "anchor": "lectura",
+        "content": {
+          "items": []
+        },
+        "schemaVersion": 1
+      }
+    ],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "summary": "Analiză editorială pentru Can-Am Maverick Trail: utilizări, ergonomie, specificațiile configurației din Showroom și echipamentul de luat în considerare.",
+    "category": "review",
+    "featured": false,
+    "seoTitle": "Can-Am Maverick Trail – analiză editorială | EST BIKE Adventure",
+    "subtitle": "Un SSV compact pentru explorare în doi. Analizăm situațiile în care gabaritul, cabina și configurația lui pot conta.",
+    "template": "vehicle-review",
+    "universes": [],
+    "highlights": [
+      {
+        "icon": "compass",
+        "title": "Format compact",
+        "blockId": "5423a3b8-70ce-5038-8600-849d26cb0a74",
+        "description": "Pentru explorare pe trasee permise"
+      },
+      {
+        "icon": "settings",
+        "title": "Cabină pentru doi",
+        "blockId": "381d0b5c-fca0-5ac5-8ad6-2496c9100fe7",
+        "description": "Ergonomie și acces la comenzi"
+      },
+      {
+        "icon": "traction",
+        "title": "Control în teren",
+        "blockId": "03d884c2-ac2a-5efa-8332-2939c6f1416a",
+        "description": "Ce verifici pe configurația ofertată"
+      },
+      {
+        "icon": "mountain",
+        "title": "Ieșiri de agrement",
+        "blockId": "092b7dd3-0ca7-5b17-89b7-676790b03b1a",
+        "description": "Bagaj, transport și utilizare"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "cc997a11-b91a-8aca-b0ad-6974b799bf6a",
+        "kind": "vehicle"
+      },
+      {
+        "id": "411f836b-e64d-49fb-91ad-f43c8258a84c",
+        "kind": "article"
+      },
+      {
+        "id": "33f27458-79b4-405e-ab25-7166cb740f6e",
+        "kind": "article"
+      },
+      {
+        "id": "3b920603-17d8-4286-a6ed-98a335d0ff39",
+        "kind": "article"
+      }
+    ],
+    "seoDescription": "Analiză editorială pentru Can-Am Maverick Trail: utilizări, ergonomie, specificațiile configurației din Showroom și echipamentul de luat în considerare.",
+    "primaryUniverse": "atv-ssv"
+  }
+}

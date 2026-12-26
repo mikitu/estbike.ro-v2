@@ -8,3 +8,5 @@
 - Păstrează datele demonstrative etichetate lângă acțiunea relevantă. Formularele au etichete vizibile și feedback pentru așteptare, eroare și finalizare.
 
 - Pentru configuratoare, reutilizează tipografia, suprafețele și controalele din paginile personale. Pe ecrane late, folosește spațiul pentru coloane și aliniere. Etichetele, iconurile și butoanele rămân la scara obișnuită a interfeței. Verifică la 1920 px și pe mobil.
+
+- Pentru Sfatul zilei cu Nea Gică, folosește [specificația secțiunii și capturile de acceptare](nea-gica.md).

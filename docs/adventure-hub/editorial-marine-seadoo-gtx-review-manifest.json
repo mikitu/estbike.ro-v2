@@ -1,0 +1,445 @@
+{
+  "document": {
+    "title": "Test: Sea-Doo GTX 300 — confort, putere și tehnologie",
+    "titleBreaks": [
+      5,
+      8
+    ],
+    "subtitle": "Un scuter de apă pentru ture lungi, cu motor supraalimentat, șa în două piese și spațiu pentru bagaje. Ce aduce versiunea de 300 hp?",
+    "summary": "Un scuter de apă pentru ture lungi, cu motor supraalimentat, șa în două piese și spațiu pentru bagaje. Ce aduce versiunea de 300 hp?",
+    "composition": "magazine",
+    "template": "vehicle-review",
+    "category": "review",
+    "primaryUniverse": "marine",
+    "universes": [],
+    "seasons": [
+      "vara"
+    ],
+    "tags": [
+      "Test și prezentare"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "0b1868f4-5ffb-59c6-8be1-cb73ad77f3fb",
+      "alt": "Ilustrație cu pilot și scuter de apă pe fundalul unei coaste împădurite"
+    },
+    "focal": {
+      "desktopWidth": 72,
+      "x": 77,
+      "y": 4
+    },
+    "ogMedia": {
+      "mediaRef": "0b1868f4-5ffb-59c6-8be1-cb73ad77f3fb",
+      "alt": "Ilustrație cu pilot și scuter de apă pe fundalul unei coaste împădurite"
+    },
+    "seoTitle": "Test: Sea-Doo GTX 300 — confort, putere și tehnologie",
+    "seoDescription": "Un scuter de apă pentru ture lungi, cu motor supraalimentat, șa în două piese și spațiu pentru bagaje. Ce aduce versiunea de 300 hp?",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "0ef7eb1a-0e95-532e-823e-4f3bd04726c0",
+        "schemaVersion": 1,
+        "heading": "Pe scurt: Sea-Doo GTX 300",
+        "anchor": "pe-scurt",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "În gama GTX, varianta de 300 hp păstrează platforma de touring și adaugă putere pentru ieșirile sportive. Analizăm echiparea standard din 2026 pentru America de Nord. Pentru două persoane cu bagaje, accesul la depozitare și sarcina admisă contează la fel de mult ca motorul."
+          ],
+          "image": {
+            "mediaRef": "03d92fee-f44e-549a-8ede-d5e6f8978c50",
+            "alt": "Profilul unui scuter de apă de touring, ilustrație"
+          }
+        }
+      },
+      {
+        "id": "4c092824-65c1-57b8-8d23-58fa294a7996",
+        "schemaVersion": 1,
+        "heading": "Motor și performanță",
+        "anchor": "motor",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "2167a166-9077-5248-8c2f-d5c3dcfd5de9",
+            "alt": "Capac de motor Rotax, ilustrație"
+          },
+          "items": [
+            {
+              "title": "Rotax 1630 ACE – 300 hp",
+              "description": "Motor cu compresor mecanic, intercooler extern și răcire în circuit închis.",
+              "icon": "engine"
+            },
+            {
+              "title": "Performanță pe apă",
+              "description": "Accelerația electronică iTC oferă moduri Eco și Sport. Adaptează ritmul la valuri și trafic.",
+              "icon": "power"
+            },
+            {
+              "title": "Întreținere",
+              "description": "Verifică admisia înainte de plecare. După apă sărată, urmează procedura de clătire din manual.",
+              "icon": "tools"
+            }
+          ]
+        }
+      },
+      {
+        "id": "91a758cc-a54f-5db9-8510-632ce12ff6d4",
+        "schemaVersion": 1,
+        "heading": "Confort, platformă și tehnologie",
+        "anchor": "confort",
+        "type": "feature-grid",
+        "content": {
+          "image": {
+            "mediaRef": "384741c9-c217-5d5e-8346-0aa277210e7a",
+            "alt": "Ilustrație a postului de pilotaj cu afișaj digital"
+          },
+          "items": [
+            {
+              "title": "Carenă ST3",
+              "description": "Platforma lată din spate facilitează accesul la bagajele fixate prin sistemul LinQ.",
+              "icon": "waves"
+            },
+            {
+              "title": "Confort în tură",
+              "description": "Șaua Ergolock are două piese. Verifică spațiul pasagerului și masa totală cu bagaje.",
+              "icon": "team"
+            },
+            {
+              "title": "Tehnologie la bord",
+              "description": "Ecranul standard este digital. Afișajul color de 7,8″ și funcțiile conectate țin de pachetul Tech.",
+              "icon": "display"
+            }
+          ]
+        }
+      },
+      {
+        "id": "5e015caf-a550-524e-8aad-29680a256d6a",
+        "schemaVersion": 1,
+        "heading": "În acțiune",
+        "anchor": "actiune",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "overlay",
+          "items": [
+            {
+              "title": "Accelerație și control",
+              "description": "Păstrează distanța față de alte ambarcațiuni și evită zonele de înot. Verifică restricțiile locale.",
+              "icon": "uphill",
+              "image": {
+                "mediaRef": "8976096c-eb2a-5d43-8df3-99e983ef73b7",
+                "alt": "Scuter de apă în viraj"
+              }
+            },
+            {
+              "title": "Ture lungi și relaxare",
+              "description": "Planifică alimentarea și întoarcerea. Valurile, încărcarea și ritmul influențează consumul.",
+              "icon": "waves",
+              "image": {
+                "mediaRef": "518a3640-7e81-5037-81fa-56f537dcc240",
+                "alt": "Pilot și pasager la apus, ilustrație"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "16f49baf-1297-57d9-8712-66dedb1145d5",
+        "schemaVersion": 1,
+        "anchor": "bilant",
+        "type": "pros-cons",
+        "content": {
+          "advantages": [
+            "Motor supraalimentat",
+            "Șa în trepte și ghidon reglabil",
+            "Depozitare frontală accesibilă",
+            "Comenzi iBR pentru frânare și marșarier",
+            "Puncte LinQ pentru bagaje"
+          ],
+          "limitations": [
+            "Puterea cere experiență și atenție",
+            "Verifică remorca pentru masa în mers",
+            "Sarcina include pasagerii și bagajele",
+            "Afișajul color este opțional",
+            "Verifică permisiunile înainte de lansare"
+          ],
+          "positiveTitle": "Avantaje",
+          "negativeTitle": "De luat în calcul"
+        }
+      },
+      {
+        "id": "953ea587-4a10-5e99-8e05-be2ad1df344b",
+        "schemaVersion": 1,
+        "heading": "Specificații – Sea-Doo GTX 300",
+        "anchor": "specificatii",
+        "placement": "sidebar",
+        "type": "vehicle-specifications",
+        "content": {
+          "reference": {
+            "kind": "configuration",
+            "id": "4f71266a-61bc-5219-83c9-abeb0e6decf9"
+          },
+          "fields": [
+            "tipMotor",
+            "putereHp",
+            "carena",
+            "locuri",
+            "sarcina",
+            "rezervor",
+            "greutate",
+            "depozitare",
+            "propulsie",
+            "asistenta",
+            "afisaj"
+          ],
+          "highlights": [
+            "putereHp",
+            "carena",
+            "afisaj",
+            "locuri",
+            "depozitare"
+          ],
+          "source": {
+            "label": "Fișă BRP · GTX 2026, America de Nord",
+            "url": "https://sea-doo.brp.com/content/dam/global/en/sea-doo/my26/documents/specs-sheets/na/en/SEA-2026-Touring-GTX-Standard-Spec-EN-Page-LR.pdf"
+          }
+        }
+      },
+      {
+        "id": "50fa24f2-3085-57e2-81c0-21ab1a8f9086",
+        "schemaVersion": 1,
+        "heading": "Evaluare editorială",
+        "anchor": "evaluare",
+        "placement": "sidebar",
+        "type": "feature-grid",
+        "content": {
+          "assessment": "criterii pentru probă",
+          "items": [
+            {
+              "title": "Putere",
+              "description": "Dozarea accelerației",
+              "icon": "power"
+            },
+            {
+              "title": "Confort",
+              "description": "Spațiul pentru pasager",
+              "icon": "team"
+            },
+            {
+              "title": "Stabilitate",
+              "description": "Echilibrul la îmbarcare",
+              "icon": "waves"
+            },
+            {
+              "title": "Tehnologie",
+              "description": "Lizibilitatea în soare",
+              "icon": "display"
+            },
+            {
+              "title": "Versatilitate",
+              "description": "Accesul la bagaje",
+              "icon": "bag"
+            }
+          ]
+        }
+      },
+      {
+        "id": "735a663f-e4ca-5233-8f8c-904af014e6b6",
+        "schemaVersion": 1,
+        "anchor": "model",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Descoperă Sea-Doo GTX 300",
+          "description": "Vezi familia GTX și solicită detalii despre versiuni.",
+          "cta": {
+            "label": "Vezi modelul",
+            "reference": {
+              "kind": "vehicle",
+              "id": "efebb6c6-c465-8f51-86d3-45a7d3d3f3a2"
+            }
+          },
+          "image": {
+            "mediaRef": "03d92fee-f44e-549a-8ede-d5e6f8978c50",
+            "alt": "Profilul unui scuter de apă de touring, ilustrație"
+          }
+        }
+      },
+      {
+        "id": "9a468795-6ca3-502c-8200-af3f2a8c31cb",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Water & Marine",
+          "description": "Pregătește vesta, neoprenul și accesoriile pentru apă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit",
+            "activity": "jet-ski"
+          },
+          "image": {
+            "mediaRef": "611e292b-1f01-53b9-81ef-ab154875d161",
+            "alt": "Sac pentru bagaje"
+          }
+        }
+      },
+      {
+        "id": "fec169f5-ac11-5d59-87f3-6e8501d1c426",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă comunitatea Water & Marine și ieșirile pe apă.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "f5433327-a769-54f1-8ce0-bdeaaa00d59b",
+            "alt": "Rider pe apă la apus"
+          }
+        }
+      },
+      {
+        "id": "2aac1961-4440-5d38-8f44-ee0bdbcb3f05",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat pentru Water & Marine",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "cta": {
+                "label": "Vezi ghidul",
+                "reference": {
+                  "kind": "article",
+                  "id": "600c06e4-6df5-4bec-af13-a8083e70eb64"
+                }
+              },
+              "reference": {
+                "kind": "category",
+                "id": "21e5584b-4660-8d49-9a27-95b13a5848d6"
+              },
+              "image": {
+                "mediaRef": "54113d85-585e-56f4-8f8e-783d71fd9557",
+                "alt": "Vestă de flotabilitate"
+              }
+            },
+            {
+              "cta": {
+                "label": "Configurează kitul",
+                "context": "kit",
+                "activity": "jet-ski"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "36fd09cf-2a5e-530d-8504-6e97abbc112f",
+                "alt": "Ochelari"
+              }
+            },
+            {
+              "cta": {
+                "label": "Configurează kitul",
+                "context": "kit",
+                "activity": "jet-ski"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "c789db71-1b14-5b1d-8e9f-d3fa49952af1",
+                "alt": "Mănuși"
+              }
+            },
+            {
+              "cta": {
+                "label": "Vezi ghidul",
+                "reference": {
+                  "kind": "article",
+                  "id": "191332c5-01d1-461b-9cfa-4213e7ed0727"
+                }
+              },
+              "reference": {
+                "kind": "category",
+                "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+              },
+              "image": {
+                "mediaRef": "322dc513-d89c-53e4-86f7-380c6483723a",
+                "alt": "Sac impermeabil"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "f4462ce3-2f2a-557a-86fb-001c813a0fd6",
+        "schemaVersion": 1,
+        "heading": "Verdict",
+        "anchor": "verdict",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "GTX 300 combină un motor puternic cu o platformă de touring. Pentru ture în doi, probează șaua cu pasagerul și compară echipările în funcție de bagaje, experiență și apele pe care ai voie să navighezi."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "57923a3e-6853-5c96-870e-468a3ba73b73",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "600c06e4-6df5-4bec-af13-a8083e70eb64"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "5645469d-e8c1-4ec9-b02d-6c9b118210d3"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "191332c5-01d1-461b-9cfa-4213e7ed0727"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "vehicle",
+        "id": "efebb6c6-c465-8f51-86d3-45a7d3d3f3a2"
+      },
+      {
+        "kind": "configuration",
+        "id": "4f71266a-61bc-5219-83c9-abeb0e6decf9"
+      }
+    ],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "marine-seadoo-gtx-review",
+  "slug": "marine-seadoo-gtx-review",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

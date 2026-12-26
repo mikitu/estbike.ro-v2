@@ -1,0 +1,407 @@
+{
+  "document": {
+    "title": "Top 5 trasee de bicicletă din România",
+    "subtitle": "Cinci idei de tură, de la șoselele de creastă la malul Dunării. Alege o zonă pentru MTB, gravel sau cicloturism și pregătește etapa după teren și experiență.",
+    "summary": "Cinci idei de tură, de la șoselele de creastă la malul Dunării. Alege o zonă pentru MTB, gravel sau cicloturism și pregătește etapa după teren și experiență.",
+    "composition": "magazine",
+    "template": "route-collection-guide",
+    "category": "trasee",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [
+      "primavara",
+      "vara",
+      "toamna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "f5d4b903-67c0-52b1-8203-9490f434bb74",
+      "alt": "Doi cicliști pe o culme de munte, în lumina serii"
+    },
+    "focal": {
+      "x": 80,
+      "y": 52
+    },
+    "ogMedia": {
+      "mediaRef": "f5d4b903-67c0-52b1-8203-9490f434bb74",
+      "alt": "Doi cicliști pe o culme de munte, în lumina serii"
+    },
+    "seoTitle": "Top 5 trasee de bicicletă din România",
+    "seoDescription": "Cinci idei de tură, de la șoselele de creastă la malul Dunării. Alege o zonă pentru MTB, gravel sau cicloturism și pregătește etapa după teren și experiență.",
+    "highlights": [
+      {
+        "title": "5 trasee memorabile",
+        "description": "Munți, defilee, lacuri",
+        "icon": "mountain"
+      },
+      {
+        "title": "Terenuri variate",
+        "description": "Asfalt, pietriș, poteci",
+        "icon": "pin"
+      },
+      {
+        "title": "Niveluri diferite",
+        "description": "Alege după experiență",
+        "icon": "layers"
+      },
+      {
+        "title": "Date utile",
+        "description": "Repere și regiuni",
+        "icon": "route"
+      },
+      {
+        "title": "Sfaturi pentru ture",
+        "description": "Pregătire și echipament",
+        "icon": "helmet"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "5bbe5d17-b666-5371-810a-d76303bd6049",
+        "schemaVersion": 1,
+        "heading": "De ce să descoperi România pe bicicletă",
+        "anchor": "criterii",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "La viteza bicicletei observi trecerea de la pădure la pajiște și de la umbra cheilor la lumina lacului. Pentru șosea caută o urcare cu trafic redus. Dacă preferi gravel sau MTB, verifică suprafața și accesul pe fiecare segment."
+          ],
+          "image": {
+            "mediaRef": "178d7626-7795-5fa1-8a63-e1d62b56f4a4",
+            "alt": "Ciclist pe o potecă de munte"
+          },
+          "mediaSide": "right"
+        }
+      },
+      {
+        "id": "71a2f343-1f2d-5b7b-8205-1c3ac2a36454",
+        "schemaVersion": 1,
+        "heading": "Cele 5 trasee recomandate",
+        "anchor": "trasee",
+        "type": "route-collection",
+        "content": {
+          "compact": true,
+          "numbered": true,
+          "entries": [
+            {
+              "itemId": "a16b87ef-a46f-5297-8124-72d8944877b4",
+              "reference": {
+                "kind": "destination",
+                "id": "d8a99bc6-6a00-5e09-86bb-24a54a4058c3"
+              },
+              "title": "Transalpina",
+              "summary": "Urcarea lungă spre golul alpin cere ritm și rezerve de apă. Verifică accesul și vântul pe creastă înainte să pleci.",
+              "image": {
+                "mediaRef": "392c79d6-26f1-5c94-860b-a09307467ade",
+                "alt": "Șosea alpină"
+              },
+              "context": "Urcări pe asfalt"
+            },
+            {
+              "itemId": "d839108c-264e-5925-8c17-838ecf1debb8",
+              "reference": {
+                "kind": "destination",
+                "id": "7f33b654-20f8-5965-89ea-4efd7d86ba03"
+              },
+              "title": "Transfăgărășan",
+              "summary": "Spre Bâlea, serpentinele se văd de departe. Alege punctul de întoarcere după energie, vreme și restricțiile sezoniere.",
+              "image": {
+                "mediaRef": "5f3c05a9-4733-52c4-807b-888905f9bbb5",
+                "alt": "Viraje într-o vale glaciară"
+              },
+              "context": "Serpentine"
+            },
+            {
+              "itemId": "6b90770f-4540-5e1a-82a9-7dac4d3090bd",
+              "reference": {
+                "kind": "destination",
+                "id": "e1f83db1-a53c-5fa1-847b-4f70c9fe5fdc"
+              },
+              "title": "Munții Apuseni",
+              "summary": "În jurul Padișului poți căuta asfalt sau pietriș. Verifică separat accesul pe poteci și gradul tehnic al porțiunilor MTB.",
+              "image": {
+                "mediaRef": "5a7711d9-ef24-5a91-8bd1-8939a2e172a6",
+                "alt": "Drum de munte între poieni"
+              },
+              "context": "Explorare gravel"
+            },
+            {
+              "itemId": "6acd101a-c52e-51bb-8986-145212f9f1dc",
+              "reference": {
+                "kind": "destination",
+                "id": "381ea8d8-fb59-51af-8dca-d785f7214b28"
+              },
+              "title": "Clisura Dunării",
+              "summary": "Drumul urmărește golfurile Dunării. Verifică traficul înainte să alegi etapa, fiindcă șoseaua se îngustează pe alocuri.",
+              "image": {
+                "mediaRef": "f4e7f2a3-bfd5-57ff-8226-3fb717180d3c",
+                "alt": "Fluviu între pereți de calcar"
+              },
+              "context": "Cicloturism"
+            },
+            {
+              "itemId": "1ff661e2-f58d-5aff-810d-341128d72bc2",
+              "reference": {
+                "kind": "destination",
+                "id": "aec70687-f1b5-5a3d-839d-0f9049cf28d4"
+              },
+              "title": "Cheile Bicazului — Lacul Roșu",
+              "summary": "Pereții apropiați și curbele reduc vizibilitatea. Alege un interval liniștit și planifică pauza în afara carosabilului.",
+              "image": {
+                "mediaRef": "3aba1386-a510-5e0f-8b56-fd472c4ed408",
+                "alt": "Șosea prin defileu"
+              },
+              "context": "Tură de șosea"
+            }
+          ],
+          "fields": [
+            "destination",
+            "region",
+            "context"
+          ],
+          "columns": [
+            "destination",
+            "region",
+            "context",
+            "distance",
+            "gain",
+            "difficulty",
+            "duration"
+          ],
+          "comparisonTitle": "Comparația traseelor"
+        }
+      },
+      {
+        "id": "e35a025b-bbbe-5448-8fec-1125f338dc1b",
+        "schemaVersion": 1,
+        "heading": "Sfaturi pentru o tură reușită",
+        "anchor": "sfaturi",
+        "type": "steps",
+        "content": {
+          "presentation": "icons",
+          "items": [
+            {
+              "title": "Echipare corectă",
+              "description": "Cască, mănuși și haine pentru coborâre.",
+              "icon": "helmet"
+            },
+            {
+              "title": "Verifică bicicleta",
+              "description": "Frâne, transmisie, roți și presiune.",
+              "icon": "tools"
+            },
+            {
+              "title": "Urmărește vremea",
+              "description": "Verifică prognoza și la altitudine.",
+              "icon": "weather"
+            },
+            {
+              "title": "Planifică traseul",
+              "description": "Apă, hrană și variante de întoarcere.",
+              "icon": "route"
+            },
+            {
+              "title": "Ciclism responsabil",
+              "description": "Respectă natura și accesul local.",
+              "icon": "shield"
+            }
+          ]
+        }
+      },
+      {
+        "id": "3e08696d-4645-55bb-8f0a-7c799c1fa4be",
+        "schemaVersion": 1,
+        "heading": "Echipament recomandat",
+        "anchor": "echipament",
+        "type": "products",
+        "content": {
+          "items": [],
+          "discovery": [
+            {
+              "reference": {
+                "kind": "category",
+                "id": "539ae967-8625-8bdb-b423-5864e954efa5"
+              },
+              "image": {
+                "mediaRef": "70316b8b-104c-5345-8c0e-e6d016d02179",
+                "alt": "Cască pentru bicicletă"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "05f1dcee-6233-846d-bff9-c0859e0cc7d7"
+              },
+              "image": {
+                "mediaRef": "40f94523-b71b-568e-8422-98f2efb8ec7d",
+                "alt": "Ochelari pentru poteci"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "a10387a9-d4b0-8728-aa35-97ad82350b1f"
+              },
+              "image": {
+                "mediaRef": "6e5b212b-f76d-561c-8cbc-1ab85a863052",
+                "alt": "Mănuși de ciclism"
+              }
+            },
+            {
+              "reference": {
+                "kind": "category",
+                "id": "5525d1f0-dece-8fae-94dd-ac182cd2cad9"
+              },
+              "image": {
+                "mediaRef": "64df08bc-054e-5b75-86c7-cc9cfd343f2f",
+                "alt": "Rucsac pentru ture"
+              }
+            }
+          ],
+          "carousel": true
+        }
+      },
+      {
+        "id": "81f66920-a217-5222-8e39-6146a1ee099e",
+        "schemaVersion": 1,
+        "heading": "Concluzie",
+        "anchor": "concluzie",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Între o urcare în Făgăraș și o zi pe malul Dunării, alege drumul care se potrivește bicicletei și experienței tale. Verifică accesul, lasă timp pentru opriri și păstrează energie pentru întoarcere."
+          ],
+          "banner": true
+        }
+      },
+      {
+        "id": "528f71f8-1f7d-52cb-8594-bc3b900d2d3d",
+        "schemaVersion": 1,
+        "heading": "Harta traseelor",
+        "anchor": "harta",
+        "placement": "sidebar",
+        "type": "collection-map",
+        "content": {
+          "actionLabel": "Vezi traseele pe hartă",
+          "relief": true,
+          "tracks": false
+        }
+      },
+      {
+        "id": "6555a58d-7542-5ae0-8de0-00d3abfa55c4",
+        "schemaVersion": 1,
+        "heading": "Cum te pregătești pentru traseu",
+        "anchor": "verificare",
+        "placement": "sidebar",
+        "type": "checklist",
+        "content": {
+          "cta": {
+            "label": "Ghid pentru alegerea bicicletei",
+            "reference": {
+              "kind": "article",
+              "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+            }
+          },
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Verifică frânele, transmisia și roțile."
+            },
+            {
+              "title": "Consultă prognoza și starea drumului."
+            },
+            {
+              "title": "Alege protecțiile potrivite terenului."
+            },
+            {
+              "title": "Planifică opririle pentru apă și hrană."
+            },
+            {
+              "title": "Ia un kit de pană potrivit anvelopelor."
+            },
+            {
+              "title": "Salvează ruta de întoarcere offline."
+            }
+          ]
+        }
+      },
+      {
+        "id": "190de771-d5d9-5a97-8af6-e9d5889bc7b5",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Cycling",
+          "description": "Alege echipamentul de ciclism, de la protecții la bagaje și accesorii.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "77e7fd2b-10cd-5108-82d9-9f154da899dd",
+            "alt": "Rucsac și cască pentru tură"
+          }
+        }
+      },
+      {
+        "id": "2d67de29-89b0-5df6-8d0b-ce97406fd5dc",
+        "schemaVersion": 1,
+        "anchor": "comunitate",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Ride Together",
+          "description": "Descoperă ieșiri cu bicicleta și întâlnește oameni care pedalează în ritmul tău.",
+          "cta": {
+            "label": "Intră în Ride Together",
+            "context": "ride-together"
+          },
+          "image": {
+            "mediaRef": "b554b1d1-1801-5873-882b-429e2315c0c4",
+            "alt": "Cicliști pe potecă"
+          }
+        }
+      },
+      {
+        "id": "dbf3a386-e771-5335-887e-f43515cb9b88",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "lectura",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "95217297-5b68-4998-b03e-84d647c254a5"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "61573e9a-45d1-4197-88af-da2ebcb0c1e8"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "velo-trasee-romania",
+  "slug": "velo-trasee-romania",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

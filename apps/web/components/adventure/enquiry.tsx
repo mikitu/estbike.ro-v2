@@ -35,7 +35,7 @@ export function AdventureEnquiryForm({context,captchaKey,sessions=[],privacyHref
     <p>Momentan nu sunt sesiuni deschise pentru cereri de participare.</p></section>;
   return <section className="ah-panel ah-form-panel" id="solicitare">
     <h2>{mode==="interest"?<Bell/>:<Mail/>}{label}</h2>
-    {result?.id?<p role="status">Am primit solicitarea. Referință {result.id}.</p>:
+    {result?.id?<p role="status">Am primit solicitarea. {mode === "participation" && "Participarea este în așteptarea confirmării. "}Referință {result.id}.</p>:
       <form onSubmit={submit} onChange={()=>{if(!active.current)key.current=null;}} aria-busy={pending}>
         {mode==="participation"&&<><label>Sesiunea dorită<select name="sessionId" required>{sessions.map(session=><option key={session.id} value={session.id}>
           {new Intl.DateTimeFormat("ro-RO",{timeZone:session.timezone,dateStyle:"medium",timeStyle:"short"}).format(new Date(session.startsAt))} · {session.available} locuri

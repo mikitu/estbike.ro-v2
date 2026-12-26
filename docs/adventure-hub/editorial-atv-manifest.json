@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "externalKey": "ghid-atv",
+  "slug": "ghid-atv",
+  "isDemo": true,
+  "source": "adventure-local-editorial",
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "document": {
+    "hero": {
+      "alt": "Pilot cu echipament de protecție pe un ATV într-un peisaj montan, la apus",
+      "mediaRef": "dbe837a7-f977-5059-87c0-2081f5f5eb6c"
+    },
+    "tags": [
+      "Alegere & Configurare"
+    ],
+    "focal": {
+      "x": 82,
+      "y": 48
+    },
+    "title": "Cum îți alegi ATV-ul potrivit – utilitar, sport sau recreațional?",
+    "author": "Redacția EST BIKE Adventure",
+    "blocks": [
+      {
+        "id": "2e188231-5840-57f5-8167-3723f9be1551",
+        "type": "introduction",
+        "anchor": "documentare",
+        "content": {
+          "paragraphs": [
+            "Înainte de a alege un ATV, definește clar cum îl vei folosi: pentru muncă, ture de weekend sau pilotaj sportiv. Alege o activitate principală și descrie o zi obișnuită: terenul, bagajele, durata ieșirii și transportul până la punctul de plecare.",
+            "Folosește aceste răspunsuri pentru a restrânge lista de modele. La o probă, urmărește cât de ușor ajungi la comenzi și cum manevrezi la viteză mică. Cere fișa configurației exacte înainte să compari capacitatea de transport sau accesoriile."
+          ]
+        },
+        "heading": "Cum pregătești documentarea",
+        "schemaVersion": 1
+      },
+      {
+        "id": "6684c497-628a-5895-85be-912117ade700",
+        "type": "comparison-cards",
+        "anchor": "tipuri",
+        "content": {
+          "items": [
+            {
+              "icon": "tools",
+              "image": {
+                "alt": "ATV de teren pentru activități practice",
+                "mediaRef": "e252c229-5b19-5dcb-8a4b-0111dce5a694"
+              },
+              "title": "ATV utilitar",
+              "features": [
+                "Suporturi pentru încărcătură",
+                "Opțiuni de tracțiune pentru teren variat",
+                "Comenzi ușor de folosit în lucru"
+              ],
+              "description": "Potrivit pentru sarcini de lucru, transport ușor și deplasări în ritm moderat pe teren unde accesul este permis."
+            },
+            {
+              "icon": "flag",
+              "image": {
+                "alt": "ATV sport pe teren accidentat",
+                "mediaRef": "71b2c622-eeaa-5ab2-87bf-888c5d763fcf"
+              },
+              "title": "ATV sport",
+              "features": [
+                "Poziție de condus activă",
+                "Suspensie orientată către control",
+                "Echipare axată pe pilotaj"
+              ],
+              "description": "Conceput pentru răspuns prompt și pilotaj activ, pe teren dedicat. Verifică dacă poziția de condus și reacțiile ți se potrivesc."
+            },
+            {
+              "icon": "leaf",
+              "image": {
+                "alt": "Persoană pe un ATV într-un peisaj montan",
+                "mediaRef": "da3eafef-95c6-5f7d-859e-4aa632a994d1"
+              },
+              "title": "ATV recreațional",
+              "features": [
+                "Poziție confortabilă la ritm moderat",
+                "Echipare echilibrată pentru tură",
+                "Spațiu pentru bagaj ușor"
+              ],
+              "description": "Pentru ieșiri de agrement în care confortul, manevrabilitatea și spațiul pentru echipamentul de zi contează cel mai mult."
+            }
+          ]
+        },
+        "heading": "Tipuri de ATV – care ți se potrivește?",
+        "schemaVersion": 1
+      },
+      {
+        "id": "ef85b6c0-5ecd-5a89-8637-c19acc8d5da4",
+        "type": "feature-grid",
+        "anchor": "criterii",
+        "content": {
+          "items": [
+            {
+              "icon": "engine",
+              "title": "Puterea motorului",
+              "description": "Compară răspunsul la accelerație în raport cu terenul și sarcina obișnuită."
+            },
+            {
+              "icon": "traction",
+              "title": "Tracțiunea",
+              "description": "Verifică modurile de tracțiune și indicațiile producătorului pentru fiecare."
+            },
+            {
+              "icon": "suspension",
+              "title": "Suspensia",
+              "description": "Evaluează controlul și confortul cu greutatea pe care o vei transporta."
+            },
+            {
+              "icon": "load",
+              "title": "Capacitatea de încărcare",
+              "description": "Consultă limitele declarate pentru suporturi, sarcină și remorcare."
+            },
+            {
+              "icon": "helmet",
+              "title": "Echiparea",
+              "description": "Planifică protecția personală, bagajele și accesoriile compatibile."
+            }
+          ]
+        },
+        "heading": "Criterii esențiale în alegerea unui ATV",
+        "schemaVersion": 1
+      },
+      {
+        "id": "21231ce8-95aa-5dc4-8f13-531791519cf5",
+        "type": "rich-text",
+        "anchor": "utilizare",
+        "content": {
+          "paragraphs": [
+            "Pentru activități practice, notează ce transporți, cât cântărește și cât de des repeți sarcina. Compară limitele din manualul configurației exacte și verifică dacă ai acces la service și piese pentru consumabilele uzuale.",
+            "Pentru o tură de zi, probează poziția la ghidon și accesul la comenzi cu mănuși. Imaginează-ți bagajul împachetat și verifică dacă mai poți deschide compartimentele și manevra vehiculul confortabil.",
+            "Pentru sport, decide mai întâi unde și în ce condiții vei practica activitatea. Folosește regulile terenului dedicat și acordă timp acomodării cu răspunsul vehiculului. Cere o probă sau o orientare oferită de un instructor."
+          ]
+        },
+        "heading": "Recomandări după modul de utilizare",
+        "schemaVersion": 1
+      },
+      {
+        "id": "8cb5d008-a0da-5c39-8ada-43ab1c93cd35",
+        "type": "checklist",
+        "anchor": "greseli",
+        "content": {
+          "items": [
+            {
+              "title": "Alegerea exclusiv după cilindree",
+              "description": "Notează greutatea, poziția și manevrele pe care le vei repeta des. Acestea pot conta mai mult decât o valoare de pe fișa tehnică."
+            },
+            {
+              "title": "Presupunerea că orice model poate lua un pasager",
+              "important": true,
+              "description": "Verifică numărul de locuri și restricțiile pentru configurația exactă în documentația producătorului."
+            },
+            {
+              "title": "Calculul bugetului doar după prețul vehiculului",
+              "description": "Include echipamentul personal, întreținerea, transportul și accesoriile pe care le vei folosi efectiv."
+            },
+            {
+              "title": "Planificarea unei ture după fotografii",
+              "important": true,
+              "description": "Confirmă separat dreptul de acces motorizat și condițiile de teren înainte de a stabili itinerarul."
+            }
+          ]
+        },
+        "heading": "Greșeli frecvente",
+        "schemaVersion": 1
+      },
+      {
+        "id": "438a44f0-f4f2-5baf-8b98-dde8006b0374",
+        "type": "products",
+        "anchor": "echipament",
+        "content": {
+          "items": [
+            {
+              "reason": "Probează casca împreună cu ochelarii sau viziera și verifică marcajele aplicabile.",
+              "reference": {
+                "id": "253498f5-dde7-47e1-ba5c-51c18d1e13fd",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            },
+            {
+              "reason": "Verifică mobilitatea la ghidon și suprapunerea dintre geacă și pantaloni în poziția de pilotaj.",
+              "reference": {
+                "id": "13781ce2-f48c-44b3-a17f-37f6663f8d91",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            },
+            {
+              "reason": "Compară priza cu mănușile pe ghidon și accesul la comenzi.",
+              "reference": {
+                "id": "2c063f5c-6183-4060-a0c6-64d5101c1024",
+                "kind": "product"
+              },
+              "classification": "recommended"
+            }
+          ]
+        },
+        "heading": "Echipament recomandat",
+        "schemaVersion": 1
+      },
+      {
+        "id": "8077ee6e-7538-5d1a-8ed3-c5b5b9b94e1b",
+        "type": "conclusion",
+        "anchor": "concluzie",
+        "content": {
+          "cta": {
+            "label": "Explorează ATV & SSV",
+            "context": "universe"
+          },
+          "takeaways": [
+            "Stabilește utilizarea principală înainte de a compara modele.",
+            "Cere documentația variantei exacte și include echipamentul în buget."
+          ],
+          "paragraphs": [
+            "Un ATV utilitar are sens când sarcinile de lucru dictează configurația. Pentru sport, diferențele de poziție și răspuns se observă cel mai bine la o probă controlată. Pentru agrement, prioritizează confortul și spațiul necesar ieșirilor pe care deja le ai în plan."
+          ]
+        },
+        "heading": "Concluzie",
+        "schemaVersion": 1
+      },
+      {
+        "id": "4b5705f4-a384-54be-84ae-f7abc22450bd",
+        "type": "related",
+        "anchor": "lectura",
+        "content": {
+          "items": []
+        },
+        "schemaVersion": 1
+      }
+    ],
+    "seasons": [
+      "primavara",
+      "toamna"
+    ],
+    "summary": "Ghid pentru alegerea unui ATV în funcție de utilizare, teren și echipare, de la activități practice la sport și ture de agrement.",
+    "category": "ghid",
+    "featured": true,
+    "seoTitle": "Cum îți alegi ATV-ul potrivit | EST BIKE Adventure",
+    "subtitle": "Ghid complet pentru alegerea ATV-ului potrivit stilului tău de utilizare, de la activități practice la aventură, sport și recreație.",
+    "template": "buying-guide",
+    "universes": [],
+    "highlights": [
+      {
+        "icon": "layers",
+        "title": "Compară tipurile de ATV",
+        "blockId": "6684c497-628a-5895-85be-912117ade700",
+        "description": "Utilitar, sport sau recreațional"
+      },
+      {
+        "icon": "settings",
+        "title": "Criterii esențiale de alegere",
+        "blockId": "ef85b6c0-5ecd-5a89-8637-c19acc8d5da4",
+        "description": "Putere, tracțiune, sarcină și echipare"
+      },
+      {
+        "icon": "mountain",
+        "title": "Recomandări pentru teren",
+        "blockId": "21231ce8-95aa-5dc4-8f13-531791519cf5",
+        "description": "Activități practice, ture și sport"
+      },
+      {
+        "icon": "shield",
+        "title": "Ce verifici înainte de alegere",
+        "blockId": "8cb5d008-a0da-5c39-8ada-43ab1c93cd35",
+        "description": "Echipament, buget și documentație"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "4a912137-01ec-4704-85c3-000000000312",
+        "kind": "event"
+      }
+    ],
+    "seoDescription": "Ghid pentru alegerea unui ATV în funcție de utilizare, teren și echipare, de la activități practice la sport și ture de agrement.",
+    "primaryUniverse": "atv-ssv"
+  }
+}

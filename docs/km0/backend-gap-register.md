@@ -26,12 +26,10 @@ Propunerile din această secțiune descriu etape anterioare. Inventarul actual �
 | P1 | CRM și workshop | Profil client consolidat, vehicule deținute, istoric și consimțăminte | Relații autorizate client–vehicul–solicitare, secțiuni paginate și entități editabile | Politică de acces la date private și identitate client. Fișă contact disponibilă. |
 | P1 | Stoc, preț și compatibilitate | Transferuri, rezervări și simularea regulilor de preț | Liste paginate pentru registre, mișcări și validare/previzualizare pe API; operațiuni tranzacționale cu referință | Autoritate SmartBill și curs, audit și reguli comerciale. Există registre pentru mișcări, solduri, reguli, cursuri și dovezi de compatibilitate. |
 | P1 | Comenzi, retururi și promoții | Modele, plăți, livrare, facturi și flux de retur | Liste și fișe autorizate, comenzi de stare auditate, surse verificate ale stărilor de plată/livrare | Furnizori externi, stoc, date comerciale și decizii. |
-| P1 | CMS, Adventure, Ride Together, Club, Kit și media | Editare, moderare, publicare, media, reguli Kit și registru loialitate | Resurse structurate cu versiuni, permisiuni, stări de publicare, upload autorizat și referințe canonice | Object storage, politici editoriale, recompense și privacy. |
+| P1 | Adventure, Ride Together, Club, Kit și media | Editare, moderare, publicare, media, reguli Kit și registru loialitate | Resurse structurate cu versiuni, permisiuni, stări de publicare, upload autorizat și referințe canonice | Object storage, politici editoriale, recompense și privacy. |
 | P2 | Audit, activitate, notificări și integrații | Rute de vizibilitate, jobs, stare integrare și jurnal de audit | Fluxuri paginate și filtrate, fără secrete; alerte de job și reluare cu chei stabile | Modele de evenimente, dead-letter, configurarea providerilor și permisiuni. |
-| P2 | Utilizatori, roluri și locații | Listă staff, roluri/granturi, revocare administrativă și paginare locații | Directoare cu scope, acțiuni privilegiate auditate, API de sesiuni active | Emitere sesiuni și politica de roluri. Locațiile au listă plafonată și creare. |
+| P2 | Utilizatori, roluri și locații | Listă staff, roluri/granturi, revocare administrativă și mapare locații SmartBill | Directoare cu scope, acțiuni privilegiate auditate, API de sesiuni active | Emitere sesiuni și politica de roluri. Locațiile au căutare paginată, creare și editare auditată. |
 | P2 | Rapoarte și căutare | Indicatori operaționali suplimentari, căutare pe entități și sarcini | Rate și agregări definite în domeniu, căutare paginată cu rezultate restrânse de permisiuni | Modele de joburi, CRM/commerce, semantica metricilor. Dashboard-ul include cele două totaluri disponibile. |
-
-Inventarul din KM0 și cerințele editoriale care deblochează scrierile sunt descrise în [Website și CMS](website-content.md).
 
 ## Dependențe rămase în fișa produsului
 
@@ -146,3 +144,15 @@ Marja efectivă cere cost de achiziție aprobat, monedă, bază TVA și reguli d
 - Competențele și certificările obligatorii se configurează per serviciu și atelier. Lista operațională a calificărilor și politica de derogare trebuie stabilite de atelier.
 - Devizele calculează prețurile și TVA din pozițiile și referințele aprobate înregistrate de operator. Pentru automatizare sunt necesare la zi tarifele de manoperă și aplicabilitatea fiscală per serviciu.
 - Integrarea notificărilor, a documentelor cu furnizori și contabilitatea externă necesită canale aprobate, acces și reguli operaționale.
+
+## Adventure Hub
+
+The core editorial, operational and publication endpoints are implemented. Remaining integrations include current commercial projections, signed large uploads, canonical remote pickers, organiser documents, notification and communication history, and saved Adventure content. [Adventure Hub remaining work](../adventure-hub/remaining-work.md)
+
+## EST-92 · Colecții editoriale
+
+Suprafața, restricțiile pe fiecare vehicul dintr-o activitate comună și permisiunile independente pe segment necesită date canonice în Adventure. Editorul limitează afișarea la activitatea versiunii aprobate. [Detalii](../adventure-hub/remaining-work.md).
+
+## EST-92 · Compatibilitatea componentelor
+
+KM0 selectează atribute publice din fișa accesoriului. Pentru ansambluri lipsesc relații verificate între variante, seturi, piese incluse, obligatorii sau alternative și echipamentul deținut. Verificarea individuală pe vehicul nu certifică întregul sistem. [Detalii și teste](../adventure-hub/water-choices-acceptance.md).

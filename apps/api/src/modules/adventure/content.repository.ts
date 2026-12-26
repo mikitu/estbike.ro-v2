@@ -3,9 +3,10 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { z } from 'zod';
 import { Database } from '../../core/database';
-import { adventureWebDemoEnabled, demoContentEnabled, developmentDemoContentEnabled } from '../../core/config';
+import { adventureWebDemoEnabled, demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
 import * as contract from './contracts';
+import { eventContentSource } from './public-events';
 
 type Kind = z.infer<typeof contract.kind>;
 type Content = z.infer<typeof contract.contentInput>;
@@ -40,8 +41,9 @@ const publicFields = `c.id, c.kind, c.slug, c.title, c.summary, c.featured, c.bl
   ${publicHero} AS hero,
   ARRAY(SELECT universe FROM adventure_universes WHERE content_id=c.id ORDER BY universe) AS universes,
   CASE WHEN o.verified AND o.relationship='active' AND NOT o.is_demo THEN
-    jsonb_build_object('name',o.name,'website',o.profile->'website','contact',o.profile->'publicContact')
-    WHEN c.is_demo AND o.is_demo THEN jsonb_build_object('name',o.name,'website',NULL,'contact',NULL) END AS organiser`;
+    jsonb_build_object('name',o.name,'description',o.profile->'description','website',o.profile->'website','contact',o.profile->'publicContact')
+    WHEN c.is_demo AND o.is_demo THEN jsonb_build_object('name',o.name,
+      'description',CASE WHEN o.verified AND o.relationship='active' THEN o.profile->'description' END,'website',NULL,'contact',NULL) END AS organiser`;
 
 const issueSelect = `ARRAY_REMOVE(ARRAY[
   CASE WHEN NOT EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id) THEN 'Adaugă cel puțin un univers.' END,
@@ -155,7 +157,19 @@ export class AdventureContent {
     return { ...row, recommendations: await this.recommendations(id, false) };
   }
 
-  async publicDetail(kind: z.infer<typeof contract.publicKind>, slug: string) {
+  async publicDetail(kind: z.infer<typeof contract.publicKind>, slug: string, eventPreview = false) {
+    let row = await this.publicRow(kind, slug, eventPreview);
+    if (!row && !eventPreview && (kind === 'destination' || kind === 'route') && localDemoDatabaseEnabled()) {
+      row = await this.publicRow(kind, slug, true);
+    }
+    if (!row) throw new NotFoundException();
+    return { ...row, recommendations: await this.recommendations(row.id, true) };
+  }
+
+  private async publicRow(kind: z.infer<typeof contract.publicKind>, slug: string, eventPreview: boolean) {
+    const source = eventPreview ? eventContentSource('$4') : 'adventure_web_content($3)';
+    const parameters = [kind, slug, adventureWebDemoEnabled()];
+    if (eventPreview) parameters.push(localDemoDatabaseEnabled());
     const { rows: [row] } = await this.db.pool.query(`SELECT ${publicFields},
       ${publicPosition("$3")} AS position,
       CASE WHEN c.kind='route' AND NOT c.is_demo THEN v.geometry END AS geometry,
@@ -164,12 +178,11 @@ export class AdventureContent {
         'caption',m.caption,'credit',m.credit,'illustrative',m.illustrative) ORDER BY m.position,m.id)
         FROM adventure_media m WHERE m.content_id=c.id AND m.role IN ('hero','gallery','video') AND m.rights='cleared'), '[]') AS media,
       coalesce((SELECT jsonb_agg(jsonb_build_object('kind',t.kind,'slug',t.slug,'title',t.title) ORDER BY t.title)
-        FROM adventure_links l JOIN adventure_web_content($3) t ON t.id=CASE WHEN l.source_id=c.id THEN l.target_id ELSE l.source_id END
+        FROM adventure_links l JOIN ${source} t ON t.id=CASE WHEN l.source_id=c.id THEN l.target_id ELSE l.source_id END
         WHERE c.id IN (l.source_id,l.target_id)), '[]') AS related
-      FROM adventure_web_content($3) c ${joins} LEFT JOIN adventure_route_versions v ON v.id=a.version_id
-      WHERE c.kind=$1 AND c.slug=$2`, [kind, slug, adventureWebDemoEnabled()]);
-    if (!row) throw new NotFoundException();
-    return { ...row, recommendations: await this.recommendations(row.id, true) };
+      FROM ${source} c ${joins} LEFT JOIN adventure_route_versions v ON v.id=a.version_id
+      WHERE c.kind=$1 AND c.slug=$2`, parameters);
+    return row;
   }
 
   async save(actor: string, input: Content, existing?: string) {

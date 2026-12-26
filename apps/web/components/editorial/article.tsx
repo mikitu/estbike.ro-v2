@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element -- The same renderer serves WEB and the staff preview proxy. */
 import {
   Waves, Monitor, Snowflake, Glasses, Backpack, Shirt, Hand, Footprints, CarFront, ChartNoAxesColumnIncreasing, ArrowUpRight,ArrowDown, Zap, Fuel, Disc3, Target, Trees, Maximize, Coins, Ruler, Bike, Briefcase, CloudSun, Lightbulb, Route, Scale, Tent, Utensils, ArrowRight, Camera, Trophy, CalendarDays, Check, Clock3, Compass, Flag, Gauge, HardHat, Layers3, Leaf, Mountain,
-  Map as MapIcon, MapPin, Package, Settings, ShieldCheck, UsersRound, Weight, Wrench, X,
+  Map as MapIcon, MapPin, Package, Settings, ShieldCheck, UsersRound, Weight, Wrench, X, BookOpen, Quote,
 } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { Article, ArticleBlock, ArticleCard, ReferenceOption } from "../../../../packages/api-client/editorial";
 import { vehicleLink,vehicleSegments,vehicleTypes } from "../../lib/vehicles/config";
 import { kitHref } from "../../lib/kit/config";
@@ -91,7 +91,7 @@ function ArticleImage({image,p,ratio,enlarge=false}:{image:Image|undefined;p:Pre
   const credit = image?.credit ?? asset.credit;
   const illustrated=asset.illustrative && !p.data.template.startsWith("adventure-") && !p.data.document.composition;
   const alt = image?.alt ?? asset.alt ?? "";
-  const photo = <img src={url} alt={alt} loading="lazy" decoding="async" style={ratio ? {aspectRatio:ratio} : undefined}/>;
+  const photo = <img src={url} alt={alt} loading="lazy" decoding="async" style={ratio ? {aspectRatio:ratio,"--ed-media-ratio":ratio} as CSSProperties : undefined}/>;
   return <figure className="ed-image">
     {enlarge ? <a href={url} target="_blank" rel="noreferrer" aria-label={alt ? "Deschide imaginea: "+alt : "Deschide imaginea la dimensiunea completă"}>{photo}</a> : photo}
     {(caption || credit || illustrated) && <figcaption>{[caption,illustrated?"Imagine ilustrativă":null,credit].filter(Boolean).join(" · ")}</figcaption>}
@@ -597,6 +597,7 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
     reference:ref=>ref&&refs.get(ref.kind+":"+ref.id),assetHref,preview};
   const doc = data.document;
   const destinationMagazine = doc.template === "destination-guide" && doc.composition === "magazine";
+  const adventureStory = doc.template === "adventure-story";
   const rendered = doc.blocks.map(block=>({block,body:renderBlock(block,p)})).filter(({body})=>body!==null);
   const technical=doc.blocks.flatMap(b=>b.type==="product-specifications"?technicalFields(b,p).flatMap(f=>f.icon?[{...f,icon:f.icon}]:[]):[]);
   const vehicleBand=doc.blocks.flatMap(b=>{
@@ -636,8 +637,9 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
   const section = ({block,body}:typeof rendered[number])=><section className="ed-section" key={block.id}
     id={anchor(block)} data-block={block.type} data-banner={block.type==="conclusion"&&block.content.banner||undefined} data-style={block.type==="checklist"?block.content.presentation:undefined}>
     {block.heading && !(block.type==="preparation"&&block.content.compact) && !(block.type==="products" && (block.content.reviewed||block.content.category||block.content.featuredHeading)) &&
-      <h2 className="ed-heading">{block.placement==="sidebar" && (block.type==="conclusion"?<Trophy/>:block.type==="gallery"?<Camera/>:block.type==="facts"?<Mountain/>:block.type==="feature-grid"||block.type==="checklist"&&block.content.presentation==="tips"?null:<Settings/>)}{block.type==="conclusion" && block.content.banner && <Trophy/>}{block.type==="checklist" && block.content.presentation==="tips" && <Lightbulb/>}{block.heading}</h2>}{body}
+      <h2 className="ed-heading">{block.placement==="sidebar" && (block.type==="conclusion"?<Trophy/>:block.type==="gallery"||block.type==="image"?<Camera/>:block.type==="quote"?<Quote/>:block.type==="facts"?(adventureStory?<BookOpen/>:<Mountain/>):block.type==="feature-grid"||block.type==="checklist"&&block.content.presentation==="tips"?null:<Settings/>)}{block.type==="conclusion" && block.content.banner && <Trophy/>}{block.type==="checklist" && block.content.presentation==="tips" && <Lightbulb/>}{block.heading}</h2>}{body}
   </section>;
+  const StoryFlow = adventureStory ? "div" : Fragment;
   const inlineReading=(compact||destinationMagazine)&&!doc.blocks.some(b=>b.type==="related"&&b.placement==="wide");
   const relatedHeading = destinationMagazine ? doc.blocks.find(block=>block.type==="related")?.heading : undefined;
   const reading=!!related.length && <section className={inlineReading?"ed-related":"shell ed-shell ed-related"}>
@@ -683,6 +685,7 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
         return href?<a key={index} href={href}>{content}</a>:<div key={index}>{content}</div>;
       })}
     </div></div>}
+    <StoryFlow {...(adventureStory ? { className:"ed-story-flow" } : {})}>
     <div className="shell ed-shell ed-layout">
       <div className="ed-body">
         {!destinationMagazine && !!sections.length && <Contents sections={sections} mobile/>}
@@ -746,6 +749,7 @@ export async function EditorialArticle({data,preview=false,mediaPrefix="",assetO
       </aside>
     </div>
     {!!wideSections.length && <div className="shell ed-shell ed-wide-sections">{wideSections.map(section)}</div>}
+    </StoryFlow>
     {!inlineReading && reading}
   </article>;
 }

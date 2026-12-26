@@ -1,0 +1,122 @@
+[
+  {
+    "name": "landing",
+    "width": 1920,
+    "scrollWidth": 1920,
+    "broken": [],
+    "heading": "Ride Together",
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "broken": [],
+    "heading": "Ride Together",
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 1024,
+    "scrollWidth": 1024,
+    "broken": [],
+    "heading": "Ride Together",
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 768,
+    "scrollWidth": 768,
+    "broken": [],
+    "heading": "Ride Together",
+    "errors": []
+  },
+  {
+    "name": "landing",
+    "width": 390,
+    "scrollWidth": 390,
+    "broken": [],
+    "heading": "Ride Together",
+    "errors": []
+  },
+  {
+    "name": "calendar",
+    "width": 1920,
+    "scrollWidth": 1920,
+    "broken": [],
+    "heading": "Calendar de evenimente",
+    "errors": []
+  },
+  {
+    "name": "calendar",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "broken": [],
+    "heading": "Calendar de evenimente",
+    "errors": []
+  },
+  {
+    "name": "calendar",
+    "width": 1024,
+    "scrollWidth": 1024,
+    "broken": [],
+    "heading": "Calendar de evenimente",
+    "errors": []
+  },
+  {
+    "name": "calendar",
+    "width": 768,
+    "scrollWidth": 768,
+    "broken": [],
+    "heading": "Calendar de evenimente",
+    "errors": []
+  },
+  {
+    "name": "calendar",
+    "width": 390,
+    "scrollWidth": 390,
+    "broken": [],
+    "heading": "Calendar de evenimente",
+    "errors": []
+  },
+  {
+    "name": "detail",
+    "width": 1920,
+    "scrollWidth": 1920,
+    "broken": [],
+    "heading": "Creste și serpentine",
+    "errors": []
+  },
+  {
+    "name": "detail",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "broken": [],
+    "heading": "Creste și serpentine",
+    "errors": []
+  },
+  {
+    "name": "detail",
+    "width": 1024,
+    "scrollWidth": 1024,
+    "broken": [],
+    "heading": "Creste și serpentine",
+    "errors": []
+  },
+  {
+    "name": "detail",
+    "width": 768,
+    "scrollWidth": 768,
+    "broken": [],
+    "heading": "Creste și serpentine",
+    "errors": []
+  },
+  {
+    "name": "detail",
+    "width": 390,
+    "scrollWidth": 390,
+    "broken": [],
+    "heading": "Creste și serpentine",
+    "errors": []
+  }
+]

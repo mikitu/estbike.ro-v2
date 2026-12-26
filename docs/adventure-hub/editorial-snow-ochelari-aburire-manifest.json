@@ -1,0 +1,126 @@
+{
+  "document": {
+    "title": "Ochelari de iarnă și controlul aburirii",
+    "subtitle": "Potrivirea dintre mască și cască contează pentru aerisire și câmpul vizual.",
+    "summary": "Potrivirea dintre mască și cască contează pentru aerisire și câmpul vizual.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "snow",
+    "universes": [],
+    "seasons": [
+      "iarna"
+    ],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "d3ae53fe-df4c-5618-869e-6bab13f9681a",
+      "alt": "Ochelari de iarnă cu lentilă portocalie"
+    },
+    "focal": {
+      "x": 70,
+      "y": 42
+    },
+    "ogMedia": {
+      "mediaRef": "d3ae53fe-df4c-5618-869e-6bab13f9681a",
+      "alt": "Ochelari de iarnă cu lentilă portocalie"
+    },
+    "seoTitle": "Ochelari de iarnă și controlul aburirii",
+    "seoDescription": "Potrivirea dintre mască și cască contează pentru aerisire și câmpul vizual.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "a865e7c3-3430-5d8c-828b-f196cef2b01a",
+        "schemaVersion": 1,
+        "heading": "Potrivire",
+        "anchor": "pregatire",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Probează împreună rama, casca și protecția de gât. Spațiile mari pot lăsa vântul să intre, iar materialul strâns peste ramă poate bloca ventilația."
+          ],
+          "image": {
+            "mediaRef": "24a34648-1261-5d86-8ce6-69b230e39037",
+            "alt": "Snowmobil în mișcare"
+          }
+        }
+      },
+      {
+        "id": "e46525c4-97e0-5d4a-8344-846890245a6e",
+        "schemaVersion": 1,
+        "heading": "Unde apare condensul?",
+        "anchor": "proba",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Dacă lentila se aburește întâi la bază, vezi pe unde iese aerul expirat. Compară poziția măștii cu și fără protecția de gât. Dacă problema apare după pauze, verifică dacă buretele s-a umezit sau dacă ai acoperit fantele cu marginea căștii."
+          ]
+        }
+      },
+      {
+        "id": "a321f83e-6cec-5484-8968-896d9fc0e041",
+        "schemaVersion": 1,
+        "heading": "Ce verifici înainte de tură",
+        "anchor": "verificare",
+        "type": "checklist",
+        "content": {
+          "presentation": "points",
+          "items": [
+            {
+              "title": "Verifică rama la nas și pe obraji, fără să strângi excesiv cureaua."
+            },
+            {
+              "title": "Privește în lateral cu casca pusă. Verifică marginile câmpului vizual."
+            },
+            {
+              "title": "Lasă lentila să se usuce după tură, departe de o sursă directă de căldură."
+            },
+            {
+              "title": "Consultă instrucțiunile producătorului înainte de a folosi o soluție de curățare."
+            }
+          ]
+        }
+      },
+      {
+        "id": "a60709f5-716b-5450-89ae-0d8abc6a3a7d",
+        "schemaVersion": 1,
+        "heading": "Îngrijirea lentilei",
+        "anchor": "detalii",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Urmează instrucțiunile stratului antiaburire și evită să freci lentila udă. Păstrează o husă curată pentru transport."
+          ]
+        }
+      },
+      {
+        "id": "cf69b175-8d8b-553d-8f0c-a9a592f20095",
+        "schemaVersion": 1,
+        "anchor": "kit",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit — Snow",
+          "description": "Alege echipamentul pentru o ieșire de iarnă.",
+          "cta": {
+            "label": "Creează kitul tău",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "fd4c5f5d-eb8d-5354-8323-a7b8fd8256ea",
+            "alt": "Rucsac de iarnă"
+          }
+        }
+      }
+    ],
+    "relationships": [],
+    "sidebar": []
+  },
+  "changeSummary": "Conținut demonstrativ pentru Studio editorial",
+  "schemaVersion": 1,
+  "externalKey": "snow-ochelari-aburire",
+  "slug": "snow-ochelari-aburire",
+  "isDemo": true,
+  "source": "adventure-local-editorial"
+}

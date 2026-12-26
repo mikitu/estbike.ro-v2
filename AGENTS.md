@@ -38,3 +38,244 @@
 - Preserve public prices and identifiers when applying code-based discounts. Use approved commercial policies, preserve genuine reference prices and keep costs and margins private.
 - Code validation and simulation do not reserve usage. Checkout uses the shared reservation transaction and preserves historical order allocations for returns.
 - Keep partner attribution separate from commission obligations. Reuse Adventure Club identity and rewards when those capabilities are available. Record missing dependencies in the backend gap register.
+
+## MANDATORY DESIGN FIDELITY RULE — EST BIKE WEB
+
+These instructions apply to all current and future WEB implementation tasks.
+
+### 1. Approved mockups are implementation specifications
+
+When a design mockup is supplied by the project owner, it is the authoritative visual implementation specification.
+
+It is NOT:
+
+- A mood board.
+- A source of general inspiration.
+- A rough suggestion.
+- An invitation to redesign the page.
+- An opportunity to demonstrate your own creativity.
+
+Your responsibility is to implement the supplied design with at least 99% intended visual fidelity at the reference viewport, subject to genuine content and responsive requirements.
+
+Do not reinterpret the design.
+
+Do not simplify the design.
+
+Do not replace the design with your preferred layout.
+
+Do not introduce unsolicited visual improvements.
+
+### 2. Preserve the visual composition
+
+Match the supplied reference as closely as possible, including:
+
+- Page composition.
+- Hero dimensions.
+- Image placement.
+- Image cropping.
+- Content container width.
+- Typography.
+- Heading hierarchy.
+- Font sizes and weights.
+- Column proportions.
+- Sidebar positioning.
+- Card dimensions.
+- Section ordering.
+- Spacing.
+- Padding.
+- Margins.
+- Borders.
+- Background colours.
+- Accent colours.
+- Icon placement.
+- Button placement.
+- CTA hierarchy.
+- Product presentation.
+- Overall visual density.
+
+The EST BIKE public WEB accent colour is RED.
+
+Orange belongs to the KM0 administrative design system.
+
+Do not mix these palettes.
+
+### 3. Do not invent customer-facing UI
+
+Do not introduce unsolicited:
+
+- Badges.
+- Warning banners.
+- Editorial disclaimers.
+- Status panels.
+- Explanatory cards.
+- Additional headings.
+- Placeholder sections.
+- Promotional messages.
+- Technical implementation explanations.
+- Internal workflow labels.
+
+Do not invent customer-facing labels such as:
+
+- Test fizic neconfirmat.
+- Date comerciale neconfirmate.
+- Specificații indisponibile.
+- Integrare în pregătire.
+- Funcționalitate demonstrativă.
+- Contract backend indisponibil.
+
+These are not design elements unless explicitly requested or genuinely necessary to avoid misleading the customer.
+
+Internal validation messages belong in KM0, publication validation and implementation reports.
+
+Use existing approved editorial classification where appropriate.
+
+When information is unavailable, prefer omitting the unsupported value or component rather than introducing an unsolicited warning panel.
+
+Where a disclosure is genuinely necessary, use concise, accurate wording within the existing approved editorial presentation.
+
+Do not conceal material limitations or replace missing facts with fabricated information.
+
+### 4. Separate design from data
+
+The mockup defines the visual presentation.
+
+PostgreSQL and the canonical API define the actual content.
+
+Implement the supplied visual structure using:
+
+- Existing database records.
+- Structured editorial blocks.
+- Canonical relationships.
+- Existing media assets.
+- Authoritative catalogue information.
+- Approved editorial content.
+
+Do not copy illustrative prices, scores, technical specifications, route geometry or operational claims from a mockup as factual data.
+
+However, missing data is not permission to redesign the page.
+
+Preserve the intended composition using appropriate supported content.
+
+If a numerical review score cannot be displayed, use an existing visually compatible assessment presentation.
+
+If a product specification is unavailable, omit the unsupported row.
+
+Do not replace an entire approved design section with a generic warning box.
+
+### 5. Editorial and operational validation
+
+Perform technical and editorial validation in the appropriate administrative layer.
+
+Examples:
+
+- Missing product evidence: KM0 validation.
+- Unconfirmed physical testing: editorial review workflow.
+- Missing media rights: publication validation.
+- Unverified route access: canonical access workflow.
+- Missing commercial information: authoritative catalogue contract.
+- Missing integration: implementation report and remaining-work register.
+
+Do not expose internal implementation problems as permanent customer-facing content.
+
+The public website is a customer experience, not a developer status report.
+
+### 6. Existing design system
+
+Reuse existing components where they can reproduce the approved design.
+
+If an existing component cannot reproduce the required composition:
+
+- Extend its reusable presentation variants.
+- Improve its supported configuration.
+- Preserve existing consumers.
+- Validate regression behaviour.
+
+Do not use component reuse as an excuse for poor visual fidelity.
+
+Do not force every article into the same generic layout merely because it uses the same editorial engine.
+
+Shared rendering does not mean identical page composition.
+
+### 7. Responsive adaptation
+
+The desktop reference defines the intended visual hierarchy.
+
+Adapt it intelligently for smaller viewports.
+
+Preserve:
+
+- Section order.
+- Content importance.
+- Image quality.
+- Brand identity.
+- CTA prominence.
+- Reading flow.
+
+Do not remove important sections solely to simplify mobile implementation.
+
+Do not introduce unnecessary horizontal overflow.
+
+Do not shrink desktop layouts until they become unreadable.
+
+### 8. Visual implementation workflow
+
+For every supplied mockup:
+
+1. Inspect the reference image carefully.
+2. Identify every major visual section.
+3. Identify the corresponding existing components.
+4. Determine required reusable presentation variants.
+5. Implement the page.
+6. Open the actual page in Chromium.
+7. Capture a screenshot at the reference viewport.
+8. Compare the screenshot against the supplied mockup.
+9. Identify visible differences.
+10. Correct those differences.
+11. Repeat the comparison.
+12. Validate responsive behaviour.
+
+Do not stop after the first successful render.
+
+Do not stop after TypeScript, lint or build success.
+
+A successful build is not visual acceptance.
+
+### 9. Mandatory visual acceptance report
+
+For every mockup implementation, provide:
+
+- Original reference.
+- Actual implementation screenshot.
+- Reference viewport dimensions.
+- Visual differences identified.
+- Corrections applied.
+- Remaining unavoidable differences.
+- Reasons for those differences.
+
+Do not claim 99% visual fidelity without meaningful comparison.
+
+Do not invent a numerical similarity score.
+
+The project owner makes the final visual acceptance decision.
+
+### 10. Final rule
+
+If a mockup is supplied, follow it.
+
+If a design decision is explicitly specified, implement it.
+
+If a design decision is genuinely missing, reuse the existing design system.
+
+If a significant deviation is unavoidable, explain it and request approval before introducing it.
+
+Do not independently redesign approved interfaces.
+
+**Your creativity belongs in the quality of the implementation, not in replacing the approved design.**
+
+**The mockup is the specification. Implement it accordingly.**
+
+### Editorial reference coverage
+
+Check shared equipment comparisons, per-product evidence and all five geographical collections against the [comparison and destination report](docs/adventure-hub/water-choices-acceptance.md).
+
+Keep buying guides, vehicle reviews and geographical collections in the shared versioned block registry. Validate new presentation settings in KM0 and WEB, including preview and mobile. Check the five vehicle universes against the [acceptance matrix](docs/adventure-hub/snow-marine-acceptance.md). Keep technical data scoped to the verified trim, year, market and units. Seasonal discovery never grants activity access. Category illustrations and kit preferences cannot establish product compatibility or public stock.
