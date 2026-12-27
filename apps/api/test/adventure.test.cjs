@@ -4,6 +4,7 @@ const { createHash, randomBytes, randomUUID } = require('node:crypto');
 const { Pool } = require('pg');
 const { S3Client, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { parseGpx, parseGpxTrack } = require('../dist/modules/adventure/gpx');
+const { contentInput } = require('../dist/modules/adventure/contracts');
 
 const gpx='<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="0" lon="0"/><trkpt lat="0.1" lon="0.1"/></trkseg></trk></gpx>';
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -26,6 +27,17 @@ test('GPX elevation is version data derived only from recorded samples and dista
   assert.deepEqual(elevationProfile,[[[0,-3],[1111.9,20]],[[1111.9,300],[2223.9,350]]]);
   assert.equal(parseGpxTrack(xml.replace('<ele>20</ele>','')).elevationProfile,null);
   assert.equal(parseGpxTrack(gpx).elevationProfile,null);
+});
+
+test('Route hero focal coordinates are optional and limited to percentages', () => {
+  const route = { kind: 'route', slug: 'route-test', title: 'Route test', summary: 'Route summary', universes: ['velo'] };
+  assert.equal(contentInput.parse({ ...route, details: {} }).details.heroFocalPoint, undefined);
+
+  const heroFocalPoint = { x: 0, y: 100 };
+  assert.deepEqual(contentInput.parse({ ...route, details: { heroFocalPoint } }).details.heroFocalPoint, heroFocalPoint);
+  for (const focal of [{ x: -1, y: 50 }, { x: 50, y: 101 }, { x: 50 }]) {
+    assert.equal(contentInput.safeParse({ ...route, details: { heroFocalPoint: focal } }).success, false);
+  }
 });
 
 test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env.ADVENTURE_TEST_DATABASE_URL}, async t=>{

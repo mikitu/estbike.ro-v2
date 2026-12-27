@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import { adventureRead, detailHref, mediaHref } from "../../lib/adventure-hub";
+import { adventureRead, detailHref, mediaHref, routeSourceLinks } from "../../lib/adventure-hub";
 import { exploreMap, contextualMarkers } from "../../lib/adventure-map";
 import { mapKinds, type MapContext, type MapEntry, type MapKind } from "../../lib/adventure-map-types";
 import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
 import { articlePath } from "../../lib/editorial/links";
 import { loadArticle } from "../../lib/editorial/api";
 import { CollectionMap, collectionRows } from "../../components/adventure/collection";
-import { ElevationProfile, estimate, kilometers, officialRouteGpx, routeSourceLinks } from "../../components/adventure/route-detail";
+import { ElevationProfile, estimate, kilometers, officialRouteGpx } from "../../components/adventure/route-detail";
 import { MapFilters } from "../../components/adventure/map-filters";
 import { MapWorkspace } from "../../components/adventure/map-workspace";
 import "../../components/adventure/map-workspace.css";

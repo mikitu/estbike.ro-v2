@@ -12,16 +12,16 @@ export function RouteRegionMap({ region, markers, lines, label }: {
 }) {
   const { west, south, east, north } = region.bounds;
   const width = 480;
-  const height = 320;
+  const longitudinalKilometres = (east - west) * 111.32 * Math.cos((north + south) / 2 * Math.PI / 180);
+  const height = Math.round(width * (north - south) * 111.32 / longitudinalKilometres);
   const project = ([longitude, latitude]: number[]) => [
     (longitude - west) / (east - west) * width,
     (north - latitude) / (north - south) * height,
   ];
-  const longitudinalKilometres = (east - west) * 111.32 * Math.cos((north + south) / 2 * Math.PI / 180);
   const scale = Math.round(2 / longitudinalKilometres * width);
   const halo = { paintOrder: "stroke", stroke: "#192318", strokeWidth: 3.6, strokeLinejoin: "round" as const };
-  return <svg className="ad-discovery-map-figure" viewBox={`0 0 ${width} ${height}`}
-    role="group" aria-label={label}>
+  return <svg className="ad-discovery-map-figure" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice"
+    role="group" aria-label={label} data-regional-relief>
     <image href={region.image} width={width} height={height} preserveAspectRatio="none"/>
     {region.places.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain }) => {
       const [x, y] = project(point);
@@ -48,7 +48,7 @@ export function RouteRegionMap({ region, markers, lines, label }: {
         </g>
       </a>;
     })}
-    <g transform="translate(21,242)" fill="#fff" stroke="#fff" aria-hidden="true">
+    <g transform={`translate(21,${height - 78})`} fill="#fff" stroke="#fff" aria-hidden="true">
       <path d={`M0 -4v4h${scale}v-4`} fill="none" strokeWidth="1.2"/>
       <text x={scale / 2} y="-6" textAnchor="middle" fontSize="10" stroke="none">2 km</text>
     </g>

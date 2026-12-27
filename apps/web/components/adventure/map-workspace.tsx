@@ -76,8 +76,12 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
   const coverage = Math.max(width/layerWidth, height/layerHeight);
   const scale = (contextual && local ? Math.min(coverage,scaleFit) : hasPoints ? Math.max(scaleFit,Math.min(width/layerWidth,height/layerHeight)) : coverage) * zoom;
   const fitted: XY = hasPoints ? [(x0+x1)/2,(y0+y1)/2] : project(romania);
-  const target = focus ? project(focus) : local && !lines.length && width >= 710 && hasPoints
-    ? [(fitted[0]+layerWidth/2)/2, clamp(layerHeight*.48, y1-height*.43/scale, y0+height*.43/scale)] : fitted;
+  let target = focus ? project(focus) : fitted;
+  if (!focus && local && !lines.length && hasPoints) {
+    target = width >= 710
+      ? [(fitted[0]+layerWidth/2)/2, clamp(layerHeight*.48, y1-height*.43/scale, y0+height*.43/scale)]
+      : [fitted[0], fitted[1] + height * .055 / scale];
+  }
   const left = clamp(width/2 - target[0]*scale + pan[0], Math.min(0,width-layerWidth*scale), Math.max(0,width-layerWidth*scale));
   const top = clamp(height/2 - target[1]*scale + pan[1], Math.min(0,height-layerHeight*scale), Math.max(0,height-layerHeight*scale));
   const screen = (point: number[]): XY => {
@@ -124,7 +128,7 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
     : showRelief ? ["naturalEarth"] : [];
 
   return <div className="am-workspace">
-    <section className="am-map" ref={map} aria-label={context ? "Harta " + context.title : "Hartă de explorare"}>
+    <section className="am-map" id="harta" ref={map} aria-label={context ? "Harta " + context.title : "Hartă de explorare"}>
       <div className="am-viewport" ref={viewport} onPointerDown={startDrag} onPointerMove={moveDrag}
         onLostPointerCapture={() => {drag.current=null;}} onPointerUp={() => {drag.current=null;}}>
         <svg className="am-terrain" aria-hidden="true" viewBox={`0 0 ${width} ${height}`}>
@@ -168,7 +172,9 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
       {!markers.length && !lines.length && <p className="am-empty" role="status">{emptyMessage}</p>}
       {showMarkers && selected && <div className="am-selection" aria-live="polite">
         {selected.image && <Image src={selected.image} width={128} height={94} alt="" unoptimized/>}
-        <div><strong>{selected.title}</strong>{selected.description && <small>{selected.description}</small>}{selected.credit && <small>{selected.credit}</small>}
+        <div><strong>{selected.title}</strong>{selected.description && <small>{selected.description}</small>}{selected.credit && <small>{selected.creditHref
+          ? <a href={selected.creditHref} target="_blank" rel="noopener noreferrer">{selected.credit}</a>
+          : selected.credit}</small>}
           {selected.href && <Link href={selected.href}>{contextual && selected.kind === "destination" ? "Vezi destinația" : "Deschide pe hartă"}</Link>}
         </div>
       </div>}
@@ -188,8 +194,8 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
               {!!context.metrics.length && <dl className="am-metrics">{context.metrics.map(({label,value,accent}) =>
                 <div key={label}><dt>{label}</dt><dd data-accent={accent}>{value}</dd></div>)}</dl>}
               <div className="am-actions">
-                <Link className="site-action site-action-primary" href={context.href}>{context.kind === "route" ? "Vezi traseul"
-                  : context.kind === "destination" ? "Vezi destinația" : "Vezi experiența"}<ArrowRight aria-hidden="true"/></Link>
+                <a className="site-action site-action-primary" href={context.href}>{context.kind === "route" ? "Vezi traseul"
+                  : context.kind === "destination" ? "Vezi destinația" : "Vezi experiența"}<ArrowRight aria-hidden="true"/></a>
                 {context.gpx && <a className="site-action" href={context.gpx.href}
                   target={context.gpx.external ? "_blank" : undefined} rel={context.gpx.external ? "noopener noreferrer" : undefined}>
                   <ArrowDownToLine aria-hidden="true"/>{context.gpx.external ? "GPX oficial" : "Descarcă GPX"}</a>}

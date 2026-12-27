@@ -208,6 +208,9 @@
 .rf-overview { grid-template-columns: minmax(0, 31fr) minmax(0, 38fr) minmax(0, 29fr); }
 .rf-overview:has(> :nth-child(2)):not(:has(> :nth-child(3))) { grid-template-columns: minmax(0, 31fr) minmax(0, 38fr); }
 .rf-overview:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
+.rf-overview[data-compact-access] { grid-template-columns: minmax(0, 38fr) minmax(0, 60fr); }
+.rf-overview[data-compact-access] .rf-map { grid-column: 2; grid-row: 1 / span 2; }
+.rf-overview[data-compact-access] .rf-surface { grid-column: 1; }
 .rf-detail-grid { grid-template-columns: minmax(0, 31fr) minmax(0, 37fr) minmax(0, 30fr); align-items: start; }
 .rf-detail-grid:has(> :nth-child(2)):not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rf-detail-grid:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
@@ -253,6 +256,7 @@
 }
 
 .rf-about p + p, .rf-panel p + p { margin-top: calc(6 * var(--rf-u)); }
+.rf-about > p, .rf-practical p { white-space: pre-line; }
 .rf-about small, .rf-technical > small, .rf-map-label small { display: block; color: var(--rf-muted); font-size: .82em; }
 .rf-about small, .rf-technical > small { margin-top: calc(6 * var(--rf-u)); }
 
@@ -448,6 +452,7 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
 .rf-point-photo img, .rf-points li img { object-fit: cover; }
 
 .rf-gallery { min-width: 0; margin-top: calc(4 * var(--rf-u)); }
+.rf-photo-credits { margin-top: 8px; color: var(--rf-muted); font-size: .85rem; }
 .rf-photo-gallery { position: relative; }
 .rf-photo-gallery > div {
   display: grid;
@@ -537,6 +542,7 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
   object-fit: cover;
   object-position: center 47%;
 }
+.rf-kit-image[data-fit="contain"] { object-fit: contain; object-position: center; }
 
 .rf-preparation {
   display: grid;
@@ -617,6 +623,11 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
   .rf-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .rf-overview, .rf-detail-grid, .rf-prep-grid, .rf-related-grid { display: flex; flex-direction: column; }
   .rf-detail-grid { align-items: stretch; }
+  .rf-map:has([data-regional-relief]) { --rf-regional-height: clamp(245px, calc(68vw - 20px), 460px); }
+  .rf-map:has([data-regional-relief]),
+  .rf-map:has([data-regional-relief]) :is(.rf-map-viewport, .rf-map-image, .rf-map-canvas) {
+    min-height: var(--rf-regional-height);
+  }
   .rf-surface:not(:has(.ah-elevation)) { align-self: stretch; }
   .rf-prep-grid:has(.rf-kit-image) > .rf-panel { min-height: 0; }
   .rf-heading { margin-bottom: 9px; font-size: 21px; }

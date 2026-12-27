@@ -1,5 +1,5 @@
 import type { PublicAdventureRecord } from "../../../packages/api-client/adventure";
-import { adventureRead, detailHref, mediaHref, publicRoutePoints } from "./adventure-hub";
+import { adventureRead, detailHref, mediaHref, publicRoutePoints, routePhotoCreditPrefix, routePointPhoto, routeSourceLinks } from "./adventure-hub";
 import type { UniverseId } from "./adventure";
 
 import type { MapEntry, MapKind } from "./adventure-map-types";
@@ -22,12 +22,13 @@ export function contextualMarkers(item: PublicAdventureRecord): MapEntry[] {
     if (place.position) results.push({ id: place.id, title: place.title, position: place.position, kind: "destination",
       description: place.region ?? undefined, href: detailHref("destination", place.slug) });
   }
+  const sources = routeSourceLinks(item.blocks);
   publicRoutePoints(item.details).forEach((point, index) => {
     if (!point.position) return;
-    const image = item.media.find(media => media.role === "gallery" && !media.illustrative && media.caption &&
-      name(media.caption.split(/\s+[·—–-]\s+/)[0]) === name(point.name));
+    const image = routePointPhoto(item.media, point.name);
+    const creditHref = image && sources.find(source => name(source.label) === name(routePhotoCreditPrefix + point.name))?.href;
     results.push({ id: item.id + ":point:" + index, title: point.name, position: point.position, description: point.description,
-      pointIndex: index + 1, image: image ? mediaHref(image) : undefined, credit:image?.credit ?? undefined });
+      pointIndex: index + 1, image: image ? mediaHref(image) : undefined, credit: image?.credit ?? undefined, creditHref });
   });
   for (const place of linked) {
     place.points.forEach((point, index) => {

@@ -17302,6 +17302,10 @@ export interface operations {
                             min: number;
                             max: number;
                         };
+                        heroFocalPoint?: {
+                            x: number;
+                            y: number;
+                        };
                         stages?: {
                             title: string;
                             description: string;
@@ -17805,6 +17809,10 @@ export interface operations {
                         planningDistanceMeters?: {
                             min: number;
                             max: number;
+                        };
+                        heroFocalPoint?: {
+                            x: number;
+                            y: number;
                         };
                         stages?: {
                             title: string;

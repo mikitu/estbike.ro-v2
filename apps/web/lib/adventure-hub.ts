@@ -47,6 +47,26 @@ export function adventureFilters(raw:Record<string,string|string[]|undefined>,sc
 
 export const mediaHref = (media:{id:string;reference:string|null}) => media.reference ?? "/adventure-media/"+media.id;
 
+export const routePhotoCreditPrefix = "Foto · ";
+
+export function routeSourceLinks(blocks: PublicAdventureRecord["blocks"]) {
+  return blocks.flatMap(({ type, heading, text }) => {
+    if (type !== "related" || !heading) return [];
+    const link = URL.parse(text);
+    return link?.protocol === "https:" ? [{ label: heading, href: link.href }] : [];
+  });
+}
+
+export function routePointPhoto(media: PublicAdventureRecord["media"], pointName: string) {
+  const normalized = (text: string) => text.trim().normalize("NFC").toLocaleLowerCase("ro");
+  const name = normalized(pointName);
+  return media.find(entry => {
+    if (entry.role !== "gallery" || entry.illustrative || !entry.caption) return false;
+    const caption = normalized(entry.caption);
+    return caption === name || [" · ", " — ", " – ", " - "].some(separator => caption.startsWith(name + separator));
+  });
+}
+
 export type RoutePoint = { name: string; description?: string; position?: { latitude: number; longitude: number } };
 
 export function publicRoutePoints(details: PublicAdventureRecord["details"]): RoutePoint[] {

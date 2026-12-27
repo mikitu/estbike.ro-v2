@@ -15,6 +15,15 @@ const reliefRegions: ReliefRegion[] = [
       { title: "Dâmbovicioara", point: [25.217, 45.433] },
     ],
   },
+  {
+    bounds: { west: 25.282, south: 45.166, east: 25.688, north: 45.435 },
+    image: "/assets/adventure/maps/transbucegi-relief.webp",
+    places: [
+      { title: "Munții Bucegi", point: [25.398, 45.397], terrain: true },
+      { title: "Sinaia", point: [25.551, 45.349] },
+      { title: "Lacul Bolboci", point: [25.430, 45.360] },
+    ],
+  },
 ];
 
 export function reliefForPoints(points: number[][]) {

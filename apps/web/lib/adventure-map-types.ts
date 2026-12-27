@@ -1,7 +1,7 @@
 export type GeoPoint = { longitude: number; latitude: number };
 export type MapEntry = {
   id: string; title: string; position: GeoPoint; description?: string; href?: string;
-  kind?: "destination" | "route" | "experience"; image?: string; credit?: string; pointIndex?: number;
+  kind?: "destination" | "route" | "experience"; image?: string; credit?: string; creditHref?: string; pointIndex?: number;
 };
 export type MapContext = {
   title: string; summary: string; kind: MapEntry["kind"]; href: string; region?: string; discipline?: string;
