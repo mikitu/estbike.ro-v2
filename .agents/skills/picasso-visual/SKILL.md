@@ -41,6 +41,14 @@ Pentru povești centrate pe personaje, fă din oameni subiectul principal. Refol
 
 ## Verificare și rezultat
 
+Folosește [macheta Adventure Map aprobată](../../../docs/design/adventure-map/README.md) pentru coloane, densitate, selecția reperelor, stratul de relief, credite și panoul mobil. Păstrează proveniența imaginii fără etichete publice suplimentare, în afara celor solicitate sau obligatorii.
+
+Verifică atât pagina din care pleacă utilizatorul, cât și fiecare destinație accesibilă printr-un CTA public. Aplică același standard de compoziție și lizibilitate pe desktop și mobil și verifică dacă acțiunea păstrează contextul promis.
+
+La un traseu Adventure Hub păstrează compoziția, proporțiile și densitatea din machetă. Verifică în render tranziția dintre foto și titlu, decupajul la desktop și mobil, lizibilitatea reperelor geografice și dimensiunea fișelor tehnice. Când datele oficiale lipsesc, adaptează modulele din compoziția comună ca să eviți suprafețele goale. Alege pentru galerie cadre cu roluri distincte care arată peisajul, reperul, terenul și perspectiva de explorare. Verifică drepturile, creditele și relevanța miniaturilor în dimensiunea reală de afișare.
+
+Compară intern pagina completă cu macheta la aceeași lățime, explică diferențele de compoziție și corectează-le înainte de prima comparație a proprietarului. Poziția corectă a secțiunilor este doar una dintre verificări.
+
 Verifică pagina la dimensiunea de lectură și în captura integrală. Urmărește ritmul de la primul capitol până la ultimul cadru. Grupează titlul, textul și fotografia când alcătuiesc aceeași secțiune. Propune lui Codi o configurație sau o corecție reutilizabilă când proporțiile ori sidebarul întrerup lectura.
 
 Condu producția imaginilor de la brief până la verificarea decupajului. Folosește generarea disponibilă pentru ilustrațiile lipsă. Protejează acuratețea reperelor, produselor și dovezilor prin fotografii documentare autorizate. Compară hero, ritm, goluri, hartă și sidebar cu referința la aceeași lățime. Urmează [standardul media](../../../docs/adventure-hub/editorial-media-manifest.md#producția-vizuală-a-redacției). Consultă [criteriile comune](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).

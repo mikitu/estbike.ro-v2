@@ -1,0 +1,31 @@
+export interface ReliefRegion {
+  bounds: { west: number; south: number; east: number; north: number };
+  image: string;
+  places: { title: string; point: [number, number]; terrain?: boolean }[];
+}
+
+const reliefRegions: ReliefRegion[] = [
+  {
+    bounds: { west: 25.135, south: 45.406, east: 25.475, north: 45.584 },
+    image: "/assets/adventure/maps/piatra-craiului-relief.webp",
+    places: [
+      { title: "Piatra Craiului", point: [25.189, 45.540], terrain: true },
+      { title: "Măgura", point: [25.29458, 45.52393] },
+      { title: "Peștera", point: [25.28732, 45.50878] },
+      { title: "Dâmbovicioara", point: [25.217, 45.433] },
+    ],
+  },
+];
+
+export function reliefForPoints(points: number[][]) {
+  if (!points.length) return undefined;
+  return reliefRegions.find(({ bounds }) => points.every(([longitude, latitude]) =>
+    longitude >= bounds.west && longitude <= bounds.east && latitude >= bounds.south && latitude <= bounds.north,
+  ));
+}
+
+export const nationalRelief: ReliefRegion = {
+  bounds: { west: 19, south: 42, east: 31, north: 49 },
+  image: "/assets/editorial/relief-ro.webp",
+  places: [],
+};

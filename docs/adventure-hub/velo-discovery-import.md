@@ -2,6 +2,8 @@
 
 [Manifestul versiunii 1](../../apps/api/scripts/adventure-discovery/velo-v1.cjs) pornește cu 16 idei de tură, 6 experiențe editoriale și 17 destinații geografice. Imaginile ilustrative sunt în [biblioteca VELO](../../apps/web/public/assets/adventure/velo) și primesc referințe canonice în registrul media Adventure.
 
+Urmează [fluxul de import canonic](content-import.md) pentru inventar, previzualizare și aprobare. Pentru colecția existentă, folosește simularea pentru a confirma identitățile și relațiile fără scriere. Aplică importul doar în mediul autorizat pentru revizia aprobată.
+
 ## Rulare locală
 
 Din `apps/api`, compilează API-ul și folosește o conexiune cu drepturi de scriere în `km0_demo_local` pe serverul PostgreSQL local. Dacă baza are mai mulți administratori activi, poți selecta actorul din audit prin `ADVENTURE_IMPORT_ACTOR`. Configurația de dezvoltare încarcă `DATABASE_URL` din `.env` sau din mediu.
@@ -10,6 +12,11 @@ Din `apps/api`, compilează API-ul și folosește o conexiune cu drepturi de scr
 npm run build
 npm run migrate
 node --env-file=.env scripts/adventure-discovery/import-velo.cjs --dry-run
+```
+
+După aprobarea proprietarului pentru aplicarea locală, folosește același manifest și aceeași bază verificate la simulare.
+
+```sh
 node --env-file=.env scripts/adventure-discovery/import-velo.cjs --apply
 ```
 

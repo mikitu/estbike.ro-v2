@@ -191,7 +191,7 @@ export default async function DiscoverPage({ params, searchParams }: PageProps &
   if (slug.startsWith("traseu-") && canonicalVeloRouteAliases.has(slug.slice("traseu-".length))) {
     permanentRedirect(detailHref("route", slug.slice("traseu-".length)));
   }
-  if (localAdventurePreview() && slug === "adventure-map") {
+  if (slug === "adventure-map") {
     redirect(editorialHref("/adventure-map",{universe:editorialQuery(await searchParams).universe}));
   }
   if (localAdventurePreview() && slug.startsWith("trasee-") && slug !== "trasee-snow") {

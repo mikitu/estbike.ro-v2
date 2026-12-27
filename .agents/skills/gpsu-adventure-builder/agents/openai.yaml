@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPS-u’"
+  short_description: "Destinații, trasee și experiențe în Adventure Hub"
+  default_prompt: "Folosește $gpsu-adventure-builder pentru a pregăti o idee de tură gravel de weekend în Adventure Hub."

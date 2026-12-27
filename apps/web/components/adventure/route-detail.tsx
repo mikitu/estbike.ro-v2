@@ -8,8 +8,8 @@ import { CollectionMap } from "./collection";
 import { AdventureTrack } from "./track";
 
 const number = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 1 });
-const kilometers = (value: number) => number.format(value / 1000) + " km";
-const minutes = (value: number) => value < 60 ? value + " min" : Math.floor(value / 60) + " h" + (value % 60 ? " " + value % 60 + " min" : "");
+export const kilometers = (value: number) => number.format(value / 1000) + " km";
+export const minutes = (value: number) => value < 60 ? value + " min" : Math.floor(value / 60) + " h" + (value % 60 ? " " + value % 60 + " min" : "");
 const routeTypes: Record<string, string> = { loop: "Circuit", point_to_point: "Punct la punct", out_and_back: "Dus–întors" };
 const disciplines: Record<string, string> = { mtb: "MTB", road: "Road", gravel: "Gravel", touring: "Touring" };
 const levels: Record<string, string> = {
@@ -19,17 +19,29 @@ const surfaces: Record<string, string> = {
   asphalt: "Asfalt", gravel: "Pietriș", dirt: "Pământ", singletrack: "Potecă îngustă", rock: "Stâncă", mixed: "Mixtă",
 };
 
-function list(value: unknown) {
+export function list(value: unknown) {
   return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
 }
 
-function estimate(value: unknown, format: (value: number) => string) {
+export function estimate(value: unknown, format: (value: number) => string) {
   if (!value || typeof value !== "object" || !("min" in value) || !("max" in value)) return;
   if (typeof value.min !== "number" || typeof value.max !== "number") return;
   return value.min === value.max ? "≈ " + format(value.min) : format(value.min) + " – " + format(value.max);
 }
 
-function ElevationProfile({ lines }: { lines: [number, number][][] }) {
+export function routeSourceLinks(blocks: PublicAdventureRecord["blocks"]) {
+  return blocks.flatMap(({ type, heading, text }) => {
+    if (type !== "related" || !heading) return [];
+    const link = URL.parse(text);
+    return link?.protocol === "https:" ? [{ label: heading, href: link.href }] : [];
+  });
+}
+
+export function officialRouteGpx(sources: ReturnType<typeof routeSourceLinks>) {
+  return sources.find(source => /^gpx oficial\b/i.test(source.label) && /\.gpx$/i.test(new URL(source.href).pathname));
+}
+
+export function ElevationProfile({ lines }: { lines: [number, number][][] }) {
   const distance = lines.at(-1)?.at(-1)?.[0];
   if (!distance) return;
   let low = Infinity;
@@ -38,13 +50,35 @@ function ElevationProfile({ lines }: { lines: [number, number][][] }) {
     low = Math.min(low, elevation);
     high = Math.max(high, elevation);
   }
-  const range = Math.max(high - low, 1);
+  const step = Math.max(25, Math.ceil((high - low) / 100) * 25);
+  const base = Math.floor(low / step) * step;
+  const top = Math.max(base + step, Math.ceil(high / step) * step);
+  const chart = { left: 69, right: 458, top: 16, bottom: 139 };
+  const x = (metres: number) => chart.left + (chart.right - chart.left) * metres / distance;
+  const y = (altitude: number) => chart.bottom - (chart.bottom - chart.top) * (altitude - base) / (top - base);
+  const levels = Array.from({ length: (top - base) / step + 1 }, (_, index) => base + index * step);
   return <figure className="ah-elevation">
-    <figcaption>Profil de altitudine · {number.format(low)}–{number.format(high)} m</figcaption>
-    <svg viewBox="0 0 480 100" role="img" aria-label={"Altitudine în funcție de distanță, " + kilometers(distance)}>
-      <path d="M8 12V85H472" fill="none" stroke="#748087"/>
-      {lines.map((line, index) => <polyline key={index} fill="none" stroke="#ec2733" strokeWidth="2"
-        points={line.map(([km, altitude]) => (8 + 464 * km / distance) + "," + (80 - 66 * (altitude - low) / range)).join(" ")}/>)}
+    <svg viewBox="0 0 480 168" role="img" aria-label={`Profil de altitudine · ${kilometers(distance)} · ${number.format(low)}–${number.format(high)} m`}>
+      <g fontSize="15" fill="#d6dadd" textAnchor="end">
+        {levels.map(altitude => <g key={altitude}>
+          <line x1={chart.left} x2={chart.right} y1={y(altitude)} y2={y(altitude)} stroke="#38464c"/>
+          <text x={chart.left - 7} y={y(altitude)} dominantBaseline="middle">{number.format(altitude)} m</text>
+        </g>)}
+      </g>
+      <path d={`M${chart.left} ${chart.top}V${chart.bottom}H${chart.right}`} fill="none" stroke="#748087"/>
+      {lines.map((line, index) => {
+        const start = line[0];
+        const end = line.at(-1);
+        if (!start || !end) return null;
+        const coords = line.map(([metres, altitude]) => `${x(metres).toFixed(2)},${y(altitude).toFixed(2)}`).join(" ");
+        return <g key={index}>
+          <polygon fill="#ec2733" fillOpacity=".35" points={`${x(start[0])},${chart.bottom} ${coords} ${x(end[0])},${chart.bottom}`}/>
+          <polyline fill="none" stroke="#ff5058" strokeWidth="2.5" strokeLinejoin="round" points={coords}/>
+        </g>;
+      })}
+      <g fontSize="15" textAnchor="middle" fill="#d6dadd">
+        {[0, .25, .5, .75, 1].map(tick => <text key={tick} x={x(distance * tick)} y={161}>{kilometers(distance * tick)}</text>)}
+      </g>
     </svg>
   </figure>;
 }

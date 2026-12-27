@@ -1,0 +1,34 @@
+# Autorarea destinațiilor, traseelor și experiențelor
+
+[GPS-u’](../../.agents/skills/gpsu-adventure-builder/SKILL.md) pregătește fișele canonice din Adventure Hub. Un ghid de destinație sau de traseu redactat ca articol urmează [fluxul Max](editorial-authoring-guide.md) și poate trimite la aceleași fișe.
+
+## Identitate și structură
+
+| Entitate | Conținut | Relații |
+| --- | --- | --- |
+| Destinație | Loc geografic, regiune, localitate, reper și puncte de interes cunoscute | Mai multe activități pot folosi același UUID de destinație |
+| Traseu | Itinerariu pentru o activitate, cu fișă, versiuni GPX și verificări de acces proprii | Cel puțin o destinație pentru publicare. Folosește `related` pentru alte fișe relevante |
+| Experiență | Concept de aventură sau activitate organizată, cu public, pregătire și program propus | Destinații și trasee canonice. Organizator verificat când experiența devine operațională |
+| Sesiune | O desfășurare concretă, cu interval, locație, capacitate și stare operațională | Experiența organizată din care face parte |
+
+Verifică întâi registrele KM0, [contractele API](api-contracts.md) și [modelul PostgreSQL](database-model.md). Verifică `contentInput` și regulile de salvare din [modulul Adventure](../../apps/api/src/modules/adventure). Identifică fișa după tip, slug, denumiri alternative, loc și activitate. Păstrează UUID-ul, slugul și relațiile când completezi o fișă. O colecție folosește registrele și configurația de descoperire deja disponibile în universul respectiv.
+
+Pentru trasee, `details.activity` identifică activitatea traseului în verificarea versiunii. `disciplines` folosește valorile existente pentru univers, iar `electricSuitability` indică potrivirea pentru asistență electrică. `difficulty` descrie efortul, `technicalDifficulty` descrie dificultatea tehnică și ambele cer `assessmentSource` atunci când sunt completate. `surfaces` acceptă tipuri de suprafață. Păstrează procentajele documentate în textul de acces sau pregătire dacă sunt relevante, deoarece contractul curent acceptă doar lista de suprafețe. `stages` și `points` descriu etapele și reperele. Folosește blocurile `practical`, `safety` și `equipment` pentru pregătire și condiții.
+
+Dacă disciplina nu există în registrul universului, descrie activitatea în câmpul disponibil și în text. Înregistrează dependența de configurare și lasă relația de disciplină fără valoarea nerezolvată. Verifică separat dacă pagina universului consumă registrul de descoperire. O fișă compatibilă cu detaliul canonic poate avea nevoie de configurare pentru a apărea și într-o colecție cu filtre.
+
+Pentru experiențe, folosește `participationLevel` sau descrierea pentru publicul propus, `schedule` pentru itinerariul în text și `planningDurationMinutes` pentru intervalul orientativ, dacă versiunea API îl acceptă. Folosește relația `route` pentru traseele care fac parte din program. Leagă recomandările prin registrul de [catalog](api-contracts.md) și lecturile prin referințele către articole publicate. Asociază sfaturi Nea Gică doar atunci când există o relație disponibilă către un sfat canonic eligibil.
+
+## Propunere editorială sau traseu documentat
+
+În versiunea cu descoperire editorială, folosește `editorialConcept: true` pentru un traseu sau o experiență canonică. Pentru experiență, setează `mode: information` și `operationalStatus: planning`, lasă prețul neanunțat și omite datele de participare. Pentru traseu, intervalele `planningDistanceMeters` și `planningDurationMinutes` sunt orientative și se completează numai când există o bază de estimare. Folosește repere geografice identificabile și denumiri firești precum „Idee de tură”. Un reper de destinație poate apărea pe hartă. Linia traseului, profilul de altitudine și exportul GPX cer o versiune eligibilă.
+
+Pentru un traseu documentat, verifică ordinea coordonatelor, limitele, capetele și continuitatea fiecărui segment. Reutilizează [parserul GPX](../../apps/api/src/modules/adventure/gpx.ts). Distanța însumează distanțele geodezice dintre punctele consecutive din același segment. Urcarea cumulată însumează diferențele pozitive de altitudine, iar altitudinea maximă este cea mai mare cotă. Documentează sursa și metodologia altitudinilor, în special dacă folosești date corectate. În versiunea cu profil, parserul calculează profilul când toate punctele au cote. Încărcarea GPX păstrează geometria și proveniența versiunii. Verifică separat câmpurile numerice ale fișei, pe care încărcarea GPX nu le completează automat.
+
+Urmează [regulile de publicare și acces](publication-and-verification.md) pentru documentare, aprobare și restricții. Un parcurs documentat poate înlocui o propunere pe aceeași fișă, prin revizia ei și o versiune de traseu verificată pentru activitatea declarată.
+
+## Media și previzualizare
+
+Stabilește pentru fiecare fișă cadrul de copertă, încadrarea pentru card și imaginile de detaliu care ajută cititorul să înțeleagă locul sau activitatea. Înregistrează alt text, proveniența, drepturile și caracterul ilustrativ în biblioteca media Adventure. Folosește imagini documentare pentru repere, condiții sau acces atunci când cadrul susține o afirmație factuală. Imaginile generate pot ilustra experiența și rămân în afara dovezilor de verificare.
+
+Prezintă proprietarului identitățile propuse, universul și disciplina, contextul geografic, tipul fișei, relațiile rezolvate, imaginile și starea verificării. Include previzualizarea integrală unde se aplică, cu pagina de descoperire și detaliile relevante, la lățimea de referință și pe mobil. Reutilizează compozițiile WEB și verifică navigarea, încărcarea imaginilor, diferența dintre reper și geometrie, accesul GPX și absența acțiunilor de înscriere la concepte. Dacă datele propuse sunt încă în afara registrului local, folosește datele propunerii într-o randare izolată a compoziției WEB și identifică versiunea reprezentată. Publicarea locală sau producția cer autorizarea specifică din [fluxul de import](content-import.md).

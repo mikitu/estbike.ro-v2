@@ -19,6 +19,11 @@
 - Route standalone Nea Gică advice and Daily Tips directly through [Nea Gică](.agents/skills/nea-gica-daily-tips/SKILL.md). For articles that include a tip, keep the Max workflow and resolve the published tip by its canonical ID.
 - Use the [regression protocol](docs/adventure-hub/editorial-regression.md) when changing editorial routing, skills or acceptance rules.
 
+## Adventure Hub authoring requests
+
+- Route canonical Adventure Hub destinations, routes, experiences and collections directly through [GPS-u’](.agents/skills/gpsu-adventure-builder/SKILL.md). This includes enrichment, verification and GPX intake. Open the source SKILL.md when it is absent from the native list. For an article about a destination, route or experience, follow the Max workflow. When both are requested, apply each workflow to its deliverable and reuse the canonical relationships.
+- Use the [Adventure Hub authoring guide](docs/adventure-hub/adventure-authoring.md), the [repository bootstrap](docs/adventure-hub/editorial-bootstrap.md) and the [regression protocol](docs/adventure-hub/editorial-regression.md#adventure-hub). Obtain owner approval of the Adventure Hub content and applicable full-page preview before local import.
+
 ## Jira work tracking
 
 - Track EST BIKE development in [Jira KAN](https://estbike.atlassian.net/jira/software/projects/KAN/list). Reuse a matching ticket or create one before starting new work. Include the expected outcome and acceptance criteria.

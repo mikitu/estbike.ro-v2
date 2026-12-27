@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Share2 } from "lucide-react";
 
-export function RideShare({ title, href }: { title: string; href: string }) {
+export function RideShare({ title, href, manualLabel = "Link către eveniment" }: { title: string; href: string; manualLabel?: string }) {
   const [message, setMessage] = useState("");
   const [manual, setManual] = useState("");
   async function share() {
@@ -27,7 +27,7 @@ export function RideShare({ title, href }: { title: string; href: string }) {
   return <div className="rt-share">
     <button className="site-action" type="button" onClick={share}><Share2 aria-hidden="true"/>Distribuie</button>
     {message && <span role="status">{message}</span>}
-    {manual && <label>Link către eveniment<input type="url" value={manual} readOnly onFocus={event => event.currentTarget.select()}/></label>}
+    {manual && <label>{manualLabel}<input type="url" value={manual} readOnly onFocus={event => event.currentTarget.select()}/></label>}
   </div>;
 }
 

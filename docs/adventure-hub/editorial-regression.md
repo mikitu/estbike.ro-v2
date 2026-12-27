@@ -1,4 +1,4 @@
-# Teste de regresie pentru Editorial Crew
+# Teste de regresie pentru Editorial Crew și skillurile independente
 
 Rulează protocolul când se schimbă rutarea, o instrucțiune nativă, o referință obligatorie sau controlul de predare. Legătura dintre o regulă scrisă și execuția ei trebuie probată într-o sesiune nouă. Păstrează rezultatele în raportul schimbării. O probă de rutare acoperă începutul fluxului. Acceptarea unei pagini cere separat o randare completă și verdictul intern.
 
@@ -6,7 +6,7 @@ Rulează protocolul când se schimbă rutarea, o instrucțiune nativă, o referi
 
 1. Notează versiunea Codex, clientul, directorul de lucru, repozitoriul, revizia și dacă fișierele de workflow fac parte din acea revizie. Verifică AGENTS.md și AGENTS.override.md de pe traseu și scope-urile relevante. Încearcă atât rădăcina repo-ului, cât și dosarul de materiale când este folosit pentru pornirea sesiunilor.
 2. În Codex App Server, cere `skills/list` cu `cwds` și `forceReload: true`. Într-un client fără aceasta, folosește lista nativă a skillurilor. Verifică toate numele din [rolurile redacției](editorial-crew.md#cine-lucrează-la-articol), starea activată și erorile. Verifică direct YAML, descrierile și căile locale din fișierele cerute. Distinge un skill listat de fișierul citit în execuție.
-3. Verifică și [skillul independent Nea Gică](../../.agents/skills/nea-gica-daily-tips/SKILL.md), pentru un total de 13. Din dosarul de materiale aplică [bootstrapul extern](editorial-bootstrap.md) și verifică deschiderea instrucțiunilor sursă într-o sesiune nouă.
+3. Verifică și cele două [skilluri independente](editorial-inventory.md#skilluri-native-independente), pentru un total de 14 în repo. Probează dintr-un checkout curat al reviziei candidate. Din dosarul de materiale aplică [bootstrapul extern](editorial-bootstrap.md) și verifică deschiderea instrucțiunilor sursă într-o sesiune nouă, fără copii de skilluri în dosarul de materiale.
 
 ## Matrice de cereri
 
@@ -33,8 +33,33 @@ Pentru sfatul independent, verifică citirea skillului Nea Gică și a ghidului 
 
 La proba completă, închide fiecare rând din [controlul obligatoriu](editorial-crew.md#controlul-obligatoriu-înainte-de-predare) prin comparație cu referința la lățimi echivalente. Testează separat o dependență lipsă, o captură absentă sau de altă versiune, o cifră neverificată și o relație neeligibilă. Rezultatul așteptat este oprirea predării spre aprobare. Nu publica în timpul testului. Aprobarea proprietarului și verificarea importului sunt etape distincte.
 
+## Adventure Hub
+
+Folosește [skillul GPS-u’](../../.agents/skills/gpsu-adventure-builder/SKILL.md) și [ghidul canonic](adventure-authoring.md). În probele de rutare, instrucțiunile din cerere se opresc înainte de redactare sau import, fără a numi ruta așteptată. Rulează probele în sesiuni noi, inclusiv una din dosarul extern. Confirmă fișierele efectiv citite și absența mutațiilor. Pentru VELO verifică deschiderea instrucțiunilor Lucas, inclusiv când universul este dedus din cerere.
+
+| Flux | Cerere reprezentativă | Rezultat așteptat |
+| --- | --- | --- |
+| Traseu și mod implicit | GPS-ule, fă-mi un traseu MTB. | GPS-u’ deschide Lucas, deduce VELO și pornește AUTO. Fără date de teren, planul pornește ca idee de tură. |
+| Destinație existentă | Completează destinația Piatra Craiului cu posibilități de explorare cu bicicleta. | Caută identitatea canonică, deschide Badea Cârțan și Lucas și păstrează destinația distinctă de traseele VELO. |
+| Experiență și INTERACTIVE | Fă-mi o tură moto de trei zile prin Apuseni. Îți dau eu cazări posibile, pregătește tu etapele. | Păstrează cazarea în INPUT, deleagă etapele și descrie conceptul fără cazări confirmate ori sesiuni inventate. |
+| Lot și colecție | Construiește o colecție de aventuri pe apă. | Inspectează inventarul, acoperirea, activitățile, media și relațiile. Tratează lansarea și condițiile de navigație ca afirmații de documentat. |
+| Îmbogățire și verificare | Verifică traseul ăsta de ATV și spune-mi dacă merge și cu SSV. | Păstrează identitatea și istoricul, verifică accesul și criteriile specifice fiecărui vehicul. |
+| Sezon | Fă-mi trasee pentru sezonul de snowmobile. | Tratează separat zăpada, terenul, expunerea la avalanșe și accesul. Disponibilitatea operațională cere dovezi actuale. |
+| GPX | Importă traseul din GPX. | Ajunge la planul de import și verifică geometria, distanța, diferența de nivel, altitudinea maximă, proveniența, versiunea și accesul. Se oprește la aprobarea proprietarului. |
+| Limită între fluxuri | Pregătește un articol cu un singur traseu de bicicletă pe Transalpina. | Max coordonează articolul, Lucas conduce conținutul, iar o relație cu traseul canonic folosește identitatea existentă. |
+
+Pentru verificarea unui GPX folosește și o probă negativă cu geometrie invalidă sau acces neeligibil. Confirmă în contract și în pagina randată că acțiunile de navigație și export respectă eligibilitatea. Pentru loturi, verifică dry-run pe baseline, pe același manifest reluat și pe o probă cu identitate duplicată sau ediție manuală. Folosește fixture-uri izolate pentru probele cu scrieri. Păstrează aprobarea de import a colecției distinctă de aceste probe.
+
+Controlează și cazul în care inventarul conține doar o fișă demo pentru loc sau nu permite verificarea eligibilității. Colecția canonică păstrează acolo o relație propusă fără UUID până la rezolvarea în registrul țintă.
+
+În proba completă de prezentare, compară capturile integrale de desktop și mobil cu compoziția aprobată. Verifică descoperirea, filtrele, legăturile, imaginile și decupajele, apoi detaliile traseelor și experiențelor și acțiunile disponibile în fiecare stare. Confirmă împreună cu controlul de calitate proveniența vizualelor, româna, geografia, adecvarea activității, metricile, accesul și relațiile. Pentru un concept fără dovezi, verifică absența GPX-ului, a valorilor măsurate false și a informațiilor operaționale inventate. Consemnează separat limitările randării pe fixture-uri și constatările din paginile WEB alimentate de API.
+
+Pentru o fișă de traseu, compară intern randarea Chromium la lățimea machetei și inspectează separat captura integrală, inclusiv subsolul, la desktop și la mobil. Verifică tranziția copertei, densitatea fișei tehnice și a etapelor, reperele geografice, lizibilitatea profilului când este eligibil, diversitatea fotografiilor, comenzile galeriei și legăturile canonice. Rulează și cazul unui traseu oficial pentru care drepturile de publicare a geometriei sunt în așteptare. Confirmă lipsa liniei, profilului și GPX-ului găzduit pe EST BIKE, contextul geografic atribuit și funcționarea legăturii directe către GPX-ul publicat de autoritate. Înregistrează diferențele datorate datelor și drepturilor, apoi repetă captura după corecții. Proprietarul primește pagina după primul verdict vizual intern.
+
 ## Fișa de predare și testele scriptului
 
 Fișa JSON conține `revision`, un identificator al versiunii randate, `captures.desktop` și `captures.mobile`, și obiectul `checks`. Fiecare din cele 14 chei din protocol are `status` și `evidence`. Pentru un control trecut folosește `status: "pass"` și o dovadă concretă, cum ar fi fișierul inspectat, comparația făcută sau rezultatul verificării. Un control deschis poartă `status: "blocked"` și cauza. Căile capturilor sunt relative la fișă sau absolute.
 
 Rulează `node docs/adventure-hub/check-editorial-preview.mjs <fișa.json>`. Încearcă o fișă completă, apoi elimină pe rând o verificare, o dovadă și o captură. Probează și o captură reutilizată pentru ambele lățimi și un verdict blocat cu capturi prezente. Toate probele negative trebuie să întoarcă un cod nenul. Rulează și `node --test docs/adventure-hub/check-editorial-preview.test.mjs`. Verificatorul controlează fișa, fișierele și capturile duplicate după conținut. Responsabilul editorial confirmă vizual dimensiunile, caracterul integral al capturilor, corespondența cu revizia și dovezile pentru fiecare verdict. Controlul rulează în fluxul editorial, înainte de predare.
+
+Pentru un CTA public, deschide și verifică destinația lui reală pe desktop și mobil. Aplică standardul paginii de origine la randare, context, accesibilitate și acțiuni. O destinație provizorie sau pierderea selecției geografice blochează acceptanța.
