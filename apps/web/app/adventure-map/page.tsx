@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { adventureRead, adventureUniverseNames, detailHref, localAdventurePreview } from "../../lib/adventure-hub";
+import { adventureRead, adventureUniverseNames, detailHref, localAdventurePreview, publicRoutePoints } from "../../lib/adventure-hub";
 import { universes } from "../../lib/adventure";
 import { discover } from "../../lib/home";
 import { articlePath, editorialHref } from "../../lib/editorial/links";
@@ -49,8 +49,10 @@ export default async function AdventureMapEntry({searchParams}:{searchParams:Sea
   if (!key) return <MapOverview params={query}/>;
   const context=await adventureRead(client=>client.detail(destination?"destination":"route",key));
   const item=context.data;
-  const coordinates=item?.position;
-  const markers: MapMarker[] = item&&coordinates?[{id:item.id,title:item.title,number:1,
+  const routePoints=item?.kind==="route"?publicRoutePoints(item.details):[];
+  const selected=typeof query.reper==="string"&&/^[1-9]\d{0,2}$/.test(query.reper)?routePoints[Number(query.reper)-1]:undefined;
+  const coordinates=selected?.position??item?.position;
+  const markers: MapMarker[] = item&&coordinates?[{id:item.id,title:selected?.position?selected.name:item.title,number:1,
     href:detailHref(item.kind,item.slug),point:[coordinates.longitude,coordinates.latitude]}]:[];
   const points = (item?.linkedDestinations??[]).flatMap(destination => destination.points.map(point => ({...point,destination})));
   points.forEach((poi,index) => {
@@ -60,13 +62,13 @@ export default async function AdventureMapEntry({searchParams}:{searchParams:Sea
   const isVelo=item?.universes.includes("velo");
   return <main className="shell" id="continut" style={{paddingBlock:"clamp(24px,5vw,70px)"}}>
     <Link className="arrow-link" href={isVelo?mapHref("velo",item?.kind??"route"):"/adventure-map"}>Adventure Map</Link>
-    <h1 className="site-page-title">{item?.title??"Reper indisponibil"}</h1>
+    <h1 className="site-page-title">{selected?.position?selected.name:item?.title??"Reper indisponibil"}</h1>
     <section className="site-panel" style={{padding:"var(--panel-padding)",marginBlock:"18px"}}>
-      {item?.geometry && !item.isDemo ? <AdventureTrack segments={item.geometry.coordinates} label={"Geometria traseului: "+item.title} colour="#ec2733"/>
+      {item?.geometry && !item.isDemo && !item.editorialConcept && !selected?.position ? <AdventureTrack segments={item.geometry.coordinates} label={"Geometria traseului: "+item.title} colour="#ec2733"/>
         : markers.length ? <><h2 className="site-section-title">Repere geografice</h2>
           <div style={{maxWidth:"650px"}}><CollectionMap rows={markers} relief={relief} details variant="adventure" label="Poziția destinației și punctele de interes"/></div>
           {coordinates&&<p>{coordinates.latitude.toFixed(4)}° N, {coordinates.longitude.toFixed(4)}° E</p>}
-          {item?.editorialConcept&&<p>Marcajul arată destinația asociată ideii de tură.</p>}
+          {item?.editorialConcept&&<p>{selected?.position?"Marcajul arată reperul geografic selectat.":"Marcajul arată destinația asociată traseului."}</p>}
           {points.length>0&&<ul>{points.map((poi,index)=><li key={index}><Link href={detailHref("destination",poi.destination.slug)}>{poi.name}</Link></li>)}</ul>}</>
           : <p>Geometria navigabilă și coordonatele publice nu sunt disponibile pentru acest reper.</p>}
     </section>

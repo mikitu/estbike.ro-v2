@@ -287,10 +287,11 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
 }
 
 export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
-  if (item.kind==="route"&&!item.isDemo&&item.slug==="piatra-craiului-mtb"&&item.universes.includes("velo")) {
-    return <RouteFeature item={item} regionalIllustration={{
-      src:asset("routes/velo-piatra-craiului.webp"), alt:"Doi cicliști pe o potecă de munte",
-    }}/>;
+  if (item.kind==="route"&&!item.isDemo&&(item.hero||item.geometry||item.blocks.length)) {
+    const universe=item.universes[0];
+    const fallbackImage=asset(universe?heroAssets[universe]:"hero/adventure-hub-hero.webp");
+    return <RouteFeature item={item} fallbackImage={fallbackImage}>{item.recommendations.length>0&&
+      <div className="ah rf-recommendations"><Recommendations item={item}/></div>}</RouteFeature>;
   }
   const operational=item.kind==="experience"&&!item.editorialConcept;
   const sessionResult=operational?await adventureRead(client=>client.sessions({experienceId:item.id,limit:100})):undefined;

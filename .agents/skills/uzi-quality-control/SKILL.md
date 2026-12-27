@@ -45,6 +45,10 @@ Recitește obligatoriu textul complet, ca un cititor nativ de română, și veri
 
 ## Verificare și rezultat
 
+Pentru trasee verifică împreună datele și compoziția. Compară mecanic lățimile, dă verdict separat pentru proporții, densitate, lizibilitatea hărții și ritmul fotografic, apoi controlează avizele și acțiunile. Când lipsesc atribute sau relații, verifică adaptarea layoutului și dimensiunea fișelor tehnice. O captură cu toate secțiunile poate primi verdict respins dacă proporțiile, harta sau imaginile nu trec comparația cu macheta.
+
+Fă prima comparație internă împreună cu Picasso și Codi, corectează defectele și verifică noua randare. Păstrează controlul de conținut separat de verdictul vizual al proprietarului.
+
 Dă un verdict vizual intern înainte de prezentarea preview-ului. Respinge pagina când capitolele sunt dezechilibrate sau ritmul se rupe, chiar dacă toate blocurile se încarcă. Verifică la dimensiunea de lectură și în captura integrală. Cere corecție și dovezi noi pentru zonele respinse.
 
 Verifică echilibrul dintre promisiune, conținut și îndrumările de siguranță. Inspectează etichetele randate, harta vizibilă, relevanța și proveniența imaginilor. Respinge informațiile operaționale afișate ca diagnostic în corpul ghidului. Consultă [criteriile comune](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).

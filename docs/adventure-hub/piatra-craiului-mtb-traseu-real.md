@@ -1,6 +1,6 @@
 # Piatra Craiului MTB · circuitul oficial nr. 5
 
-Propunere pentru fișa `piatra-craiului-mtb`, UUID `492e8f2b-24c4-58bd-88a2-e107de60c72e`. Traseul pleacă din Zărnești și trece prin Prăpăstii, La Table, Dâmbovicioara, Ciocanu, Șirnea, Peștera și Măgura. Dificultatea publicată de administrație este ridicată, cu marcaj negru. Linia din machetă prin Poiana Zănoaga nu face parte din acest circuit. [Fișa MTB a administrației](https://www.pcrai.ro/trasee-bicicleta) · [Cicloturism, Centrul de informare Zărnești](https://www.visitzarnesti.ro/ro/cicloturism)
+Circuitul aprobat folosește fișa `piatra-craiului-mtb`, UUID `492e8f2b-24c4-58bd-88a2-e107de60c72e`. Traseul pleacă din Zărnești și trece prin Prăpăstii, La Table, Dâmbovicioara, Ciocanu, Șirnea, Peștera și Măgura. Dificultatea publicată de administrație este ridicată, cu marcaj negru. Macheta ilustrează un alt itinerariu, prin Poiana Zănoaga. [Fișa MTB a administrației](https://www.pcrai.ro/trasee-bicicleta) · [Cicloturism, Centrul de informare Zărnești](https://www.visitzarnesti.ro/ro/cicloturism)
 
 ## Verificarea accesului
 
@@ -18,8 +18,8 @@ Profilul local folosește cote estimate din modelul de suprafață Copernicus GL
 
 Copernicus WorldDEM-30 © DLR e.V. 2010–2014 și © Airbus Defence and Space GmbH 2014–2018, furnizat în cadrul COPERNICUS de Uniunea Europeană și ESA. [Licența datelor](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf)
 
-## Previzualizare și decizie de import
+## Import și drepturi de publicare
 
-Previzualizarea locală folosește compoziția WEB existentă cu linia de parcurs, profilul calculat, notele de acces și descărcarea directă de la APNPC. Baza PostgreSQL nu a fost modificată, iar fișa canonică rămâne la revizia 1. Dosarul de materiale `piatra-craiului-mtb-traseu-real` păstrează capturile, măsurătorile și referința fișierului. [Previzualizare locală](http://127.0.0.1:3155/adventure-hub/trasee/piatra-craiului-mtb)
+Fișa aprobată a fost importată în PostgreSQL local și AWS la revizia 3, pe același UUID. În AWS, relația folosește destinația existentă Zărnești. Local, destinația existentă era demonstrativă, astfel că fișa folosește o destinație canonică locală separată. Verificarea ulterioară a importului a raportat aceeași revizie în ambele medii. Dosarul intern `piatra-craiului-mtb-traseu-real` păstrează verificările, măsurătorile și metodologia de mai sus.
 
-Termenii APNPC cer acord scris pentru utilizarea datelor site-ului. Butonul din previzualizare trimite la adresa administrației. Publicarea liniei și găzduirea unei versiuni pe EST BIKE rămân condiționate de dreptul de reutilizare. Fluxul canonic cere și aprobarea acestei propuneri înainte de import, o relație de destinație verificată pentru Zărnești și verificarea accesului pe versiunea încărcată. În prezent, fișa Zărnești din baza locală este demonstrativă. Nu apare ca destinație canonică a propunerii. [Termenii APNPC](https://www.pcrai.ro/termeni-si-conditii) · [Fluxul de import](content-import.md) · [EST-130](https://estbike.atlassian.net/browse/EST-130)
+Fișa publică păstrează distanța orientativă de 41 km și legătura GPX de la administrator. Geometria, profilul și fișierul propriu EST BIKE sunt absente din API. Fișa rămâne în circuitul de afișare editorial până la confirmarea drepturilor și verificarea versiunii care va fi publicată. Lucas are sarcina de a cere acordul scris pentru hartă și profil. Revizia vizuală se verifică separat. [Termenii APNPC](https://www.pcrai.ro/termeni-si-conditii) · [Fluxul de import](content-import.md) · [EST-130](https://estbike.atlassian.net/browse/EST-130) · [EST-131](https://estbike.atlassian.net/browse/EST-131)
