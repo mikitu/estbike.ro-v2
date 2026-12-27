@@ -12,7 +12,7 @@
 .am-filters label:nth-child(2) select { width:109px; }
 .am-filters option { background:#141b1e; }
 .am-workspace { display:grid; grid-template-columns:minmax(0,1fr) 357px; gap:14px; align-items:stretch; }
-.am-map { position:relative; min-width:0; min-height:646px; height:100%; isolation:isolate; overflow:hidden; border:1px solid #4b5d56; border-radius:8px; background:#24332d; }
+.am-map { scroll-margin-top: 78px; position:relative; min-width:0; min-height:646px; height:100%; isolation:isolate; overflow:hidden; border:1px solid #4b5d56; border-radius:8px; background:#24332d; }
 .am-map:fullscreen { width:100%; height:100%; border-radius:0; }
 .am-viewport { position:absolute; inset:0; overflow:hidden; background:#22312b; cursor:grab; touch-action:pan-y pinch-zoom; }
 .am-viewport:active { cursor:grabbing; }
@@ -21,10 +21,10 @@
 .am-track { fill:none; stroke:#ff515b; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 3px #151414); }
 .am-place { position:absolute; color:#f4f1d8; text-shadow:0 1px 3px black,1px 0 3px black,-1px 0 3px black; font-weight:600; transform:translate(-5px,16px); white-space:nowrap; pointer-events:none; }
 .am-place[data-terrain=true] { font:italic 800 25px var(--display); letter-spacing:.07em; text-transform:uppercase; transform:translate(-12%,-50%) rotate(-18deg); }
-.am-pin { position:absolute; z-index:2; display:flex; align-items:center; gap:5px; height:44px; min-width:44px; transform:translate(-22px,-22px); background:none; border:0; padding:2px; white-space:nowrap; color:#fff; font-weight:700; }
+.am-pin { position:absolute; z-index:2; display:flex; align-items:center; gap:5px; width:44px; height:44px; transform:translate(-22px,-22px); background:none; border:0; padding:2px; white-space:nowrap; color:#fff; font-weight:700; }
 .am-pin-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#101a1bdd; border:1px solid #fff7; box-shadow:0 2px 7px #06100c9c; }
 .am-pin-icon svg { width:21px; height:21px; }
-.am-pin-label { padding:4px 7px; background:#10201ded; border:1px solid #a5afa143; border-radius:4px; box-shadow:0 1px 5px #02090889; }
+.am-pin-label { position:absolute; left:47px; top:50%; transform:translateY(-50%); pointer-events:none; padding:4px 7px; background:#10201ded; border:1px solid #a5afa143; border-radius:4px; box-shadow:0 1px 5px #02090889; }
 .am-pin[aria-pressed=true] { z-index:3; }
 .am-pin[aria-pressed=true] .am-pin-icon { background:#dc191f; border:2px solid #fff; box-shadow:0 0 0 4px #dc191f55; }
 .am-pin[aria-pressed=true] .am-pin-label { background:#11191c; border-color:#e7494e; }
@@ -60,7 +60,7 @@
 .am-badge { display:inline-block; padding:3px 9px; background:#d71c22; border-radius:3px; font:italic 800 16px/1 var(--display); }
 .am-context h2,.am-context h3 { font:italic 800 36px/.98 var(--display); text-transform:uppercase; margin:6px 0; }
 .am-context p { color:#d2dada; line-height:1.32; }
-.am-metrics { display:grid; grid-template-columns:1.17fr .82fr .65fr; gap:7px; margin:13px 0; border-top:1px solid #354144; padding-top:10px; }
+.am-metrics { display:grid; grid-template-columns:1.17fr .82fr minmax(max-content,.8fr); gap:7px; margin:13px 0; border-top:1px solid #354144; padding-top:10px; }
 .am-metrics dt { font-size:12px; color:#c4cdcc; }
 .am-metrics dd { margin:0; font-size:18px; font-weight:700; }
 .am-metrics [data-accent=true] { color:#ff7e82; }
@@ -98,9 +98,12 @@
   .am-north { right:16px; top:207px; }
   .am-place { font-size:12px; }
   .am-place[data-terrain=true] { font-size:15px; }
+  .am-pin { clip-path: circle(18px at 22px 22px); }
   .am-pin-label { display:none; }
   .am-pin-icon { margin:2px; width:36px; height:36px; }
   .am-selection { left:8px; right:auto; bottom:67px; max-width:calc(100% - 16px); padding:6px 8px; }
+  .am-selection { pointer-events:none; }
+  .am-selection a { pointer-events:auto; }
   .am-selection img { height:39px; width:48px; }
   .am-toggle { display:grid; grid-template-columns:20px 1fr 16px; gap:10px; align-items:center; width:100%; min-height:48px; padding:0 12px; text-align:left; }
   .am-toggle svg { width:18px; height:18px; }

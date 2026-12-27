@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, Bike, Clock3, Map, MapPin, Mountain, Route, TrendingUp } from "lucide-react";
 import type { PublicAdventureRecord } from "../../../../packages/api-client/adventure";
-import { detailHref } from "../../lib/adventure-hub";
+import { detailHref, type routeSourceLinks } from "../../lib/adventure-hub";
 import { kitHref } from "../../lib/kit/config";
 import { findPublishedDailyTips, neaGicaArchive } from "../../lib/nea-gica";
 import { CollectionMap } from "./collection";
@@ -27,14 +27,6 @@ export function estimate(value: unknown, format: (value: number) => string) {
   if (!value || typeof value !== "object" || !("min" in value) || !("max" in value)) return;
   if (typeof value.min !== "number" || typeof value.max !== "number") return;
   return value.min === value.max ? "≈ " + format(value.min) : format(value.min) + " – " + format(value.max);
-}
-
-export function routeSourceLinks(blocks: PublicAdventureRecord["blocks"]) {
-  return blocks.flatMap(({ type, heading, text }) => {
-    if (type !== "related" || !heading) return [];
-    const link = URL.parse(text);
-    return link?.protocol === "https:" ? [{ label: heading, href: link.href }] : [];
-  });
 }
 
 export function officialRouteGpx(sources: ReturnType<typeof routeSourceLinks>) {

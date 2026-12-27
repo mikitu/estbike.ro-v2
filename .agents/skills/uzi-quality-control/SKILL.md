@@ -51,6 +51,10 @@ Verifică destinația fiecărui CTA public la același standard vizual și func�
 
 Pentru trasee verifică împreună datele și compoziția. Compară mecanic lățimile, dă verdict separat pentru proporții, densitate, lizibilitatea hărții și ritmul fotografic, apoi controlează avizele și acțiunile. Când lipsesc atribute sau relații, verifică adaptarea layoutului și dimensiunea fișelor tehnice. O captură cu toate secțiunile poate primi verdict respins dacă proporțiile, harta sau imaginile nu trec comparația cu macheta.
 
+Înainte de predare, consemnează separat verdictul pentru fiecare zonă din referința traseului. La dimensiunea de lectură verifică fotografia Build Your Kit pentru disciplina corectă, miniaturile și legendele reperelor, succesiunea fotografică din perspectiva activității, proporția panoului Suprafață și acces și poziția răspunsurilor și legăturilor în context. Verifică înscrierea fiecărei limite de date cu sursa consultată. Un panou gol ori fără componenta vizuală aprobată se întoarce la Picasso sau Codi pentru remediere. Un activ lipsă justifică o adaptare numai după verificarea inventarului, a drepturilor și a variantei randate.
+
+Probează intrarea din descoperire, legătura din fișă către hartă, fiecare `reper`, selecția în hartă și listă, întoarcerea la traseu, destinațiile, lecturile și configurația Build Your Kit. Verifică pe lățimea machetei și pe mobil. La schimbări în componenta comună, rulează o fișă de referință din altă disciplină și o fișă cu date puține. Separă rezultatul fiecărui control de observațiile rămase. Confirmă că estimările folosesc metoda și ipotezele arhivate și că dovezile de acces nu sunt extrapolate între activități ori sectoare.
+
 Fă prima comparație internă împreună cu Picasso și Codi, corectează defectele și verifică noua randare. Păstrează controlul de conținut separat de verdictul vizual al proprietarului.
 
 Dă un verdict vizual intern înainte de prezentarea preview-ului. Respinge pagina când capitolele sunt dezechilibrate sau ritmul se rupe, chiar dacă toate blocurile se încarcă. Verifică la dimensiunea de lectură și în captura integrală. Cere corecție și dovezi noi pentru zonele respinse.

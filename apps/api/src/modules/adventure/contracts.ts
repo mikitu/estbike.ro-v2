@@ -52,6 +52,7 @@ export const contentInput = z.discriminatedUnion('kind', [
     ...discoveryDetails,
     technicalDifficulty: short.optional(), surfaces: z.array(short).max(16).optional(), electricSuitability: z.boolean().optional(),
     planningDistanceMeters: planningRange.optional(),
+    heroFocalPoint: z.strictObject({ x:z.number().min(0).max(100), y:z.number().min(0).max(100) }).optional(),
     stages: z.array(z.strictObject({ title: short, description: long })).max(30).optional(), points: points.optional(),
     distanceMeters: positive.optional(), durationMinutes: positive.optional(),
     elevationGainMeters: z.number().int().nonnegative().optional(), elevationLossMeters: z.number().int().nonnegative().optional(),

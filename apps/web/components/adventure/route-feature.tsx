@@ -3,15 +3,15 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUp, Backpack, Bike, CalendarDays, ChevronRight, Clock3, Gauge, MapPin, Mountain, Repeat2, Route, Settings, Zap,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { PublicAdventureRecord } from "../../../../packages/api-client/adventure";
 import { universes, universeHref } from "../../lib/adventure";
-import { adventureRead, browseHref, detailHref, mediaHref, publicRoutePoints, type RoutePoint } from "../../lib/adventure-hub";
+import { adventureRead, browseHref, detailHref, mediaHref, publicRoutePoints, routePhotoCreditPrefix, routePointPhoto, routeSourceLinks, type RoutePoint } from "../../lib/adventure-hub";
 import { activities, kitHref } from "../../lib/kit/config";
 import { findPublishedDailyTips, neaGicaPortrait } from "../../lib/nea-gica";
 import { PhotoGallery } from "../editorial/controls";
 import { CollectionMap, type MapMarker } from "./collection";
-import { ElevationProfile, estimate, kilometers, list, minutes, officialRouteGpx, routeSourceLinks } from "./route-detail";
+import { ElevationProfile, estimate, kilometers, list, minutes, officialRouteGpx } from "./route-detail";
 import { RouteFeatureActions, RouteMapZoom } from "./route-feature-controls";
 import { RouteMapAttribution } from "./route-region-map";
 import "./route-feature.css";
@@ -20,9 +20,25 @@ const seasonNames: Record<string, string> = { primavara: "Primăvară", vara: "V
 const routeTypes: Record<string, string> = { loop: "Circuit", point_to_point: "Punct la punct", out_and_back: "Dus–întors" };
 const routeLevels: Record<string, string> = { easy: "Ușor", moderate: "Mediu", medium: "Mediu", hard: "Dificil", difficult: "Dificil" };
 const metres = new Intl.NumberFormat("ro-RO");
+const kitPhotos: Record<string, { src: string; alt: string; width: number; height: number; fit?: "contain" }> = {
+  "velo/mtb": { src: "/assets/adventure/velo/mtb-kit-illustration.webp", alt: "", width: 1000, height: 667 },
+  "velo/road": {
+    src: "/assets/adventure/velo/road-kit-illustration.webp",
+    alt: "Cască de șosea, strat antivânt, bidon, trusă pentru pană și lumină de bicicletă",
+    width: 1200, height: 309, fit: "contain",
+  },
+};
 const normalized = (value: string) => value.trim().normalize("NFC").toLocaleLowerCase("ro");
 const displaySeason = (value: string) => seasonNames[value] ?? value;
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+function heroPosition(value: unknown) {
+  if (!value || typeof value !== "object" || !("x" in value) || !("y" in value)) return;
+  const { x, y } = value;
+  if (finite(x) && finite(y) && x >= 0 && x <= 100 && y >= 0 && y <= 100) {
+    return `${x}% ${y}%`;
+  }
+}
+
 const positionTuple = (point: NonNullable<RoutePoint["position"]>) => [point.longitude, point.latitude];
 type Stage = { title: string; description: string };
 
@@ -33,7 +49,8 @@ function distance(item: PublicAdventureRecord) {
 
 function duration(item: PublicAdventureRecord) {
   const { details } = item;
-  return finite(details.durationMinutes) ? minutes(details.durationMinutes) : estimate(details.planningDurationMinutes, minutes);
+  const format = (value: number) => minutes(value).replaceAll(" ", "\u00a0");
+  return finite(details.durationMinutes) ? format(details.durationMinutes) : estimate(details.planningDurationMinutes, format);
 }
 
 function Panel({ title, className, children }: { title: string; className?: string; children: ReactNode }) {
@@ -104,6 +121,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const mapHref = `/adventure-map?traseu=${encodeURIComponent(item.slug)}`;
   const routeListHref = universe?.slug === "velo" ? "/descopera/trasee-velo" : browseHref({ kind: "route", universe: universe?.slug });
   const hero = item.hero ? mediaHref(item.hero) : fallbackImage;
+  const focal = item.hero ? heroPosition(details.heroFocalPoint) : undefined;
   const galleryEntries = item.media.filter((media, index, all) =>
     media.role === "gallery" && mediaHref(media) !== hero && all.findIndex(candidate => mediaHref(candidate) === mediaHref(media)) === index);
   const gallery = galleryEntries.map(media => ({
@@ -113,7 +131,8 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const intro = item.blocks.find(block => block.type === "introduction");
   const expectations = item.blocks.find(block => block.type === "expectations");
   const highlights = item.blocks.filter(block => block.type === "highlights");
-  const accessNotes = item.blocks.filter(block => block.type === "practical" || block.type === "safety");
+  const practical = item.blocks.filter(block => block.type === "practical");
+  const safety = item.blocks.filter(block => block.type === "safety");
   const preparation = item.blocks.filter(block => block.type === "equipment");
   const faq = item.blocks.filter(block => block.type === "faq");
   const stages = Array.isArray(details.stages) ? details.stages.filter(isStage) : [];
@@ -123,9 +142,8 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const points = publicRoutePoints(details).map((point, index) => {
     const source = sources.find(source => normalized(source.label) === normalized(point.name));
     const linked = destinations.find(entry => normalized(entry.title) === normalized(point.name));
-    const photo = galleryEntries.find(media => !media.illustrative && media.caption &&
-      normalized(media.caption.split(/\s+[·—–-]\s+/)[0]) === normalized(point.name));
-    const markerHref = point.position ? `${mapHref}&reper=${index + 1}` : undefined;
+    const photo = routePointPhoto(item.media, point.name);
+    const markerHref = point.position ? `${mapHref}&reper=${index + 1}#harta` : undefined;
     if (point.position) markers.push({ id: `${item.id}-poi-${index}`, number: markers.length + 1, title: point.name,
       point: positionTuple(point.position), href: markerHref ?? mapHref });
     return { ...point, photo, source, href: markerHref ?? (linked ? detailHref("destination", linked.slug) : source?.href) };
@@ -135,7 +153,9 @@ export async function RouteFeature({ item, fallbackImage, children }: {
     markers.push({ id: target.id, number: markers.length + 1, title: target.title, point: positionTuple(target.position),
       href: detailHref("destination", target.slug) });
   }
-  const sourceLinks = sources.filter(source => source !== officialGpx && !points.some(point => point.source === source));
+  const photoCredits = sources.filter(source => source.label.startsWith(routePhotoCreditPrefix));
+  const sourceLinks = sources.filter(source => source !== officialGpx && !photoCredits.includes(source)
+    && !points.some(point => point.source === source));
   const distances = stageDistances([...points, ...destinations.map(entry => ({ name: entry.title, position: entry.position ?? undefined }))], geometry, profile);
   const facts = [
     { label: "Zonă", value: region, Icon: MapPin },
@@ -157,6 +177,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const related = item.related.filter(row => row.kind === "route").slice(0, 3);
   const guides = (item.guides ?? []).slice(0, 3);
   const other = item.related.filter(row => row.kind === "destination" || row.kind === "experience");
+  const videos = item.media.filter(media => media.role === "video" && media.reference);
   const [tips, routes] = await Promise.all([
     findPublishedDailyTips(new Set(item.dailyTipIds ?? [])),
     Promise.all(related.map(link => adventureRead(client => client.detail("route", link.slug)))),
@@ -165,11 +186,18 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const planningNote = !tip ? highlights[0] : undefined;
   const overviewHighlights = planningNote ? highlights.slice(1) : highlights;
   const kit = kitHref({ univers: universe?.slug, activitate: kitActivity, sursa: "adventure_hub" });
-  const hasMedia = item.media.some(media => media.role === "video" && media.reference);
+  const kitPhoto = kitPhotos[`${universe?.slug}/${kitActivity}`];
+  const hasAbout = Boolean(intro || expectations || overviewHighlights.length || other.length || faq.length);
+  const hasAccess = Boolean(surface.length || practical.length || safety.length || profile || sourceLinks.length);
+  const compactAccess = hasAbout && markers.length > 0 && hasAccess && !profile && !practical.length
+    && !safety.length && !sourceLinks.length && surface.length === 1;
 
   return <main className="route-feature" id="continut">
     <header className="rf-hero">
-      <div className="rf-hero-image" style={{ backgroundImage: `url(${JSON.stringify(hero)})` }}/>
+      <div className="rf-hero-image" style={{
+        backgroundImage: `url(${JSON.stringify(hero)})`,
+        "--rf-hero-position": focal,
+      } as CSSProperties}/>
       <div className="rf-shell rf-hero-copy">
         <nav className="rf-breadcrumb" aria-label="Navigare">
           <Link href="/adventure-hub">Adventure Hub</Link><ChevronRight aria-hidden="true"/>
@@ -194,30 +222,42 @@ export async function RouteFeature({ item, fallbackImage, children }: {
         </div>)}
       </dl>}
 
-      {(intro || expectations || overviewHighlights.length > 0 || markers.length > 0 || surface.length > 0 || accessNotes.length > 0 || profile || sourceLinks.length > 0) &&
-        <div className="rf-row rf-overview">
-          {(intro || expectations || overviewHighlights.length > 0) && <section className="rf-about">
+      {(hasAbout || markers.length > 0 || hasAccess) &&
+        <div className="rf-row rf-overview" data-compact-access={compactAccess || undefined}>
+          {hasAbout && <section className="rf-about">
             <h2 className="rf-heading">Despre traseu</h2>
             {intro && <p>{intro.text}</p>}
             {expectations && <p>{expectations.text}</p>}
             {overviewHighlights.map((block, index) => <p key={index}>{block.heading && <strong>{block.heading} · </strong>}{block.text}</p>)}
+            {other.length > 0 && <p className="rf-source-links">{other.map(entry =>
+              <Link key={`${entry.kind}/${entry.slug}`} href={detailHref(entry.kind, entry.slug)}>{entry.title}</Link>)}</p>}
+            {faq.length > 0 && <details className="rf-access-notes">
+              <summary>Întrebări despre traseu</summary>
+              {faq.map((block, index) => <div key={index}>
+                {block.heading && <h3>{block.heading}</h3>}<p>{block.text}</p>
+              </div>)}
+            </details>}
           </section>}
           {markers.length > 0 && <section className="rf-map" id="harta-traseului" aria-label={geometry ? "Harta traseului" : "Harta destinației și a reperelor"}>
             <RouteMapZoom>
               <div className="rf-map-image"><CollectionMap rows={markers} tracks={Boolean(geometry)} variant="route" label={geometry ? "Harta traseului" : "Harta destinației și a reperelor"} relief="/assets/editorial/relief-ro.webp"/></div>
             </RouteMapZoom>
-            <Link href={mapHref} className="rf-map-label"><MapPin aria-hidden="true"/>
+            <a href={mapHref + "#harta"} className="rf-map-label"><MapPin aria-hidden="true"/>
               <span>{destination?.title ?? item.title}<small>{geometry ? "Adventure Map" : "Repere geografice"}</small></span><ArrowRight aria-hidden="true"/>
-            </Link>
+            </a>
             <RouteMapAttribution markers={markers} tracks={Boolean(geometry)}/>
           </section>}
-          {(surface.length > 0 || accessNotes.length > 0 || profile || sourceLinks.length > 0) && <Panel
-            title={profile ? "Profil de altitudine" : surface.length ? "Suprafață și acces" : "Planificarea traseului"} className="rf-surface">
+          {hasAccess && <Panel title={profile ? "Profil de altitudine" : surface.length
+            ? practical.length || safety.length || sourceLinks.length ? "Suprafață și acces" : "Suprafață"
+            : "Acces"} className="rf-surface">
             {profile && <ElevationProfile lines={profile}/>}
             {surface.length > 0 && (profile ? <p className="rf-profile-surface"><strong>Suprafață</strong> {surface.join(" · ")}</p> :
               <ul>{surface.map(entry => <li key={entry}>{entry}</li>)}</ul>)}
-            {accessNotes.length > 0 && <details className="rf-access-notes"><summary>Acces și pregătire</summary>
-              {accessNotes.map((block, index) => <p key={index}>{block.text}</p>)}
+            {practical.length > 0 && <div className="rf-practical">
+              {practical.map((block, index) => <p key={index}>{block.text}</p>)}
+            </div>}
+            {safety.length > 0 && <details className="rf-access-notes"><summary>Siguranță pe traseu</summary>
+              {safety.map((block, index) => <p key={index}>{block.text}</p>)}
             </details>}
             {sourceLinks.length > 0 && <p className="rf-source-links">{sourceLinks.map(source => <a key={source.href}
               href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>)}</p>}
@@ -245,17 +285,26 @@ export async function RouteFeature({ item, fallbackImage, children }: {
               <div className="rf-point-copy"><h3><MapPin aria-hidden="true"/>{point.name}</h3>{point.description && <p>{point.description}</p>}</div>
               {point.href && <ArrowRight className="rf-point-arrow" aria-hidden="true"/>}
             </>;
+            const external = point.href?.startsWith("https:");
             return <li key={index}>{point.href
-              ? point.href.startsWith("https:")
-                ? <a className="rf-point-entry" href={point.href} target="_blank" rel="noopener noreferrer">{content}</a>
+              ? point.position || external
+                ? <a className="rf-point-entry" href={point.href} target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}>{content}</a>
                 : <Link className="rf-point-entry" href={point.href}>{content}</Link>
               : <div className="rf-point-entry">{content}</div>}</li>;
           })}</ul>
         </Panel>}
       </div>}
 
-      {gallery.length > 0 && <section className="rf-gallery" aria-label="Galerie foto">
-        <PhotoGallery photos={gallery} variant="route"/>
+      {(gallery.length > 0 || photoCredits.length > 0 || videos.length > 0) && <section className="rf-gallery" aria-label="Media de pe traseu">
+        {gallery.length > 0 && <PhotoGallery photos={gallery} variant="route"/>}
+        {videos.length > 0 && <p className="rf-source-links">{videos.map(media =>
+          <a key={media.id} href={media.reference!} target="_blank" rel="noopener noreferrer">{media.caption ?? "Vezi materialul video"}</a>)}</p>}
+        {photoCredits.length > 0 && <details className="rf-access-notes rf-photo-credits">
+          <summary>Credite foto</summary>
+          <p className="rf-source-links">{photoCredits.map(source => <a key={source.href} href={source.href}
+            target="_blank" rel="noopener noreferrer">{source.label.slice(routePhotoCreditPrefix.length)}</a>)}</p>
+        </details>}
       </section>}
 
       {(preparation.length > 0 || universe || tip || planningNote) && <div className={`rf-row rf-prep-grid${tip ? " rf-with-tip" : ""}`}>
@@ -264,7 +313,8 @@ export async function RouteFeature({ item, fallbackImage, children }: {
           <div>{preparation.map((block, index) => <p key={index}>{block.text}</p>)}</div>
         </Panel>}
         {universe && <Panel title={discipline ? `Build Your Kit – ${discipline}` : "Build Your Kit"} className="rf-kit">
-          {universe.slug === "velo" && kitActivity === "mtb" && <Image className="rf-kit-image" unoptimized width={1000} height={667} src="/assets/adventure/velo/mtb-kit-illustration.webp" alt=""/>}
+          {kitPhoto && <Image className="rf-kit-image" unoptimized
+            src={kitPhoto.src} alt={kitPhoto.alt} width={kitPhoto.width} height={kitPhoto.height} data-fit={kitPhoto.fit}/>}
           <Link href={kit} className="rf-button rf-primary">Configurează echipamentul <ArrowRight aria-hidden="true"/></Link>
         </Panel>}
         {tip ? <Panel title="Sfatul lui Nea Gică" className="rf-tip">
@@ -296,13 +346,6 @@ export async function RouteFeature({ item, fallbackImage, children }: {
           </Link>
         </li>)}</ul></Panel>}
       </div>}
-      {(faq.length > 0 || hasMedia || other.length > 0) && <Panel title="Mai multe informații">
-        {faq.map((block, index) => <div key={index}>{block.heading && <h3>{block.heading}</h3>}<p>{block.text}</p></div>)}
-        {hasMedia && <p className="rf-source-links">{item.media.filter(media => media.role === "video" && media.reference).map(media =>
-          <a key={media.id} href={media.reference!} target="_blank" rel="noopener noreferrer">{media.caption ?? "Vezi materialul video"}</a>)}</p>}
-        {other.length > 0 && <p className="rf-source-links">{other.map(entry =>
-          <Link key={entry.slug} href={detailHref(entry.kind, entry.slug)}>{entry.title}</Link>)}</p>}
-      </Panel>}
       {children}
     </div>
   </main>;
