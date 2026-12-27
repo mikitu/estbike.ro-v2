@@ -8,8 +8,8 @@ import { CollectionMap } from "./collection";
 import { AdventureTrack } from "./track";
 
 const number = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 1 });
-const kilometers = (value: number) => number.format(value / 1000) + " km";
-const minutes = (value: number) => value < 60 ? value + " min" : Math.floor(value / 60) + " h" + (value % 60 ? " " + value % 60 + " min" : "");
+export const kilometers = (value: number) => number.format(value / 1000) + " km";
+export const minutes = (value: number) => value < 60 ? value + " min" : Math.floor(value / 60) + " h" + (value % 60 ? " " + value % 60 + " min" : "");
 const routeTypes: Record<string, string> = { loop: "Circuit", point_to_point: "Punct la punct", out_and_back: "Dus–întors" };
 const disciplines: Record<string, string> = { mtb: "MTB", road: "Road", gravel: "Gravel", touring: "Touring" };
 const levels: Record<string, string> = {
@@ -19,17 +19,17 @@ const surfaces: Record<string, string> = {
   asphalt: "Asfalt", gravel: "Pietriș", dirt: "Pământ", singletrack: "Potecă îngustă", rock: "Stâncă", mixed: "Mixtă",
 };
 
-function list(value: unknown) {
+export function list(value: unknown) {
   return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
 }
 
-function estimate(value: unknown, format: (value: number) => string) {
+export function estimate(value: unknown, format: (value: number) => string) {
   if (!value || typeof value !== "object" || !("min" in value) || !("max" in value)) return;
   if (typeof value.min !== "number" || typeof value.max !== "number") return;
   return value.min === value.max ? "≈ " + format(value.min) : format(value.min) + " – " + format(value.max);
 }
 
-function ElevationProfile({ lines }: { lines: [number, number][][] }) {
+export function ElevationProfile({ lines }: { lines: [number, number][][] }) {
   const distance = lines.at(-1)?.at(-1)?.[0];
   if (!distance) return;
   let low = Infinity;

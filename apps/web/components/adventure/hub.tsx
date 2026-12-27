@@ -12,6 +12,7 @@ import { AdventureEnquiryForm } from "./enquiry";
 import { kitHref } from "../../lib/kit/config";
 import { AdventureTrack } from "./track";
 import { AdventureGuides, AdventurePreparation, RouteOverview } from "./route-detail";
+import { RouteFeature } from "./route-feature";
 import "./hub.css";
 
 const heroAssets={moto:"hero/moto-hero.webp",velo:"hero/velo-hero.webp","atv-ssv":"hero/atv-ssv-hero.webp",snow:"hero/snow-hero.webp",marine:"hero/marine-hero.webp"} as const;
@@ -286,6 +287,11 @@ function ExperienceDetail({item,sessions,unavailable}:{item:PublicAdventureRecor
 }
 
 export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
+  if (item.kind==="route"&&!item.isDemo&&item.slug==="piatra-craiului-mtb"&&item.universes.includes("velo")) {
+    return <RouteFeature item={item} regionalIllustration={{
+      src:asset("routes/velo-piatra-craiului.webp"), alt:"Doi cicliști pe o potecă de munte",
+    }}/>;
+  }
   const operational=item.kind==="experience"&&!item.editorialConcept;
   const sessionResult=operational?await adventureRead(client=>client.sessions({experienceId:item.id,limit:100})):undefined;
   const points=Array.isArray(item.details.points)?item.details.points.filter((row):row is {name:string;description?:string}=>
