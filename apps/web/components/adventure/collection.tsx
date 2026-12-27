@@ -1,6 +1,7 @@
 import type {Article, ArticleBlock} from "../../../../packages/api-client/editorial";
 import outline from "./romania.json";
 import { findReliefRegion, RouteRegionMap } from "./route-region-map";
+import { MapAttribution } from "./map-attribution";
 import "./collection.css";
 
 type Collection=Extract<ArticleBlock,{type:"route-collection"}>;
@@ -43,8 +44,12 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
     const region = findReliefRegion(markers, lines);
     if (region) return <RouteRegionMap region={region} markers={markers} lines={lines} label={label}/>;
   }
-  if(variant==="preview"||variant==="route")return <RegionalPreview markers={markers} relief={relief} tracks={tracks}
-    label={label} routeDetail={variant==="route"}/>;
+  if(variant==="preview")return <>
+    <RegionalPreview markers={markers} relief={relief} tracks={tracks} label={label} routeDetail={false}/>
+    {relief && <MapAttribution layers={["naturalEarth"]} className="collection-preview-attribution"/>}
+  </>;
+  if(variant==="route")return <RegionalPreview markers={markers} relief={relief} tracks={tracks}
+    label={label} routeDetail/>;
   if(!markers.length)return null;
   const lines=tracks?markers.flatMap(r=>r.route?.geometry.coordinates??[]):[];
   const points=[...outline,...markers.flatMap(r=>r.point?[r.point]:[])];
@@ -95,6 +100,7 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
         </a>;
       })}
     </svg>
+    <MapAttribution layers={["naturalEarth"]} className="collection-attribution"/>
   </div>;
 }
 

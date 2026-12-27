@@ -1,4 +1,5 @@
 import type { MapMarker } from "./collection";
+import { MapAttribution } from "./map-attribution";
 
 interface ReliefRegion {
   bounds: { west: number; south: number; east: number; north: number };
@@ -80,12 +81,5 @@ export function RouteRegionMap({ region, markers, lines, label }: {
 
 export function RouteMapAttribution({ markers, tracks }: { markers: MapMarker[]; tracks: boolean }) {
   const region = findReliefRegion(markers, tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : []);
-  return region
-    ? <span className="rf-map-attribution">
-      <a href="/assets/adventure/maps/credite.txt" target="_blank" rel="noopener noreferrer">Relief Copernicus GLO-30</a>
-      {" · "}
-      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
-    </span>
-    : <a className="rf-map-attribution" href="https://www.naturalearthdata.com/about/terms-of-use/"
-      target="_blank" rel="noopener noreferrer">Natural Earth</a>;
+  return <MapAttribution className="rf-map-attribution" layers={region ? ["copernicus", "openStreetMap"] : ["naturalEarth"]}/>;
 }

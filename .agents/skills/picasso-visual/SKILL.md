@@ -41,6 +41,8 @@ Pentru povești centrate pe personaje, fă din oameni subiectul principal. Refol
 
 ## Verificare și rezultat
 
+Verifică atât pagina din care pleacă utilizatorul, cât și fiecare destinație accesibilă printr-un CTA public. Aplică același standard de compoziție și lizibilitate pe desktop și mobil și verifică dacă acțiunea păstrează contextul promis.
+
 La un traseu Adventure Hub păstrează compoziția, proporțiile și densitatea din machetă. Verifică în render tranziția dintre foto și titlu, decupajul la desktop și mobil, lizibilitatea reperelor geografice și dimensiunea fișelor tehnice. Când datele oficiale lipsesc, adaptează modulele din compoziția comună ca să eviți suprafețele goale. Alege pentru galerie cadre cu roluri distincte care arată peisajul, reperul, terenul și perspectiva de explorare. Verifică drepturile, creditele și relevanța miniaturilor în dimensiunea reală de afișare.
 
 Compară intern pagina completă cu macheta la aceeași lățime, explică diferențele de compoziție și corectează-le înainte de prima comparație a proprietarului. Poziția corectă a secțiunilor este doar una dintre verificări.

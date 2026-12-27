@@ -286,16 +286,11 @@
   inset-inline-end: calc(6 * var(--rf-u));
   bottom: calc(6 * var(--rf-u));
   max-width: calc(50% - 8px);
-  padding: calc(2 * var(--rf-u)) calc(4 * var(--rf-u));
-  border-radius: calc(2 * var(--rf-u));
-  background: #080f0ee8;
-  color: #f0f0ed;
-  font-size: max(9px, calc(9 * var(--rf-u)));
-  line-height: 1.2;
+  --map-attribution-notice-width: min(calc(var(--rf-u) * 280), calc(100vw - 44px));
+  --map-attribution-notice-height: calc(var(--rf-u) * 139);
+  font-size: max(10px, calc(9 * var(--rf-u)));
   text-align: end;
 }
-
-.rf-map-attribution a { text-decoration: underline; text-underline-offset: .12em; }
 
 .rf-map-label {
   position: absolute;
