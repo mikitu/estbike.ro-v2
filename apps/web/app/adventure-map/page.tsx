@@ -62,7 +62,7 @@ export default async function AdventureMapEntry({searchParams}:{searchParams:Sea
     <Link className="arrow-link" href={isVelo?mapHref("velo",item?.kind??"route"):"/adventure-map"}>Adventure Map</Link>
     <h1 className="site-page-title">{item?.title??"Reper indisponibil"}</h1>
     <section className="site-panel" style={{padding:"var(--panel-padding)",marginBlock:"18px"}}>
-      {item?.geometry && !item.isDemo ? <AdventureTrack segments={item.geometry.coordinates} label={"Geometrie aprobată: "+item.title} colour="#ec2733"/>
+      {item?.geometry && !item.isDemo ? <AdventureTrack segments={item.geometry.coordinates} label={"Geometria traseului: "+item.title} colour="#ec2733"/>
         : markers.length ? <><h2 className="site-section-title">Repere geografice</h2>
           <div style={{maxWidth:"650px"}}><CollectionMap rows={markers} relief={relief} details variant="adventure" label="Poziția destinației și punctele de interes"/></div>
           {coordinates&&<p>{coordinates.latitude.toFixed(4)}° N, {coordinates.longitude.toFixed(4)}° E</p>}

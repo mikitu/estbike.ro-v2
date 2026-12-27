@@ -10,7 +10,7 @@ import { adventureRead, detailHref, mediaHref } from "../../lib/adventure-hub";
 import { kitHref } from "../../lib/kit/config";
 import { findPublishedDailyTips, neaGicaPortrait } from "../../lib/nea-gica";
 import { CollectionMap, type MapMarker } from "./collection";
-import { ElevationProfile, estimate, kilometers, list, minutes } from "./route-detail";
+import { ElevationProfile, estimate, kilometers, list, minutes, routeSourceLinks } from "./route-detail";
 import { RouteFeatureActions, RouteMapZoom } from "./route-feature-controls";
 import "./route-feature.css";
 
@@ -46,6 +46,10 @@ export async function RouteFeature({ item, regionalIllustration }: {
   const level = (value: unknown) => typeof value === "string" ? routeLevels[value] ?? value : undefined;
   const elevation = (value: unknown) => typeof value === "number" ? `${metres.format(value)} m` : undefined;
   const geometry = item.editorialConcept ? null : item.geometry;
+  const profile = geometry && item.elevationProfile;
+  const sources = routeSourceLinks(item.blocks);
+  const officialGpx = sources.find(source => new URL(source.href).pathname.endsWith(".gpx"));
+  const sourceLinks = sources.filter(source => source !== officialGpx);
   const destinations = item.linkedDestinations ?? [];
   const destination = destinations.find(entry => entry.position) ?? destinations[0];
   const discipline = item.disciplines?.[0]?.discipline;
@@ -117,7 +121,8 @@ export async function RouteFeature({ item, regionalIllustration }: {
         <h1>{item.title}</h1>
         <p>{item.summary}</p>
         <RouteFeatureActions id={item.id} title={item.title} href={path} mapHref={marker ? "#harta-traseului" : undefined}
-          gpxHref={geometry && item.gpxMediaId ? `/adventure-media/${item.gpxMediaId}` : undefined}/>
+          gpxHref={geometry && item.gpxMediaId ? `/adventure-media/${item.gpxMediaId}` : undefined}
+          officialGpxHref={geometry ? officialGpx?.href : undefined}/>
       </div>
     </header>
 
@@ -137,20 +142,29 @@ export async function RouteFeature({ item, regionalIllustration }: {
         </section>
         {marker && <section className="rf-map" id="harta-traseului" aria-label={geometry ? "Harta traseului" : "Reperul propunerii de tură"}>
           <RouteMapZoom>
-            <div className="rf-map-image"><CollectionMap rows={[marker]} tracks={Boolean(geometry)} variant="preview"
+            <div className="rf-map-image"><CollectionMap rows={[marker]} tracks={Boolean(geometry)} variant={geometry ? "route" : "preview"}
               label={geometry ? "Harta traseului" : "Destinația asociată"} relief="/assets/editorial/relief-ro.webp"/></div>
           </RouteMapZoom>
           <Link href={mapHref} className="rf-map-label"><MapPin aria-hidden="true"/>
             <span>{marker.title}<small>{geometry ? "Adventure Map" : "Reper de planificare"}</small></span><ArrowRight aria-hidden="true"/>
           </Link>
         </section>}
-        {(surface.length > 0 || accessNotes.length > 0 || geometry && item.elevationProfile) && <Panel
-          title={geometry && item.elevationProfile ? "Profil de altitudine" : surface.length ? "Suprafață și acces" : "Planificarea traseului"} className="rf-surface">
-          {geometry && item.elevationProfile && <ElevationProfile lines={item.elevationProfile}/>}
-          {surface.length > 0 && <ul>{surface.map(value => <li key={value}>{value}</li>)}</ul>}
-          {accessNotes.map((block, index) => <div key={`${block.type}-${index}`}>
-            {block.heading && <h3>{block.heading}</h3>}<p>{block.text}</p>
-          </div>)}
+        {(surface.length > 0 || accessNotes.length > 0 || profile) && <Panel
+          title={profile ? "Profil de altitudine" : surface.length ? "Suprafață și acces" : "Planificarea traseului"} className="rf-surface">
+          {profile && <ElevationProfile lines={profile}/>}
+          {profile ? <>
+            {surface.length > 0 && <p className="rf-profile-surface"><strong>Suprafață</strong> {surface.join(" · ")}</p>}
+            {accessNotes.length > 0 && <details className="rf-access-notes"><summary>Acces și pregătire</summary>
+              {accessNotes.map((block, index) => <p key={index}>{block.text}</p>)}
+            </details>}
+          </> : <>
+            {surface.length > 0 && <ul>{surface.map(value => <li key={value}>{value}</li>)}</ul>}
+            {accessNotes.map((block, index) => <div key={index}>
+              {block.heading && <h3>{block.heading}</h3>}<p>{block.text}</p>
+            </div>)}
+          </>}
+          {sourceLinks.length > 0 && <p className="rf-source-links">{sourceLinks.map(source => <a key={source.href}
+            href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>)}</p>}
         </Panel>}
       </div>
 

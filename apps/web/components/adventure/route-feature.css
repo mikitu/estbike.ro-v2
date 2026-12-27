@@ -336,6 +336,12 @@
 .rf-surface > div p { color: var(--rf-muted); }
 .rf-surface figure { margin: 0 0 calc(9 * var(--rf-u)); }
 .rf-surface figure svg { display: block; width: 100%; height: auto; }
+.rf-profile-surface strong { display: block; }
+.rf-access-notes { margin-top: calc(5 * var(--rf-u)); }
+.rf-access-notes summary { cursor: pointer; font-weight: 700; }
+.rf-access-notes p { margin-top: calc(5 * var(--rf-u)); }
+.rf-source-links { display: flex; flex-wrap: wrap; gap: calc(5 * var(--rf-u)) calc(9 * var(--rf-u)); margin-top: calc(7 * var(--rf-u)); }
+.rf-source-links a { color: var(--rf-muted); font-size: .9em; text-decoration: underline; }
 
 dl.rf-technical, .rf-technical dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rf-technical > div, .rf-technical dl > div {

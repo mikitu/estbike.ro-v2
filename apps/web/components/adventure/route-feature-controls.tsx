@@ -31,9 +31,10 @@ type RouteFeatureActionsProps = {
   href: string;
   mapHref?: string;
   gpxHref?: string;
+  officialGpxHref?: string;
 };
 
-export function RouteFeatureActions({ id, title, href, mapHref, gpxHref }: RouteFeatureActionsProps) {
+export function RouteFeatureActions({ id, title, href, mapHref, gpxHref, officialGpxHref }: RouteFeatureActionsProps) {
   const key = bookmarkPrefix + id;
   const saved = useSyncExternalStore(subscribeBookmarks, () => hasBookmark(key), () => false);
   const [message, setMessage] = useState("");
@@ -56,6 +57,8 @@ export function RouteFeatureActions({ id, title, href, mapHref, gpxHref }: Route
   return <div className="rf-actions">
     {gpxHref ? <a className="rf-button rf-primary" href={gpxHref}>
       <ArrowDownToLine aria-hidden="true" />Descarcă GPS (GPX)
+    </a> : officialGpxHref ? <a className="rf-button rf-primary" href={officialGpxHref} target="_blank" rel="noopener noreferrer">
+      <ArrowDownToLine aria-hidden="true" />Descarcă GPX oficial
     </a> : mapHref && <Link className="rf-button rf-primary" href={mapHref}>
       <MapPin aria-hidden="true" />Vezi harta
     </Link>}
