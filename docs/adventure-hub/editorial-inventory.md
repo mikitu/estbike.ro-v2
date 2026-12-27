@@ -55,6 +55,17 @@ Din rădăcina proiectului, Codex CLI 0.179.0 a raportat prin app-server skills/
 
 [Lucas](../../.agents/skills/lucas-cycling/SKILL.md) este specialistul principal pentru VELO în workflow-ul comun. [Auditul de presiune gravel](editorial-gravel-pressure-audit.md) documentează prima misiune. Materialul sursă și capturile sale sunt artefacte de lucru. Auditul rămâne material de lucru, anterior aprobării vizuale și importului. În proba EST-122, Codex CLI 0.179.0 a listat 12 roluri Crew și skillul inițial Nea Gică din rădăcina repo-ului, toate active. O sesiune nouă, pornită din dosarul de materiale cu acces doar de citire, a deschis efectiv Max, Lucas, Samu, Picasso și rolurile comune pentru auditul gravel.
 
+## Skilluri native independente
+
+Inventarul nativ cuprinde cele 12 [roluri ale redacției](editorial-crew.md#cine-lucrează-la-articol) și două skilluri cu intrare directă. [Bootstrapul](editorial-bootstrap.md) și [regresia de descoperire](editorial-regression.md#descoperire) se aplică tuturor.
+
+| Skill | Rol | Flux |
+| --- | --- | --- |
+| [Nea Gică · `nea-gica-daily-tips`](../../.agents/skills/nea-gica-daily-tips/SKILL.md) | Sfatul zilei și răspunsuri scurte de atelier | [Daily Tips](daily-tips-authoring.md) |
+| [GPS-u’ · `gpsu-adventure-builder`](../../.agents/skills/gpsu-adventure-builder/SKILL.md) | Director de aventură și expediții, responsabil de conținutul canonic Adventure Hub | [Autorare Adventure Hub](adventure-authoring.md) |
+
+[Acceptanța GPS-u’](gpsu-acceptance.md) documentează descoperirea nativă și verificarea primei colecții VELO.
+
 ## Referința aprobată 01 · Editorial Crew
 
 [Pregătirea echipamentului pentru naveta moto pe ploaie](editorial-moto-naveta-pe-ploaie-manifest.json) este prima referință aprobată pentru Adventure Preparation Guide. Revizia 1 are UUID-ul local `d42e8dc6-ef1d-444e-b81d-5323bd708bfb`. Proprietarul a confirmat publicarea locală în sesiunea EST-111. Verifică starea curentă în Studio înainte de orice operațiune. [Previzualizare locală KM0](http://127.0.0.1:3001/editorial-preview/d42e8dc6-ef1d-444e-b81d-5323bd708bfb?revision=1).

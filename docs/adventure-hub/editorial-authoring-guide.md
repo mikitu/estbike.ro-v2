@@ -2,6 +2,8 @@
 
 Vezi [protocolul redacției Codex](editorial-crew.md) și [inventarul verificat](editorial-inventory.md). Numerele din exemplele de seed descriu etapele respective.
 
+Pentru fișele canonice la care trimit articolele, folosește [autorarea destinațiilor, traseelor și experiențelor](adventure-authoring.md).
+
 Articolele au o adresă canonică sub `/adventure-hub/articole/<slug>`. Identitatea rămâne aceeași când publici o revizie nouă. Adresa se schimbă doar la publicarea unei propuneri explicite.
 
 ## KM0

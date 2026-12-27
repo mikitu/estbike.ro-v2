@@ -2,6 +2,8 @@
 
 Contracts are generated into `packages/contracts/api.d.ts` using `npm run generate:contracts` in `apps/api`. The API exposes the local Swagger definition at `/openapi.json`. KM0 uses its existing path-typed staff transport. WEB uses `packages/api-client/adventure.ts`.
 
+See [Adventure authoring](adventure-authoring.md) and the [canonical content import workflow](content-import.md) for entity selection, route and experience classification, preview and owner approval.
+
 ## Staff at /v1/staff/adventure
 
 | Resource | Operations |
@@ -26,6 +28,8 @@ The domain uses `adventure.read`, `adventure.manage`, `adventure.publish` and `a
 ## Public at /v1/public/adventure
 
 `GET /content` provides three featured-sort pages across a universe. `GET /browse` provides a mixed registry with dedicated type, universe, activity, region, difficulty and text filters. `GET /content/:kind` and `GET /content/:kind/:slug` provide resource-specific listing and detail. `GET /sessions` supplies future visible sessions and remaining capacity. `GET /media/:id` serves a cleared public asset or the current eligible GPX file.
+
+With the discovery migration, `GET /discovery?universe=velo` includes published route and experience concepts alongside eligible operational records. The detail endpoint accepts `includeConcepts=true`. `GET` and `PATCH /v1/staff/adventure/discovery/:universe` read and update the configuration where a page is configured. Updates require `adventure.publish` and the expected revision.
 
 `POST /enquiries` accepts guest or website-account submissions. Supply a UUID `Idempotency-Key`, the current consent reference, and the CAPTCHA token for `adventure_enquiry`. The API validates action, hostname, score and freshness. It persists the original request, deduplicates retries and returns `received` plus the enquiry UUID. The response does not confirm participation. Public projections omit enquiry, evidence and participation identities and private source fields.
 
