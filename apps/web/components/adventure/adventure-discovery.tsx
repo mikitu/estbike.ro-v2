@@ -1,3 +1,4 @@
+import { RouteBookmark } from "./route-feature-controls";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUp, Bike, CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, Clock3, Download,
@@ -114,9 +115,12 @@ function DiscoveryCard({ item, navigation }: { item: PublicAdventureDiscoveryIte
           {difficulty && <span className="ad-discovery-difficulty" data-tone={difficultyTone(difficulty)} title="Efort fizic"><ChartNoAxesColumnIncreasing aria-hidden="true" />{difficulty}</span>}
           {item.editorialConcept && <span className="ad-discovery-concept">Idee de tură</span>}
         </div>
+        <div className="route-bookmark-actions">
+          {item.kind === "route" && !item.isDemo && <RouteBookmark id={item.id} className="ad-discovery-action" title={item.title}/>}
         <Link className="ad-discovery-action ad-discovery-primary ad-discovery-square" href={href} aria-label={`Vezi detaliile pentru ${item.title}`}>
           <ArrowRight aria-hidden="true" />
         </Link>
+        </div>
       </div>
     </div>
   </article>;

@@ -37,6 +37,10 @@ export function routeSourceLinks(blocks: PublicAdventureRecord["blocks"]) {
   });
 }
 
+export function officialRouteGpx(sources: ReturnType<typeof routeSourceLinks>) {
+  return sources.find(source => /^gpx oficial\b/i.test(source.label) && /\.gpx$/i.test(new URL(source.href).pathname));
+}
+
 export function ElevationProfile({ lines }: { lines: [number, number][][] }) {
   const distance = lines.at(-1)?.at(-1)?.[0];
   if (!distance) return;

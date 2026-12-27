@@ -4,6 +4,7 @@ import { ArrowDownToLine, Bookmark, MapPin, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { RideShare } from "./ride-controls";
+import "./route-bookmark.css";
 
 const bookmarkPrefix = "estbike.adventure-route-bookmark.v1:";
 const bookmarkChange = "estbike-adventure-route-bookmark-change";
@@ -25,16 +26,7 @@ function hasBookmark(key: string) {
   }
 }
 
-type RouteFeatureActionsProps = {
-  id: string;
-  title: string;
-  href: string;
-  mapHref?: string;
-  gpxHref?: string;
-  officialGpxHref?: string;
-};
-
-export function RouteFeatureActions({ id, title, href, mapHref, gpxHref, officialGpxHref }: RouteFeatureActionsProps) {
+export function RouteBookmark({ id, className, title }: { id:string; className?:string; title?:string }) {
   const key = bookmarkPrefix + id;
   const saved = useSyncExternalStore(subscribeBookmarks, () => hasBookmark(key), () => false);
   const [message, setMessage] = useState("");
@@ -54,6 +46,25 @@ export function RouteFeatureActions({ id, title, href, mapHref, gpxHref, officia
     }
   }
 
+  return <>
+    <button className={["route-bookmark",className].filter(Boolean).join(" ")} type="button" aria-pressed={saved}
+      aria-label={title ? `${saved ? "Salvat" : "Salvează"} · ${title}` : undefined} onClick={toggleSaved}>
+      <Bookmark aria-hidden="true" />{saved ? "Salvat" : "Salvează"}
+    </button>
+    <span className="sr-only" role="status">{message}</span>
+  </>;
+}
+
+type RouteFeatureActionsProps = {
+  id: string;
+  title: string;
+  href: string;
+  mapHref?: string;
+  gpxHref?: string;
+  officialGpxHref?: string;
+};
+
+export function RouteFeatureActions({ id, title, href, mapHref, gpxHref, officialGpxHref }: RouteFeatureActionsProps) {
   return <div className="rf-actions">
     {gpxHref ? <a className="rf-button rf-primary" href={gpxHref}>
       <ArrowDownToLine aria-hidden="true" />Descarcă GPS (GPX)
@@ -62,11 +73,8 @@ export function RouteFeatureActions({ id, title, href, mapHref, gpxHref, officia
     </a> : mapHref && <Link className="rf-button rf-primary" href={mapHref}>
       <MapPin aria-hidden="true" />Vezi harta
     </Link>}
-    <button className="rf-button" type="button" aria-pressed={saved} onClick={toggleSaved}>
-      <Bookmark aria-hidden="true" />{saved ? "Salvat" : "Salvează"}
-    </button>
+    <RouteBookmark id={id} className="rf-button"/>
     <RideShare title={title} href={href} manualLabel="Link către traseu" />
-    {message && <span className="rf-action-status" role="status">{message}</span>}
   </div>;
 }
 

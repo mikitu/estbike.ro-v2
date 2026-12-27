@@ -54,4 +54,6 @@ Pentru o fișă de traseu, notează lângă fiecare zonă a machetei ce date, fo
 
 Deschide fiecare destinație accesibilă printr-un CTA public și verifică randarea, contextul canonic și acțiunile la același standard ca în pagina de origine. Un traseu care trimite la o hartă provizorie rămâne incomplet.
 
+Când un traseu sau o destinație trimite spre Adventure Map, folosește [referința vizuală aprobată](../../../docs/design/adventure-map/README.md), rezolvă slugul în registrul canonic și verifică selecția în ambele sensuri. Expune geometria și profilul numai pentru o versiune eligibilă.
+
 Predă conceptul, universul și disciplina, contextul geografic, clasificarea, fișele și relațiile propuse, imaginile și starea verificării. Folosește randarea WEB existentă și arată pagina întreagă de descoperire sau detaliu, după caz, la desktop și mobil. Verifică geografia, potrivirea activității, sursele și unitățile, accesul, relațiile, fotografiile, limba, compoziția, navigația, eligibilitatea GPX și absența promisiunilor operaționale nesusținute. Dacă nu poți reda fișa propusă fără persistență, arată ce ai putut verifica și cere acord distinct pentru o ciornă locală înainte de verificarea randării. Așteaptă aprobarea proprietarului pentru importul exact în mediul local și verifică reluarea fără efecte suplimentare. Publicarea în producție cere autorizare separată.

@@ -97,7 +97,7 @@ export function GalleryStrip({label,children,products=false}:{label:string;child
   </div>;
 }
 
-export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;caption:string;illustrative?:boolean}[];variant?:"route"}) {
+export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;caption:string}[];variant?:"route"}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [index,setIndex]=useState(0);
   const active=photos[index];
@@ -111,7 +111,6 @@ export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;ca
     <div>{photos.slice(0,4).map((photo,i)=><button key={i} type="button" onClick={()=>open(i)} aria-label={"Mărește fotografia "+(i+1)+" · "+photo.alt}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Shared with the staff preview. */}
       <img src={photo.src} alt={photo.alt} loading="lazy"/>
-      {variant==="route"&&photo.illustrative&&<span className="rf-gallery-caption">Imagine ilustrativă</span>}
     </button>)}</div>
     {variant==="route"?<button className="rf-gallery-next" type="button" aria-label="Vezi galeria completă" onClick={()=>open(0)}><ChevronRight aria-hidden="true"/></button>:
       <button type="button" onClick={()=>open(0)}>Vezi galeria completă ↗</button>}

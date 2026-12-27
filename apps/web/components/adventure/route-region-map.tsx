@@ -1,31 +1,10 @@
 import type { MapMarker } from "./collection";
 import { MapAttribution } from "./map-attribution";
 
-interface ReliefRegion {
-  bounds: { west: number; south: number; east: number; north: number };
-  image: string;
-  places: { title: string; point: [number, number]; terrain?: boolean }[];
-}
-
-const reliefRegions: ReliefRegion[] = [
-  {
-    bounds: { west: 25.135, south: 45.406, east: 25.475, north: 45.584 },
-    image: "/assets/adventure/maps/piatra-craiului-relief.webp",
-    places: [
-      { title: "Piatra Craiului", point: [25.189, 45.540], terrain: true },
-      { title: "Măgura", point: [25.29458, 45.52393] },
-      { title: "Peștera", point: [25.28732, 45.50878] },
-      { title: "Dâmbovicioara", point: [25.217, 45.433] },
-    ],
-  },
-];
+import { reliefForPoints, type ReliefRegion } from "./map-geography";
 
 export function findReliefRegion(markers: MapMarker[], lines: number[][][]) {
-  const points = [...markers.flatMap(marker => marker.point ? [marker.point] : []), ...lines.flat()];
-  if (!points.length) return undefined;
-  return reliefRegions.find(({ bounds }) => points.every(([longitude, latitude]) =>
-    longitude >= bounds.west && longitude <= bounds.east && latitude >= bounds.south && latitude <= bounds.north,
-  ));
+  return reliefForPoints([...markers.flatMap(marker => marker.point ? [marker.point] : []), ...lines.flat()]);
 }
 
 export function RouteRegionMap({ region, markers, lines, label }: {

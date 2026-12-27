@@ -45,6 +45,8 @@ Recitește obligatoriu textul complet, ca un cititor nativ de română, și veri
 
 ## Verificare și rezultat
 
+Compară Adventure Map cu [referința aprobată](../../../docs/design/adventure-map/README.md) pe desktop și la mobil. Testează fiecare traseu, destinație, reper, control, filtru, licență și export GPX folosit în verificare. Confirmă că o versiune neeligibilă nu livrează traseul prin interfață, API sau fișiere.
+
 Verifică destinația fiecărui CTA public la același standard vizual și funcțional ca pagina de origine. Respinge livrarea dacă acțiunea trimite la o pagină provizorie, pierde contextul sau nu își îndeplinește promisiunea.
 
 Pentru trasee verifică împreună datele și compoziția. Compară mecanic lățimile, dă verdict separat pentru proporții, densitate, lizibilitatea hărții și ritmul fotografic, apoi controlează avizele și acțiunile. Când lipsesc atribute sau relații, verifică adaptarea layoutului și dimensiunea fișelor tehnice. O captură cu toate secțiunile poate primi verdict respins dacă proporțiile, harta sau imaginile nu trec comparația cu macheta.

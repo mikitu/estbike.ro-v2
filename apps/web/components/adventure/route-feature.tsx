@@ -11,7 +11,7 @@ import { activities, kitHref } from "../../lib/kit/config";
 import { findPublishedDailyTips, neaGicaPortrait } from "../../lib/nea-gica";
 import { PhotoGallery } from "../editorial/controls";
 import { CollectionMap, type MapMarker } from "./collection";
-import { ElevationProfile, estimate, kilometers, list, minutes, routeSourceLinks } from "./route-detail";
+import { ElevationProfile, estimate, kilometers, list, minutes, officialRouteGpx, routeSourceLinks } from "./route-detail";
 import { RouteFeatureActions, RouteMapZoom } from "./route-feature-controls";
 import { RouteMapAttribution } from "./route-region-map";
 import "./route-feature.css";
@@ -87,7 +87,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const geometry = item.editorialConcept || item.isDemo ? null : item.geometry;
   const profile = geometry ? item.elevationProfile : null;
   const sources = routeSourceLinks(item.blocks);
-  const officialGpx = sources.find(source => /^gpx oficial\b/i.test(source.label) && /\.gpx$/i.test(new URL(source.href).pathname));
+  const officialGpx = officialRouteGpx(sources);
   const elevationEstimate = sources.some(source => /altimetrie estimată/i.test(source.label)) ? "Estimare" : undefined;
   const destinations = item.linkedDestinations ?? [];
   const destination = destinations.find(entry => entry.position) ?? destinations[0];
@@ -107,8 +107,8 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const galleryEntries = item.media.filter((media, index, all) =>
     media.role === "gallery" && mediaHref(media) !== hero && all.findIndex(candidate => mediaHref(candidate) === mediaHref(media)) === index);
   const gallery = galleryEntries.map(media => ({
-    src: mediaHref(media), alt: media.alt ?? media.caption ?? item.title, illustrative: media.illustrative,
-    caption: [media.caption, media.credit, media.illustrative && "Imagine ilustrativă"].filter(Boolean).join(" · "),
+    src: mediaHref(media), alt: media.alt ?? media.caption ?? item.title,
+    caption: [media.caption, media.credit].flatMap(value => value?.split(" · ") ?? []).filter(value => !/^(?:(?:imagin[ei]|fotografi[ei])\s+)?(?:ilustrativ[ăae]?|demo|demonstrativ[ăae]?)$/i.test(value.trim())).join(" · "),
   }));
   const intro = item.blocks.find(block => block.type === "introduction");
   const expectations = item.blocks.find(block => block.type === "expectations");
@@ -194,14 +194,13 @@ export async function RouteFeature({ item, fallbackImage, children }: {
         </div>)}
       </dl>}
 
-      {(intro || expectations || overviewHighlights.length > 0 || !item.hero || item.hero.illustrative || markers.length > 0 || surface.length > 0 || accessNotes.length > 0 || profile || sourceLinks.length > 0) &&
+      {(intro || expectations || overviewHighlights.length > 0 || markers.length > 0 || surface.length > 0 || accessNotes.length > 0 || profile || sourceLinks.length > 0) &&
         <div className="rf-row rf-overview">
-          {(intro || expectations || overviewHighlights.length > 0 || !item.hero || item.hero.illustrative) && <section className="rf-about">
+          {(intro || expectations || overviewHighlights.length > 0) && <section className="rf-about">
             <h2 className="rf-heading">Despre traseu</h2>
             {intro && <p>{intro.text}</p>}
             {expectations && <p>{expectations.text}</p>}
             {overviewHighlights.map((block, index) => <p key={index}>{block.heading && <strong>{block.heading} · </strong>}{block.text}</p>)}
-            {(!item.hero || item.hero.illustrative) && <small>Imagine ilustrativă</small>}
           </section>}
           {markers.length > 0 && <section className="rf-map" id="harta-traseului" aria-label={geometry ? "Harta traseului" : "Harta destinației și a reperelor"}>
             <RouteMapZoom>
