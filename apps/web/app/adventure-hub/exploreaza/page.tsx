@@ -9,7 +9,7 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<R
   const raw = await searchParams;
   if (raw.kind === "destination") {
     const state = destinationState(raw);
-    redirect(raw.view === "map" ? destinationMapHref(state, state.page) : destinationIndexHref(state));
+    redirect(raw.view === "map" ? destinationMapHref(state) : destinationIndexHref(state));
   }
   if (raw.universe === "velo" && (!raw.kind || raw.kind === "route" || raw.kind === "experience")
     && (!raw.view || raw.view === "cards") && !raw.activity && !raw.limit && !raw.page && raw.sort !== "title") {

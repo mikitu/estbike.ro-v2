@@ -18,7 +18,7 @@ const emptyFacets = { regions: [], activities: [], seasons: [] };
 
 export async function DestinationIndex({ raw }: Props) {
   const state = destinationState(raw);
-  if (raw.view === "map") redirect(destinationMapHref(state, state.page));
+  if (raw.view === "map") redirect(destinationMapHref(state));
   const { view, ...filters } = state;
   const response = await adventureRead(client => client.destinations({ ...filters, pageSize: destinationPageSize }));
   const data = response.data;

@@ -53,14 +53,14 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     role="group" aria-label={label} data-regional-relief>
     <image href={region.image} width={width} height={height} preserveAspectRatio="none"/>
     <PlanningMapLines segments={planningSegments} project={project}/>
-    {region.places.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain }) => {
+    {region.places?.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain, kind }) => {
       const [x, y] = project(point);
       return <g key={title} transform={`translate(${x},${y}) scale(${labelScale})`} aria-hidden="true">
         {terrain
           ? <path d="m-9 0 5-8 4 5 3-3 5 6z" fill="none" stroke="#f8f6eb" strokeWidth="1.5"/>
-          : <circle r="2.6" fill="#ddd8c4"/>}
+          : kind !== "water" && <circle r="2.6" fill="#ddd8c4"/>}
         <text x={terrain ? -4 : 6} y={terrain ? -13 : 4} textAnchor={terrain ? "middle" : "start"}
-          fontSize={terrain ? 15 : 12} fontWeight="700" fill="#f2f0dd" {...halo}>{title}</text>
+          fontSize={terrain ? 15 : 12} fontWeight="700" fill={kind === "water" ? "#97c8e3" : "#f2f0dd"} {...halo}>{title}</text>
       </g>;
     })}
     {lines.map((line, index) => <polyline key={index} points={line.map(project).map(pair => pair.join(",")).join(" ")}
@@ -92,6 +92,6 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
 
 export function RouteMapAttribution({ markers, tracks, planningSegments, planningRelief }: { markers: MapMarker[]; tracks: boolean; planningSegments?: number[][][]; planningRelief?: ReliefRegion }) {
   const region = findReliefRegion(markers, planningSegments ?? (tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : []), planningRelief);
-  return <MapAttribution className="rf-map-attribution" layers={region ? ["copernicus", "openStreetMap"]
-    : planningSegments ? ["naturalEarth", "openStreetMap"] : ["naturalEarth"]}/>;
+  return <MapAttribution className="rf-map-attribution" layers={region ? (region === planningRelief || region.image.endsWith("/albac-relief.webp") ? ["copernicus", "openStreetMap"] : ["copernicus", "worldCover", "openStreetMap"])
+    : planningSegments ? ["naturalEarth", "copernicus90", "openStreetMap"] : ["naturalEarth", "copernicus90"]}/>;
 }

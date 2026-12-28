@@ -79,7 +79,7 @@ function DiscoveryMap({ universe, state, item }: { universe: UniverseId; state: 
   const gain = numeric(item?.details.elevationGainMeters);
   return <section className="ad-discovery-map" aria-labelledby="ad-discovery-map-title">
     <div className="ad-discovery-map-media">
-      <CollectionMap rows={rows} variant="preview" relief="/assets/editorial/relief-ro.webp" tracks label="Repere geografice Adventure Map" />
+      <CollectionMap rows={rows} variant="preview" relief="/assets/adventure/maps/romania-relief.webp" tracks label="Repere geografice Adventure Map" />
       {rows.length > 0 && item && <div className="ad-discovery-map-label">
         <strong>{item.title}</strong>
         {geometry ? <>

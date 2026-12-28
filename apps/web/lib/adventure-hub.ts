@@ -43,7 +43,7 @@ export function adventureFilters(raw:Record<string,string|string[]|undefined>,sc
   const view=one("view")==="list"?"list":one("view")==="map"?"map":"cards";
   const limit=[12,24,48].includes(Number(one("limit")))?Number(one("limit")):12;
   const page=Math.min(Math.floor(2147483647/limit),Math.max(1,Number.parseInt(one("page")??"1",10)||1));
-  return {filters:{kind,universe,q,activity,region,difficulty,destination,includeConcepts:destination ? "true" as const : undefined,sort,limit,offset:(page-1)*limit} satisfies AdventureBrowseQuery,
+  return {filters:{kind,universe,q,activity,region,difficulty,destination,includeConcepts:kind === "route" || destination ? "true" as const : undefined,sort,limit,offset:(page-1)*limit} satisfies AdventureBrowseQuery,
     state:{kind,universe,q,activity,region,difficulty,destination,sort,view,limit:String(limit)},view,page,limit};
 }
 
