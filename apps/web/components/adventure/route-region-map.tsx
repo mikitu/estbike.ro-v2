@@ -44,23 +44,24 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     (longitude - west) / (east - west) * width,
     (north - latitude) / (north - south) * height,
   ];
-  const frame = planningSegments?.length ? fitPlanningMap(planningSegments.flat().map(project), width, height)
-    : [0, 0, width, height];
-  const labelScale = planningSegments?.length ? Math.max(frame[2] / width, frame[3] / height) : 1;
+  const focus = planningSegments?.length ? planningSegments.flat()
+    : region.worldCover ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
+  const frame = focus.length ? fitPlanningMap(focus.map(project), width, height) : [0, 0, width, height];
+  const labelScale = focus.length ? Math.max(frame[2] / width, frame[3] / height) : 1;
   const scale = Math.round(2 / longitudinalKilometres * width);
   const halo = { paintOrder: "stroke", stroke: "#192318", strokeWidth: 3.6, strokeLinejoin: "round" as const };
   return <svg className="ad-discovery-map-figure" viewBox={frame.join(" ")} preserveAspectRatio="xMidYMid slice"
     role="group" aria-label={label} data-regional-relief>
     <image href={region.image} width={width} height={height} preserveAspectRatio="none"/>
     <PlanningMapLines segments={planningSegments} project={project}/>
-    {region.places.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain }) => {
+    {region.places.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain, water }) => {
       const [x, y] = project(point);
       return <g key={title} transform={`translate(${x},${y}) scale(${labelScale})`} aria-hidden="true">
         {terrain
           ? <path d="m-9 0 5-8 4 5 3-3 5 6z" fill="none" stroke="#f8f6eb" strokeWidth="1.5"/>
-          : <circle r="2.6" fill="#ddd8c4"/>}
+          : !water && <circle r="2.6" fill="#ddd8c4"/>}
         <text x={terrain ? -4 : 6} y={terrain ? -13 : 4} textAnchor={terrain ? "middle" : "start"}
-          fontSize={terrain ? 15 : 12} fontWeight="700" fill="#f2f0dd" {...halo}>{title}</text>
+          fontSize={terrain ? 15 : 12} fontWeight="700" fill={water ? "#97c8e3" : "#f2f0dd"} {...halo}>{title}</text>
       </g>;
     })}
     {lines.map((line, index) => <polyline key={index} points={line.map(project).map(pair => pair.join(",")).join(" ")}
@@ -78,7 +79,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
         </g>
       </a>;
     })}
-    {!planningSegments?.length && <>
+    {!focus.length && <>
       <g transform={`translate(21,${height - 78})`} fill="#fff" stroke="#fff" aria-hidden="true">
         <path d={`M0 -4v4h${scale}v-4`} fill="none" strokeWidth="1.2"/>
         <text x={scale / 2} y="-6" textAnchor="middle" fontSize="10" stroke="none">2 km</text>
@@ -92,6 +93,6 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
 
 export function RouteMapAttribution({ markers, tracks, planningSegments, planningRelief }: { markers: MapMarker[]; tracks: boolean; planningSegments?: number[][][]; planningRelief?: ReliefRegion }) {
   const region = findReliefRegion(markers, planningSegments ?? (tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : []), planningRelief);
-  return <MapAttribution className="rf-map-attribution" layers={region ? ["copernicus", "openStreetMap"]
+  return <MapAttribution className="rf-map-attribution" layers={region ? ["copernicus", ...(region.worldCover ? ["worldCover" as const] : []), "openStreetMap"]
     : planningSegments ? ["naturalEarth", "openStreetMap"] : ["naturalEarth"]}/>;
 }

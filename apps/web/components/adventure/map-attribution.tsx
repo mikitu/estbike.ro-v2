@@ -10,13 +10,14 @@ const sources = {
     label: "Relief Copernicus GLO-30",
     href: "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
   },
+  worldCover: { label: "© ESA WorldCover 2021", href: "https://esa-worldcover.org/en/data-access" },
   openStreetMap: {
     label: "© OpenStreetMap",
     href: "https://www.openstreetmap.org/copyright",
   },
 };
 
-type MapSource = keyof typeof sources;
+export type MapSource = keyof typeof sources;
 
 export function MapAttribution({ layers, className }: { layers: readonly MapSource[]; className?: string }) {
   const usesCopernicus = layers.includes("copernicus");
@@ -36,6 +37,7 @@ export function MapAttribution({ layers, className }: { layers: readonly MapSour
         <p>Organizațiile responsabile de programul Copernicus, prin lege sau delegare, nu își asumă răspunderea pentru nicio utilizare a Copernicus WorldDEM-30.</p>
         <p><a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
           target="_blank" rel="noopener noreferrer">Licența Copernicus WorldDEM-30</a></p>
+        {layers.includes("worldCover") && <p>© ESA WorldCover 2021, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>}
         {layers.includes("openStreetMap") && <p>Repere geografice © colaboratorii OpenStreetMap. <a href={sources.openStreetMap.href}
           target="_blank" rel="noopener noreferrer">Drepturi și licența ODbL</a></p>}
       </div>

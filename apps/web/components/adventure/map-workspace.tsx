@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowRight, ChevronDown, Focus, Layers, MapPin, Maximize2, Minus, Plus, Route } from "lucide-react";
 import type { GeoBounds, MapContext, MapEntry } from "../../lib/adventure-map-types";
-import { MapAttribution } from "./map-attribution";
+import { MapAttribution, type MapSource } from "./map-attribution";
 import { nationalRelief, reliefForPoints, type ReliefRegion } from "./map-geography";
 import type { VeloPlanningLine } from "./velo-planning-lines";
 
@@ -130,10 +130,11 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
     setPan([drag.current.pan[0]+event.clientX-drag.current.x,drag.current.pan[1]+event.clientY-drag.current.y]);
   }
   const distance = scaleDistance(scale);
-  const sources: ("naturalEarth"|"copernicus"|"openStreetMap")[] = [];
+  const sources: MapSource[] = [];
   if (showRelief) sources.push(local ? "copernicus" : "naturalEarth");
   if ((local && (showLabels || showMarkers)) || (showMarkers && markers.some(marker => marker.openStreetMap))
     || (showTrack && hasPlanningLine)) sources.push("openStreetMap");
+  if (showRelief && local?.worldCover) sources.push("worldCover");
 
   return <div className="am-workspace">
     <section className="am-map" id="harta" ref={map} aria-label={context ? "Harta " + context.title : "Hartă de explorare"}>

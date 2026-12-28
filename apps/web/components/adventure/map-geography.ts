@@ -1,7 +1,8 @@
 export interface ReliefRegion {
   bounds: { west: number; south: number; east: number; north: number };
   image: string;
-  places: { title: string; point: [number, number]; terrain?: boolean }[];
+  worldCover?: boolean;
+  places: { title: string; point: [number, number]; terrain?: boolean; water?: boolean }[];
 }
 
 const reliefRegions: ReliefRegion[] = [
@@ -31,6 +32,15 @@ const reliefRegions: ReliefRegion[] = [
       { title: "Pasul Vârtop", point: [22.661824, 46.518762], terrain: true },
       { title: "Arieșeni", point: [22.754381, 46.476776] },
       { title: "Gârda de Sus", point: [22.828465, 46.455705] },
+    ],
+  },
+  {
+    bounds: { west: 28.35, south: 44.65, east: 30.02, north: 45.62 },
+    image: "/assets/adventure/maps/delta-relief.webp",
+    worldCover: true,
+    places: [
+      { title: "Chilia Nouă", point: [29.2652788, 45.4409767] },
+      { title: "Brațul Chilia", point: [29.2612632, 45.4315401], water: true },
     ],
   },
 ];
