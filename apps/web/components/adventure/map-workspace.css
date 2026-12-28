@@ -76,7 +76,7 @@
 .am-landmarks h3:before { content:""; display:inline-block; width:7px; height:.74em; margin-right:7px; transform:skew(-13deg); background:#e21c22; }
 .am-landmarks ul { max-height:390px; overflow:auto; }
 .am-landmarks li+li { border-top:1px solid #344044; }
-.am-landmarks button { width:100%; min-height:44px; display:grid; grid-template-columns:20px 1fr auto; align-items:center; gap:8px; padding:6px 7px; text-align:left; font-weight:700; }
+.am-landmarks button, .am-opportunities a { width:100%; min-height:44px; display:grid; grid-template-columns:20px 1fr auto; align-items:center; gap:8px; padding:6px 7px; text-align:left; font-weight:700; }
 .am-landmarks button[aria-pressed=true] { background:#3a1d22; border-radius:3px; }
 .am-landmarks svg { width:17px; height:17px; color:#ff6368; }
 .am-pagination { display:flex; gap:1rem; margin-top:1rem; text-decoration:underline; }
@@ -118,3 +118,6 @@
   .am-photo { height:140px; }
   .am-context h2 { font-size:34px; }
 }
+.am-destination-filters label { min-width: 0; }
+.am-destination-filters input { width: clamp(120px, 12vw, 205px); background: transparent; color: #fff; }
+.am-destination-filters .site-action { min-height: 46px; font-size: .9em; }

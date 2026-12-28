@@ -7,9 +7,10 @@ import type { operations } from "../../../../packages/contracts/api";
 import type { MutationResult } from "../../lib/mutation";
 import { requireSession } from "../../lib/session";
 import type { AdventureWrite } from "./config";
+import { destinationContent } from "./destination-write";
 
 type Body<K extends keyof operations> = operations[K] extends {requestBody:{content:{"application/json":infer T}}} ? T : never;
-type Operation = "record" | "publish" | "gpx" | "approve" | "evidence" | "access-authority" | "withdraw" | "restriction" | "media" | "media-edit" | "recommendation" |
+type Operation = "record" | "publish" | "gpx" | "approve" | "evidence" | "access-authority" | "withdraw" | "restriction" | "media" | "media-edit" | "media-visibility" | "recommendation" |
   "organiser" | "session" | "enquiry" | "participation" | "attendance" | "discovery";
 
 function text(form: FormData, name: string) {
@@ -106,8 +107,9 @@ export async function mutate(operation: Operation, path: string, id: string | un
         });
         break;
       case "record": {
-        const previous = id ? (await api.get("/v1/staff/adventure/records/{id}",{params})).details : undefined;
-        const body = content(form,previous);
+        const previous = id ? await api.get("/v1/staff/adventure/records/{id}",{params}) : undefined;
+        const body = read("kind")==="destination" && form.has("destinationTab")
+          ? destinationContent(form,previous) : content(form,previous?.details);
         if (id) await api.patch("/v1/staff/adventure/records/{id}",{params,body});
         else created = (await api.post("/v1/staff/adventure/records",{body})).id;
         break;
@@ -163,7 +165,7 @@ export async function mutate(operation: Operation, path: string, id: string | un
           role:read("role") as Body<"addAdventureMedia">["role"],reference:optional("reference"),
           data:upload ? Buffer.from(await upload.arrayBuffer()).toString("base64") : undefined,
           mime:upload?.type as Body<"addAdventureMedia">["mime"],provenance:read("provenance"),
-          rights:read("rights") as Body<"addAdventureMedia">["rights"],illustrative:form.has("illustrative"),
+          rights:read("rights") as Body<"addAdventureMedia">["rights"],illustrative:form.has("illustrative"),licenseUrl:optional("licenseUrl"),
           alt:optional("alt"),caption:optional("caption"),credit:optional("credit"),position:number("position"),
         }});
         break;
@@ -171,9 +173,20 @@ export async function mutate(operation: Operation, path: string, id: string | un
       case "media-edit":
         await api.patch("/v1/staff/adventure/records/{id}/media/{asset}",{params:{...params,asset:read("asset")},body:{
           rights:read("rights") as Body<"updateAdventureMedia">["rights"],caption:optional("caption"),
-          alt:optional("alt"),credit:optional("credit"),makeHero:form.has("makeHero"),
+          alt:optional("alt"),credit:optional("credit"),makeHero:form.has("makeHero"),position:number("position"),
+          licenseUrl:form.has("licenseUrl")?optional("licenseUrl")??null:undefined,
         }});
         break;
+      case "media-visibility": {
+        const record=await api.get("/v1/staff/adventure/records/{id}",{params});
+        const item=record.media.find(media=>media.id===read("asset"));
+        if (record.kind!=="destination"||!item) return {message:"Materialul nu este disponibil în această destinație."};
+        await api.patch("/v1/staff/adventure/records/{id}/media/{asset}",{params:{...params,asset:item.id},body:{
+          rights:item.rights as Body<"updateAdventureMedia">["rights"],caption:item.caption??undefined,alt:item.alt??undefined,
+          credit:item.credit??undefined,detached:form.has("detach"),
+        }});
+        break;
+      }
       case "recommendation":
         await api.post("/v1/staff/adventure/records/{id}/recommendations",{params,body:{
           role:read("role") as Body<"addAdventureRecommendation">["role"],target:read("target") as Body<"addAdventureRecommendation">["target"],
@@ -220,5 +233,5 @@ export async function mutate(operation: Operation, path: string, id: string | un
   }
   revalidatePath("/operatiuni","layout");
   if (created) redirect(path + "/" + created);
-  return {message:"Modificarea a fost salvată."};
+  return {message:"Modificarea a fost salvată.",saved:true};
 }

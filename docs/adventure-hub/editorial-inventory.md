@@ -60,12 +60,13 @@ Din rădăcina proiectului, Codex CLI 0.179.0 a raportat prin app-server skills/
 
 ## Skilluri native independente
 
-Inventarul nativ cuprinde cele 12 [roluri ale redacției](editorial-crew.md#cine-lucrează-la-articol) și două skilluri cu intrare directă. [Bootstrapul](editorial-bootstrap.md) și [regresia de descoperire](editorial-regression.md#descoperire) se aplică tuturor.
+Inventarul nativ cuprinde cele 12 [roluri ale redacției](editorial-crew.md#cine-lucrează-la-articol) și trei skilluri Adventure Hub și sfaturi. [Bootstrapul](editorial-bootstrap.md) și [regresia de descoperire](editorial-regression.md#descoperire) se aplică tuturor.
 
 | Skill | Rol | Flux |
 | --- | --- | --- |
 | [Nea Gică · `nea-gica-daily-tips`](../../.agents/skills/nea-gica-daily-tips/SKILL.md) | Sfatul zilei și răspunsuri scurte de atelier | [Daily Tips](daily-tips-authoring.md) |
 | [GPS-u’ · `gpsu-adventure-builder`](../../.agents/skills/gpsu-adventure-builder/SKILL.md) | Director de aventură și expediții, responsabil de conținutul canonic Adventure Hub | [Autorare Adventure Hub](adventure-authoring.md) |
+| [GPS-u’ Destination Builder · `gpsu-destination-builder`](../../.agents/skills/gpsu-destination-builder/SKILL.md) | Companion pentru destinații canonice | [Referință destinație](../design/adventure-destination/README.md) · [Exemplu versionat](zarnesti-destination-import.md) |
 
 [Acceptanța GPS-u’](gpsu-acceptance.md) documentează descoperirea nativă și verificarea primei colecții VELO.
 

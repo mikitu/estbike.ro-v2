@@ -22,6 +22,8 @@
 ## Adventure Hub authoring requests
 
 - Route canonical Adventure Hub destinations, routes, experiences and collections directly through [GPS-u’](.agents/skills/gpsu-adventure-builder/SKILL.md). This includes enrichment, verification and GPX intake. Open the source SKILL.md when it is absent from the native list. For an article about a destination, route or experience, follow the Max workflow. When both are requested, apply each workflow to its deliverable and reuse the canonical relationships.
+- For canonical destination creation, enrichment, batch authoring or changes to destination experiences, load [GPS-u’ Destination Builder](.agents/skills/gpsu-destination-builder/SKILL.md) alongside GPS-u’, plus the [approved destination reference](docs/design/adventure-destination/README.md).
+- For photographic discovery indexes, follow the [destination discovery reference](docs/design/destination-discovery/README.md). Use the [canonical pagination component](docs/design/pagination.md) for every paginated interface. Custom page-number controls require explicit architectural justification.
 - Use the [Adventure Hub authoring guide](docs/adventure-hub/adventure-authoring.md), the [repository bootstrap](docs/adventure-hub/editorial-bootstrap.md) and the [regression protocol](docs/adventure-hub/editorial-regression.md#adventure-hub). Obtain owner approval of the Adventure Hub content and applicable full-page preview before local import.
 
 ## Jira work tracking

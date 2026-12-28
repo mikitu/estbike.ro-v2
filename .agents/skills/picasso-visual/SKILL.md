@@ -64,3 +64,17 @@ Condu producția imaginilor de la brief până la verificarea decupajului. Folos
 Pentru compoziții noi cere aprobarea specificației înainte de implementare. Pentru fiecare imagine lipsă oferă un brief sau substitut identificat în previzualizare. Predă lui Codi referințele verificate, textele alternative și lista cadrelor lipsă. Pregătește cu Codi captura completă pentru aprobare. Compară decupajele la fiecare lățime. Raportează separat lipsurile de prezentare. Nu pretinde generare fără instrument folosit și rezultat disponibil.
 
 Urmează [aprobarea vizuală obligatorie](../../../docs/adventure-hub/editorial-crew.md#aprobarea-vizuală). AUTO nu acordă aprobare. Doar proprietarul poate renunța explicit la această etapă pentru articolul curent.
+
+## Canonical Pagination Standard
+
+Pentru orice interfață paginată aplică [standardul canonic](../../../docs/design/pagination.md) și [referința aprobată](../../../docs/design/destination-discovery/reference.png). Fiecare interfață nouă folosește componenta din `packages/ui/pagination.ts` prin adaptorul aplicației. Controalele numerotate personalizate cer justificare arhitecturală explicită. Verifică butoanele de 36 px, distanța de 8 px, raza de 6 px, varianta compactă, elipsele inerte, focusul vizibil și stările selectat/dezactivat. WEB folosește roșu și grupul centrat sub descoperire. KM0 folosește portocaliu în footerul comun și păstrează totalurile și dimensiunile de pagină. Verifică actualizarea și păstrarea URL-ului și metadatele din răspunsul serverului.
+
+## Indexuri fotografice Adventure Hub
+
+Aplică [standardul WEB](../../../docs/design/website-ui.md#indexuri-fotografice) și [macheta indexului de destinații](../../../docs/design/destination-discovery/README.md). Păstrează panorama geografică în hero, butoanele de univers cu icon și text pe suprafață uniformă, căutarea orizontală, bara compactă de rezultate și grila fotografică lată. Alege sidebarul când complexitatea filtrării îl cere. Pe mobil păstrează căutarea, universurile și panoul suplimentar accesibil.
+
+Inspectează toate destinațiile publice și păstrează o copertă distinctă, lizibilă la proporția cardului, cu proveniență și licență. Alege un subiect documentat din locul identificat sau o ilustrație explicită când descrierea permite. Verifică drepturile, atribuirea și starea imaginilor înainte de predare. Verifică aceeași fotografie prin navigarea canonică și la reapariția cardului în altă suprafață de descoperire.
+
+## Detaliu de destinație aprobat
+
+Compară refinările cu [randarea canonică Zărnești](../../../docs/design/adventure-destination/approved-render-1133.png). Păstrează ritmul coloanelor și spațiul compact în jurul experiențelor. Controlează decupajul copertei destinației asociate și atribuirea vizibilă. Verifică ierarhia CTA-ului „Vezi experiența”, inclusiv la 390 px.

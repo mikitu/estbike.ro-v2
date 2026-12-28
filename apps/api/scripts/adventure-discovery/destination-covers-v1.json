@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "d2ed20e6-ef18-45e6-baf1-86f186a229b3",
+      "slug": "zarnesti-brasov",
+      "baselineRevision": 3,
+      "media": {
+        "id": "71ca4d01-65ac-4690-83d9-dae3a1e4a08d",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/piatra-craiului/creasta-zanoaga.webp",
+        "caption": "Creasta Pietrei Craiului, din Poiana Zănoaga",
+        "alt": "Panoramă a crestei calcaroase și a pădurilor de la poalele ei, din Poiana Zănoaga",
+        "credit": "Xulescu g · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Piatra_Craiului_Mountains.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "a07e98ad-aff1-5709-846a-009c461de9b5",
+      "slug": "albac",
+      "baselineRevision": 1,
+      "media": {
+        "id": "2307dde0-c2c0-56c4-bcef-1ad9a530f824",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/albac.webp",
+        "caption": "Poarta de intrare în Albac, în valea Arieșului Mare",
+        "alt": "Poarta de intrare în Albac, în valea Arieșului Mare",
+        "credit": "TARE GHEORGHE, Wikipedia în limba română · domeniu public · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Albac,Alba-DSCF1749.JPG",
+        "rights": "cleared",
+        "illustrative": false
+      }
+    },
+    {
+      "id": "39883a4b-6651-521c-89f0-991aeb985040",
+      "slug": "babadag",
+      "baselineRevision": 1,
+      "media": {
+        "id": "522dcba9-a56f-5913-9236-6af3b87aca56",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/babadag.webp",
+        "caption": "Babadag și dealurile din Dobrogea de Nord",
+        "alt": "Babadag și dealurile din Dobrogea de Nord",
+        "credit": "Citrat, Wikipedia în limba turcă · CC BY-SA 3.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Babadag_panoramik.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "id": "01a7b29c-dca6-58bc-8e34-b93f79cb3e22",
+      "slug": "bistrita-bargaului",
+      "baselineRevision": 1,
+      "media": {
+        "id": "3bca8e89-61d9-5f72-b08d-a89597d8f1b7",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/bistrita-bargaului.webp",
+        "caption": "Lacul Colibița, în comuna Bistrița Bârgăului",
+        "alt": "Lacul Colibița, în comuna Bistrița Bârgăului",
+        "credit": "Andrei Stroe · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:RO_BN_Colibita_lake_1.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "75a73d0f-de3e-5f55-8ab2-7a43e336e441",
+      "slug": "brasov",
+      "baselineRevision": 1,
+      "media": {
+        "id": "d6793f46-ade0-5dea-a6f9-b03137719cb0",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/brasov.webp",
+        "caption": "Centrul vechi al Brașovului, Biserica Neagră și muntele Tâmpa",
+        "alt": "Centrul vechi al Brașovului, Biserica Neagră și muntele Tâmpa",
+        "credit": "Paul Colin Hennig (firstdorsal.eu) · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Panorama_of_Bra%C8%99ov_old_town_with_the_Black_Church_and_Mount_T%C3%A2mpa_(2025).jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "69100eb8-9eab-5eb2-88c6-d02eef5fc5ed",
+      "slug": "breb",
+      "baselineRevision": 1,
+      "media": {
+        "id": "2e3ae0cb-6305-5295-8c3e-f04f3709f2e9",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/breb.webp",
+        "caption": "Câmpuri și gospodării la Breb, cu biserica ortodoxă pe deal",
+        "alt": "Câmpuri și gospodării la Breb, cu biserica ortodoxă pe deal",
+        "credit": "Cristian Atudoroae (Crisatudo) · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Breb_5.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "d8f5471a-81cc-5eb1-8f3f-86043c36d52e",
+      "slug": "bunesti-brasov",
+      "baselineRevision": 1,
+      "media": {
+        "id": "597f8d19-5b21-5f70-9217-e2802410cba7",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/bunesti-brasov.webp",
+        "caption": "Biserica evanghelică fortificată din Bunești, Brașov",
+        "alt": "Biserica evanghelică fortificată din Bunești, Brașov",
+        "credit": "Andrei Stroe · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:RO_BV_Bunesti_fortified_church_1.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "41817bd0-072d-5523-834a-597723d646b4",
+      "slug": "cheia-prahova",
+      "baselineRevision": 1,
+      "media": {
+        "id": "30116c46-f4ee-5f22-b9d3-1d04022c976e",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/cheia-prahova.webp",
+        "caption": "Mănăstirea Cheia, la poalele Ciucașului",
+        "alt": "Mănăstirea Cheia, la poalele Ciucașului",
+        "credit": "Nenea hartia · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Cheia_Monastery,_Prahova,_Romania_01.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "15cf534c-4076-5ab2-8c7a-2f64633686d0",
+      "slug": "chilia-veche",
+      "baselineRevision": 1,
+      "media": {
+        "id": "5517381e-8612-507d-9fcd-c54fb6a3aaae",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/chilia-veche.webp",
+        "caption": "Biserica din Chilia Veche, în Delta Dunării",
+        "alt": "Biserica din Chilia Veche, în Delta Dunării",
+        "credit": "Spiridon Manoliu · domeniu public · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:ChiliaVeche.jpg",
+        "rights": "cleared",
+        "illustrative": false
+      }
+    },
+    {
+      "id": "376edd7c-6b9c-5bd6-8aa2-bdd0e40ab883",
+      "slug": "garda-de-sus",
+      "baselineRevision": 1,
+      "media": {
+        "id": "176af2e8-a296-5400-a2c7-d16161afdd5a",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/garda-de-sus.webp",
+        "caption": "Pajiști și păduri din Munții Apuseni, la Gârda de Sus",
+        "alt": "Pajiști și păduri din Munții Apuseni, la Gârda de Sus",
+        "credit": "Nicu Farcaș · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Apuseni_Mountains_2016.JPG",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "cd5c4471-35ff-5893-8630-f47c98427d29",
+      "slug": "gura-humorului",
+      "baselineRevision": 1,
+      "media": {
+        "id": "a21c7489-b523-5e02-8266-7f94ae67f101",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/gura-humorului.webp",
+        "caption": "Centrul orașului Gura Humorului, în Bucovina",
+        "alt": "Centrul orașului Gura Humorului, în Bucovina",
+        "credit": "Musichistory2009 · CC BY 3.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Centrul_ora%C8%99ului_Gura_Humorului.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    {
+      "id": "6a091c3c-c871-57ba-8ce5-eed2e2942934",
+      "slug": "moieciu-de-jos",
+      "baselineRevision": 1,
+      "media": {
+        "id": "313a8a2d-7d06-5504-a14e-ce3de00f28d8",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/moieciu-de-jos.webp",
+        "caption": "Gospodării și dealuri în Moieciu de Jos",
+        "alt": "Gospodării și dealuri în Moieciu de Jos",
+        "credit": "Turgidson · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Moieciu_de_Jos_(2).jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "d2da00d5-03e4-5c90-8243-94f4b388edba",
+      "slug": "moroeni",
+      "baselineRevision": 1,
+      "media": {
+        "id": "391d6da7-97d5-55b7-bf01-fbd6773b638c",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/moroeni.webp",
+        "caption": "Vedere spre dealurile împădurite din zona Moroeni",
+        "alt": "Vedere spre dealurile împădurite din zona Moroeni",
+        "credit": "Dacia la putere · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Moroeni.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "87ee275b-66e8-5649-8372-ad62e368fc3c",
+      "slug": "novaci",
+      "baselineRevision": 1,
+      "media": {
+        "id": "87a84293-2e49-5751-b3ed-f4af4e41d717",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/novaci.webp",
+        "caption": "Centrul orașului Novaci, județul Gorj",
+        "alt": "Centrul orașului Novaci, județul Gorj",
+        "credit": "Catalin Pilea · CC BY-SA 4.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Orasul-novaci-gorj-2.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    },
+    {
+      "id": "8aecd0a7-3f1e-55aa-83cf-36edd8de4925",
+      "slug": "orsova",
+      "baselineRevision": 1,
+      "media": {
+        "id": "b37c4cf0-a148-551f-92fe-f1fc11ba1728",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/orsova.webp",
+        "caption": "Gura Cernei la Orșova, înainte de vărsarea în Dunăre",
+        "alt": "Gura Cernei la Orșova, înainte de vărsarea în Dunăre",
+        "credit": "Gymate · CC0 1.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Cerna_river_mouth,_Or%C8%99ova.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "9d6db348-998a-5fc3-85b3-232ec38c75f2",
+      "slug": "rau-de-mori",
+      "baselineRevision": 1,
+      "media": {
+        "id": "5e854e39-764b-5b11-a9e9-c30d12cf6098",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/rau-de-mori.webp",
+        "caption": "Ruinele Cetății Colț, lângă Suseni în comuna Râu de Mori",
+        "alt": "Ruinele Cetății Colț, lângă Suseni în comuna Râu de Mori",
+        "credit": "Andrei Kokelburg · CC BY-SA 3.0 RO · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Suseni_Cetatea_Colt_(1).jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/ro/"
+      }
+    },
+    {
+      "id": "5d6f7606-cd36-56d0-8760-6d8a27145bcd",
+      "slug": "saschiz",
+      "baselineRevision": 1,
+      "media": {
+        "id": "6d4f2323-104e-51b2-b131-aff156a96125",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/saschiz.webp",
+        "caption": "Satul Saschiz și biserica fortificată, văzute de peste fânețe",
+        "alt": "Satul Saschiz și biserica fortificată, văzute de peste fânețe",
+        "credit": "Deni120, Wikivoyage · domeniu public · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Saschiz3.jpg",
+        "rights": "cleared",
+        "illustrative": false
+      }
+    },
+    {
+      "id": "551d0fb3-8fe3-5f38-8486-0188468419b6",
+      "slug": "sinaia",
+      "baselineRevision": 1,
+      "media": {
+        "id": "ef460d94-15f2-57f5-8588-6b0710b8cb04",
+        "role": "hero",
+        "reference": "/assets/adventure/destinations/covers/sinaia.webp",
+        "caption": "Castelul Peleș și pădurea din jur, la Sinaia",
+        "alt": "Castelul Peleș și pădurea din jur, la Sinaia",
+        "credit": "Photopro Pro · CC BY-SA 3.0 · redimensionată în WebP",
+        "provenance": "https://commons.wikimedia.org/wiki/File:Peles_Castle_-_Sinaia,_Romania_-_panoramio.jpg",
+        "rights": "cleared",
+        "illustrative": false,
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    }
+  ]
+}

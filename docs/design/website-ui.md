@@ -10,3 +10,11 @@
 - Pentru configuratoare, reutilizează tipografia, suprafețele și controalele din paginile personale. Pe ecrane late, folosește spațiul pentru coloane și aliniere. Etichetele, iconurile și butoanele rămân la scara obișnuită a interfeței. Verifică la 1920 px și pe mobil.
 
 - Pentru Sfatul zilei cu Nea Gică, folosește [specificația secțiunii și capturile de acceptare](nea-gica.md).
+
+## Indexuri fotografice
+
+Pentru un index fotografic folosește navigare compactă de univers, căutare și filtre orizontale, toolbar de rezultate, grilă pe toată lățimea și [paginarea canonică](pagination.md). Reprezentarea de hartă folosește Adventure Map și menține contextul. La lățimi mici, păstrează căutarea și universurile la vedere, iar filtrele suplimentare intră într-un panou accesibil. Folosește un sidebar atunci când complexitatea filtrelor justifică spațiul dedicat. [Referința aprobată](destination-discovery/README.md)
+
+## Detaliul unei destinații
+
+[Păstrează compoziția canonică aprobată a fișei Zărnești](adventure-destination/README.md). Menține cardurile de experiență compacte, cu acțiune clară spre fișa canonică. Folosește coperțile și atribuirea destinațiilor asociate. Afișează colecții și lecturi doar pentru relații publice relevante, cu spațiere adaptată la conținutul disponibil.

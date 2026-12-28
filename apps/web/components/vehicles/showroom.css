@@ -113,7 +113,7 @@
 .vehicle-compare-tray li svg { width:1.2em; height:1.2em; }
 .vehicle-compare-tray>a { border-color:var(--primary); }
 .vehicle-results-footer { display:flex; flex-wrap:wrap; align-items:center; gap:.45em 1em; justify-content:space-between; font-size:calc(12 * var(--u)); }
-.vehicle-results-footer nav,.vehicle-results-footer div,.vehicle-results-footer a { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.65em; }
+.vehicle-results-footer div,.vehicle-results-footer a { display:inline-flex; align-items:center; flex-wrap:wrap; gap:.65em; }
 .vehicle-results-footer a,.vehicle-secondary a.vehicle-text { text-decoration:underline; }
 .vehicle-note { color:#c4cacf; font-size:calc(12 * var(--u)); }
 .vehicle-benefits { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-block:calc(13 * var(--u)); }

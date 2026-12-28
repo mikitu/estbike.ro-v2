@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { WebPagination } from "../../../components/pagination";
 import { EditorialArticleCard } from "../../../components/editorial/article";
 import { articleFilters, loadArticles } from "../../../lib/editorial/api";
 import { AdventureEditorialCard, EditorialCard } from "../../../components/editorial";
@@ -38,6 +40,9 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
   const articles = demo || remote || published ? [] : filterArticles(query);
   const total = published?.total ?? remoteDemo?.data?.total ?? remote?.total ?? articles.length;
   const pages = remote?.totalPages ?? Math.max(1, Math.ceil(total / pageSize));
+  if ((demo || published) && requestedPage > pages && (publishedPage || remoteDemo?.data)) {
+    redirect(editorialHref(journalPath,{...query,page:pages},"article-results"));
+  }
   const page = demo || published ? requestedPage : remote?.query.page ?? Math.min(requestedPage, pages);
   return <main className="hub-page hub-listing" id="continut" data-listing-source={(demo||remote||published)?"api":"fixture"}>
     <HubHero compact title="Adventure Journal" description="Articole, review-uri, ghiduri și povești din lumea aventurii." />
@@ -54,11 +59,8 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
             <EditorialCard key={article.slug} article={article} presentation="journal" query={{ universe: query.universe }} />
           ))}
         </div> : <div className="hub-empty"><p>Niciun articol nu corespunde filtrelor.</p><ArrowLink href={journalPath}>Șterge filtrele</ArrowLink></div>}
-        {pages > 1 && <nav className="hub-pagination" aria-label="Paginare articole">
-          {Array.from({ length: Math.min(7, pages) }, (_, i) => Math.max(1, Math.min(page - 3, pages - 6)) + i).map(number => (
-            <Link key={number} aria-label={"Pagina " + number} aria-current={number === page ? "page" : undefined} href={editorialHref(journalPath, { ...query, page: number }, "article-results")}>{number}</Link>
-          ))}
-        </nav>}
+        <WebPagination page={page} pageSize={pageSize} total={total} label="Paginare articole"
+          href={number=>editorialHref(journalPath,{...query,page:number},"article-results")}/>
       </section>
     </div>
   </main>;

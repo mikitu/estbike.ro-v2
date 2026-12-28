@@ -1,2 +1,2 @@
-export type MutationResult = { message: string; references?: Record<string, string> };
+export type MutationResult = { message: string; references?: Record<string, string>; saved?: boolean };
 export const initialMutation: MutationResult = { message: "" };

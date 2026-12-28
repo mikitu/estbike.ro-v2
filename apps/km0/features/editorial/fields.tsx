@@ -1,5 +1,6 @@
 "use client";
 
+import { PaginationControls } from "../../components/pagination";
 import { pathForRecord } from "../adventure/config";
 import { useEffect, useId, useState } from "react";
 import { ArrowDown, ArrowUp, Search, X } from "lucide-react";
@@ -143,11 +144,8 @@ function Lookup({kind,value,onChange,demo,assetOrigin,excluded}:{excluded?:strin
         {item.image && <img src={item.image.startsWith("/assets/")?assetOrigin+item.image:item.image} alt="" loading="lazy"/>}
         <span>{item.title}{item.detail && <small>{item.detail}</small>}</span>
       </button>)}
-      {page && (offset>0 || page.hasMore) && <div className="edkm-controls">
-        <button type="button" className="km0-action" disabled={offset===0} onClick={()=>{setPage(undefined);setOffset(offset-10);}}>Înapoi</button>
-        <small>{offset+1}–{offset+page.items.length} / {page.total}</small>
-        <button type="button" className="km0-action" disabled={!page.hasMore} onClick={()=>{setPage(undefined);setOffset(offset+10);}}>Mai multe</button>
-      </div>}
+      {page && <PaginationControls compact hideSingle label="Paginare referințe" page={{offset,limit:10,count:page.items.length,total:page.total,hasMore:page.hasMore}}
+        onChange={destination=>{setPage(undefined);setStatus("Se caută…");setOffset(destination.offset);}}/>}
     </div>}
   </div>;
 }
@@ -198,8 +196,8 @@ function CategoryAttributes({categoryId,demo,value,onChange}:{categoryId:unknown
       <option disabled value="">{matches.length?"Alege…":"Fără rezultate"}</option>
       {matches.slice(offset,offset+12).map(o=><option key={o.id} value={o.id} disabled={selected.includes(o.id)}>{o.label}</option>)}
     </select>
-    {offset>0&&<button type="button" className="km0-action" onClick={()=>setOffset(offset-12)}>Înapoi</button>}
-    {matches.length>offset+12&&<button type="button" className="km0-action" onClick={()=>setOffset(offset+12)}>Mai multe</button>}
+    <PaginationControls compact hideSingle label="Paginare caracteristici" page={{offset,limit:12,count:Math.max(0,Math.min(12,matches.length-offset)),total:matches.length}}
+      onChange={destination=>setOffset(destination.offset)}/>
   </fieldset>;
 }
 

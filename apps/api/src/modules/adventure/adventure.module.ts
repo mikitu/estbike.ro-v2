@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Module, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, Module, Param, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { canonicalId, slug } from '../../core/commercial';
 import { validate } from '../../core/validation';
 import { IdentityModule } from '../identity/identity.module';
@@ -61,6 +61,19 @@ class AdventureStaffController {
     return this.content.get(id(raw));
   }
 
+  @Get('collections')
+  collections(@Req() { staff }: SessionRequest, @Query() query: unknown) {
+    requirePermission(staff,'adventure.read');
+    return this.content.collections(validate(contract.collectionQuery,query));
+  }
+
+  @Get('destinations/:id/preview')
+  @Header('Cache-Control','private, no-store')
+  destinationPreview(@Req() { staff }: SessionRequest, @Param('id') raw: string) {
+    requirePermission(staff,'adventure.read');
+    return this.content.destinationPreview(id(raw));
+  }
+
   @Post('records')
   create(@Req() { staff }: SessionRequest, @Body() body: unknown) {
     requirePermission(staff,'adventure.manage');
@@ -82,13 +95,13 @@ class AdventureStaffController {
   @Post('records/:id/media')
   media(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Body() body: unknown) {
     requirePermission(staff,'adventure.manage');
-    return this.assets.media(staff.id,id(raw),validate(contract.mediaInput,body));
+    return this.assets.media(staff.id,id(raw),validate(contract.recordMediaInput,body));
   }
 
   @Patch('records/:id/media/:asset')
   updateMedia(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Param('asset') asset: string, @Body() body: unknown) {
     requirePermission(staff,'adventure.publish');
-    return this.assets.updateMedia(staff.id,id(raw),id(asset),validate(contract.mediaUpdate,body));
+    return this.assets.updateMedia(staff.id,id(raw),id(asset),validate(contract.recordMediaUpdate,body));
   }
 
   @Post('records/:id/recommendations')
@@ -241,6 +254,11 @@ class AdventurePublicController {
   @Get('browse')
   browse(@Query() query: unknown) { return this.content.browse(validate(contract.browseQuery,query)); }
 
+  @Get('destinations')
+  destinations(@Query() query: unknown) {
+    return this.discovery.destinations(validate(discovery.destinationDiscoveryQuery,query));
+  }
+
   @Get('content/:kind')
   list(@Param('kind') kind: string,@Query() query: unknown) {
     return this.content.list(validate(contract.publicKind,kind),validate(contract.publicQuery,query),true);
@@ -282,6 +300,16 @@ class AdventurePublicController {
     await this.captcha.verify(captchaToken,'adventure_enquiry');
     await this.operations.rateLimit(account ? 'account:' + account.id : 'email:' + input.email,12);
     return this.operations.submit(input,key,account?.id ?? null);
+  }
+
+  @Post('destinations/:slug/subscriptions')
+  async subscribeToDestination(@Req() request: {ip?:string}, @Param('slug') raw:string, @Body() body:unknown) {
+    await this.operations.rateLimit('ip:' + (request.ip ?? 'unknown'),90);
+    const key = validate(slug,raw);
+    const { captchaToken,...input } = validate(contract.destinationSubscriptionInput,body);
+    await this.captcha.verify(captchaToken,'adventure_enquiry');
+    await this.operations.rateLimit('email:' + input.email,12);
+    return this.operations.subscribeToDestination(key,input);
   }
 }
 

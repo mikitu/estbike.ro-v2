@@ -4,7 +4,7 @@ const {randomUUID}=require('node:crypto');
 const {Pool}=require('pg');
 const {AdventureContent}=require('../dist/modules/adventure/content.repository');
 const {AdventureDiscovery}=require('../dist/modules/adventure/discovery.repository');
-const {discoveryPage,discoveryQuery}=require('../dist/modules/adventure/discovery.contract');
+const {destinationDiscoveryPage,destinationDiscoveryQuery,discoveryPage,discoveryQuery}=require('../dist/modules/adventure/discovery.contract');
 
 test('Discovery rejects inverted ranges and accepts bounded pagination',()=>{
   assert.throws(()=>discoveryQuery.parse({universe:'velo',minDistance:'25',maxDistance:'24'}));
@@ -12,6 +12,69 @@ test('Discovery rejects inverted ranges and accepts bounded pagination',()=>{
   assert.deepEqual(discoveryQuery.parse({universe:'velo',minDuration:'45',limit:'6'}),{
     universe:'velo',minDuration:45,limit:6,offset:0,sort:'recommended',
   });
+});
+
+test('Destination discovery keeps type-specific filters and bounded pagination', () => {
+  assert.deepEqual(destinationDiscoveryQuery.parse({}),{sort:'recommended',page:1,pageSize:6});
+  for (const query of [{ page:'0' },{ pageSize:'101' },{ sort:'distance' },{ difficulty:'Ușor' },{ limit:'6' }]) {
+    assert.equal(destinationDiscoveryQuery.safeParse(query).success,false);
+  }
+});
+
+test('Destination discovery paginates and sorts the filtered canonical set, with universe-aware activity facets', {
+  skip:!process.env.ADVENTURE_TEST_DATABASE_URL,
+}, async () => {
+  const url = new URL(process.env.ADVENTURE_TEST_DATABASE_URL);
+  assert.equal(url.hostname,'127.0.0.1');
+  assert.equal(url.pathname,'/km0_demo_local');
+  assert.equal(url.search,'');
+  const pool = new Pool({connectionString:url.href});
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    const discovery = new AdventureDiscovery({pool:db});
+    const actor = randomUUID();
+    const label = 'țărm-' + actor.slice(0,8);
+    await db.query("INSERT INTO staff_accounts(id,email,display_name) VALUES ($1,$2,'Destination discovery test')",
+      [actor,actor+'@example.invalid']);
+    const {rows:destinations} = await db.query(`INSERT INTO adventure_content
+      (id,kind,slug,title,summary,publication,featured,is_demo,created_by,updated_by,created_at,published_at,details)
+      SELECT gen_random_uuid(),'destination',$2||'-'||n,'Destinație '||lpad(n::text,2,'0'),$3::text,
+        CASE WHEN n=62 THEN 'draft' ELSE 'published' END,n=3,n=63,$1,$1,
+        timestamp '2020-01-01' + n*interval '1 day',timestamp '2020-06-01',
+        jsonb_build_object('region',$3::text,'county','Brașov','seasons',jsonb_build_array('Vară'),'position',
+          jsonb_build_object('latitude',44,'longitude',29),'sortOrder',CASE n WHEN 1 THEN 1 WHEN 2 THEN 2 END)
+      FROM generate_series(1,63) n RETURNING id,slug`,
+    [actor,'test-dest-'+actor.slice(0,8),label]);
+    await db.query("INSERT INTO adventure_universes SELECT unnest($1::uuid[]),'marine'",[destinations.map(item => item.id)]);
+    const featured = destinations.find(item => item.slug.endsWith('-3'));
+    await db.query("INSERT INTO adventure_universes VALUES ($1,'velo')",[featured.id]);
+    await db.query("INSERT INTO adventure_disciplines VALUES ($1,'marine','Caiac'),($1,'velo','Șosea')",[featured.id]);
+
+    const read = async options => destinationDiscoveryPage.parse(await discovery.destinations(
+      destinationDiscoveryQuery.parse({region:label.replace('ță','ta'),...options}),
+    ));
+    const first = await read({universe:'marine'});
+    assert.deepEqual(first.items.slice(0,3).map(item => item.title),['Destinație 03','Destinație 01','Destinație 02']);
+    assert.deepEqual(first.pagination,{page:1,pageSize:6,totalRecords:61,totalPages:11,hasPreviousPage:false,hasNextPage:true});
+    assert.ok(first.facets.activities.includes('Caiac'));
+    assert.ok(!first.facets.activities.includes('Șosea'));
+    const aToZ = await read({sort:'name-asc',pageSize:'10',page:'2'});
+    assert.deepEqual(aToZ.items.map(item => item.title),Array.from({length:10},(_,index) => 'Destinație '+(index+11)));
+    assert.deepEqual(aToZ.pagination,{page:2,pageSize:10,totalRecords:61,totalPages:7,hasPreviousPage:true,hasNextPage:true});
+    const zToA = await read({sort:'name-desc',pageSize:'10',page:'100'});
+    assert.equal(zToA.items[0].title,'Destinație 01');
+    assert.deepEqual(zToA.pagination,{page:7,pageSize:10,totalRecords:61,totalPages:7,hasPreviousPage:true,hasNextPage:false});
+    const recent = await read({sort:'recent',pageSize:'2'});
+    assert.deepEqual(recent.items.map(item => item.title),['Destinație 61','Destinație 60']);
+    const activity = await read({universe:'velo',activity:'sosea',season:'vara',q:'Brașov'.normalize('NFD')});
+    assert.deepEqual(activity.items.map(item => item.id),[featured.id]);
+    assert.equal((await read({universe:'velo',activity:'caiac'})).pagination.totalRecords,0);
+  } finally {
+    await db.query('ROLLBACK');
+    db.release();
+    await pool.end();
+  }
 });
 
 test('Discovery projects a featured concept and preserves operational gates', {skip:!process.env.ADVENTURE_TEST_DATABASE_URL}, async ()=>{

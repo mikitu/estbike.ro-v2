@@ -1,6 +1,6 @@
 # Adventure Hub database model
 
-`044_adventure_hub.sql` adds the domain and initial grants. `046_adventure_route_activity.sql` snapshots route activity on each version and invalidates access when the activity changes. `047_adventure_evidence_review.sql` adds attributed evidence withdrawal and excludes withdrawn evidence from current access. The migration runner uses full filenames. A concurrent service migration already uses numeric prefix 044.
+`044_adventure_hub.sql` adds the domain and initial grants. `046_adventure_route_activity.sql` snapshots route activity on each version and invalidates access when the activity changes. `047_adventure_evidence_review.sql` adds attributed evidence withdrawal and excludes withdrawn evidence from current access. `059_adventure_destination_experience.sql` adds destination verification history, media licence and detachment metadata, and a destination-scoped consent constraint and index. The migration runner uses full filenames. A concurrent service migration already uses numeric prefix 044.
 
 ```mermaid
 erDiagram
@@ -8,6 +8,7 @@ erDiagram
   STAFF_ACCOUNTS ||--o{ ADVENTURE_ORGANISERS : edits
   STAFF_ACCOUNTS ||--o{ ADVENTURE_ROUTE_VERSIONS : approves
   STAFF_ACCOUNTS ||--o{ ADVENTURE_ROUTE_VERIFICATIONS : verifies
+  STAFF_ACCOUNTS ||--o{ ADVENTURE_DESTINATION_VERIFICATIONS : documents
   STAFF_ACCOUNTS ||--o{ ADVENTURE_SESSIONS : schedules
   STAFF_ACCOUNTS ||--o{ ADVENTURE_ENQUIRY_NOTES : writes
   STAFF_ACCOUNTS ||--o{ ADVENTURE_PARTICIPATIONS : confirms
@@ -20,6 +21,7 @@ erDiagram
   ADVENTURE_CONTENT ||--o{ ADVENTURE_LINKS : source
   ADVENTURE_CONTENT ||--o{ ADVENTURE_LINKS : target
   ADVENTURE_CONTENT ||--o{ ADVENTURE_MEDIA : owns
+  ADVENTURE_CONTENT ||--o{ ADVENTURE_DESTINATION_VERIFICATIONS : records
   ADVENTURE_CONTENT ||--o{ ADVENTURE_ROUTE_VERSIONS : route
   ADVENTURE_MEDIA o|--o{ ADVENTURE_ROUTE_VERSIONS : stores_gpx
   ADVENTURE_ROUTE_VERSIONS ||--o{ ADVENTURE_ROUTE_VERIFICATIONS : applies_to
@@ -48,3 +50,9 @@ erDiagram
 `adventure_intake_limits` backs bounded time-window counters. `adventure_route_access` resolves the current version and evidence. `adventure_session_capacity` totals confirmed headcount. `adventure_public_content` controls editorial visibility and excludes development records.
 
 PostgreSQL uses UUID entity keys and composite FKs for kind-specific relations, route version evidence, and session/experience consistency. Routes have immutable numbered GeoJSON MultiLineString revisions and optional private GPX objects. No PostGIS extension is installed locally. The map renders stored coordinates as a track preview. Unknown route lengths, elevations, durations and destination coordinates are absent from the validated JSON details.
+
+Destination geography, visitor preparation, sources, highlights and landmarks extend the existing typed `adventure_content.details` contract. Landmark slugs are stable within a destination. The API validates bounds, altitude order, landmark identities and owned media references. `adventure_links` continues to represent routes and experiences pointing to a destination, and published season collections related to a destination. `adventure_content_guides` connects published editorial records. The same destination UUID can belong to several universes.
+
+Destination discovery queries the canonical public and discovery projections. PostgreSQL derives the result totals and page bounds, then returns the requested items and their counts. The destination, universe, relationship and media indexes cover the joins. The destination index adds no table, index or publication-state data migration.
+
+Each verification change appends a snapshot in `adventure_destination_verifications` with the content revision, date, author and supporting notes. Notes stay in staff API responses. Destination notifications use `adventure_enquiries` with an explicit purpose and policy version, the destination FK, normalized email and consent timestamp. The partial unique index deduplicates email within that purpose and destination. This flow has no session, participation or campaign side effect.

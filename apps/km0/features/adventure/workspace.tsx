@@ -14,6 +14,7 @@ import { SearchInput } from "../../components/search-input";
 import type { requireSession } from "../../lib/session";
 import { mutate } from "./actions";
 import { type AdventureSection,publicationLabels,records,sections,statusLabels,universeLabels,pathForRecord } from "./config";
+import { DestinationEditor } from "./destination-editor";
 import { adventureAsset, GuideFields, Options, OrganiserEditor, RecordEditor, RomanianDate, SessionEditor } from "./forms";
 
 type Props = Awaited<ReturnType<typeof requireSession>> & { section:AdventureSection;path:string;id?:string;query:Record<string,string|undefined> };
@@ -32,6 +33,7 @@ const filterSelect = (name:string,label:string,values:Record<string,string>,valu
 const universeFilter = (query:Query) => filterSelect("universe","Univers",universeLabels,query.universe);
 const open = (path:string,label:string) => <IconAction href={path} label={label}><ChevronRight size={16}/></IconAction>;
 const state = (value:string|null) => value ? (statusLabels as Record<string,string>)[value]??value : "—";
+const isDestinationNotification = (consent?:string|null) => consent?.startsWith("adventure-destination-notification-");
 
 function Registry({path,query,page,columns,rows,emptyHint}:{
   path:string;query:Query;page:{limit:number;offset:number;hasMore:boolean;total:number;items:readonly unknown[]};
@@ -57,8 +59,10 @@ export async function AdventureWorkspace(props:Props) {
       const record=id==="nou"?undefined:await api.get("/v1/staff/adventure/records/{id}",{params:{id}});
       if (record && record.kind!==kind) return <Feedback title="Fișa nu aparține acestui registru"><ActionLink href={pathForRecord(record.kind,record.id)}>Deschide fișa</ActionLink></Feedback>;
       const organisers=record&&kind==="experience"?await api.get("/v1/staff/adventure/organisers",{query:{limit:100}}):undefined;
-      body=<RecordEditor record={record} kind={kind} path={path} tab={query.tab??"general"} canManage={canManage} canPublish={canPublish}
-        organisers={organisers?.items??[]}/>;
+      body=kind==="destination"?<DestinationEditor record={record} path={path} tab={query.tab??"general"} viewport={query.viewport}
+        canManage={canManage} canPublish={canPublish} canReadEnquiries={principal.permissions.includes("adventure.enquiries")}/>:
+        <RecordEditor record={record} kind={kind} path={path} tab={query.tab??"general"} canManage={canManage} canPublish={canPublish}
+          organisers={organisers?.items??[]}/>;
       actions=<ActionLink href={path}>Înapoi la registru</ActionLink>;
     } else {
       const filters:Params<"listAdventureRecords">={...pageQuery(query),q:word(query.q),universe:universe(query),publication:publication(query),
@@ -106,7 +110,7 @@ export async function AdventureWorkspace(props:Props) {
     }
   } else if (section==="adventure-solicitari") {
     body=await Enquiries(props);
-    actions=id&&<ActionLink href={path}>Înapoi la solicitări</ActionLink>;
+    actions=id&&<ActionLink href={query.destinationId?`${path}?destinationId=${encodeURIComponent(query.destinationId)}`:path}>Înapoi la solicitări</ActionLink>;
   } else if (section==="adventure-verificare") {
     const entity=["destination","route","experience"].find(value=>query.kind===value) as Params<"listAdventureReview">["kind"];
     const page=await api.get("/v1/staff/adventure/review",{query:{...pageQuery(query),universe:universe(query),publication:publication(query),q:word(query.q),issue:word(query.issue),kind:entity}});
@@ -276,11 +280,13 @@ async function Calendar({api,path,id,query,principal}:Props,canManage:boolean) {
 async function Enquiries({api,path,id,query,principal}:Props) {
   if (id) {
     const item=await api.get("/v1/staff/adventure/enquiries/{id}",{params:{id}});
+    const destination=isDestinationNotification(item.consent_reference);
     return <div className="adventure-panels"><section className="summary-card"><SectionHeader title={item.name}/>
-      <ValueList fields={[["Referință",item.id],["E-mail",item.email],["Telefon",item.phone],["Tip",state(item.kind)],["Experiență",item.title],
-        ["Trimisă la",RomanianDate(item.created_at)],["Participanți",item.participant_count],["Experiență declarată",item.experience_level],
-        ["Consimțământ",item.consent_reference],["Stare",state(item.status)],["Participare",state(item.participation)],
-        ["Operator",item.assigned_to===principal.id?"Eu":item.assigned_to],["Mesaj original",item.message]]}/>
+      <ValueList fields={[["Referință",item.id],["E-mail",item.email],["Tip",destination?"Notificări pentru destinație":state(item.kind)],
+        [destination?"Destinație":"Experiență",item.title],["Trimisă la",RomanianDate(item.created_at)],
+        ["Versiunea informării acceptate",item.consent_reference],["Stare",state(item.status)],["Operator",item.assigned_to===principal.id?"Eu":item.assigned_to],
+        ...(!destination?[["Telefon",item.phone],["Participanți",item.participant_count],["Experiență declarată",item.experience_level],
+          ["Participare",state(item.participation)],["Mesaj original",item.message]] as [string,ReactNode][]:[])]}/>
       {item.session_id&&<ActionLink href={"/operatiuni/adventure-calendar/"+item.session_id}>Vezi sesiunea</ActionLink>}
       <SectionHeader title="Notițe interne"/>{item.notes.map((note,index)=><p key={index}>{note.author} · {RomanianDate(note.at)}<br/>{note.body}</p>)}
     </section><div className="adventure-stack"><MutationForm action={mutate.bind(null,"enquiry",path,id)} title="Actualizează solicitarea" heading={false}>
@@ -297,16 +303,27 @@ async function Enquiries({api,path,id,query,principal}:Props) {
     </MutationForm>}</div></div>;
   }
   const status=["new","review","waiting","closed"].find(value=>value===query.status) as Params<"listAdventureEnquiries">["status"];
-  const kind=["interest","information","participation"].find(value=>value===query.kind) as Params<"listAdventureEnquiries">["kind"];
-  const participation=query.participation==="confirmed"||query.participation==="cancelled"?query.participation:undefined;
-  const page=await api.get("/v1/staff/adventure/enquiries",{query:{...pageQuery(query),q:word(query.q),status,kind,participation,sessionId:word(query.sessionId)}});
-  return <><FilterToolbar path={path} label="Filtre solicitări" automatic resetHref={path} className="adventure-filters">
+  const destinationId=word(query.destinationId);
+  const kind=destinationId?undefined:["interest","information","participation"].find(value=>value===query.kind) as Params<"listAdventureEnquiries">["kind"];
+  const participation=!destinationId&&(query.participation==="confirmed"||query.participation==="cancelled")?query.participation:undefined;
+  const scope=destinationId?`?destinationId=${encodeURIComponent(destinationId)}`:"";
+  const page=await api.get("/v1/staff/adventure/enquiries",{query:{...pageQuery(query),q:word(query.q),status,kind,participation,
+    sessionId:destinationId?undefined:word(query.sessionId),destinationId}});
+  return <>{destinationId&&<SectionHeader title="Înscrieri pentru destinație" actions={
+    <ActionLink href={pathForRecord("destination",destinationId)+"?tab=notificari"}>Fișa destinației</ActionLink>
+  }/>}<FilterToolbar path={path} label="Filtre solicitări" automatic resetHref={path+scope} className="adventure-filters">
     {query.sessionId&&<input type="hidden" name="sessionId" value={query.sessionId}/>}
+    {destinationId&&<input type="hidden" name="destinationId" value={destinationId}/>}
     <SearchInput name="q" label="Caută solicitări" defaultValue={query.q} placeholder="Nume, referință, experiență sau sesiune"/>
     {filterSelect("status","Stare solicitare",{new:"Noi",review:"În evaluare",waiting:"Așteaptă clientul",closed:"Închise"},query.status)}
-    {filterSelect("kind","Tip",{interest:"Interes",information:"Detalii",participation:"Participare"},query.kind)}
-    {filterSelect("participation","Participare",{confirmed:"Confirmată",cancelled:"Anulată"},query.participation)}
-  </FilterToolbar><Registry path={path} query={query} page={page} columns={["Client","Tip","Experiență","Stare","Participare","Primită","Acțiuni"]}
-    rows={page.items.map(item=>({key:item.id,cells:[item.name,state(item.kind),item.title??"—",state(item.status),state(item.participation),
-      RomanianDate(item.createdAt),open(path+"/"+item.id,"Deschide solicitarea")]}))}/></>;
+    {!destinationId&&filterSelect("kind","Tip",{interest:"Interes",information:"Detalii",participation:"Participare"},query.kind)}
+    {!destinationId&&filterSelect("participation","Participare",{confirmed:"Confirmată",cancelled:"Anulată"},query.participation)}
+  </FilterToolbar><Registry path={path} query={query} page={page} columns={destinationId?
+    ["Nume","E-mail","Destinație","Informare acceptată","Stare","Primită","Acțiuni"]:
+    ["Client","Tip","Experiență sau destinație","Stare","Participare","Primită","Acțiuni"]}
+    rows={page.items.map(item=>{
+      const cells=destinationId?[item.name,item.email,item.title??"—",item.consentReference??"—",state(item.status)]:
+        [item.name,isDestinationNotification(item.consentReference)?"Notificări destinație":state(item.kind),item.title??"—",state(item.status),state(item.participation)];
+      return {key:item.id,cells:[...cells,RomanianDate(item.createdAt),open(path+"/"+item.id+scope,"Deschide solicitarea")]};
+    })}/></>;
 }

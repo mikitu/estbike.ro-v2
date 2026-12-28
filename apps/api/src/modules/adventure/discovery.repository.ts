@@ -4,16 +4,20 @@ import type { universe } from '../vehicles/showroom-contract';
 import { Database } from '../../core/database';
 import { localDemoDatabaseEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
-import { checkRevision, eligibleRouteVersion, guideProjection, publicFields, publicPosition, publishedGuideJoin } from './content.repository';
+import {
+  checkRevision, eligibleRouteVersion, guideProjection, publicEditorialImage, publicFields, publicHeroFor, publicPosition, publishedGuideJoin,
+} from './content.repository';
 import * as contract from './discovery.contract';
 
 type Filters = z.infer<typeof contract.discoveryQuery>;
 type Page = z.infer<typeof contract.discoveryPage>;
+type DestinationFilters = z.infer<typeof contract.destinationDiscoveryQuery>;
+type DestinationPage = z.infer<typeof contract.destinationDiscoveryPage>;
 type Universe = z.infer<typeof universe>;
 type Configuration = z.infer<typeof contract.discoveryConfiguration>;
 
 const normalized = (expression: string) =>
-  `translate(lower(${expression}),'ăâîșşțţ','aaisstt')`;
+  `lower(translate(normalize(${expression}),'ăâîșşțţĂÂÎȘŞȚŢ','aaissttAAISSTT'))`;
 const metric = (single: string, range: string, edge: 'min' | 'max') => `
   CASE WHEN jsonb_typeof(c.details#>'{${range},${edge}}')='number'
     THEN (c.details#>>'{${range},${edge}}')::numeric
@@ -22,7 +26,7 @@ const metric = (single: string, range: string, edge: 'min' | 'max') => `
 const media = (owner: string) => `(SELECT jsonb_build_object(
   'id',m.id,'role',m.role,'reference',m.reference,'alt',m.alt,'caption',m.caption,'credit',m.credit,'illustrative',m.illustrative)
   FROM adventure_media m JOIN adventure_content owner ON owner.id=m.content_id
-  WHERE m.id=${owner} AND NOT owner.is_demo AND m.rights='cleared' AND m.role IN ('hero','gallery'))`;
+  WHERE m.id=${owner} AND NOT owner.is_demo AND m.rights='cleared' AND m.role IN ('hero','gallery') AND m.detached_at IS NULL)`;
 
 const internal = "ARRAY['search','regions','difficulty','technical_difficulty','surfaces','electric','distance_min','distance_max','duration_min','duration_max','rank','difficulty_rank']";
 const publicItem = (alias: string) => `to_jsonb(${alias})-${internal}`;
@@ -35,10 +39,113 @@ const sorts: Record<Filters['sort'],string> = {
 };
 const facetValues = (column: string) => `coalesce((SELECT jsonb_agg(DISTINCT ${column} ORDER BY ${column})
   FROM base WHERE ${column} IS NOT NULL), '[]'::jsonb)`;
+const destinationSorts: Record<DestinationFilters['sort'],string> = {
+  recommended:'featured DESC, authored_order ASC NULLS LAST, created_at DESC, name_sort, id',
+  'name-asc':'name_sort, id',
+  'name-desc':'name_sort DESC, id',
+  recent:'created_at DESC, name_sort, id',
+};
+const valuesOf = (property: string) => `jsonb_array_elements_text(
+  CASE WHEN jsonb_typeof(c.details->'${property}')='array' THEN c.details->'${property}' ELSE '[]'::jsonb END)`;
+const arrayFacet = (column: 'activities' | 'seasons') => `coalesce((
+  SELECT jsonb_agg(label ORDER BY ${normalized('label')}) FROM (
+    SELECT min(value) AS label FROM base,unnest(${column}) value GROUP BY ${normalized('value')}
+  ) values_found
+),'[]'::jsonb)`;
 
 @Injectable()
 export class AdventureDiscovery {
   constructor(private readonly db: Database) {}
+
+  async destinations(filters: DestinationFilters): Promise<DestinationPage> {
+    const order = destinationSorts[filters.sort];
+    const { rows:[result] } = await this.db.pool.query<DestinationPage>(`
+      WITH visible AS (
+        SELECT c.id,c.slug,c.title,c.summary,c.details,c.featured,c.created_at,
+          ARRAY(SELECT u.universe FROM adventure_universes u WHERE u.content_id=c.id ORDER BY u.universe) AS universes
+        FROM adventure_public_content c WHERE c.kind='destination'
+          AND ($1::text IS NULL OR EXISTS (SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=$1))
+      ), eligible_links AS (
+        SELECT l.target_id, linked.id, linked.kind,
+          nullif(btrim(linked.details->>'activity'),'') AS activity
+        FROM visible d JOIN adventure_links l ON l.target_id=d.id AND l.role='destination'
+        JOIN adventure_discovery_content(false) linked ON linked.id=l.source_id
+        WHERE linked.kind IN ('route','experience')
+      ), activity_options AS (
+        SELECT c.id AS destination_id,btrim(activity.value) AS value
+          FROM visible c CROSS JOIN LATERAL ${valuesOf('activities')} activity(value)
+          WHERE $1::text IS NULL OR cardinality(c.universes)=1
+        UNION ALL
+        SELECT c.id,d.discipline FROM visible c JOIN adventure_disciplines d ON d.content_id=c.id
+          WHERE $1::text IS NULL OR d.universe=$1
+        UNION ALL
+        SELECT l.target_id,d.discipline FROM eligible_links l JOIN adventure_disciplines d ON d.content_id=l.id
+          WHERE $1::text IS NULL OR d.universe=$1
+        UNION ALL
+        SELECT l.target_id,l.activity FROM eligible_links l WHERE l.kind='route'
+          AND ($1::text IS NULL OR EXISTS (SELECT 1 FROM adventure_universes u WHERE u.content_id=l.id AND u.universe=$1))
+          AND NOT EXISTS (SELECT 1 FROM adventure_disciplines d WHERE d.content_id=l.id AND ($1::text IS NULL OR d.universe=$1))
+      ), activity_values AS (
+        SELECT destination_id,array_agg(label ORDER BY ${normalized('label')}) AS values FROM (
+          SELECT destination_id,min(value) AS label FROM activity_options WHERE value IS NOT NULL AND value<>''
+          GROUP BY destination_id,${normalized('value')}
+        ) unique_activities GROUP BY destination_id
+      ), base AS (
+        SELECT c.*, nullif(btrim(c.details->>'region'),'') AS region,
+          ${normalized("concat_ws(' ',c.title,c.slug,c.summary,c.details->>'region',c.details->>'county',c.details->>'locality')")} AS search,
+          ${normalized('c.title')} AS name_sort,
+          CASE WHEN jsonb_typeof(c.details->'sortOrder')='number' THEN (c.details->>'sortOrder')::numeric END AS authored_order,
+          coalesce(a.values,ARRAY[]::text[]) AS activities,
+          ARRAY(
+            SELECT min(btrim(value)) FROM ${valuesOf('seasons')} season(value) WHERE btrim(value)<>''
+            GROUP BY ${normalized('btrim(value)')} ORDER BY ${normalized('btrim(value)')}
+          ) AS seasons
+        FROM visible c LEFT JOIN activity_values a ON a.destination_id=c.id
+      ), filtered AS (
+        SELECT * FROM base WHERE ($2::text IS NULL OR strpos(search,${normalized('$2')})>0)
+          AND ($3::text IS NULL OR ${normalized('region')}=${normalized('$3')})
+          AND ($4::text IS NULL OR EXISTS (SELECT 1 FROM unnest(activities) value WHERE ${normalized('value')}=${normalized('$4')}))
+          AND ($5::text IS NULL OR EXISTS (SELECT 1 FROM unnest(seasons) value WHERE ${normalized('value')}=${normalized('$5')}))
+      ), totals AS (
+        SELECT count(*)::int AS total_records,ceil(count(*)::numeric/$7::int)::int AS total_pages FROM filtered
+      ), pagination AS (
+        SELECT *,greatest(1,least($6::int,total_pages)) AS current_page FROM totals
+      ), selected AS (
+        SELECT * FROM filtered ORDER BY ${order} LIMIT $7::int
+        OFFSET (SELECT (current_page-1)*$7::int FROM pagination)
+      ), counts AS (
+        SELECT l.target_id,count(*) FILTER (WHERE l.kind='route')::int AS routes,
+          count(*) FILTER (WHERE l.kind='experience')::int AS experiences
+        FROM selected s JOIN eligible_links l ON l.target_id=s.id GROUP BY l.target_id
+      )
+      SELECT coalesce((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id',selected.id,'kind','destination','slug',selected.slug,'title',selected.title,'summary',selected.summary,
+          'featured',selected.featured,'universes',selected.universes,'position',selected.details->'position',
+          'hero',${publicHeroFor('selected',true)},'routeCount',coalesce(counts.routes,0),'experienceCount',coalesce(counts.experiences,0),
+          'photoCount',(SELECT count(*)::int FROM adventure_media m
+            WHERE m.content_id=selected.id AND m.role='gallery' AND ${publicEditorialImage('m')}),
+          'details',jsonb_strip_nulls(jsonb_build_object(
+            'region',selected.region,'county',selected.details->>'county','locality',selected.details->>'locality',
+            'geographyType',selected.details->>'geographyType','heroFocalPoint',selected.details->'heroFocalPoint',
+            'activities',selected.activities,'seasons',selected.seasons
+          ))
+        ) ORDER BY ${order})
+        FROM selected LEFT JOIN counts ON counts.target_id=selected.id
+      ),'[]'::jsonb) AS items,
+      jsonb_build_object('regions',coalesce((
+        SELECT jsonb_agg(label ORDER BY ${normalized('label')}) FROM (
+          SELECT min(region) AS label FROM base WHERE region IS NOT NULL GROUP BY ${normalized('region')}
+        ) regions
+      ),'[]'::jsonb),'activities',${arrayFacet('activities')},'seasons',${arrayFacet('seasons')}) AS facets,
+      jsonb_build_object('page',p.current_page,'pageSize',$7::int,'totalRecords',p.total_records,'totalPages',p.total_pages,
+        'hasPreviousPage',p.current_page>1,'hasNextPage',p.current_page<p.total_pages) AS pagination
+      FROM pagination p`, [
+      filters.universe ?? null,filters.q ?? null,filters.region ?? null,filters.activity ?? null,filters.season ?? null,
+      filters.page,filters.pageSize,
+    ]);
+    return result;
+  }
 
   async read(filters: Filters): Promise<Page> {
     const order = sorts[filters.sort];
@@ -73,6 +180,8 @@ export class AdventureDiscovery {
           WHERE l.source_id=c.id AND l.role='destination'
         ) destination ON true
         WHERE c.kind IN ('route','experience')
+          AND ($17::text IS NULL OR EXISTS (SELECT 1 FROM adventure_links l JOIN adventure_public_content d ON d.id=l.target_id
+            WHERE l.source_id=c.id AND l.role='destination' AND d.slug=$17))
       ), filtered AS (
         SELECT * FROM base WHERE ($2::text IS NULL OR strpos(search,${normalized('$2')})>0)
           AND ($3::text IS NULL OR kind=$3) AND ($4::text IS NULL OR $4=ANY(disciplines))
@@ -111,7 +220,7 @@ export class AdventureDiscovery {
     [filters.universe, filters.q ?? null, filters.kind ?? null, filters.discipline ?? null, filters.region ?? null,
       filters.difficulty ?? null, filters.technicalDifficulty ?? null, filters.surface ?? null,
       filters.minDistance ?? null, filters.maxDistance ?? null, filters.minDuration ?? null, filters.maxDuration ?? null,
-      filters.electric === 'true', filters.limit, filters.offset, localDemoDatabaseEnabled()]);
+      filters.electric === 'true', filters.limit, filters.offset, localDemoDatabaseEnabled(), filters.destination ?? null]);
     return { ...result, limit:filters.limit, offset:filters.offset, hasMore: filters.offset+result.items.length<result.total };
   }
 

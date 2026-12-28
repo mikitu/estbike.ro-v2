@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowRight, ChevronDown, Focus, Layers, MapPin, Maximize2, Minus, Plus, Route } from "lucide-react";
-import type { MapContext, MapEntry } from "../../lib/adventure-map-types";
+import type { GeoBounds, MapContext, MapEntry } from "../../lib/adventure-map-types";
 import { MapAttribution } from "./map-attribution";
 import { nationalRelief, reliefForPoints, type ReliefRegion } from "./map-geography";
 import type { VeloPlanningLine } from "./velo-planning-lines";
@@ -26,8 +26,8 @@ function scaleDistance(pixelsPerKm: number) {
   return (factor < 1.3 ? 1 : factor < 3.5 ? 2 : factor < 7.5 ? 5 : 10) * base;
 }
 
-export function MapWorkspace({ context, markers, lines, planning, profile, initial, contextual, emptyMessage }: {
-  context?: MapContext; markers: MapEntry[]; lines: number[][][]; profile?: ReactNode; initial?: string;
+export function MapWorkspace({ context, markers, lines, planning, profile, initial, contextual, emptyMessage, bounds }: {
+  context?: MapContext; bounds?: GeoBounds; markers: MapEntry[]; lines: number[][][]; profile?: ReactNode; initial?: string;
   planning?: Pick<VeloPlanningLine, "coordinates" | "segments"> & { relief?: ReliefRegion }; contextual: boolean; emptyMessage: string;
 }) {
   const map = useRef<HTMLElement>(null);
@@ -69,7 +69,11 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const project = ([lon,lat]:number[]):XY => [(lon-west)*lonKm,(north-lat)*latKm];
   const [layerWidth, layerHeight] = project([east,south]);
   const {width, height} = size;
-  const points = coordinates.map(project);
+  const area = bounds ? [
+    [clamp(bounds.west, west, east), clamp(bounds.south, south, north)],
+    [clamp(bounds.east, west, east), clamp(bounds.north, south, north)],
+  ] : [];
+  const points = [...coordinates, ...area].map(project);
   const extents = points.reduce(([x0,y0,x1,y1],[x,y]) => [Math.min(x0,x),Math.min(y0,y),Math.max(x1,x),Math.max(y1,y)],
     [Infinity,Infinity,-Infinity,-Infinity]);
   const [x0,y0,x1,y1] = extents;
@@ -80,7 +84,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const scale = (contextual && local ? Math.min(coverage,scaleFit) : hasPoints ? Math.max(scaleFit,Math.min(width/layerWidth,height/layerHeight)) : coverage) * zoom;
   const fitted: XY = hasPoints ? [(x0+x1)/2,(y0+y1)/2] : project(romania);
   let target = focus ? project(focus) : fitted;
-  if (!focus && local && !lines.length && !hasPlanningLine && hasPoints) {
+  if (!focus && local && !bounds && !lines.length && !hasPlanningLine && hasPoints) {
     target = width >= 710
       ? [(fitted[0]+layerWidth/2)/2, clamp(layerHeight*.48, y1-height*.43/scale, y0+height*.43/scale)]
       : [fitted[0], fitted[1] + height * .055 / scale];
@@ -128,7 +132,8 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const distance = scaleDistance(scale);
   const sources: ("naturalEarth"|"copernicus"|"openStreetMap")[] = [];
   if (showRelief) sources.push(local ? "copernicus" : "naturalEarth");
-  if ((local && (showLabels || showMarkers)) || (showTrack && hasPlanningLine)) sources.push("openStreetMap");
+  if ((local && (showLabels || showMarkers)) || (showMarkers && markers.some(marker => marker.openStreetMap))
+    || (showTrack && hasPlanningLine)) sources.push("openStreetMap");
 
   return <div className="am-workspace">
     <section className="am-map" id="harta" ref={map} aria-label={context ? "Harta " + context.title : "Hartă de explorare"}>
@@ -176,13 +181,15 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
       </div>
       <div className="am-north" aria-hidden="true">N<span>▲</span></div>
       <div className="am-scale" aria-hidden="true" style={{width:distance*scale}}>{distance < 1 ? `${Math.round(distance*1000)} m` : `${distance} km`}</div>
-      {!markers.length && !lines.length && !hasPlanningLine && <p className="am-empty" role="status">{emptyMessage}</p>}
+      {!markers.length && !lines.length && !hasPlanningLine && !bounds && <p className="am-empty" role="status">{emptyMessage}</p>}
       {showMarkers && selected && <div className="am-selection" aria-live="polite">
         {selected.image && <Image src={selected.image} width={128} height={94} alt="" unoptimized/>}
         <div><strong>{selected.title}</strong>{selected.description && <small>{selected.description}</small>}{selected.credit && <small>{selected.creditHref
           ? <a href={selected.creditHref} target="_blank" rel="noopener noreferrer">{selected.credit}</a>
-          : selected.credit}</small>}
-          {selected.href && <Link href={selected.href}>{contextual && selected.kind === "destination" ? "Vezi destinația" : "Deschide pe hartă"}</Link>}
+          : selected.credit}{selected.licenseHref && <> · <a href={selected.licenseHref} target="_blank" rel="noopener noreferrer">Licență</a></>}</small>}
+          {selected.href && <Link href={selected.href}>{selected.hrefLabel ?? (contextual
+            ? selected.kind === "destination" ? "Vezi destinația" : selected.kind === "route" ? "Vezi traseul" : "Vezi experiența"
+            : "Deschide pe hartă")}</Link>}
         </div>
       </div>}
       {!!sources.length && <MapAttribution layers={sources} className="am-attribution"/>}
@@ -217,6 +224,12 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
               </button>
             </li>)}</ul> : <p>{emptyMessage}</p>}
           </div>
+          {!!context?.opportunities?.length && <div className="am-landmarks am-opportunities">
+            <h3>Trasee și experiențe</h3>
+            <ul>{context.opportunities.map(item => <li key={item.href}>
+              <Link href={item.href}><Route aria-hidden="true"/><span>{item.title}</span><ArrowRight aria-hidden="true"/></Link>
+            </li>)}</ul>
+          </div>}
           {profile && <div className="am-profile"><h3>Profil de altitudine</h3>{profile}</div>}
         </div>
       </section>

@@ -14,6 +14,9 @@ import { AdventureEnquiryForm } from "./enquiry";
 import { kitHref } from "../../lib/kit/config";
 import { AdventureGuides, AdventurePreparation, RouteOverview } from "./route-detail";
 import { RouteFeature } from "./route-feature";
+import { destinationIndexHref } from "../../lib/destination-discovery";
+import { DestinationCard } from "./destination-card";
+import { WebPagination } from "../pagination";
 import "./hub.css";
 
 const heroAssets={moto:"hero/moto-hero.webp",velo:"hero/velo-hero.webp","atv-ssv":"hero/atv-ssv-hero.webp",snow:"hero/snow-hero.webp",marine:"hero/marine-hero.webp"} as const;
@@ -55,6 +58,7 @@ function Cover({item}:{item:PublicAdventureCard}) {
   </div>:<div className="ah-cover ah-placeholder" aria-hidden="true"><Mountain/></div>;
 }
 export function Card({item,dominant=false,compact=false}:{item:PublicAdventureCard;dominant?:boolean;compact?:boolean}) {
+  if (item.kind === "destination" && !item.isDemo) return <DestinationCard item={item} heading="h3"/>;
   const d=item.details;
   const price=item.kind==="experience"?experiencePrice(d):undefined;
   const Icon=item.kind==="destination"?MapPin:item.kind==="route"?Map:Users;
@@ -118,7 +122,7 @@ export async function AdventureLanding({universe,scoped=false}:{universe?:Univer
         const Icon=Symbol as typeof Compass;
         return <div key={String(title)}><Icon/>{String(title)}</div>;
       })}</div>:<Universes selected={universe}/>}
-      <Section title={local?"Destinații de explorat":"Destinații recomandate"} href={browseHref({universe,kind:"destination"})} link="Vezi toate destinațiile">
+      <Section title={local?"Destinații de explorat":"Destinații recomandate"} href={destinationIndexHref({ universe })} link="Vezi toate destinațiile">
         {data?.destinations.items.length?<div className="ah-grid ah-grid-four">{data.destinations.items.slice(0,4).map(item=><Card key={item.id} item={item}/>)}</div>:
           <Empty unavailable={result.unavailable}>Destinațiile apar aici după publicare.</Empty>}
       </Section>
@@ -158,18 +162,20 @@ export async function AdventureBrowse({raw}:{raw:Record<string,string|string[]|u
   const {filters,state,view,page,limit}=adventureFilters(raw);
   const mapQuery = new URLSearchParams();
   if (state.universe) mapQuery.set("univers",state.universe);
+  if (state.destination) mapQuery.set("destinatie", state.destination);
   if (state.kind === "route" || state.kind === "destination" || state.kind === "experience") mapQuery.set("tip",state.kind);
   const mapPath = "/adventure-map" + (mapQuery.size ? "?" + mapQuery : "");
   if (view==="map") redirect(mapPath);
-  const result=await adventureRead(client=>client.browse(filters));
+  const [result, place] = await Promise.all([
+    adventureRead(client=>client.browse(filters)),
+    state.destination ? adventureRead(client=>client.detail("destination", state.destination!)) : undefined,
+  ]);
   const matches=result.data;
   const total=matches?.total??0;
-  const pages=Math.max(1,Math.ceil(total/limit));
   const set=(change:Record<string,string|undefined>)=>browseHref({...state,page:String(page),...change});
-  const nextPage=(value:number)=>set({page:String(value)});
   return <main className="ah" id="continut">
     <Hero compact eyebrow="Adventure Hub" title="Trasee & experiențe"
-      summary="Descoperă destinații, trasee și experiențe organizate în toate universurile EST BIKE."
+      summary={place?.data ? `Explorează traseele asociate destinației ${place.data.title}.` : "Descoperă destinații, trasee și experiențe organizate în toate universurile EST BIKE."}
       image={asset(filters.universe?heroAssets[filters.universe]:"hero/adventure-hub-hero.webp")}/>
     <div className="ah-shell ah-stack">
       <Universes selected={filters.universe} compact browse/>
@@ -187,6 +193,8 @@ export async function AdventureBrowse({raw}:{raw:Record<string,string|string[]|u
           <label>Sortare<select name="sort" defaultValue={state.sort}><option value="featured">Recomandate</option><option value="updated">Actualizate recent</option><option value="title">Denumire</option></select></label>
           <label>Rezultate pe pagină<select name="limit" defaultValue={state.limit}>{[12,24,48].map(size=><option key={size}>{size}</option>)}</select></label>
           <input type="hidden" name="view" value={view}/>
+          {state.destination && <input type="hidden" name="destination" value={state.destination}/>}
+          {place?.data && <Link href={detailHref("destination", place.data.slug)}>{place.data.title}</Link>}
           <button className="ah-button ah-primary">Aplică filtrele<ArrowRight/></button><Link href={browseHref()}>Resetează filtrele</Link>
         </form>
         <div className="ah-stack">
@@ -200,12 +208,8 @@ export async function AdventureBrowse({raw}:{raw:Record<string,string|string[]|u
           </div>
           {!matches?.items.length?<Empty unavailable={result.unavailable}>Nu există rezultate pentru filtrele selectate.</Empty>:
             <div className={view==="list"?"ah-list":"ah-grid ah-grid-three"}>{matches.items.map(item=><Card key={item.id} item={item} compact={view==="list"}/>)}</div>}
-          {total>0&&<nav className="ah-pagination" aria-label="Paginare rezultate">
-            <span>{Math.min((page-1)*limit+1,total)}–{Math.min(page*limit,total)} din {total}</span>
-            {page>1&&<Link href={nextPage(page-1)} className="ah-button">Anterior</Link>}
-            <span>Pagina {page} din {pages}</span>
-            {page<pages&&<Link href={nextPage(page+1)} className="ah-button">Următor</Link>}
-          </nav>}
+          {matches && <WebPagination label="Paginare rezultate" page={page} pageSize={limit} total={total}
+            href={value => set({ page:String(value) })}/>}
         </div>
       </div>
     </div>

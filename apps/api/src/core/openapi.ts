@@ -241,7 +241,7 @@ const manufacturerSlug = { ...id, name: 'slug', schema: string };
 const adventureTag = ['Adventure Hub'];
 const adventurePath = (name: string, model: z.ZodType = z.uuid()) => ({ name, in: 'path', required: true, schema: schema(model) });
 const adventureParams = (model: z.ZodObject, required:readonly string[] = []) => Object.entries(schema(model).properties ?? {}).map(([name,value]) =>
-  query(name, ['limit','offset','minDistance','maxDistance','minDuration','maxDuration'].includes(name) ? { type: 'integer' }
+  query(name, ['limit','offset','minDistance','maxDistance','minDuration','maxDuration','page','pageSize'].includes(name) ? { type: 'integer' }
     : (typeof value === 'object' ? value : {}), required.includes(name) || undefined));
 const adventureGet = (operationId: string, result: z.ZodType, params: unknown[] = [], permission?: string) => ({
   operationId, tags: adventureTag, parameters: params,
@@ -320,9 +320,11 @@ export const openapi = {
     '/v1/staff/adventure/content/{kind}': { get:adventureGet('listAdventureRecords',adventure.results(adventure.contentRow),[kindPath,...adventureParams(adventure.contentQuery)],readAdventure) },
     '/v1/staff/adventure/records': { post:adventureWrite('createAdventureRecord','post',adventure.contentInput,[],manageAdventure) },
     '/v1/staff/adventure/records/{id}': { get:adventureGet('getAdventureRecord',adventure.staffContentDetail,recordPath,readAdventure), patch:adventureWrite('updateAdventureRecord','patch',adventure.contentInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/collections': { get:adventureGet('listAdventureCollections',adventure.results(adventure.collectionRow),adventureParams(adventure.collectionQuery),readAdventure) },
+    '/v1/staff/adventure/destinations/{id}/preview': { get:adventureGet('previewAdventureDestination',adventure.publicContentDetail,recordPath,readAdventure) },
     '/v1/staff/adventure/records/{id}/publication': { patch:adventureWrite('publishAdventureRecord','patch',adventure.lifecycleInput,recordPath,publishAdventure) },
-    '/v1/staff/adventure/records/{id}/media': { post:adventureWrite('addAdventureMedia','post',adventure.mediaInput,recordPath,manageAdventure) },
-    '/v1/staff/adventure/records/{id}/media/{asset}': { patch:adventureWrite('updateAdventureMedia','patch',adventure.mediaUpdate,[id,adventurePath('asset')],publishAdventure) },
+    '/v1/staff/adventure/records/{id}/media': { post:adventureWrite('addAdventureMedia','post',adventure.recordMediaInput,recordPath,manageAdventure) },
+    '/v1/staff/adventure/records/{id}/media/{asset}': { patch:adventureWrite('updateAdventureMedia','patch',adventure.recordMediaUpdate,[id,adventurePath('asset')],publishAdventure) },
     '/v1/staff/adventure/routes/{id}/verifications/{verification}/withdrawal': { patch:adventureWrite('withdrawAdventureVerification','patch',adventure.withdrawVerification,[id,adventurePath('verification')],publishAdventure) },
     '/v1/staff/adventure/records/{id}/recommendations': { post:adventureWrite('addAdventureRecommendation','post',adventure.recommendationInput,recordPath,manageAdventure) },
     '/v1/staff/adventure/routes/{id}/versions': { post:adventureWrite('uploadAdventureGpx','post',adventure.gpxInput,recordPath,manageAdventure) },
@@ -350,14 +352,19 @@ export const openapi = {
     '/v1/public/adventure/content': { get:adventureGet('getPublicAdventureLanding',z.object({destinations:adventurePublicPage,routes:adventurePublicPage,experiences:adventurePublicPage}),adventureParams(adventure.publicQuery)) },
     '/v1/public/adventure/browse': { get:adventureGet('browsePublicAdventure',adventurePublicPage,adventureParams(adventure.browseQuery)) },
     '/v1/public/adventure/discovery': { get:adventureGet('getAdventureDiscovery',discovery.discoveryPage,adventureParams(discovery.discoveryQuery,['universe'])) },
+    '/v1/public/adventure/destinations': { get:adventureGet('listAdventureDestinations',discovery.destinationDiscoveryPage,adventureParams(discovery.destinationDiscoveryQuery)) },
     '/v1/public/adventure/content/{kind}': { get:adventureGet('listPublicAdventure',adventurePublicPage,[adventurePath('kind',adventure.publicKind),...adventureParams(adventure.publicQuery)]) },
     '/v1/public/adventure/content/{kind}/{slug}': { get:adventureGet('getPublicAdventure',adventure.publicContentDetail,
       [adventurePath('kind',adventure.publicKind),manufacturerSlug,...adventureParams(adventure.publicDetailQuery)]) },
     '/v1/public/adventure/events': { get:adventureGet('listRideTogetherEvents',adventure.results(adventure.publicEvent),adventureParams(adventure.eventQuery)) },
-    '/v1/public/adventure/events/{slug}': { get:adventureGet('getRideTogetherExperience',adventure.publicContentDetail,[manufacturerSlug]) },
+    '/v1/public/adventure/events/{slug}': { get:adventureGet('getRideTogetherExperience',adventure.publicContentDetailBase,[manufacturerSlug]) },
     '/v1/public/adventure/sessions': { get:adventureGet('listPublicAdventureSessions',adventure.results(adventure.publicSession),adventureParams(adventure.publicSessionQuery)) },
     '/v1/public/adventure/media/{id}': { get:adventureMedia('getPublicAdventureMedia',false) },
     '/v1/public/adventure/enquiries': { post:adventureWrite('submitAdventureEnquiry','post',adventure.enquiryInput,[{name:'Idempotency-Key',in:'header',required:true,schema:uuid}]) },
+    '/v1/public/adventure/destinations/{slug}/subscriptions': {
+      post: { ...adventureWrite('subscribeAdventureDestination','post',adventure.destinationSubscriptionInput,[manufacturerSlug]),
+        responses: {201:response(schema(adventure.destinationSubscriptionReceipt),'Received'),400:error,403:error,404:error,429:error,503:error} },
+    },
     '/v1/public/cart/calculate': {
       post: { operationId: 'calculatePublicCart', tags: ['Promotions'],
         description: 'Calculate current merchandise prices and validate one optional code. Omit code to remove it. Guest only. No cart or redemption is persisted. Shipping, payment and tax totals require the future checkout integration.',

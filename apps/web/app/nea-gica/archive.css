@@ -55,7 +55,6 @@
 
 .nea-archive-content { max-width: 76ch; white-space: pre-line; overflow-wrap: anywhere; }
 
-.nea-archive-pagination { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
 @media (width <= 600px) {
   .nea-archive-header { grid-template-columns: minmax(0, 1fr); }

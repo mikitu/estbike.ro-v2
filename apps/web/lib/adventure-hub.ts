@@ -37,12 +37,14 @@ export function adventureFilters(raw:Record<string,string|string[]|undefined>,sc
   const kind=Object.keys(adventureKinds).find(item=>item===one("kind")) as AdventureBrowseQuery["kind"];
   const universe=scoped??universes.find(item=>item.slug===one("universe"))?.slug;
   const q=one("q"),activity=one("activity"),region=one("region"),difficulty=one("difficulty");
+  const destinationSlug = one("destination");
+  const destination = destinationSlug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(destinationSlug) && destinationSlug.length <= 100 ? destinationSlug : undefined;
   const sort=one("sort")==="title"?"title":one("sort")==="updated"?"updated":"featured";
   const view=one("view")==="list"?"list":one("view")==="map"?"map":"cards";
   const limit=[12,24,48].includes(Number(one("limit")))?Number(one("limit")):12;
   const page=Math.min(Math.floor(2147483647/limit),Math.max(1,Number.parseInt(one("page")??"1",10)||1));
-  return {filters:{kind,universe,q,activity,region,difficulty,sort,limit,offset:(page-1)*limit} satisfies AdventureBrowseQuery,
-    state:{kind,universe,q,activity,region,difficulty,sort,view,limit:String(limit)},view,page,limit};
+  return {filters:{kind,universe,q,activity,region,difficulty,destination,includeConcepts:destination ? "true" as const : undefined,sort,limit,offset:(page-1)*limit} satisfies AdventureBrowseQuery,
+    state:{kind,universe,q,activity,region,difficulty,destination,sort,view,limit:String(limit)},view,page,limit};
 }
 
 export const mediaHref = (media:{id:string;reference:string|null}) => media.reference ?? "/adventure-media/"+media.id;

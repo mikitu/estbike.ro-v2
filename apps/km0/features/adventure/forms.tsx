@@ -180,7 +180,7 @@ function RecordPreview({record}:{record:AdventureRecord}) {
   </article>;
 }
 
-function Publication({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> & {record:AdventureRecord}) {
+export function Publication({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> & {record:AdventureRecord}) {
   const transitions = {draft:["review","archived"],review:["draft","published","archived"],published:["review","archived"],archived:["draft"]} as const;
   return <><div className="summary-card"><SectionHeader title="Pregătire pentru publicare"/>
     {record.issues.length?<ul>{record.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>:<p>Toate verificările automate sunt îndeplinite.</p>}</div>
@@ -261,11 +261,11 @@ function Access({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> 
   </>;
 }
 
-function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path"|"canManage"|"canPublish"> & {record:AdventureRecord}) {
+export function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path"|"canManage"|"canPublish"> & {record:AdventureRecord}) {
   return <><div className="summary-card"><SectionHeader title="Materiale asociate"/>
     {record.media.length?record.media.map(item=><div key={item.id}><p><a href={adventureAsset(item.reference,item.id)}>
       {item.caption??item.alt??item.provenance}</a> · {({cleared:"Drepturi confirmate",pending:"Drepturi în evaluare",restricted:"Utilizare restricționată"} as Record<string,string>)[item.rights]}
-      {item.role==="hero"?" · Imagine principală":""}{item.illustrative?" · Ilustrație":""}</p>
+      {item.role==="hero"?" · Imagine principală":""}{item.illustrative?" · Ilustrație":""}{item.detached?" · Ascuns în WEB":""}</p>
       {canPublish&&<details><summary>Editează drepturile și metadatele</summary>
         <MutationForm action={mutate.bind(null,"media-edit",path,record.id)} title="Salvează materialul" heading={false}>
           <input type="hidden" name="asset" value={item.id}/>
@@ -273,20 +273,29 @@ function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path"|"canM
             labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>
           <Field name="caption" label="Legendă" value={item.caption??undefined} optional/><Field name="alt" label="Text alternativ" value={item.alt??undefined} optional/>
           <Field name="credit" label="Credit" value={item.credit??undefined} optional/>
-          {item.role==="gallery"&&check("makeHero","Folosește ca imagine principală")}</>)}
+          <Field name="licenseUrl" label="Licență (adresă HTTPS)" value={item.licenseUrl??undefined} type="url" optional/>
+          {record.kind==="destination"&&<Field name="position" label="Ordine" value={item.position?.toString()} type="number" optional/>}
+          {item.role==="gallery"&&!item.detached&&check("makeHero","Folosește ca imagine principală")}</>)}
         </MutationForm></details>}
+      {record.kind==="destination"&&canPublish&&["hero","gallery","video"].includes(item.role)&&
+        <MutationForm action={mutate.bind(null,"media-visibility",path,record.id)} heading={false}
+          title={item.detached?"Reactivează materialul":"Ascunde materialul"}
+          confirmation={item.detached?"Reactivezi acest material în destinație?":"Ascunzi acest material din destinație?"}>
+          <input type="hidden" name="asset" value={item.id}/>{!item.detached&&<input type="hidden" name="detach" value="1"/>}
+        </MutationForm>}
       </div>):<p>Adaugă o imagine, o referință video sau o dovadă documentară.</p>}</div>
     {canManage&&<MutationForm action={mutate.bind(null,"media",path,record.id)} title="Asociază materialul" heading={false}>
       {grid(<><SelectField name="role" label="Rol" options={["hero","gallery","video","evidence"]} labels={{hero:"Imagine principală",gallery:"Galerie",video:"Video",evidence:"Dovadă"}}/>
         <Field name="reference" label="Referință HTTPS" optional/><label>Fișier local<input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf"/></label>
         <Field name="caption" label="Legendă" optional/><Field name="alt" label="Text alternativ" optional/><Field name="credit" label="Credit" optional/>
+        <Field name="licenseUrl" label="Licență (adresă HTTPS)" type="url" optional/>
         <Field name="provenance" label="Proveniență"/><Field name="position" label="Ordine" type="number" optional/>
         <SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value="pending"
           labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>{check("illustrative","Imagine ilustrativă")}</>)}
     </MutationForm>}</>;
 }
 
-function Recommendations({record,path,canManage}: Pick<EditorProps,"path"|"canManage"> & {record:AdventureRecord}) {
+export function Recommendations({record,path,canManage}: Pick<EditorProps,"path"|"canManage"> & {record:AdventureRecord}) {
   const roles={required:"Obligatoriu",recommended:"Recomandat",optional:"Opțional",vehicle:"Vehicul",service:"Pregătire în service"};
   return <><div className="summary-card"><SectionHeader title="Recomandări editoriale"/>
     {record.recommendations.map(item=><p key={item.id}>{item.title} · {roles[item.role as keyof typeof roles]}{item.notes?" · "+item.notes:""}</p>)}
