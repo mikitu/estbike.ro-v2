@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import cicloturCoordinates from "./ciclotur-planning-line.json";
 import type { ReliefRegion } from "./map-geography";
 
 type Point = [number, number];
@@ -26,7 +27,13 @@ function findPreviewEntry<T>(slug: string, file: string): T | undefined {
   }
 }
 
+const publicCicloturLine: VeloPlanningLine = {
+  coordinates: cicloturCoordinates,
+  mapKind: "out_and_back",
+};
+
 export function getVeloPlanningLine(slug: string) {
+  if (slug === "cicloturul-apusenilor") return publicCicloturLine;
   return findPreviewEntry<VeloPlanningLine>(slug,
     process.env.ESTBIKE_VELO_MAP_PREVIEW_FILE ?? join(process.cwd(), ".next", "velo-planning-lines.json"));
 }
