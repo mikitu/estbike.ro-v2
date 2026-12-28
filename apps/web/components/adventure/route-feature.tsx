@@ -92,6 +92,34 @@ function stageInterval(title: string, distances: Map<string, number>) {
   return `${kilometers(start)} – ${kilometers(end)}`;
 }
 
+function RouteAccess({ access }: { access: NonNullable<PublicAdventureRecord["routeAccess"]> }) {
+  if (access.status === "confirmed") {
+    const date = new Intl.DateTimeFormat("ro-RO", { dateStyle: "long", timeZone: "UTC" })
+      .format(new Date(access.confirmedAt));
+    return <div className="rf-practical">
+      <p>Acces confirmat de {access.institution} la <time dateTime={access.confirmedAt}>{date}</time>.</p>
+      {access.conditions && <p>{access.conditions}</p>}
+    </div>;
+  }
+
+  const message = {
+    unconfirmed: "Accesul pe întregul traseu nu este confirmat.",
+    partial: "Accesul este confirmat doar pe o parte din traseu.",
+    expired: "Confirmarea accesului a expirat.",
+  }[access.status];
+  const authority = access.authority;
+  return <div className="rf-practical">
+    <p>{message}</p>
+    {authority && <>
+      <p>Pentru verificare, contactează {authority.institution}.</p>
+      <p className="rf-source-links">
+        <a href={`tel:${authority.phone.replace(/[^+\d]/g, "")}`}>{authority.phone}</a>
+        <a href={authority.website} target="_blank" rel="noopener noreferrer">Site oficial</a>
+      </p>
+    </>}
+  </div>;
+}
+
 export async function RouteFeature({ item, fallbackImage, children }: {
   item: PublicAdventureRecord;
   fallbackImage: string;
@@ -188,9 +216,9 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const kit = kitHref({ univers: universe?.slug, activitate: kitActivity, sursa: "adventure_hub" });
   const kitPhoto = kitPhotos[`${universe?.slug}/${kitActivity}`];
   const hasAbout = Boolean(intro || expectations || overviewHighlights.length || other.length || faq.length);
-  const hasAccess = Boolean(surface.length || practical.length || safety.length || profile || sourceLinks.length);
+  const hasAccess = Boolean(surface.length || practical.length || safety.length || profile || sourceLinks.length || item.routeAccess);
   const compactAccess = hasAbout && markers.length > 0 && hasAccess && !profile && !practical.length
-    && !safety.length && !sourceLinks.length && surface.length === 1;
+    && !safety.length && !sourceLinks.length && !item.routeAccess && surface.length === 1;
 
   return <main className="route-feature" id="continut">
     <header className="rf-hero">
@@ -210,7 +238,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
         <p>{item.summary}</p>
         <RouteFeatureActions id={item.id} title={item.title} href={path} mapHref={markers.length ? "#harta-traseului" : undefined}
           gpxHref={geometry && item.gpxMediaId ? `/adventure-media/${item.gpxMediaId}` : undefined}
-          officialGpxHref={officialGpx?.href}/>
+          officialGpxHref={item.routeAccess && !geometry ? undefined : officialGpx?.href}/>
       </div>
     </header>
 
@@ -248,11 +276,12 @@ export async function RouteFeature({ item, fallbackImage, children }: {
             <RouteMapAttribution markers={markers} tracks={Boolean(geometry)}/>
           </section>}
           {hasAccess && <Panel title={profile ? "Profil de altitudine" : surface.length
-            ? practical.length || safety.length || sourceLinks.length ? "Suprafață și acces" : "Suprafață"
+            ? practical.length || safety.length || sourceLinks.length || item.routeAccess ? "Suprafață și acces" : "Suprafață"
             : "Acces"} className="rf-surface">
             {profile && <ElevationProfile lines={profile}/>}
             {surface.length > 0 && (profile ? <p className="rf-profile-surface"><strong>Suprafață</strong> {surface.join(" · ")}</p> :
               <ul>{surface.map(entry => <li key={entry}>{entry}</li>)}</ul>)}
+            {item.routeAccess && <RouteAccess access={item.routeAccess}/>}
             {practical.length > 0 && <div className="rf-practical">
               {practical.map((block, index) => <p key={index}>{block.text}</p>)}
             </div>}

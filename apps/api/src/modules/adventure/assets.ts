@@ -76,19 +76,49 @@ export class AdventureAssets {
     });
   }
 
+  saveAccessAuthority(actor: string, route: string, authority: z.infer<typeof contract.accessAuthorityInput>['authority']) {
+    return commercialWrite(this.db,actor,'adventure.access.authority',route,async db => {
+      await lockContent(db,route,'route');
+      if (authority) {
+        await db.query(`INSERT INTO adventure_route_access_authorities (route_id,institution,phone,website)
+          VALUES ($1,$2,$3,$4) ON CONFLICT (route_id) DO UPDATE SET
+          institution=excluded.institution,phone=excluded.phone,website=excluded.website`,
+        [route,authority.institution,authority.phone,authority.website]);
+      } else {
+        await db.query('DELETE FROM adventure_route_access_authorities WHERE route_id=$1',[route]);
+      }
+      return { id: route };
+    });
+  }
+
   verify(actor: string, route: string, input: z.infer<typeof contract.verificationInput>) {
     const id = randomUUID();
     if (Date.parse(input.validUntil) <= Date.now()) throw new BadRequestException('Data de expirare trebuie să fie în viitor.');
     return commercialWrite(this.db,actor,'adventure.access.verify',route,async db => {
-      await lockContent(db,route,'route');
+      const current = await lockContent(db,route,'route');
+      if (!input.versionId) {
+        const { rows: [routeState] } = await db.query(`SELECT c.details->>'activity' AS activity,a.version_id
+          FROM adventure_content c JOIN adventure_route_access a ON a.id=c.id WHERE c.id=$1`,[route]);
+        if (current.revision !== input.expectedRevision || routeState.version_id)
+          throw new ConflictException('Fișa s-a modificat. Reîncarcă și verifică versiunea curentă.');
+        if (!routeState.activity) throw new BadRequestException('Configurează activitatea traseului.');
+      }
+      if (input.confirmedAt) {
+        const { rows: [period] } = await db.query(`SELECT $1::date <= (now() AT TIME ZONE 'Europe/Bucharest')::date
+          AND $1::date <= ($2::timestamptz AT TIME ZONE 'Europe/Bucharest')::date AS valid`,[input.confirmedAt,input.validUntil]);
+        if (!period.valid) throw new BadRequestException('Verifică data răspunsului și perioada de valabilitate.');
+      }
       if (input.evidenceMediaId) {
         const evidence = await db.query(`SELECT id FROM adventure_media WHERE content_id=$1 AND id=$2 AND role='evidence' AND NOT illustrative`,[route,input.evidenceMediaId]);
         if (!evidence.rowCount) throw new BadRequestException('Selectează o dovadă documentară a traseului.');
       }
       await db.query(`INSERT INTO adventure_route_verifications(id,route_id,route_version_id,result,verification_type,
-        source_name,source_url,reference,evidence_media_id,notes,verified_by,valid_until)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,[id,route,input.versionId,input.result,input.type,input.sourceName,
-        input.sourceUrl ?? null,input.reference ?? null,input.evidenceMediaId ?? null,input.notes ?? null,actor,input.validUntil]);
+        source_name,source_url,reference,evidence_media_id,notes,verified_by,valid_until,
+        route_revision,confirmed_at,authority_contact,segment_reference,public_conditions)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,[id,route,input.versionId ?? null,input.result,input.type,input.sourceName,
+        input.sourceUrl ?? null,input.reference ?? null,input.evidenceMediaId ?? null,input.notes ?? null,actor,input.validUntil,
+        input.versionId ? null : current.revision,input.confirmedAt ?? null,input.authorityContact ?? null,
+        input.segmentReference ?? null,input.publicConditions ?? null]);
       return { id };
     });
   }

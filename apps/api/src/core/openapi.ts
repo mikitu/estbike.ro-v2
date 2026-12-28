@@ -327,6 +327,7 @@ export const openapi = {
     '/v1/staff/adventure/records/{id}/recommendations': { post:adventureWrite('addAdventureRecommendation','post',adventure.recommendationInput,recordPath,manageAdventure) },
     '/v1/staff/adventure/routes/{id}/versions': { post:adventureWrite('uploadAdventureGpx','post',adventure.gpxInput,recordPath,manageAdventure) },
     '/v1/staff/adventure/routes/{id}/versions/{version}/approval': { post:adventureWrite('approveAdventureGpx','post',undefined,[id,adventurePath('version')],publishAdventure) },
+    '/v1/staff/adventure/routes/{id}/access-authority': { patch:adventureWrite('saveAdventureAccessAuthority','patch',adventure.accessAuthorityInput,recordPath,publishAdventure) },
     '/v1/staff/adventure/routes/{id}/verifications': { post:adventureWrite('verifyAdventureAccess','post',adventure.verificationInput,recordPath,publishAdventure) },
     '/v1/staff/adventure/routes/{id}/restrictions': { post:adventureWrite('restrictAdventureAccess','post',adventure.restrictionInput,recordPath,publishAdventure) },
     '/v1/staff/adventure/media/{id}': { get:adventureMedia('getAdventureStaffMedia',true) },

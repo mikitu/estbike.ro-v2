@@ -78,7 +78,7 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
       await db.query('DELETE FROM adventure_enquiry_notes WHERE enquiry_id=ANY($1::uuid[])',[enquiryIds]);
       await db.query('DELETE FROM adventure_enquiries WHERE id=ANY($1::uuid[]) OR email=$2',[enquiryIds,email]);
       await db.query('DELETE FROM adventure_sessions WHERE id=ANY($1::uuid[])',[sessionIds]);
-      for(const table of ['adventure_route_restrictions','adventure_route_verifications','adventure_route_versions']) {
+      for(const table of ['adventure_route_restrictions','adventure_route_verifications','adventure_route_versions','adventure_route_access_authorities']) {
         await db.query('DELETE FROM '+table+' WHERE route_id=ANY($1::uuid[])',[contentIds]);
       }
       for(const table of ['adventure_disciplines','adventure_universes','adventure_recommendations','adventure_media']) {
@@ -153,6 +153,34 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   assert.equal(ideaDetail.gpxMediaId,null);
   assert.deepEqual((await call('GET',publicPath+'/browse?kind=route&q='+encodeURIComponent(ideaBody.title),200,undefined,null)).items,[]);
   assert.deepEqual((await call('GET',publicPath+'/discovery?universe=velo&q='+ideaBody.slug,200,undefined,null)).items.map(item=>item.id),[idea]);
+  const authority = {institution:'QA authority',phone:'0245 207 624',website:'https://example.invalid/access'};
+  const authorityPath=staffPath+'/routes/'+idea+'/access-authority';
+  await call('PATCH',authorityPath,403,{authority},viewerToken);
+  await call('PATCH',authorityPath,200,{authority});
+  const ideaPublicPath=publicPath+'/content/route/'+ideaBody.slug+'?includeConcepts=true';
+  const ideaPublic=()=>call('GET',ideaPublicPath,200,undefined,null);
+  assert.deepEqual((await ideaPublic()).routeAccess,{status:'unconfirmed',authority});
+  const evidencePath=staffPath+'/routes/'+idea+'/verifications';
+  const ideaEvidence={
+    expectedRevision:(await get(idea)).revision,result:'permitted',type:'Authority response',sourceName:authority.institution,
+    reference:'QA evidence',confirmedAt:new Date(Date.now()-86400000).toISOString().slice(0,10),
+    validUntil:new Date(Date.now()+3600000).toISOString(),authorityContact:'Private authority contact',
+  };
+  await call('POST',evidencePath,409,{...ideaEvidence,expectedRevision:ideaEvidence.expectedRevision-1});
+  const partial=(await call('POST',evidencePath,201,{...ideaEvidence,segmentReference:'km 0–6'})).id;
+  assert.deepEqual((await ideaPublic()).routeAccess,{status:'partial',authority});
+  assert.equal((await ideaPublic()).gpxMediaId,null);
+  const recorded=(await call('POST',evidencePath,201,{...ideaEvidence,publicConditions:'Daylight only'})).id;
+  const confirmedIdea=await ideaPublic();
+  assert.deepEqual(confirmedIdea.routeAccess,{status:'confirmed',institution:authority.institution,
+    confirmedAt:ideaEvidence.confirmedAt,conditions:'Daylight only'});
+  assert.equal(confirmedIdea.gpxMediaId,null);
+  assert.ok(!JSON.stringify(confirmedIdea).includes('Private authority contact'));
+  assert.equal((await get(idea)).verifications.find(item=>item.id===recorded).authority_contact,ideaEvidence.authorityContact);
+  await db.query(`UPDATE adventure_route_verifications SET verified_at=now()-interval '2 days',
+    valid_until=now()-interval '1 day' WHERE id=ANY($1::uuid[])`,[[partial,recorded]]);
+  assert.deepEqual((await ideaPublic()).routeAccess,{status:'expired',authority});
+
   const routeBody=seed('route',{details:{activity:'QA'},links:[{id:destination,role:'destination'}]});
   const route=await record(routeBody);
   await publish(route,'review');
@@ -163,6 +191,11 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
     gpx:recordedGpx,sourceReference:'Synthetic test',expectedRevision:(await get(route)).revision,
   })).id;
   await call('POST',staffPath+'/routes/'+route+'/versions/'+version1+'/approval',201);
+  await call('POST',staffPath+'/routes/'+route+'/verifications',201,{
+    versionId:version1,result:'permitted',type:'QA',sourceName:'Synthetic test',reference:'Partial evidence',
+    segmentReference:'km 0–6',validUntil:new Date(Date.now()+3600000).toISOString(),
+  });
+  await publish(route,'published',409);
   const versionOneEvidence=(await call('POST',staffPath+'/routes/'+route+'/verifications',201,{
     versionId:version1,result:'permitted',type:'QA',sourceName:'Synthetic test',reference:'QA-only evidence',
     validUntil:new Date(Date.now()+3600000).toISOString(),notes:'Private verification note',
@@ -201,6 +234,11 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   }
   const linked=await call('GET',publicPath+'/content/destination/'+destinationBody.slug,200,undefined,null);
   assert.ok(linked.related.some(item=>item.slug===routeBody.slug));
+  await call('PATCH',staffPath+'/routes/'+route+'/verifications/'+versionOneEvidence+'/withdrawal',200,{reason:'Expired source'});
+  await call('PATCH',staffPath+'/routes/'+route+'/access-authority',200,{authority});
+  const routeFallback=await call('GET',routePath+'?includeConcepts=true',200,undefined,null);
+  assert.deepEqual(routeFallback.routeAccess,{status:'unconfirmed',authority});
+  assert.equal(routeFallback.gpxMediaId,null);
   await call('POST',staffPath+'/routes/'+route+'/versions',201,{gpx:gpx.replace('0.1','0.2'),sourceReference:'Second version',expectedRevision:(await get(route)).revision});
   await call('GET',routePath,404,undefined,null);
   await call('GET',publicPath+'/media/'+publicRoute.gpxMediaId,404,undefined,null);
