@@ -24,6 +24,15 @@ const reliefRegions: ReliefRegion[] = [
       { title: "Lacul Bolboci", point: [25.430, 45.360] },
     ],
   },
+  {
+    bounds: { west: 22.595, south: 46.343, east: 23.075, north: 46.625 },
+    image: "/assets/adventure/maps/albac-relief.webp",
+    places: [
+      { title: "Pasul Vârtop", point: [22.661824, 46.518762], terrain: true },
+      { title: "Arieșeni", point: [22.754381, 46.476776] },
+      { title: "Gârda de Sus", point: [22.828465, 46.455705] },
+    ],
+  },
 ];
 
 export function reliefForPoints(points: number[][], planned?: ReliefRegion) {

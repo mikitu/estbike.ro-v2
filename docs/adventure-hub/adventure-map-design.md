@@ -29,3 +29,7 @@ Buildul WEB webpack și verificarea TypeScript au trecut. În Chromium, la 1440 
 Comparația cu macheta la aceleași lățimi a dus la corectarea filtrelor mobile, a scării, a încadrării și a suprapunerii dintre atribuire și reperul activ. Interfața folosește antetul și subsolul global. Previzualizarea pe datele publice AWS, doar în citire, a probat în Chromium destinații canonice în toate cele cinci universuri. Marcajele apropiate din explorarea generală sunt grupate. Harta locală are înregistrări poziționate VELO și stări goale verificate pentru celelalte universuri.
 
 Endpointurile locale și AWS au livrat `geometry`, `elevationProfile` și `gpxMediaId` nule pentru circuitul nr. 5. Linkul GPX oficial a răspuns cu HTTP 200. Capturile, comparațiile și probele se află în dosarul de materiale `adventure-map-est-132/implementare`. Revizia este disponibilă local pentru acceptanță funcțională.
+
+## Valea Arieșului Mare
+
+Harta pentru Albac folosește `albac-relief.webp`, derivat din Copernicus GLO-30, dalele N46 E022 și N46 E023. Limitele georeferențiate sunt longitudine 22,595–23,075 și latitudine 46,343–46,625. Reperele Pasul Vârtop, Arieșeni și Gârda de Sus provin din OpenStreetMap. Selectarea reliefului este geografică și se folosește în fișe și în Adventure Map. [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) · [Atribuire OSM](https://www.openstreetmap.org/copyright)
