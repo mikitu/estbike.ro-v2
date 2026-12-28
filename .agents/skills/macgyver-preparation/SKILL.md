@@ -15,6 +15,10 @@ Leagă [fișa de compoziție](../../../docs/adventure-hub/editorial-crew.md#fiș
 
 În ghidul tehnic, păstrează o singură definiție `preparation` pentru sumar, panou și PDF. Verifică ordinea, identitățile și totalurile grupelor. Folosește o listă scurtă separată când tratează un alt moment, cum ar fi ultima verificare lângă motocicletă. Leagă kitul doar prin activitatea și slotul care există în configurație.
 
+Pentru montaje alternative, declară grupurile din care cititorul alege în `groupChoice`. Totalul, PDF-ul și transferul către kit folosesc grupele comune și grupa selectată, iar schimbarea selecției păstrează bifele celuilalt montaj. O piesă condițională se poate marca „Nu se aplică”. Păstrează legătura de kit utilă când catalogul oferă doar categorii și evită transferul către un slot generic care ar confunda mai multe piese distincte.
+
+În [reperul VELO](../../../docs/adventure-hub/editorial-inventory.md#referința-aprobată-05--ghid-de-pregătire-velo), `kit.tyreSetupGroups` leagă grupurile prin UUID de contextul cameră sau tubeless din Build Your Kit. Verifică destinația pentru fiecare alegere. Ilustrează grupele comune și alternativele cu piesa distinctivă vizibilă, apoi lasă fișele de lucru să ocupe lățimea completă după panoul lateral.
+
 ## INTERACTIVE
 
 În INPUT integrează echipamentul existent și rutina descrisă. În AUTO explică rolul straturilor, ordinea și verificările relevante fără a inventa experiența navetistului.

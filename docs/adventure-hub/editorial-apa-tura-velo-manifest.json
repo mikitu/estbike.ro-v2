@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "title": "Cum planifici apa pentru o tură de o zi",
+    "subtitle": "Capacitatea de transport ar trebui să țină cont de temperatură și de distanța dintre punctele de reaprovizionare.",
+    "summary": "Capacitatea de transport ar trebui să țină cont de temperatură și de distanța dintre punctele de reaprovizionare.",
+    "composition": "magazine",
+    "template": "adventure-preparation-guide",
+    "category": "ghid",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [],
+    "tags": [
+      "hidratare",
+      "pregătire",
+      "tură de o zi"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "e2327cc4-efd2-493f-a513-84f06b1c1a61",
+      "alt": "Ciclist lângă o bicicletă gravel cu un bidon pe cadru, pe un drum de vară",
+      "caption": "Apa pentru primul segment pleacă odată cu tine.",
+      "credit": "Adventure Hub · Ilustrație AI"
+    },
+    "focal": {
+      "desktopWidth": 72,
+      "x": 73,
+      "y": 25
+    },
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "afec5df2-dce5-4e55-a57f-d78f3f6090bf",
+        "schemaVersion": 1,
+        "heading": "Începe cu porțiunea fără apă",
+        "anchor": "distanta",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Pune pe traseu punctele unde poți lua apă potabilă. Pentru fiecare porțiune, estimează timpul la ritmul turei, cu urcări și pauze cu tot. Treizeci de kilometri pe asfalt și treizeci de kilometri de gravel la deal pot însemna două planuri diferite. O urcare lungă sau o porțiune pe care mergi pe lângă bicicletă schimbă timpul până la următoarea oprire.",
+            "Pleci cu suficientă apă până la prima oprire confirmată. După ce umpli bidoanele, refaci calculul pentru porțiunea următoare. Capacitatea pe care o montezi pe bicicletă trebuie să acopere segmentul care cere cel mai mult."
+          ]
+        }
+      },
+      {
+        "id": "3d545cec-14cd-4bfc-a76e-4b727bbc289d",
+        "schemaVersion": 1,
+        "anchor": "lista",
+        "type": "preparation",
+        "content": {
+          "title": "Verifică înainte să pleci",
+          "description": "Bifează ce ai confirmat pentru traseul de azi.",
+          "groups": [
+            {
+              "groupId": "b65aac3b-6728-4efb-ac2f-e7273c63fc38",
+              "title": "Opririle de pe traseu",
+              "description": "Verifică unde poți să umpli și cât durează până acolo.",
+              "icon": "map",
+              "image": {
+                "mediaRef": "130d8983-2c0b-48a8-a0f2-acda65eb277c",
+                "alt": "Un bidon de bicicletă și o sticlă sigilată la o oprire în sat",
+                "caption": "O oprire intră în plan după ce confirmi că poți lua apă potabilă.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "entries": [
+                {
+                  "itemId": "0009d57f-cb71-4406-a546-1413a1887afb",
+                  "title": "Timpul până la fiecare oprire",
+                  "description": "Am inclus urcările, ritmul grupului și pauzele de pe porțiune.",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "9dfd6d1c-8a0f-4ecb-a455-4c9a31d1e06f",
+                  "title": "Apa potabilă și programul",
+                  "description": "Am confirmat sursa și accesul, inclusiv dacă ajung mai târziu.",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "f8ac657b-b907-41d5-a77e-5ffe1f8d5a4d",
+                  "title": "Alternativa dacă oprirea cade",
+                  "description": "Știu unde pot reumple mai departe sau pe unde pot scurta.",
+                  "requirement": "required"
+                }
+              ]
+            },
+            {
+              "groupId": "a96f5dbd-d4c3-41b6-a586-33fb41a4f7b7",
+              "title": "Apa de pe bicicletă",
+              "description": "Probează echipamentul pe care îl iei în tură.",
+              "icon": "backpack",
+              "image": {
+                "mediaRef": "6e9aace8-e904-410f-aefe-598430e4d0c8",
+                "alt": "Două bidoane în suporturile montate pe cadrul bicicletei",
+                "caption": "Verifică dacă poți scoate ambele bidoane cu bicicleta încărcată.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "entries": [
+                {
+                  "itemId": "9a7b6704-9606-41a5-a793-9c235295420c",
+                  "title": "Capacitatea pentru porțiunea solicitantă",
+                  "description": "Am loc pentru apa estimată și pentru rezerva aleasă.",
+                  "requirement": "required"
+                },
+                {
+                  "itemId": "0b4a7ab9-bde7-4c05-a626-46282ebd7ff2",
+                  "title": "Accesul la bidoane sau furtun",
+                  "description": "Pot ajunge la apă cu bidoanele și bagajele montate.",
+                  "requirement": "required"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "74ef58e5-f341-4f23-ab0d-a8bbecfb2001",
+        "schemaVersion": 1,
+        "heading": "Împarte tura între opririle confirmate",
+        "anchor": "segmente",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "În exemplu, tura durează patru ore. Ai o oprire după 1 h 30 min și mai pedalezi 2 h 30 min până la sosire. Cu oprirea deschisă, pleci cu apă pentru prima parte și completezi înainte de porțiunea mai lungă. Dacă oprirea cade, trebuie să poți acoperi toate cele patru ore sau să schimbi traseul.",
+            "Verifică prognoza pentru orele în care vei fi efectiv pe traseu. Soarele, căldura, efortul și timpul până la următoarea oprire pot schimba planul. Pornește de la cât ai băut în ture comparabile și ajustează pentru condițiile zilei."
+          ],
+          "illustration": true,
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Cum se personalizează planul de hidratare în funcție de efort și mediu, în recomandările NATA.",
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634236/"
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "09acbfea-51ba-4b27-a4ee-0f739801e259",
+            "alt": "Traseul de patru ore este împărțit în segmente de o oră și jumătate și două ore și jumătate de o oprire confirmată.",
+            "caption": "Schemă conceptuală a exemplului. Lungimea segmentelor reprezintă timpul, nu kilometrii.",
+            "credit": "Adventure Hub · Schemă editorială"
+          },
+          "mediaSide": "right",
+          "ratio": "3 / 1",
+          "mediaLayout": "60/40",
+          "mediaFit": "contain"
+        }
+      },
+      {
+        "id": "a282aaab-567e-4dd3-a6b6-e561b1e3a83b",
+        "schemaVersion": 1,
+        "heading": "Câtă apă încape în planul tău?",
+        "anchor": "exemplu",
+        "placement": "wide",
+        "type": "comparison-table",
+        "content": {
+          "rowHeading": "Porțiune",
+          "columns": [
+            {
+              "title": "Zi răcoroasă · 0,40 L/h"
+            },
+            {
+              "title": "Zi călduroasă · 0,60 L/h"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Start → oprire · 1 h 30 min",
+              "cells": [
+                "0,85 L",
+                "1,15 L"
+              ]
+            },
+            {
+              "label": "Oprire → sosire · 2 h 30 min",
+              "cells": [
+                "1,25 L",
+                "1,75 L"
+              ]
+            },
+            {
+              "label": "Fără oprire · 4 h",
+              "cells": [
+                "1,85 L",
+                "2,65 L"
+              ]
+            }
+          ],
+          "wrap": true,
+          "notes": "Exemplu orientativ cu două consumuri ipotetice. Fiecare celulă înseamnă timp × consum estimat + 0,25 L rezervă la începutul segmentului. Valorile arată cât să poți transporta pentru scenariul ales. Nu sunt ținte de băut."
+        }
+      },
+      {
+        "id": "f06b786e-102e-4552-a2fa-143b01ef5591",
+        "schemaVersion": 1,
+        "heading": "Confirmă apa și pune o alternativă pe hartă",
+        "anchor": "oprire",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Verifică în ziua plecării programul magazinului sau al terasei și accesul în direcția din care vii. La o cișmea, caută o confirmare actuală că apa e potabilă. Un izvor limpede sau un simbol pe hartă nu confirmă că apa e sigură de băut.",
+            "Dacă punctul rămâne incert, calculează porțiunea până la următoarea sursă confirmată. În exemplul călduros, fără oprirea de la mijloc ai avea nevoie să poți transporta aproximativ 2,65 L la plecare. Dacă nu îți încape volumul sau condițiile s-au înrăutățit, scurtează traseul ori alege o variantă cu o oprire sigură."
+          ],
+          "illustration": true,
+          "focusY": 25,
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "CDC explică de ce apa netratată din teren poate fi nesigură chiar și atunci când arată limpede.",
+                  "url": "https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html"
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "130d8983-2c0b-48a8-a0f2-acda65eb277c",
+            "alt": "Un bidon de bicicletă și o sticlă sigilată la o oprire în sat",
+            "caption": "Reumplere cu apă potabilă.",
+            "credit": "Adventure Hub · Ilustrație AI"
+          },
+          "mediaSide": "right",
+          "ratio": "5 / 2",
+          "mediaLayout": "65/35",
+          "mediaFit": "cover"
+        }
+      },
+      {
+        "id": "da6c26d8-7d9e-41dd-a305-8e5b4a459f2d",
+        "schemaVersion": 1,
+        "heading": "Alege cum duci apa",
+        "anchor": "transport",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "compact",
+          "items": [
+            {
+              "title": "Bidoane pe cadru",
+              "description": "La un bidon translucid vezi câtă apă a rămas. Poți reumple bidoanele separat. Probează cum ies din suport cu geanta montată. Două bidoane de 750 mL duc 1,50 L: în exemplul călduros, pentru porțiunea lungă mai lipsesc 250 mL.",
+              "image": {
+                "mediaRef": "6e9aace8-e904-410f-aefe-598430e4d0c8",
+                "alt": "Două bidoane în suporturile montate pe cadrul bicicletei",
+                "caption": "Verifică dacă poți scoate ambele bidoane cu bicicleta încărcată.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+              },
+              "cta": {
+                "label": "Vezi accesoriile pentru biciclete",
+                "reference": {
+                  "kind": "category",
+                  "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+                }
+              }
+            },
+            {
+              "title": "Rezervor în rucsac",
+              "description": "Poate adăuga volum când cadrul e mic sau ocupat. Verifică accesul la furtun, cum vezi câtă apă a rămas și dacă poți reumple rezervorul ușor. Probează rucsacul plin înainte de tură.",
+              "image": {
+                "mediaRef": "1fdc96f2-54d3-4fd0-a3a8-673381cb0e47",
+                "alt": "Rucsac de ciclism cu rezervor și furtun de băut",
+                "caption": "Rezervorul adaugă volum când spațiul pe cadru e limitat.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "reference": {
+                "kind": "category",
+                "id": "5525d1f0-dece-8fae-94dd-ac182cd2cad9"
+              },
+              "cta": {
+                "label": "Vezi rucsacurile pentru biciclete",
+                "reference": {
+                  "kind": "category",
+                  "id": "5525d1f0-dece-8fae-94dd-ac182cd2cad9"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "99f00f0c-e527-4dee-a864-aed1eeed5444",
+        "schemaVersion": 1,
+        "anchor": "kit-hidratare",
+        "placement": "wide",
+        "type": "cta",
+        "content": {
+          "title": "Build Your Kit · Hidratare",
+          "description": "După ce ai stabilit volumul de transport, deschide configuratorul VELO la rucsacuri. Verifică dacă modelul ales are loc pentru rezervorul tău și prindere pentru furtun. Pentru bidoane și suporturi, vezi accesoriile de mai sus.",
+          "cta": {
+            "label": "Deschide Build Your Kit",
+            "context": "kit"
+          },
+          "image": {
+            "mediaRef": "c49b95f2-9d21-45db-9efd-c606cbb15fc5",
+            "alt": "Rucsac de hidratare și două bidoane de ciclism pe o bancă",
+            "credit": "Adventure Hub · Ilustrație AI"
+          },
+          "variant": "outline"
+        }
+      },
+      {
+        "id": "d44a2fb7-8f73-4e2a-ad1a-5363a45c8e85",
+        "schemaVersion": 1,
+        "anchor": "plecare",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Dacă traseul, vremea și opririle se schimbă, schimbă și planul. Înainte să închizi geanta, uită-te la porțiunea cea mai lungă fără apă și vezi dacă volumul încape. E mai simplu să schimbi o linie pe hartă acasă decât să negociezi cu ultimul strop pe o urcare."
+          ]
+        }
+      },
+      {
+        "id": "a15f6eed-5eee-44d7-aacb-f3897d60a757",
+        "schemaVersion": 1,
+        "heading": "Continuă lectura",
+        "anchor": "alte-ghiduri",
+        "placement": "wide",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "849507d4-4839-4afb-82f9-c4e96afbd6b7"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "article",
+        "id": "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+      },
+      {
+        "kind": "article",
+        "id": "849507d4-4839-4afb-82f9-c4e96afbd6b7"
+      },
+      {
+        "kind": "category",
+        "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+      },
+      {
+        "kind": "category",
+        "id": "5525d1f0-dece-8fae-94dd-ac182cd2cad9"
+      }
+    ],
+    "sidebar": [],
+    "seoTitle": "Cum planifici apa pentru o tură de o zi",
+    "seoDescription": "Capacitatea de transport ar trebui să țină cont de temperatură și de distanța dintre punctele de reaprovizionare."
+  },
+  "source": "estbike-editorial-crew",
+  "isDemo": true,
+  "externalKey": "apa-tura-velo",
+  "slug": "apa-tura-velo",
+  "notes": "Revizia 7d90598ee813 aprobată pentru import și publicare după verificarea vizuală. Sursele și limitele exemplului de transport sunt în document.",
+  "changeSummary": "Ghid de pregătire VELO aprobat"
+}

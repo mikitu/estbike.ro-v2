@@ -1,0 +1,89 @@
+{
+  "slug": "trusa-pana",
+  "media": [
+    {
+      "mediaRef": "a46630b1-9639-4cd7-aac0-61bcc2c6494c",
+      "alt": "Bicicletă gravel și o trusă de pană desfăcută pe o piatră",
+      "caption": "Trusa de pană, gata de pus la loc sub șa.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/coperta.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 0,
+      "rights": "pending",
+      "sha256": "80a1cd6e8a588e33bbd40b7c0111362f398a81e7319c05eb6e18b679b947c6fc"
+    },
+    {
+      "mediaRef": "0aa961fb-17ae-47ca-a971-d48797a7dd6b",
+      "alt": "Cameră de bicicletă, petice și leviere pe un banc de lucru",
+      "caption": "O cameră de rezervă, petice compatibile și leviere.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/camera.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 1,
+      "rights": "pending",
+      "sha256": "3203469ef1d918ededebeb7ddc260a2e1d5ed1c7af4a8013784fe78a1780b775"
+    },
+    {
+      "mediaRef": "300deeb8-0057-40b0-a105-f4d03ee37b4a",
+      "alt": "Unealtă de inserție, fitiluri tubeless și o cameră pliată",
+      "caption": "Fitilurile au propria unealtă. Camera de rezervă e o opțiune dacă montajul o permite.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/tubeless.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 2,
+      "rights": "pending",
+      "sha256": "11a1919d3d60c1c781d43bd0492fc1fcc697b63236f8cc357bed37fa1a397537"
+    },
+    {
+      "mediaRef": "0af9be73-72be-4ba1-a2b6-e349c52a751d",
+      "alt": "Ciclist care probează o minipompă conectată la valva roții",
+      "caption": "Probează acasă minipompa și unealta pe care le iei efectiv în tură.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/proba.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 3,
+      "rights": "pending",
+      "sha256": "596897c54a699d9579c65a2e275be561ba307e4f4ae48f670076526950df6b4b"
+    },
+    {
+      "mediaRef": "26c76f15-a45a-4e09-a6ae-057094535796",
+      "alt": "Minipompă, două leviere și o cheie imbus",
+      "caption": "Piesele comune ale trusei.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/grup-comun.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 4,
+      "rights": "pending",
+      "sha256": "2dba6abdeb67bf1e611e8dae3b0f8a17bf772f1b66d9d90485e81bafae2b1506"
+    },
+    {
+      "mediaRef": "22451f53-4daa-4856-a54e-279e4b90935d",
+      "alt": "Cameră pliată cu valvă Presta și două petice rotunde",
+      "caption": "Cameră și petice.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/grup-camera.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 5,
+      "rights": "pending",
+      "sha256": "6e589c4cd2a67d3f3c6543a58461e243865e8430fed7eaed706cd9ad22d00e5a"
+    },
+    {
+      "mediaRef": "47626233-97ba-44d1-aa4e-5b1151e05958",
+      "alt": "Inserator cu furcă și două fitiluri tubeless",
+      "caption": "Unealtă și fitiluri tubeless.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/trusa-pana/grup-tubeless.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "position": 6,
+      "rights": "pending",
+      "sha256": "e8d8285360e1556e3f6bdb32677c52e487a1852a65ffdd0903ab9acfdad64fa3"
+    }
+  ]
+}
