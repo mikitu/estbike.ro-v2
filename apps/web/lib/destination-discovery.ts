@@ -62,15 +62,14 @@ export function destinationDiscoveryBack(value: string | string[] | undefined) {
   return destinationIndexHref(destinationState(Object.fromEntries(new URLSearchParams(value))));
 }
 
-export function destinationMapHref(state: Partial<DestinationDiscoveryState>, page?: number) {
+export function destinationMapHref(state: Partial<DestinationDiscoveryState>) {
   const params = query({ ...state, page: undefined });
   params.delete("universe");
   if (state.universe) params.set("univers", state.universe);
   params.set("tip", "destination");
-  if (page && page > 1) params.set("pagina", String(page));
   return "/adventure-map?" + params;
 }
 
 export function destinationMapState(raw: SearchParams) {
-  return destinationState({ ...raw, universe: raw.univers, page: raw.pagina });
+  return destinationState({ ...raw, universe: raw.univers, page: undefined });
 }

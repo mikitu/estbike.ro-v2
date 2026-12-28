@@ -125,7 +125,7 @@ export function RouteOverview({ item }: { item: PublicAdventureRecord }) {
           <AdventureTrack segments={item.geometry.coordinates} label={"Geometria traseului " + item.title} colour="#ec2733"/>
           {item.elevationProfile && <ElevationProfile lines={item.elevationProfile}/>}
         </> : <>
-          <CollectionMap rows={mapMarkers} relief="/assets/editorial/relief-ro.webp" details variant="adventure" label="Destinațiile propunerii de tură"/>
+          <CollectionMap rows={mapMarkers} relief="/assets/adventure/maps/romania-relief.webp" details variant="adventure" label="Destinațiile propunerii de tură"/>
           <p className="ah-route-caption">Marcajele arată destinațiile asociate propunerii.</p>
         </>}
         <div className="ah-actions">

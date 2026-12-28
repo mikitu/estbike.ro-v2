@@ -16,7 +16,7 @@ Partea de date se bazează pe API-ul existent. Fără migrare PostgreSQL, un al 
 
 ## Atribuire
 
-`MapAttribution` afișează sursele straturilor efectiv redate. Conturul Admin 0 și relieful național Natural Earth sunt în domeniul public. Relieful regional este derivat din Copernicus GLO-30. Legătura deschide documentația oficială, iar controlul „Drepturi și licențe” păstrează nota pentru derivat, declarația de răspundere și licența. Datele pentru reperele OSM au credit vizibil și legătura oficială de copyright. Un desen care afișează exclusiv o geometrie de traseu folosește proveniența versiunii și nu are strat de fundal de atribuit. [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) · [Copernicus, art. 6](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf#page=2) · [OpenStreetMap ODbL](https://www.openstreetmap.org/copyright)
+`MapAttribution` afișează sursele straturilor efectiv redate. Straturile vectoriale Natural Earth sunt în domeniul public. Standardul cartografic folosește relief Copernicus GLO-90 la nivel național și GLO-30 la nivel regional. Legătura deschide documentația oficială, iar controlul „Drepturi și licențe” păstrează nota pentru derivat, declarația de răspundere și licența. Datele pentru reperele OSM au credit vizibil și legătura oficială de copyright. Un desen care afișează exclusiv o geometrie de traseu folosește proveniența versiunii și nu are strat de fundal de atribuit. [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) · [Copernicus, art. 6](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf#page=2) · [OpenStreetMap ODbL](https://www.openstreetmap.org/copyright)
 
 ## Acceptare funcțională
 
@@ -33,3 +33,7 @@ Endpointurile locale și AWS au livrat `geometry`, `elevationProfile` și `gpxMe
 ## Valea Arieșului Mare
 
 Harta pentru Albac folosește `albac-relief.webp`, derivat din Copernicus GLO-30, dalele N46 E022 și N46 E023. Limitele georeferențiate sunt longitudine 22,595–23,075 și latitudine 46,343–46,625. Reperele Pasul Vârtop, Arieșeni și Gârda de Sus provin din OpenStreetMap. Selectarea reliefului este geografică și se folosește în fișe și în Adventure Map. [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) · [Atribuire OSM](https://www.openstreetmap.org/copyright)
+
+## Rafinarea cartografică Explorer
+
+[Standardul WEB actual](../design/adventure-map/README.md#adventure-map--canonical-cartographic-standard) documentează compoziția de Explorer cu paleta roșie, straturile statice, relația dintre relief și datele traseului și verificarea Chromium. Contextul rămâne partajabil prin adresele existente și prin selecția Explorer. Actualizarea este disponibilă ca previzualizare locală pe contractul public în citire.

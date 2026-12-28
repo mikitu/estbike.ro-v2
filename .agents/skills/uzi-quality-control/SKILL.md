@@ -82,3 +82,7 @@ La descoperirea destinațiilor compară [macheta](../../../docs/design/destinati
 ## Regresie pentru detaliul unei destinații
 
 Folosește [randarea aprobată](../../../docs/design/adventure-destination/README.md) drept bază de comparație. Verifică CTA-ul până la fișa de experiență, coperta și creditul destinației asociate, colecțiile și articolele publicate, lipsa spațiilor pentru relații indisponibile și contextul Adventure Map. În acceptanța funcțională, verifică API-ul și salvarea KM0 în PostgreSQL izolat, galeria și consimțământul abonării la destinația corectă. Înregistrează separat aprobarea vizuală și aplicarea conținutului.
+
+## Adventure Map — Canonical Cartographic Standard
+
+Verifică [standardul Adventure Map](../../../docs/design/adventure-map/README.md) în Chromium, cu capturi naționale, regionale, de munte, din Deltă, de destinație, de traseu și mobile. Probează zoom, deplasare, resetare, ecran complet, straturi, filtre, grupuri, selecție în ambele sensuri, istoric, legături directe, acțiunea canonică, lipsa overflow-ului și atribuirea. Pentru Delta Dunării Bike și Piatra Craiului MTB, confirmă eligibilitatea în răspunsul API și verifică absența geometriei, profilului și GPX-ului găzduit când versiunea nu este eligibilă.

@@ -78,3 +78,7 @@ Inspectează toate destinațiile publice și păstrează o copertă distinctă, 
 ## Detaliu de destinație aprobat
 
 Compară refinările cu [randarea canonică Zărnești](../../../docs/design/adventure-destination/approved-render-1133.png). Păstrează ritmul coloanelor și spațiul compact în jurul experiențelor. Controlează decupajul copertei destinației asociate și atribuirea vizibilă. Verifică ierarhia CTA-ului „Vezi experiența”, inclusiv la 390 px.
+
+## Adventure Map — Canonical Cartographic Standard
+
+Păstrează [compoziția aprobată și standardul cartografic](../../../docs/design/adventure-map/README.md) în toate cele trei moduri. Folosește relief verde închis, măsliniu și gri neutru, ape albastre, drumuri discrete și etichete ierarhizate. Culorile apar în sursa geografică. Păstrează accentele roșii pentru selecție, grupuri cu numărul real și acțiunea canonică. Pe desktop verifică Explorerul cu hero panoramic, filtre în stânga și fișă în hartă. În modurile contextuale verifică fișa din dreapta. Pe mobil verifică harta, lizibilitatea atribuirii și panoul pliabil. Folosește capturile versionate la comparație.

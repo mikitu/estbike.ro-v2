@@ -34,6 +34,8 @@ const publicCicloturLine: VeloPlanningLine = {
 
 export function getVeloPlanningLine(slug: string) {
   if (slug === "cicloturul-apusenilor") return publicCicloturLine;
+  // The official Piatra Craiului concept has its own published GPX link and a landmarks-only preview.
+  if (slug === "piatra-craiului-mtb") return undefined;
   return findPreviewEntry<VeloPlanningLine>(slug,
     process.env.ESTBIKE_VELO_MAP_PREVIEW_FILE ?? join(process.cwd(), ".next", "velo-planning-lines.json"));
 }

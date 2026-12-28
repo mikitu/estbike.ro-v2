@@ -18,3 +18,7 @@ Pentru un index fotografic folosește navigare compactă de univers, căutare ș
 ## Detaliul unei destinații
 
 [Păstrează compoziția canonică aprobată a fișei Zărnești](adventure-destination/README.md). Menține cardurile de experiență compacte, cu acțiune clară spre fișa canonică. Folosește coperțile și atribuirea destinațiilor asociate. Afișează colecții și lecturi doar pentru relații publice relevante, cu spațiere adaptată la conținutul disponibil.
+
+## Adventure Map — Canonical Cartographic Standard
+
+Pentru hărțile WEB, folosește compoziția, paleta verde–măsliniu–gri, ierarhia geografică, marcajele și comenzile din [standardul canonic Adventure Map](adventure-map/README.md#adventure-map--canonical-cartographic-standard). Straturile folosesc cartografie documentată și atribuire vizibilă. Acțiunea principală din fișa selectată deschide entitatea canonică. Explorerul integrează hero-ul panoramic, filtrele din stânga și fișa plutitoare. Pe mobil, harta precedă panoul pliabil. Fișele contextuale desktop păstrează coloana din dreapta.

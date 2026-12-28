@@ -5,7 +5,7 @@ import { adventureRead, detailHref, mediaHref, routeSourceLinks } from "../../li
 import { destinationDiscoveryHref, destinationMapHref, destinationMapState } from "../../lib/destination-discovery";
 import { loadDestination, previewDestinationCards } from "../../lib/adventure-destination-preview";
 import { destinationDetails, type DestinationRecord } from "../../lib/adventure-destination";
-import { exploreMap, contextualMarkers } from "../../lib/adventure-map";
+import { exploreMap, exploreDestinations, contextualMarkers } from "../../lib/adventure-map";
 import { mapKinds, type MapContext, type MapEntry, type MapKind } from "../../lib/adventure-map-types";
 import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
 import { articlePath } from "../../lib/editorial/links";
@@ -13,8 +13,8 @@ import { loadArticle } from "../../lib/editorial/api";
 import { CollectionMap, collectionRows } from "../../components/adventure/collection";
 import { ElevationProfile, estimate, kilometers, officialRouteGpx } from "../../components/adventure/route-detail";
 import { DestinationMapFilters } from "../../components/adventure/destination-index-controls";
-import { WebPagination } from "../../components/pagination";
 import { MapFilters } from "../../components/adventure/map-filters";
+import { MapExplorerHero, MapExplorerRoutes, MapExplorerSearch } from "../../components/adventure/map-explorer";
 import { MapWorkspace } from "../../components/adventure/map-workspace";
 import { getVeloPlanningLine, getVeloPlanningRelief } from "../../components/adventure/velo-planning-lines";
 import "../../components/adventure/map-workspace.css";
@@ -31,6 +31,14 @@ function queryText(value: string | string[] | undefined) {
 
 export default async function AdventureMapEntry({ searchParams }: { searchParams: SearchParams }) {
   const query = await searchParams;
+  if (query.pagina !== undefined) {
+    const current = new URLSearchParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (name === "pagina" || value === undefined) continue;
+      for (const entry of Array.isArray(value) ? value : [value]) current.append(name, entry);
+    }
+    redirect("/adventure-map" + (current.size ? "?" + current : ""));
+  }
   const articleSlug=slug(query.articol);
   if(articleSlug){
     const {article}=await loadArticle(articleSlug);
@@ -41,7 +49,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
         <Link className="arrow-link" href={articlePath(article.slug)}>Înapoi la articol</Link>
         <h1 className="site-page-title">{article.title}</h1>
         <section className="collection-view">
-          <CollectionMap rows={rows} tracks={map.content.tracks} relief={map.content.relief?"/assets/editorial/relief-ro.webp":undefined} details/>
+          <CollectionMap rows={rows} tracks={map.content.tracks} relief={map.content.relief?"/assets/adventure/maps/romania-relief.webp":undefined} details/>
           <ol>{rows.map(row=><li key={row.id}><Link href={row.href}>{row.title}</Link></li>)}</ol>
         </section>
       </main>;
@@ -62,25 +70,36 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const recordDiscipline = record?.disciplines.find(entry => entry.universe === universe)?.discipline;
   const discipline = record ? recordDiscipline : queryText(query.discipline);
   const filterKind = typeof query.tip === "string" && Object.hasOwn(mapKinds, query.tip) ? query.tip as MapKind : undefined;
-  const page = Math.max(1, Math.min(10000, Number.parseInt(queryText(query.pagina) ?? "",10) || 1));
   const electric = query.electric === "true" && universe === "velo" ? "true" : undefined;
   const destinationFilter = !key && filterKind === "destination" ? destinationMapState(query) : undefined;
-  const results = destinationFilter ? await adventureRead(client => client.destinations({
+  const results = destinationFilter ? await exploreDestinations({
     universe:destinationFilter.universe, q:destinationFilter.q, region:destinationFilter.region, activity:destinationFilter.activity,
-    season:destinationFilter.season, sort:destinationFilter.sort, page:destinationFilter.page, pageSize:48,
-  })) : undefined;
+    season:destinationFilter.season, sort:destinationFilter.sort,
+  }) : undefined;
   const mapResults = results?.data;
-  if (destinationFilter && mapResults && mapResults.pagination.page !== destinationFilter.page) {
-    redirect(destinationMapHref(destinationFilter, mapResults.pagination.page));
-  }
-  const overview = !key && !destinationFilter ? await exploreMap({ universe, kind:filterKind, discipline, page, electric }) : undefined;
+  const mapQuery = filterKind === "event" ? undefined : queryText(query.q);
+  const showcase = !key && !universe && !filterKind && !mapQuery;
+  const [overview, suggestions] = await Promise.all([
+    !key && !destinationFilter ? exploreMap({ universe, kind:filterKind, discipline, electric, q:mapQuery }) : undefined,
+    showcase ? adventureRead(client => client.discovery({ universe:"velo", kind:"route", limit:4, offset:0 })) : undefined,
+  ]);
   const destinationMarkers = destinationFilter ? (await previewDestinationCards(mapResults?.items ?? [])).flatMap(item => item.position ? [{
-    id:item.id, title:item.title, position:item.position, kind:"destination" as const, description:item.summary,
+    id:item.id, title:item.title, position:item.position, kind:"destination" as const, slug:item.slug, description:item.summary,
     href:destinationDiscoveryHref(item.slug, { ...destinationFilter, page:1 }), hrefLabel:"Vezi destinația",
     image:item.hero ? mediaHref(item.hero) : undefined, credit:item.hero?.credit ?? undefined,
     creditHref:item.hero?.sourceUrl ?? undefined, licenseHref:item.hero?.licenseUrl ?? undefined,
   }] : []) : [];
-  const points: MapEntry[] = record ? contextualMarkers(record) : overview?.markers ?? destinationMarkers;
+  const recommendedRoutes = suggestions?.data?.items.filter(item => !item.isDemo) ?? [];
+  const recommendedMarkers: MapEntry[] = recommendedRoutes.flatMap(item => item.position ? [{
+    id: item.id, slug: item.slug, title: item.title, kind: item.kind, universe: "velo", position: item.position,
+    description: item.summary, href: detailHref(item.kind, item.slug), image: item.hero ? mediaHref(item.hero) : undefined,
+    credit: item.hero?.credit ?? undefined,
+  }] : []);
+  const overviewMarkers = overview?.markers ?? destinationMarkers;
+  const indexedMarkers = new Map(overviewMarkers.map(marker => [marker.id, marker]));
+  for (const marker of recommendedMarkers) indexedMarkers.delete(marker.id);
+  const points: MapEntry[] = record ? contextualMarkers(record) : [...recommendedMarkers, ...indexedMarkers.values()];
+  const showcaseMarker = showcase ? recommendedMarkers[0]?.id : undefined;
   // The public API only supplies an approved eligible version.
   const geometry = record?.kind === "route" && !record.editorialConcept ? record.geometry : null;
   const destinationRecord = record?.kind === "destination" ? record as DestinationRecord : undefined;
@@ -96,9 +115,11 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const regionValue = record?.details.region;
   const region = linked?.region ?? (typeof regionValue === "string" ? regionValue : undefined);
   const stage = queryText(query.reper);
-  const selectedPoint = stage && points.find(point => point.pointSlug === stage
-    || (/^[1-9]\d{0,2}$/.test(stage) && point.pointIndex === Number(stage)));
-  const initial = (selectedPoint ? selectedPoint.id : undefined) ?? destinationRecord?.id;
+  const selectedPoint = stage ? points.find(point => point.pointSlug === stage
+    || (/^[1-9]\d{0,2}$/.test(stage) && point.pointIndex === Number(stage))) : undefined;
+  const explorerSelection = !key ? queryText(query.selectie) : undefined;
+  const initial = selectedPoint?.id ?? destinationRecord?.id
+    ?? (explorerSelection ? points.find(point => point.slug && `${point.kind}:${point.slug}` === explorerSelection)?.id : undefined);
   const context: MapContext | undefined = record ? {
     title: record.title, summary: record.summary, href: detailHref(record.kind, record.slug), kind,
     region: region ?? undefined, discipline: recordDiscipline,
@@ -125,33 +146,27 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
     if (official && !candidate) context.gpx = {href:official.href, external:true};
     else if (geometry && record.gpxMediaId) context.gpx = {href:mediaHref({id:record.gpxMediaId, reference:null})};
   }
-  return <main className="am-shell" id="continut">
-    <nav className="am-crumbs" aria-label="Navigare"><Link href="/adventure-hub">Adventure Hub</Link><span aria-hidden="true">›</span><span aria-current="page">Adventure Map</span></nav>
-    <div className="am-heading">
-      <h1 className="site-page-title">Adventure Map</h1>
-      {context && <p><MapPin aria-hidden="true"/>{(context.region ?? context.title).replace(/,\s*/, " · ")}</p>}
-    </div>
-    {destinationFilter ? <DestinationMapFilters key={`filters:${destinationMapHref(destinationFilter)}`} state={destinationFilter}
-      facets={mapResults?.facets ?? { regions:[], activities:[], seasons:[] }}/>
-      : <MapFilters universe={universe} discipline={discipline} kind={filterKind} electric={electric} inContext={!!record}/>}
-    <MapWorkspace key={record ? `${record.id}:${initial ?? ""}` : destinationFilter ? destinationMapHref(destinationFilter, destinationFilter.page) : `${universe}:${filterKind}:${discipline}:${page}`}
-      context={context} markers={points} lines={lines} planning={planning}
+  const filters = destinationFilter ? <DestinationMapFilters key={`filters:${destinationMapHref(destinationFilter)}`} state={destinationFilter}
+    facets={mapResults?.facets ?? { regions:[], activities:[], seasons:[] }}/>
+    : <MapFilters key={`${universe}:${filterKind}:${discipline}:${electric}:${mapQuery}`}
+      universe={universe} discipline={discipline} kind={filterKind} electric={electric} inContext={!!key} query={mapQuery}/>;
+  return <main className={`am-shell${key ? "" : " am-shell-explorer"}`} id="continut">
+    {key ? <>
+      <nav className="am-crumbs" aria-label="Navigare"><Link href="/adventure-hub">Adventure Hub</Link><span aria-hidden="true">›</span><span aria-current="page">Adventure Map</span></nav>
+      <div className="am-heading">
+        <h1 className="site-page-title">Adventure Map</h1>
+        {context && <p><MapPin aria-hidden="true"/>{(context.region ?? context.title).replace(/,\s*/, " · ")}</p>}
+      </div>
+      {filters}
+    </> : <MapExplorerHero/>}
+    <MapWorkspace key={record ? `${record.id}:${initial ?? ""}` : destinationFilter ? destinationMapHref(destinationFilter) : `${universe}:${filterKind}:${discipline}:${electric}:${mapQuery}`}
+      context={context} markers={points} lines={lines} planning={planning} showcase={showcase} showcaseMarker={showcaseMarker}
+      filters={key ? undefined : filters}
+      search={!key && !destinationFilter && filterKind !== "event" ? <MapExplorerSearch query={mapQuery}
+        filters={{ univers:universe, tip:filterKind, discipline, electric }}/> : undefined}
+      suggestions={!key && recommendedRoutes.length ? <MapExplorerRoutes items={recommendedRoutes}/> : undefined}
       bounds={destinationRecord ? destinationDetails(destinationRecord).bounds : undefined}
-      profile={profile ? <ElevationProfile lines={profile}/> : undefined} initial={initial} contextual={!!key}
+      profile={profile ? <ElevationProfile lines={profile}/> : undefined} initial={initial} contextual={!!key} kind={filterKind}
       emptyMessage={key ? requested?.unavailable ? "Fișa este temporar indisponibilă." : "Nu există repere publice pentru această selecție." : overview?.unavailable || results?.unavailable ? "Reperele sunt temporar indisponibile." : "Nu am găsit repere pentru filtrele selectate."}/>
-    {destinationFilter && mapResults ? <WebPagination label="Paginare hartă" page={mapResults.pagination.page}
-      pageSize={mapResults.pagination.pageSize} total={mapResults.pagination.totalRecords}
-      href={number => destinationMapHref(destinationFilter, number)}/>
-      : !key && overview && <WebPagination label="Paginare hartă" page={page} pageSize={48} hasMore={overview.more} href={pageLink}/>}
   </main>;
-
-  function pageLink(number:number) {
-    const next = new URLSearchParams();
-    for (const name of ["univers","tip","discipline","electric"]) {
-      const value = queryText(query[name]);
-      if (value) next.set(name,value);
-    }
-    next.set("pagina", String(number));
-    return "/adventure-map?" + next.toString();
-  }
 }

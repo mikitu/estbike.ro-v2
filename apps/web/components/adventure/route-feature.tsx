@@ -291,7 +291,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
           {markers.length > 0 && <section className="rf-map" id="harta-traseului" aria-label={mapLabel} data-planning-map={planned ? "" : undefined}>
             <RouteMapZoom>
               <div className="rf-map-image"><CollectionMap rows={markers} tracks={Boolean(geometry)} variant="route"
-                label={mapLabel} planningSegments={planningSegments} planningRelief={planningRelief} relief="/assets/editorial/relief-ro.webp"/></div>
+                label={mapLabel} planningSegments={planningSegments} planningRelief={planningRelief} relief="/assets/adventure/maps/romania-relief.webp"/></div>
             </RouteMapZoom>
             <a href={mapHref + "#harta"} className="rf-map-label"><MapPin aria-hidden="true"/>
               <span>{planned ? "Adventure Map" : mapTitle}<small>{mapLegend}</small></span><ArrowRight aria-hidden="true"/>
