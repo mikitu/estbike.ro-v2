@@ -1,4 +1,5 @@
 @import "../../../packages/ui/select.css";
+@import "../../../packages/ui/pagination.css";
 
 :root {
   color-scheme: light;
@@ -325,19 +326,14 @@ select { min-height: var(--km0-control); padding: var(--km0-space-2) var(--km0-s
 .table-card > .km0-pagination:not([data-compact]) { padding-inline: var(--km0-space-4); }
 .km0-page-range { font-variant-numeric: tabular-nums; }
 .km0-page-range:empty { display: none; }
-.km0-page-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-inline-start: auto; }
-.panel .km0-page-tools :is(.km0-page-action, select) {
-  min-width: var(--km0-icon-control); min-height: var(--km0-icon-control); width: auto;
+.km0-page-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+.panel .km0-page-tools select {
+  min-height: var(--km0-control); width: auto;
   padding: var(--km0-space-1) var(--km0-space-2); border: 1px solid var(--line); border-radius: var(--km0-control-radius);
-  background: #fff; color: var(--ink); text-decoration: none; font: inherit; font-weight: 650;
+  background: #fff; color: var(--ink); font: inherit; font-weight: 650;
 }
-.panel .km0-page-tools .km0-page-action { display: inline-grid; place-items: center; }
-.panel .km0-page-tools select { min-height: var(--km0-control); }
-.panel .km0-page-tools .km0-page-action[aria-current="page"] { border-color: var(--accent); background: #fff4ed; color: #752b15; }
-.panel .km0-page-tools :is(a, button:enabled):hover { background: #fbe3d8; }
-.km0-page-tools button:disabled, .km0-page-tools select:disabled { opacity: .6; cursor: default; }
-.km0-page-tools :is(a, button, select):focus-visible { outline: 2px solid #a73313; outline-offset: 2px; }
-.km0-pagination[data-compact] .km0-page-tools .km0-page-action { min-width: 1.85rem; min-height: 1.85rem; }
+.km0-page-tools select:disabled { opacity: .6; cursor: default; }
+.km0-page-tools select:focus-visible { outline: 2px solid #a73313; outline-offset: 2px; }
 
 /* Shared catalogue search and selection. */
 .km0-filter-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--km0-space-4); min-width: 0; }
@@ -575,3 +571,12 @@ select { min-height: var(--km0-control); padding: var(--km0-space-2) var(--km0-s
 .adventure-calendar .km0-action { white-space: normal; text-align: left; }
 .adventure-record-title { display: flex; align-items: center; gap: 12px; min-width: 180px; }
 .adventure-thumbnail { display: inline-grid; place-items: center; flex: 0 0 72px; height: 48px; border-radius: 6px; background: var(--paper) center/cover; color: var(--muted); overflow: hidden; }
+.adventure-destination-fields { width: 100%; min-width: 0; }
+.adventure-destination-groups, .adventure-destination-list { display: grid; gap: var(--km0-space-4); min-width: 0; }
+.adventure-destination-list > button, .adventure-destination-entry > button { justify-self: start; }
+.adventure-destination-list > h3, .adventure-location-group legend { font-size: var(--km0-card-title); font-weight: 650; }
+.adventure-destination-entry { display: grid; gap: var(--km0-space-3); border: 1px solid var(--line); border-radius: 8px; padding: var(--km0-space-4); min-width: 0; }
+.operation-form fieldset.adventure-location-group { display: block; }
+.adventure-location-group legend { margin-bottom: var(--km0-space-2); }
+.adventure-destination-preview { padding: var(--km0-space-4); }
+.adventure-destination-preview [aria-current="page"] { border-color: var(--accent); }

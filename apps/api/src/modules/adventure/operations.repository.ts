@@ -7,11 +7,13 @@ import { adventureWebDemoEnabled, demoContentEnabled, developmentDemoContentEnab
 import { commercialWrite } from '../audit/commercial-write';
 import { publicHero, publicPosition, checkRevision, lockContent, paged } from './content.repository';
 import { eventContentSource, eventIntakeEligible, eventOrganiserEligible } from './public-events';
+import { destinationConsent } from './contracts';
 import type * as contract from './contracts';
 
 type Session = z.infer<typeof contract.sessionInput>;
 type Status = Session['status'];
 type Enquiry = Omit<z.infer<typeof contract.enquiryInput>, 'captchaToken'>;
+type DestinationSubscription = Omit<z.infer<typeof contract.destinationSubscriptionInput>, 'captchaToken'>;
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const sessionTransitions: Record<Status, Status[]> = {
   scheduled: ['open','postponed','cancelled','completed'], open: ['scheduled','postponed','cancelled','completed'],
@@ -265,15 +267,33 @@ export class AdventureOperations {
 
   enquiries(filters: z.infer<typeof contract.enquiryQuery>) {
     return paged<z.infer<typeof contract.enquiryRow>>(this.db.pool,`SELECT e.id,e.kind,e.name,e.email,e.status,c.title,
-      e.session_id AS "sessionId",p.status AS participation,e.created_at AS "createdAt"
+      e.session_id AS "sessionId",e.content_id AS "contentId",e.consent_reference AS "consentReference",
+      p.status AS participation,e.created_at AS "createdAt"
       FROM adventure_enquiries e LEFT JOIN adventure_content c ON c.id=e.content_id
       LEFT JOIN adventure_participations p ON p.enquiry_id=e.id
       WHERE ($1 OR NOT coalesce(c.is_demo,false)) AND ($2::text IS NULL OR e.status=$2) AND ($3::text IS NULL OR e.kind=$3)
       AND ($4::text IS NULL OR p.status=$4) AND ($5::uuid IS NULL OR e.session_id=$5)
       AND ($6::text IS NULL OR strpos(lower(concat_ws(' ',e.name,e.email,e.id,e.session_id,c.title)),lower($6))>0)
-      AND ($7::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=$7))`,
+      AND ($7::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=$7))
+      AND ($8::uuid IS NULL OR (c.id=$8 AND c.kind='destination' AND e.consent_reference=$9))`,
     [demoContentEnabled(),filters.status ?? null,filters.kind ?? null,filters.participation ?? null,
-      filters.sessionId ?? null,filters.q ?? null,filters.universe ?? null],filters,'"createdAt" DESC');
+      filters.sessionId ?? null,filters.q ?? null,filters.universe ?? null,filters.destinationId ?? null,destinationConsent],filters,'"createdAt" DESC');
+  }
+
+  async subscribeToDestination(slug: string, input: DestinationSubscription) {
+    const fingerprint = digest(JSON.stringify([destinationConsent,slug,input.email]));
+    const result = await this.db.pool.query(`
+      WITH destination AS (
+        SELECT id FROM adventure_content WHERE slug=$1 AND kind='destination' AND NOT is_demo
+          AND publication='published' AND details->'notificationEnabled'='true'::jsonb FOR SHARE
+      ), received AS (
+        INSERT INTO adventure_enquiries(id,client_key,fingerprint,content_id,kind,name,email,consent_reference)
+        SELECT $2,$3,$4,id,'interest',$5,$6,$7 FROM destination
+        ON CONFLICT (content_id,lower(email)) WHERE consent_reference='adventure-destination-notification-v1' DO NOTHING
+      )
+      SELECT 1 FROM destination`, [slug,randomUUID(),randomUUID(),fingerprint,input.name,input.email,input.consentReference]);
+    if (!result.rowCount) throw new NotFoundException();
+    return { status:'received' as const };
   }
 
   async enquiry(id: string) {

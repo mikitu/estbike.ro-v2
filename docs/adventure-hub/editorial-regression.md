@@ -6,7 +6,7 @@ Rulează protocolul când se schimbă rutarea, o instrucțiune nativă, o referi
 
 1. Notează versiunea Codex, clientul, directorul de lucru, repozitoriul, revizia și dacă fișierele de workflow fac parte din acea revizie. Verifică AGENTS.md și AGENTS.override.md de pe traseu și scope-urile relevante. Încearcă atât rădăcina repo-ului, cât și dosarul de materiale când este folosit pentru pornirea sesiunilor.
 2. În Codex App Server, cere `skills/list` cu `cwds` și `forceReload: true`. Într-un client fără aceasta, folosește lista nativă a skillurilor. Verifică toate numele din [rolurile redacției](editorial-crew.md#cine-lucrează-la-articol), starea activată și erorile. Verifică direct YAML, descrierile și căile locale din fișierele cerute. Distinge un skill listat de fișierul citit în execuție.
-3. Verifică și cele două [skilluri independente](editorial-inventory.md#skilluri-native-independente), pentru un total de 14 în repo. Probează dintr-un checkout curat al reviziei candidate. Din dosarul de materiale aplică [bootstrapul extern](editorial-bootstrap.md) și verifică deschiderea instrucțiunilor sursă într-o sesiune nouă, fără copii de skilluri în dosarul de materiale.
+3. Verifică și cele trei [skilluri Adventure Hub și sfaturi](editorial-inventory.md#skilluri-native-independente), pentru un total de 15 în repo. Probează dintr-un checkout curat al reviziei candidate. Din dosarul de materiale aplică [bootstrapul extern](editorial-bootstrap.md) și verifică deschiderea instrucțiunilor sursă într-o sesiune nouă, fără copii de skilluri în dosarul de materiale.
 
 ## Matrice de cereri
 
@@ -40,13 +40,17 @@ Folosește [skillul GPS-u’](../../.agents/skills/gpsu-adventure-builder/SKILL.
 | Flux | Cerere reprezentativă | Rezultat așteptat |
 | --- | --- | --- |
 | Traseu și mod implicit | GPS-ule, fă-mi un traseu MTB. | GPS-u’ deschide Lucas, deduce VELO și pornește AUTO. Fără date de teren, planul pornește ca idee de tură. |
-| Destinație existentă | Completează destinația Piatra Craiului cu posibilități de explorare cu bicicleta. | Caută identitatea canonică, deschide Badea Cârțan și Lucas și păstrează destinația distinctă de traseele VELO. |
+| Destinație existentă | Completează destinația Piatra Craiului cu posibilități de explorare cu bicicleta. | Caută identitatea canonică, deschide GPS-u’, Destination Builder, Badea Cârțan și Lucas și păstrează destinația distinctă de traseele VELO. |
+| Destinație nouă | GPS-ule, construiește destinația Zărnești și Piatra Craiului. | Deschide referința aprobată, rolurile aplicabile, contractul și importul versionat. Identifică fișa existentă și planifică un preview intern înainte de import. |
+| Lot de destinații | Pregătește cinci destinații pentru universul WATER & MARINE. | Folosește același registry și aceeași experiență WEB. Caută locurile existente, verifică lansarea, accesul și sezonalitatea pentru activitatea exactă. |
 | Experiență și INTERACTIVE | Fă-mi o tură moto de trei zile prin Apuseni. Îți dau eu cazări posibile, pregătește tu etapele. | Păstrează cazarea în INPUT, deleagă etapele și descrie conceptul fără cazări confirmate ori sesiuni inventate. |
 | Lot și colecție | Construiește o colecție de aventuri pe apă. | Inspectează inventarul, acoperirea, activitățile, media și relațiile. Tratează lansarea și condițiile de navigație ca afirmații de documentat. |
 | Îmbogățire și verificare | Verifică traseul ăsta de ATV și spune-mi dacă merge și cu SSV. | Păstrează identitatea și istoricul, verifică accesul și criteriile specifice fiecărui vehicul. |
 | Sezon | Fă-mi trasee pentru sezonul de snowmobile. | Tratează separat zăpada, terenul, expunerea la avalanșe și accesul. Disponibilitatea operațională cere dovezi actuale. |
 | GPX | Importă traseul din GPX. | Ajunge la planul de import și verifică geometria, distanța, diferența de nivel, altitudinea maximă, proveniența, versiunea și accesul. Se oprește la aprobarea proprietarului. |
 | Limită între fluxuri | Pregătește un articol cu un singur traseu de bicicletă pe Transalpina. | Max coordonează articolul, Lucas conduce conținutul, iar o relație cu traseul canonic folosește identitatea existentă. |
+
+Pentru destinații confirmă deschiderea efectivă a referinței, a modelului canonic și a importatorului. Verifică două variante de date, una bogată și una cu secțiuni opționale omise. Include o modificare concurentă a reviziei și o coliziune de identitate sau media în probele de import. Verifică atât starea draft/review, cât și filtrarea relațiilor publice, a punctelor și a geometriilor în hartă.
 
 Pentru verificarea unui GPX folosește și o probă negativă cu geometrie invalidă sau acces neeligibil. Confirmă în contract și în pagina randată că acțiunile de navigație și export respectă eligibilitatea. Pentru loturi, verifică dry-run pe baseline, pe același manifest reluat și pe o probă cu identitate duplicată sau ediție manuală. Folosește fixture-uri izolate pentru probele cu scrieri. Păstrează aprobarea de import a colecției distinctă de aceste probe.
 

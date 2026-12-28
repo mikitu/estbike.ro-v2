@@ -1,6 +1,6 @@
 import { deepStrictEqual, equal } from "node:assert/strict";
 import { test } from "node:test";
-import { cursorPagination, filterHref, numberedPagination, paginationHref } from "../lib/pagination.ts";
+import { cursorPagination, filterHref, numberedPagination, paginationHref, paginationSlots } from "../../../packages/ui/pagination-model.ts";
 
 const path = "/operatiuni/produse";
 
@@ -70,4 +70,21 @@ test("distinguishes no matches on the first page from an empty noninitial page",
 test("an API error hides the result count and makes old cursor targets unavailable", () => {
   const page = cursorPagination({ previous: "old", next: "old", count: 0, total: 0, error: true });
   deepStrictEqual(page, { previous: undefined, next: undefined, range: undefined });
+});
+
+test("known results collapse ranges without duplicating anchors or creating single-item gaps", () => {
+  deepStrictEqual(paginationSlots(8, 24), [1, "earlier", 7, 8, 9, "later", 24]);
+  deepStrictEqual(paginationSlots(1, 24), [1, 2, 3, "later", 24]);
+  deepStrictEqual(paginationSlots(24, 24), [1, "earlier", 22, 23, 24]);
+  deepStrictEqual(paginationSlots(7, 24, 2), [1, "earlier", 5, 6, 7, 8, 9, "later", 24]);
+  deepStrictEqual(paginationSlots(2, 5), [1, 2, 3, 4, 5]);
+  deepStrictEqual(paginationSlots(1, 1), [1]);
+});
+
+test("unknown totals offer the supported next page while stale known offsets can recover", () => {
+  deepStrictEqual(paginationSlots(4, undefined, 1, true), [3, 4, 5]);
+  deepStrictEqual(paginationSlots(4, undefined, 1, false), [3, 4]);
+  const stale = numberedPagination({ pageNumber: 50, limit: 25, count: 0, total: 64 });
+  equal(stale.previous.pageNumber, 3);
+  equal(stale.next, undefined);
 });

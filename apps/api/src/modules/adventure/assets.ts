@@ -138,7 +138,7 @@ export class AdventureAssets {
     });
   }
 
-  async media(actor: string, content: string, input: z.infer<typeof contract.mediaInput>,article=false) {
+  async media(actor: string, content: string, input: z.infer<typeof contract.recordMediaInput>,article=false) {
     if (article && input.role === 'evidence') throw new BadRequestException('Alege un fișier media editorial.');
     if (input.role === 'video' && !input.reference) throw new BadRequestException('Adaugă o referință video HTTPS.');
     const id = randomUUID();
@@ -147,9 +147,9 @@ export class AdventureAssets {
       const owner = article ? 'article_id' : 'content_id';
       const role = article && input.role === 'hero' ? 'gallery' : input.role;
       await db.query(`INSERT INTO adventure_media(id,${owner},role,bucket,object_key,mime,reference,caption,alt,credit,
-        provenance,rights,illustrative,position,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+        provenance,rights,illustrative,position,created_by,license_url) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [id,content,role,bucket,key,input.mime ?? null,input.reference ?? null,input.caption ?? null,input.alt ?? null,
-        input.credit ?? null,input.provenance,input.rights,input.illustrative,input.position,actor]);
+        input.credit ?? null,input.provenance,input.rights,input.illustrative,input.position,actor,input.licenseUrl ?? null]);
       return { id };
     });
     if (!input.data || !input.mime) return persist(null,null);
@@ -164,23 +164,44 @@ export class AdventureAssets {
     return withUpload(id,bytes,input.mime,persist);
   }
 
-  updateMedia(actor: string, content: string, id: string, input: z.infer<typeof contract.mediaUpdate>,article=false) {
+  updateMedia(actor: string, content: string, id: string, input: z.infer<typeof contract.recordMediaUpdate>,article=false) {
     return commercialWrite(this.db,actor,'adventure.media.edit',content,async db => {
-      await lockAssetOwner(db,content,article);
+      const record = await lockAssetOwner(db,content,article);
       const owner = article ? 'article_id' : 'content_id';
+      if (input.detached !== undefined) {
+        if (record?.kind !== 'destination' || input.makeHero)
+          throw new BadRequestException('Actualizează separat coperta și vizibilitatea din galeria destinației.');
+        const selected = await db.query(`SELECT 1 FROM adventure_media WHERE content_id=$1 AND id=$2 AND role IN ('hero','gallery','video')`,[content,id]);
+        if (!selected.rowCount) throw new NotFoundException();
+        if (input.detached) {
+          const inUse = await db.query(`SELECT 1 FROM adventure_content c WHERE c.id=$1 AND (
+            c.details->>'featuredMediaId'=$2 OR c.details->>'videoMediaId'=$2
+            OR c.details->'points' @> jsonb_build_array(jsonb_build_object('mediaId',$2::text))
+            OR c.details->'highlights' @> jsonb_build_array(jsonb_build_object('mediaId',$2::text))
+            OR EXISTS (SELECT 1 FROM adventure_discovery_pages p WHERE p.hero_media_id=$2::uuid)
+            OR EXISTS (SELECT 1 FROM adventure_discovery_navigation n WHERE n.hero_media_id=$2::uuid)
+            OR EXISTS (SELECT 1 FROM adventure_article_references r JOIN adventure_articles a ON a.id=r.article_id
+              WHERE r.kind='media' AND r.target_id=$2::uuid AND r.revision=a.published_revision AND a.archived_at IS NULL)
+          )`,[content,id]);
+          if (inUse.rowCount) throw new ConflictException('Înlocuiește sau elimină referințele către acest material înainte de ascundere.');
+        }
+      }
       if (input.makeHero) {
         if (article || input.rights!=='cleared') throw new BadRequestException('Alege o imagine autorizată pentru copertă.');
         const candidate = await db.query(`SELECT 1 FROM adventure_media m
-          WHERE m.content_id=$1 AND m.id=$2 AND m.role IN ('hero','gallery')
+          WHERE m.content_id=$1 AND m.id=$2 AND m.role IN ('hero','gallery') AND m.detached_at IS NULL
           AND NOT EXISTS (SELECT 1 FROM adventure_discovery_pages p WHERE p.hero_media_id=m.id)
           AND NOT EXISTS (SELECT 1 FROM adventure_discovery_navigation n WHERE n.hero_media_id=m.id)`,[content,id]);
         if (!candidate.rowCount) throw new BadRequestException('Alege o imagine din galeria fișei.');
-        await db.query(`UPDATE adventure_media SET role='gallery' WHERE content_id=$1 AND id<>$2 AND role='hero'`,[content,id]);
+        await db.query(`UPDATE adventure_media SET role='gallery' WHERE content_id=$1 AND id<>$2 AND role='hero' AND detached_at IS NULL`,[content,id]);
       }
       const result = await db.query(`UPDATE adventure_media SET rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position),
-        role=CASE WHEN $8 THEN 'hero' ELSE role END
+        role=CASE WHEN $8 THEN 'hero' ELSE role END,
+        license_url=CASE WHEN $9 THEN $10 ELSE license_url END,
+        detached_at=CASE WHEN $11::boolean THEN coalesce(detached_at,now()) WHEN NOT $11 THEN NULL ELSE detached_at END
         WHERE ${owner}=$1 AND id=$2 AND role<>'gpx'`,
-      [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null,input.makeHero ?? false]);
+      [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null,input.makeHero ?? false,
+        input.licenseUrl !== undefined,input.licenseUrl ?? null,input.detached ?? null]);
       if (!result.rowCount) throw new NotFoundException();
       return { id };
     });
@@ -203,7 +224,7 @@ export class AdventureAssets {
       LEFT JOIN ${eventContentSource('$4')} visible ON visible.id=c.id LEFT JOIN adventure_route_access a ON a.id=c.id
       WHERE m.id=$1 AND m.object_key IS NOT NULL AND (
         (NOT $3 AND ($2 OR NOT coalesce(c.is_demo,owner.is_demo))) OR
-        ($3 AND (
+        ($3 AND m.detached_at IS NULL AND (
           (m.role IN ('hero','gallery') AND m.rights='cleared' AND EXISTS (
             SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
             WHERE rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision

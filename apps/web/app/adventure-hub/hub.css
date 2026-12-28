@@ -47,7 +47,7 @@
   gap: calc(9 * var(--u));
   border-bottom: 1px solid #333d42;
 }
-.hub-universe-nav a, .hub-category-nav a, .hub-pagination a {
+.hub-universe-nav a, .hub-category-nav a {
   position: relative;
   min-height: calc(30 * var(--u));
   display: inline-flex;
@@ -68,7 +68,7 @@
   background: #3b454b;
 }
 .hub-universe-nav svg { width: calc(22 * var(--u)); height: calc(19 * var(--u)); }
-.hub-universe-nav a[aria-current], .hub-category-nav a[aria-current], .hub-pagination a[aria-current] {
+.hub-universe-nav a[aria-current], .hub-category-nav a[aria-current] {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
@@ -205,8 +205,6 @@
 .hub-search-form input, .hub-search-form select, .hub-article-controls input { background: #171f24; color: var(--paper); min-height: 42px; border: 1px solid var(--hub-edge); border-radius: 5px; padding: 6px 9px; }
 .hub-search-form > div:first-of-type { flex: 1 1 16rem; }
 .hub-result-count { color: #d0d4d5; margin-block: 6px 12px; }
-.hub-pagination { margin-block: 16px; display: flex; gap: 7px; flex-wrap: wrap; }
-.hub-pagination a { border: 1px solid var(--hub-edge); min-width: 40px; min-height: 36px; }
 .hub-empty, .hub-season-universes > div, .hub-article-sidebar { border: 1px solid var(--hub-edge); border-radius: 7px; background: #161e23; padding: 14px; }
 .hub-empty p { margin: 5px 0; }
 .hub-related { margin-block: calc(24 * var(--u)); }

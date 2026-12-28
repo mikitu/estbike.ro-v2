@@ -2,6 +2,8 @@
 
 [GPS-u’](../../.agents/skills/gpsu-adventure-builder/SKILL.md) pregătește fișele canonice din Adventure Hub. Un ghid de destinație sau de traseu redactat ca articol urmează [fluxul Max](editorial-authoring-guide.md) și poate trimite la aceleași fișe.
 
+Pentru destinații, deschide și [GPS-u’ Destination Builder](../../.agents/skills/gpsu-destination-builder/SKILL.md) și [referința WEB aprobată](../design/adventure-destination/README.md). [Zărnești și Piatra Craiului](zarnesti-destination-import.md) documentează inventarul, formatul propunerii și importul împreună cu verificările de acces și media.
+
 ## Identitate și structură
 
 | Entitate | Conținut | Relații |

@@ -1,7 +1,7 @@
 import { evaluateCompatibility } from "../../lib/shop/compatibility";
 import { pickVehicleVariant } from "../../lib/vehicles/detail-data";
 import { vehicleRepository } from "../../lib/vehicles/data";
-import { BadgeCheck, ChevronLeft, ChevronRight, Headphones, RotateCcw, Search, ShieldCheck, Truck, X } from "lucide-react";
+import { BadgeCheck, ChevronRight, Headphones, RotateCcw, Search, ShieldCheck, Truck, X } from "lucide-react";
 import Link from "next/link";
 import { serviceParts, serviceHref } from "../../lib/service/config";
 import { universes } from "../../lib/adventure";
@@ -13,6 +13,7 @@ import { catalogueHeroImage, catalogueRepository, shopBrands, shopCategories } f
 import { availabilityLabels, type ShopProduct } from "../../lib/shop/types";
 import { ArrowLink, Photo } from "../visuals";
 import { CatalogueFilters, type FacetGroup } from "./catalogue-filters";
+import { WebPagination } from "../pagination";
 import { ProductGrid } from "./catalogue-product-card";
 import { CatalogueToolbar } from "./catalogue-toolbar";
 import { websiteListing } from "../../lib/website-api";
@@ -122,23 +123,6 @@ function CatalogueChips({ query, route, reset, groups }: { query: CatalogueQuery
   </ul>;
 }
 
-function CataloguePagination({ query, route, totalPages }: { query: CatalogueQuery; route: CatalogueRoute; totalPages: number }) {
-  if (totalPages <= 1) return null;
-  const start = Math.max(1, Math.min(query.page - 2, totalPages - 4));
-  const numbers = [...new Set([1, ...Array.from({ length: Math.min(totalPages, 5) }, (_, index) => start + index), totalPages])].sort((a, b) => a - b);
-  const href = (page: number) => catalogueHref(route, { ...query, page }) + "#catalogue-results";
-  return <nav className="catalogue-pagination" aria-label="Paginare">
-    {query.page > 1 && <Link href={href(query.page - 1)} aria-label="Pagina anterioară"><ChevronLeft aria-hidden="true" /></Link>}
-    {numbers.map((page, index) => (
-      <div key={page}>
-        {index > 0 && page - numbers[index - 1] > 1 && <span aria-hidden="true">…</span>}
-        <Link href={href(page)} aria-label={"Pagina " + page} aria-current={page === query.page ? "page" : undefined}>{page}</Link>
-      </div>
-    ))}
-    {query.page < totalPages && <Link href={href(query.page + 1)} aria-label="Pagina următoare"><ChevronRight aria-hidden="true" /></Link>}
-  </nav>;
-}
-
 export async function CataloguePage({ params, route, category, discovery }: { params: CatalogueParams; route: CatalogueRoute; category?: string; discovery?: React.ReactNode }) {
   const remote = await websiteListing<{
     query: CatalogueQuery; items: ShopProduct[]; total: number; totalPages: number; bounds: [number, number]; groups: FacetGroup[];
@@ -223,7 +207,8 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
           <CatalogueChips query={query} route={route} reset={reset} groups={displayedGroups} />
           {total > 0 ? <>
             <ProductGrid products={remote?.items ?? matches.slice((page - 1) * pageSize, page * pageSize)} view={query.view} />
-            <CataloguePagination query={{ ...query, page }} route={route} totalPages={totalPages} />
+            <WebPagination page={page} pageSize={pageSize} total={total} label="Paginare produse"
+              href={next => catalogueHref(route, { ...query, page: next }) + "#catalogue-results"} />
           </> : <div className="catalogue-empty">
             <Search aria-hidden="true" /><h3>Niciun produs găsit</h3>
             <p>Încearcă o altă căutare sau ajustează filtrele.</p>

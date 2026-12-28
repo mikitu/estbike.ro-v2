@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../packages/ui/select.css";
+@import "../../../packages/ui/pagination.css";
 
 :root {
   --ink: #101214;

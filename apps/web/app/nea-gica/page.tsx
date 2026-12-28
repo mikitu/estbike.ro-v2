@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { WebPagination } from "../../components/pagination";
 import { loadDailyTips, neaGicaArchive, neaGicaPortrait, presentDailyTip } from "../../lib/nea-gica";
 import "./archive.css";
 
@@ -58,12 +57,7 @@ export default async function NeaGicaArchive({ searchParams }: {
               {page === 1 ? "Încă nu sunt sfaturi publicate." : "Nu sunt sfaturi pe această pagină."}
             </p>
           )}
-          {(page > 1 || results.hasMore) && (
-            <nav className="nea-archive-pagination" aria-label="Paginare sfaturi">
-              {page > 1 && <Link className="site-action" href={pageHref(page - 1)}><ArrowLeft aria-hidden="true" /> Pagina anterioară</Link>}
-              {results.hasMore && <Link className="site-action" href={pageHref(page + 1)}>Pagina următoare <ArrowRight aria-hidden="true" /></Link>}
-            </nav>
-          )}
+          <WebPagination page={page} pageSize={pageSize} hasMore={results.hasMore} href={pageHref} label="Paginare sfaturi"/>
         </>
       )}
     </main>

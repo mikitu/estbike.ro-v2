@@ -18,7 +18,7 @@ export async function findShowroomOptions(kind:"manufacturer"|"vehicleModel"|"ve
   return {...result,items:result.items.map(logo),selected:result.selected?logo(result.selected):null};
 }
 
-export type OptionKind = "adventureDestination" | "adventureRoute" | "adventureExperience" | "adventureOrganiser" | "adventureArticle" | "adventureDiscoveryExperience" | "fitmentProduct" | "fitmentSku" | "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
+export type OptionKind = "adventureDestination" | "adventureRoute" | "adventureExperience" | "adventureOrganiser" | "adventureArticle" | "adventureCollection" | "adventureDiscoveryExperience" | "adventureCanonicalRoute" | "adventureCanonicalExperience" | "fitmentProduct" | "fitmentSku" | "salesAssignee" | "showroomDocument" | "manufacturer" | "vehicleModel" | "listing" | "staff" | "sku" | "vehicle" | "source" | "brand" | "category" | "product" | "customer" | "partner";
 
 export async function findOptions(kind: OptionKind, term: string, offset = 0, scope?:string) {
   const { api } = await requireSession();
@@ -26,6 +26,10 @@ export async function findOptions(kind: OptionKind, term: string, offset = 0, sc
   const search = term.slice(0,120)||undefined;
   if (kind === "adventureArticle") {
     const result = await api.get("/v1/staff/adventure/editorial/registry",{query:{...page,q:search,publication:"published"}});
+    return {...result,items:result.items.map(item=>({id:item.id,label:item.title}))};
+  }
+  if (kind === "adventureCollection") {
+    const result=await api.get("/v1/staff/adventure/collections",{query:{...page,q:search}});
     return {...result,items:result.items.map(item=>({id:item.id,label:item.title}))};
   }
   if (kind === "adventureDiscoveryExperience") {
@@ -38,11 +42,15 @@ export async function findOptions(kind: OptionKind, term: string, offset = 0, sc
     const result = await api.get("/v1/staff/adventure/organisers",{query:{...page,q:term.slice(0,120)||undefined}});
     return {...result,items:result.items.map(item=>({id:item.id,label:item.name}))};
   }
-  if (kind === "adventureDestination" || kind === "adventureRoute" || kind === "adventureExperience") {
-    const kinds={adventureDestination:"destination",adventureRoute:"route",adventureExperience:"experience"} as const;
+  if (kind === "adventureDestination" || kind === "adventureRoute" || kind === "adventureExperience" ||
+      kind === "adventureCanonicalRoute" || kind === "adventureCanonicalExperience") {
+    const kinds={adventureDestination:"destination",adventureRoute:"route",adventureExperience:"experience",
+      adventureCanonicalRoute:"route",adventureCanonicalExperience:"experience"} as const;
+    const canonical=kind==="adventureCanonicalRoute"||kind==="adventureCanonicalExperience";
     const result=await api.get("/v1/staff/adventure/content/{kind}",{params:{kind:kinds[kind]},
       query:{...page,q:term.slice(0,120)||undefined,sort:"title"}});
-    return {...result,items:result.items.filter(item=>item.id!==scope&&item.publication!=="archived").map(item=>({id:item.id,label:item.title}))};
+    return {...result,items:result.items.filter(item=>item.id!==scope&&item.publication!=="archived"&&(!canonical||!item.isDemo))
+      .map(item=>({id:item.id,label:item.title}))};
   }
   if (kind === "fitmentProduct" || kind === "fitmentSku") {
     const [id,productId] = (scope??"").split(":");

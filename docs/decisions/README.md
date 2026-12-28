@@ -22,3 +22,4 @@
 - [ADR-0019 — Source-preserving frontend bootstrap](0019.md) · Accepted
 - [ADR-0020 — Filtre și editare de produse în KM0](0020-product-catalogue.md) · Accepted
 - [ADR-0021 — Proveniența filtrelor de produs](0021-storefront-product-facets.md) · Accepted
+- [ADR-0051 — Fișa de destinație Adventure Hub](0051-adventure-destination-experience.md) · Implemented locally

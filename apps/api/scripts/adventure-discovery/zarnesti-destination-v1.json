@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "target": {
+    "id": "d2ed20e6-ef18-45e6-baf1-86f186a229b3",
+    "slug": "zarnesti-brasov",
+    "baselineRevision": 3
+  },
+  "content": {
+    "title": "Zărnești și Piatra Craiului",
+    "summary": "Din Zărnești, creasta albă a Craiului se arată deasupra pădurilor. La poalele ei găsești chei, sate risipite pe dealuri și trasee pentru mers pe jos sau cu bicicleta.",
+    "subtitle": "La poalele crestei de calcar",
+    "details": {
+      "geographyType": "Montană",
+      "county": "Brașov",
+      "nationalPark": "Piatra Craiului",
+      "altitude": {
+        "minimumMeters": 735,
+        "maximumMeters": 2238
+      },
+      "activities": [
+        "MTB",
+        "Drumeție"
+      ],
+      "recommendedSeason": "Mai – Octombrie",
+      "seasons": [
+        "primavara",
+        "vara",
+        "toamna"
+      ],
+      "regionalStory": "Zărneștiul stă la marginea Țării Bârsei, acolo unde valea se strânge spre munte. Pe drumul din Prăpăstii, pereții de calcar se ridică de o parte și de alta a văii. Din satele Măgura și Peștera, același masiv se vede din largul fânețelor, printre case răsfirate pe dealuri. Poți începe cu o plimbare prin chei sau îți poți face planul pentru o zi mai lungă, pe unul dintre traseele deschise.",
+      "regionalHighlights": [
+        "Chei de calcar la ieșirea din Zărnești",
+        "Sate și fânețe în culoarul Rucăr–Bran",
+        "Trasee marcate de drumeție și MTB"
+      ],
+      "bounds": {
+        "west": 25.16,
+        "south": 45.45,
+        "east": 25.34,
+        "north": 45.59
+      },
+      "heroFocalPoint": {
+        "x": 61,
+        "y": 71
+      },
+      "featuredMediaId": "d784b79f-9ca1-484f-92cf-8b05571173fa",
+      "preparation": [
+        {
+          "kind": "transport",
+          "summary": "Mașină · Autobuz · Tren din Brașov",
+          "text": "Dinspre Brașov intri prin Râșnov. Pentru tren sau autobuz, consultă operatorul înainte de plecare. Dacă iei bicicleta, verifică în prealabil condițiile de transport.",
+          "url": "https://www.visitzarnesti.ro/ro/cum-ajung"
+        },
+        {
+          "kind": "accommodation",
+          "summary": "Pensiuni · Cabane · Campare desemnată",
+          "text": "Caută cazare în Zărnești și în satele din apropiere. Verifică direct disponibilitatea și accesul. În parc se campează doar în locurile desemnate.",
+          "url": "https://www.visitzarnesti.ro/ro/cazare"
+        },
+        {
+          "kind": "food",
+          "summary": "Aprovizionare în oraș și în sate",
+          "text": "Ia apă și mâncare înainte de a urca. Pentru o oprire la masă în sat, verifică programul înainte de plecare."
+        },
+        {
+          "kind": "park_rules",
+          "summary": "Trasee marcate · Ia deșeurile cu tine",
+          "text": "Rămâi pe traseele oficiale deschise. Focul este permis doar în locurile amenajate, iar vizitarea poate presupune achitarea tarifului de parc.",
+          "url": "https://www.pcrai.ro/reguli-vizitare"
+        },
+        {
+          "kind": "access",
+          "summary": "Cu bicicleta, doar pe rutele desemnate",
+          "text": "Verifică traseele de ciclism și eventualele restricții la administrația parcului. Accesul motorizat este supus regulilor ariei protejate.",
+          "url": "https://www.pcrai.ro/trasee-bicicleta"
+        },
+        {
+          "kind": "season",
+          "summary": "Verifică starea traseului înainte de plecare",
+          "text": "Din mai până în octombrie poți planifica mai ușor ieșiri la poale. Pe creastă, vremea și starea potecii decid dacă traseul ales rămâne potrivit.",
+          "url": "https://www.pcrai.ro/reguli-vizitare"
+        }
+      ],
+      "highlights": [
+        {
+          "kind": "wildlife",
+          "title": "Natura sălbatică",
+          "text": "În parc trăiesc ursul brun, lupul și râsul, iar capra neagră folosește zonele stâncoase. Păstrează distanța față de animale și nu le hrăni.",
+          "mediaId": "b8d3f2bb-0a2e-4764-a765-26450a369d19"
+        },
+        {
+          "kind": "geology",
+          "title": "Calcarul Craiului",
+          "text": "Din calcar s-au format atât muchiile masivului, cât și cheile înguste ale văii. Piscul Baciului, numit și La Om, ajunge la 2.238 m."
+        }
+      ],
+      "points": [
+        {
+          "slug": "prapastiile-zarnestilor",
+          "name": "Prăpăstiile Zărneștilor",
+          "description": "Chei cu pereți înalți de calcar.",
+          "position": {
+            "latitude": 45.52413,
+            "longitude": 25.27691
+          },
+          "mediaId": "86c43aa3-4a65-4d2f-a310-52952e31691c"
+        },
+        {
+          "slug": "la-table",
+          "name": "La Table",
+          "description": "Răscruce de trasee lângă Poiana Vlădușca.",
+          "position": {
+            "latitude": 45.51758,
+            "longitude": 25.22806
+          },
+          "mediaId": "b1257e3f-b67a-4442-8457-1522eed78612"
+        },
+        {
+          "slug": "magura",
+          "name": "Măgura",
+          "description": "Gospodării și fânețe cu vedere spre creastă.",
+          "position": {
+            "latitude": 45.52393,
+            "longitude": 25.29458
+          },
+          "mediaId": "d784b79f-9ca1-484f-92cf-8b05571173fa"
+        },
+        {
+          "slug": "pestera",
+          "name": "Peștera",
+          "description": "Sat risipit pe culmile culoarului Rucăr–Bran.",
+          "position": {
+            "latitude": 45.50878,
+            "longitude": 25.28732
+          },
+          "mediaId": "6bdd2cf1-94b7-4ea9-a405-e51020c35a0e"
+        },
+        {
+          "slug": "cabana-brusturet",
+          "name": "Cabana Brusturet",
+          "description": "Reper geografic în valea dinspre Dâmbovicioara.",
+          "position": {
+            "latitude": 45.47154,
+            "longitude": 25.22605
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "Administrația Parcului · localizare și limite",
+          "url": "https://www.pcrai.ro/localizare",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Administrația Parcului · raportul de activitate 2022, relief (p. 24)",
+          "url": "https://www.pcrai.ro/files/pdf/Raport%20anual%20de%20activitate%20-%202022.pdf#page=24",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Centrul de informare Zărnești · cadrul natural",
+          "url": "https://www.visitzarnesti.ro/ro/cadrul-natural",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Administrația Parcului · atracții, chei și creastă",
+          "url": "https://www.pcrai.ro/atractii-turistice",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Administrația Parcului · fauna",
+          "url": "https://www.pcrai.ro/fauna",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Administrația Parcului · vizitare",
+          "url": "https://www.pcrai.ro/reguli-vizitare",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Administrația Parcului · planul integrat de management, art. 46–62",
+          "url": "https://www.pcrai.ro/files/pdf/Plan%20management.pdf#page=309",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Administrația Parcului · circuitul MTB nr. 5",
+          "url": "https://www.pcrai.ro/trasee-bicicleta",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Visit Zărnești · transport",
+          "url": "https://www.visitzarnesti.ro/ro/cum-ajung",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "Visit Zărnești · cazare",
+          "url": "https://www.visitzarnesti.ro/ro/cazare",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "OpenStreetMap · Prăpăstiile Zărneștilor",
+          "url": "https://www.openstreetmap.org/node/576014669",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "OpenStreetMap · La Table",
+          "url": "https://www.openstreetmap.org/node/1674387388",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "OpenStreetMap · Măgura",
+          "url": "https://www.openstreetmap.org/node/315494854",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "OpenStreetMap · Peștera",
+          "url": "https://www.openstreetmap.org/node/315494537",
+          "verifiedOn": "2026-12-28"
+        },
+        {
+          "label": "OpenStreetMap · Cabana Brusturet",
+          "url": "https://www.openstreetmap.org/node/1674387575",
+          "verifiedOn": "2026-12-28"
+        }
+      ],
+      "verification": {
+        "status": "verified",
+        "verifiedOn": "2026-12-28",
+        "notes": "Verificare documentară a geografiei, fotografiilor și regulilor vizitării. Intervalul de altitudine este al reliefului parcului, conform Administrației. Limitele sunt ale cadrului editorial pentru hartă. Sezonul este orientativ pentru ieșiri la poale. Activitățile și reperele nu confirmă accesul la data vizitei."
+      },
+      "notificationEnabled": true
+    }
+  },
+  "media": [
+    {
+      "id": "71ca4d01-65ac-4690-83d9-dae3a1e4a08d",
+      "role": "hero",
+      "reference": "/assets/adventure/destinations/piatra-craiului/creasta-zanoaga.webp",
+      "caption": "Creasta Pietrei Craiului, din Poiana Zănoaga",
+      "alt": "Panoramă a crestei calcaroase și a pădurilor de la poalele ei, din Poiana Zănoaga",
+      "credit": "Xulescu g · CC BY-SA 4.0 · redimensionată în WebP",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Piatra_Craiului_Mountains.jpg",
+      "rights": "cleared",
+      "illustrative": false,
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "d784b79f-9ca1-484f-92cf-8b05571173fa",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/piatra-craiului-repere/magura-creasta.jpg",
+      "caption": "Măgura · gospodării și fânețe",
+      "alt": "Case răsfirate pe pajiștile de la Măgura, sub Piatra Craiului",
+      "credit": "Marek Ślusarczyk (Tupungato) · CC BY 3.0 · redimensionată",
+      "provenance": "https://commons.wikimedia.org/wiki/File:01_Magura,_Romania_-_Piatra_Craiului_mountains.jpg",
+      "rights": "cleared",
+      "illustrative": false,
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "id": "86c43aa3-4a65-4d2f-a310-52952e31691c",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/piatra-craiului-repere/prapastii.webp",
+      "caption": "Prăpăstiile Zărneștilor · drumul prin cheile de calcar",
+      "alt": "Drum de pietriș între pereții de calcar ai Prăpăstiilor Zărneștilor",
+      "credit": "Xulescu g · CC BY-SA 4.0 · redimensionată în WebP",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Prapastiile_Zarnestilor_3.jpg",
+      "rights": "cleared",
+      "illustrative": false,
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "b1257e3f-b67a-4442-8457-1522eed78612",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/piatra-craiului-repere/la-table-imprejurimi.jpg",
+      "caption": "La Table · peisaj din împrejurimi",
+      "alt": "Poiană și conifere în apropiere de La Table",
+      "credit": "Giuseppe Milo · CC BY 2.0 · redimensionată",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Piatra_Craiului,_Southern_Carpathians_-_Romania_-_Landscape_photography_(36815374365).jpg",
+      "rights": "cleared",
+      "illustrative": false,
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+    },
+    {
+      "id": "6bdd2cf1-94b7-4ea9-a405-e51020c35a0e",
+      "role": "gallery",
+      "reference": "/assets/adventure/destinations/piatra-craiului/pestera.webp",
+      "caption": "Peștera, în culoarul Rucăr–Bran",
+      "alt": "Gospodării așezate pe dealurile din Peștera",
+      "credit": "Petr Vodička, Wikipedia · CC BY-SA 4.0 · redimensionată în WebP",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Piatra_Craiului_Pestera.jpg",
+      "rights": "cleared",
+      "illustrative": false,
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "id": "49b19a4e-9c07-45b1-8c11-5199a08f9e97",
+      "role": "gallery",
+      "reference": "/assets/adventure/destinations/piatra-craiului/creasta-nordica.webp",
+      "caption": "Creasta nordică a Pietrei Craiului",
+      "alt": "Panoramă cu muchii calcaroase, pajiști și păduri din Piatra Craiului",
+      "credit": "Xulescu g · CC BY-SA 2.0 · redimensionată în WebP",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Piatra_Craiului_Mountains_(45942164324).jpg",
+      "rights": "cleared",
+      "illustrative": false,
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    },
+    {
+      "id": "1a56f7fe-e182-47c3-b3b5-3b5e63957d0f",
+      "role": "gallery",
+      "reference": "/assets/adventure/destinations/piatra-craiului/crai-iarna.webp",
+      "caption": "Piatra Craiului iarna, văzută din Fundata",
+      "alt": "Creasta Pietrei Craiului acoperită de zăpadă, văzută de la Fundata",
+      "credit": "Vlad.saileanu · domeniu public · redimensionată în WebP",
+      "provenance": "https://commons.wikimedia.org/wiki/File:VS_Fundata_Brasov_07_Fundata_iarna.JPG",
+      "rights": "cleared",
+      "illustrative": false
+    },
+    {
+      "id": "b8d3f2bb-0a2e-4764-a765-26450a369d19",
+      "role": "gallery",
+      "reference": "/assets/adventure/destinations/piatra-craiului/urs-brun.webp",
+      "caption": "Urs brun · fotografie ilustrativă de specie",
+      "alt": "Un urs brun, într-un cadru de prezentare a speciei",
+      "credit": "Magnus Johansson · CC BY-SA 2.0 · redimensionată în WebP",
+      "provenance": "https://commons.wikimedia.org/wiki/File:Bear_(Ursus_arctos).jpg",
+      "rights": "cleared",
+      "illustrative": true,
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    }
+  ],
+  "relations": {
+    "routes": [
+      {
+        "id": "492e8f2b-24c4-58bd-88a2-e107de60c72e",
+        "slug": "piatra-craiului-mtb"
+      }
+    ],
+    "experiences": [
+      {
+        "id": "5a23416d-e157-5ca1-89af-18e3cfd34258",
+        "slug": "tura-de-weekend-carpatii-pe-doua-roti"
+      }
+    ],
+    "collections": [],
+    "guides": [],
+    "destinations": [
+      {
+        "id": "6a091c3c-c871-57ba-8ce5-eed2e2942934",
+        "slug": "moieciu-de-jos"
+      }
+    ]
+  },
+  "unavailable": [
+    "Registrul public local nu are colecții Adventure 365 non-demo.",
+    "Registrul editorial local conține doar articole publicate demonstrative.",
+    "Cabana Brusturet este confirmată ca reper geografic. Lipsește o fotografie directă cu reutilizare autorizată.",
+    "Lipsește un clip video cu drepturi de publicare.",
+    "Nu a fost găsită o cotă documentată pentru un punct de referință din oraș. Intervalul afișat este al parcului.",
+    "Geometria, profilul și GPX-ul găzduit de EST BIKE pentru circuitul MTB nr. 5 sunt blocate în fluxul de publicare existent."
+  ]
+}

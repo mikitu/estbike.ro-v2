@@ -138,6 +138,9 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   assert.deepEqual(first.universes,['snow','velo']);
   await call('PATCH',staffPath+'/records/'+destination,200,{...destinationBody,title:destinationBody.title+' editat',expectedRevision:first.revision});
   await call('PATCH',staffPath+'/records/'+destination,409,{...destinationBody,expectedRevision:first.revision});
+  await call('POST',staffPath+'/records/'+destination+'/media',201,{
+    role:'hero',reference:'https://example.invalid/cover.webp',rights:'cleared',provenance:'Local HTTP test',
+  });
   await publish(destination,'review');
   await publish(destination,'published');
   const ideaBody=seed('route',{slug:'qa-http-idea-'+suffix,title:'Adventure QA idea '+suffix,editorialConcept:true,

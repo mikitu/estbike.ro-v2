@@ -356,6 +356,40 @@ export interface paths {
         patch: operations["updateAdventureRecord"];
         trace?: never;
     };
+    "/v1/staff/adventure/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["listAdventureCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/adventure/destinations/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires adventure.read. */
+        get: operations["previewAdventureDestination"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/staff/adventure/records/{id}/publication": {
         parameters: {
             query?: never;
@@ -783,6 +817,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/adventure/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdventureDestinations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/adventure/content/{kind}": {
         parameters: {
             query?: never;
@@ -889,6 +939,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["submitAdventureEnquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/adventure/destinations/{slug}/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["subscribeAdventureDestination"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17252,10 +17318,44 @@ export interface operations {
                         countryCode?: string;
                         region?: string;
                         locality?: string;
+                        county?: string;
+                        nationalPark?: string;
                         position?: {
                             latitude: number;
                             longitude: number;
                         };
+                        bounds?: {
+                            west: number;
+                            east: number;
+                            south: number;
+                            north: number;
+                        };
+                        altitude?: {
+                            settlementMeters?: number;
+                            minimumMeters?: number;
+                            maximumMeters?: number;
+                        };
+                        activities?: string[];
+                        recommendedSeason?: string;
+                        seasons?: string[];
+                        regionalStory?: string;
+                        regionalHighlights?: string[];
+                        heroFocalPoint?: {
+                            x: number;
+                            y: number;
+                        };
+                        /** Format: uuid */
+                        featuredMediaId?: string;
+                        /** Format: uuid */
+                        videoMediaId?: string;
+                        preparation?: {
+                            /** @enum {string} */
+                            kind: "transport" | "accommodation" | "food" | "park_rules" | "access" | "season";
+                            summary: string;
+                            text?: string;
+                            /** Format: uri */
+                            url?: string;
+                        }[];
                         points?: {
                             name: string;
                             position?: {
@@ -17263,9 +17363,38 @@ export interface operations {
                                 longitude: number;
                             };
                             description?: string;
+                            slug?: string;
+                            /** Format: uuid */
+                            mediaId?: string;
                         }[];
+                        highlights?: {
+                            /** @enum {string} */
+                            kind: "wildlife" | "geology" | "culture" | "landscape" | "history" | "heritage";
+                            title: string;
+                            text: string;
+                            /** Format: uuid */
+                            mediaId?: string;
+                        }[];
+                        sources?: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                            /** Format: date */
+                            verifiedOn?: string;
+                        }[];
+                        verification?: {
+                            /** @enum {string} */
+                            status: "pending" | "verified" | "needs_review";
+                            /** Format: date */
+                            verifiedOn?: string;
+                            notes?: string;
+                        };
+                        notificationEnabled?: boolean;
                         sortOrder?: number;
                     };
+                    routeIds?: string[];
+                    experienceIds?: string[];
+                    collectionIds?: string[];
                 } | {
                     slug: string;
                     title: string;
@@ -17567,6 +17696,7 @@ export interface operations {
                             /** @enum {string} */
                             kind: "destination" | "route" | "experience";
                             role: string;
+                            isDemo?: boolean;
                         }[];
                         linkedFrom: {
                             /** Format: uuid */
@@ -17575,11 +17705,30 @@ export interface operations {
                             /** @enum {string} */
                             kind: "destination" | "route" | "experience";
                             role: string;
+                            isDemo?: boolean;
                         }[];
                         disciplines: {
                             /** @enum {string} */
                             universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
                             discipline: string;
+                        }[];
+                        routeIds?: string[];
+                        experienceIds?: string[];
+                        collectionIds?: string[];
+                        collections?: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            title: string;
+                        }[];
+                        destinationVerifications?: {
+                            revision: number;
+                            status: ("pending" | "verified" | "needs_review") | null;
+                            verifiedOn: string | null;
+                            notes: string | null;
+                            actor: string;
+                            /** Format: date-time */
+                            recordedAt: string;
                         }[];
                         supportingOrganisers: string[];
                         media: {
@@ -17591,8 +17740,12 @@ export interface operations {
                             caption: string | null;
                             credit: string | null;
                             illustrative: boolean;
+                            sourceUrl?: string | null;
+                            licenseUrl?: string | null;
                             rights: string;
                             provenance: string;
+                            detached?: boolean;
+                            position?: number;
                         }[];
                         versions: {
                             /** Format: uuid */
@@ -17770,10 +17923,44 @@ export interface operations {
                         countryCode?: string;
                         region?: string;
                         locality?: string;
+                        county?: string;
+                        nationalPark?: string;
                         position?: {
                             latitude: number;
                             longitude: number;
                         };
+                        bounds?: {
+                            west: number;
+                            east: number;
+                            south: number;
+                            north: number;
+                        };
+                        altitude?: {
+                            settlementMeters?: number;
+                            minimumMeters?: number;
+                            maximumMeters?: number;
+                        };
+                        activities?: string[];
+                        recommendedSeason?: string;
+                        seasons?: string[];
+                        regionalStory?: string;
+                        regionalHighlights?: string[];
+                        heroFocalPoint?: {
+                            x: number;
+                            y: number;
+                        };
+                        /** Format: uuid */
+                        featuredMediaId?: string;
+                        /** Format: uuid */
+                        videoMediaId?: string;
+                        preparation?: {
+                            /** @enum {string} */
+                            kind: "transport" | "accommodation" | "food" | "park_rules" | "access" | "season";
+                            summary: string;
+                            text?: string;
+                            /** Format: uri */
+                            url?: string;
+                        }[];
                         points?: {
                             name: string;
                             position?: {
@@ -17781,9 +17968,38 @@ export interface operations {
                                 longitude: number;
                             };
                             description?: string;
+                            slug?: string;
+                            /** Format: uuid */
+                            mediaId?: string;
                         }[];
+                        highlights?: {
+                            /** @enum {string} */
+                            kind: "wildlife" | "geology" | "culture" | "landscape" | "history" | "heritage";
+                            title: string;
+                            text: string;
+                            /** Format: uuid */
+                            mediaId?: string;
+                        }[];
+                        sources?: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                            /** Format: date */
+                            verifiedOn?: string;
+                        }[];
+                        verification?: {
+                            /** @enum {string} */
+                            status: "pending" | "verified" | "needs_review";
+                            /** Format: date */
+                            verifiedOn?: string;
+                            notes?: string;
+                        };
+                        notificationEnabled?: boolean;
                         sortOrder?: number;
                     };
+                    routeIds?: string[];
+                    experienceIds?: string[];
+                    collectionIds?: string[];
                 } | {
                     slug: string;
                     title: string;
@@ -18018,6 +18234,471 @@ export interface operations {
             };
         };
     };
+    listAdventureCollections: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            title: string;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        hasMore: boolean;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    previewAdventureDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "destination" | "route" | "experience" | "article" | "season";
+                        slug: string;
+                        title: string;
+                        summary: string;
+                        featured: boolean;
+                        details: {
+                            [key: string]: unknown;
+                        };
+                        universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                        isDemo: boolean;
+                        position: {
+                            latitude: number;
+                            longitude: number;
+                        } | null;
+                        editorialConcept: boolean;
+                        blocks: {
+                            /** @enum {string} */
+                            type: "introduction" | "highlights" | "expectations" | "practical" | "safety" | "equipment" | "faq" | "related";
+                            heading?: string;
+                            text: string;
+                        }[];
+                        seoTitle: string | null;
+                        seoDescription: string | null;
+                        organiser: {
+                            name: string;
+                            description: string | null;
+                            website: string | null;
+                            contact: string | null;
+                        } | null;
+                        hero: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            reference: string | null;
+                            alt: string | null;
+                            caption: string | null;
+                            credit: string | null;
+                            illustrative: boolean;
+                            sourceUrl?: string | null;
+                            licenseUrl?: string | null;
+                        } | null;
+                        routeAccess?: ({
+                            /** @constant */
+                            status: "confirmed";
+                            institution: string;
+                            /** Format: date */
+                            confirmedAt: string;
+                            conditions: string | null;
+                        } | {
+                            /** @enum {string} */
+                            status: "unconfirmed" | "partial" | "expired";
+                            authority: {
+                                institution: string;
+                                phone: string;
+                                /** Format: uri */
+                                website: string;
+                            } | null;
+                        }) | null;
+                        geometry: {
+                            /** @constant */
+                            type: "MultiLineString";
+                            coordinates: [
+                                number,
+                                number
+                            ][][];
+                        } | null;
+                        gpxMediaId: string | null;
+                        media: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            reference: string | null;
+                            alt: string | null;
+                            caption: string | null;
+                            credit: string | null;
+                            illustrative: boolean;
+                            sourceUrl?: string | null;
+                            licenseUrl?: string | null;
+                        }[];
+                        elevationProfile: [
+                            number,
+                            number
+                        ][][] | null;
+                        related: {
+                            /** @enum {string} */
+                            kind: "destination" | "route" | "experience" | "article" | "season";
+                            slug: string;
+                            title: string;
+                        }[];
+                        recommendations: {
+                            /** Format: uuid */
+                            id: string;
+                            role: string;
+                            target: string;
+                            /** Format: uuid */
+                            targetId: string;
+                            title: string;
+                            slug: string | null;
+                            notes: string | null;
+                            variant: string | null;
+                            configuration: string | null;
+                            manufacturerSlug: string | null;
+                            demoProduct: {
+                                image: string | null;
+                                alt: string | null;
+                                priceMinor: number | null;
+                                currency: string | null;
+                            } | null;
+                        }[];
+                        disciplines: {
+                            /** @enum {string} */
+                            universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                            discipline: string;
+                        }[];
+                        guides: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            title: string;
+                            summary: string;
+                            minutes: number;
+                            hero: {
+                                /** Format: uuid */
+                                mediaRef: string;
+                                href: string;
+                                alt?: string;
+                                caption?: string;
+                                credit?: string;
+                                illustrative?: boolean;
+                            } | null;
+                        }[];
+                        dailyTipIds: string[];
+                        linkedDestinations: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            title: string;
+                            region: string | null;
+                            position: {
+                                latitude: number;
+                                longitude: number;
+                            } | null;
+                            points: {
+                                name: string;
+                                position?: {
+                                    latitude: number;
+                                    longitude: number;
+                                };
+                                description?: string;
+                                slug?: string;
+                                /** Format: uuid */
+                                mediaId?: string;
+                            }[];
+                        }[];
+                        destinationLinks?: {
+                            routes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                            experiences: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                            collections: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                            destinations: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     publishAdventureRecord: {
         parameters: {
             query?: never;
@@ -18134,6 +18815,8 @@ export interface operations {
                     illustrative?: boolean;
                     /** @default 0 */
                     position?: number;
+                    /** Format: uri */
+                    licenseUrl?: string;
                 };
             };
         };
@@ -18226,6 +18909,8 @@ export interface operations {
                     credit?: string;
                     position?: number;
                     makeHero?: boolean;
+                    detached?: boolean;
+                    licenseUrl?: string | null;
                 };
             };
         };
@@ -20035,6 +20720,7 @@ export interface operations {
                 kind?: "interest" | "information" | "participation";
                 participation?: "confirmed" | "cancelled";
                 sessionId?: string;
+                destinationId?: string;
             };
             header?: never;
             path?: never;
@@ -20062,6 +20748,8 @@ export interface operations {
                             participation: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            contentId?: string | null;
+                            consentReference?: string;
                         }[];
                         total: number;
                         limit: number;
@@ -20665,6 +21353,7 @@ export interface operations {
                 category?: string;
                 season?: string;
                 discipline?: string;
+                destination?: string;
                 includeConcepts?: "true";
             };
             header?: never;
@@ -20761,6 +21450,7 @@ export interface operations {
                 kind?: "route" | "experience";
                 discipline?: string;
                 region?: string;
+                destination?: string;
                 difficulty?: string;
                 technicalDifficulty?: string;
                 surface?: string;
@@ -21047,6 +21737,109 @@ export interface operations {
             };
         };
     };
+    listAdventureDestinations: {
+        parameters: {
+            query?: {
+                universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                q?: string;
+                region?: string;
+                activity?: string;
+                season?: string;
+                sort?: "recommended" | "name-asc" | "name-desc" | "recent";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Adventure Hub result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            title: string;
+                            summary: string;
+                            featured: boolean;
+                            universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            position: {
+                                latitude: number;
+                                longitude: number;
+                            } | null;
+                            /** @constant */
+                            kind: "destination";
+                            hero: {
+                                /** Format: uuid */
+                                id: string;
+                                role: string;
+                                reference: string | null;
+                                alt: string | null;
+                                caption: string | null;
+                                credit: string | null;
+                                illustrative: boolean;
+                                sourceUrl?: string | null;
+                                licenseUrl?: string | null;
+                            } | null;
+                            details: {
+                                region?: string;
+                                county?: string;
+                                geographyType?: string;
+                                locality?: string;
+                                heroFocalPoint?: {
+                                    x: number;
+                                    y: number;
+                                };
+                                activities?: string[];
+                                seasons?: string[];
+                            };
+                            routeCount: number;
+                            experienceCount: number;
+                            photoCount: number;
+                        }[];
+                        facets: {
+                            regions: string[];
+                            activities: string[];
+                            seasons: string[];
+                        };
+                        pagination: {
+                            page: number;
+                            pageSize: number;
+                            totalRecords: number;
+                            totalPages: number;
+                            hasPreviousPage: boolean;
+                            hasNextPage: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listPublicAdventure: {
         parameters: {
             query?: {
@@ -21205,6 +21998,8 @@ export interface operations {
                             caption: string | null;
                             credit: string | null;
                             illustrative: boolean;
+                            sourceUrl?: string | null;
+                            licenseUrl?: string | null;
                         } | null;
                         routeAccess?: ({
                             /** @constant */
@@ -21241,6 +22036,8 @@ export interface operations {
                             caption: string | null;
                             credit: string | null;
                             illustrative: boolean;
+                            sourceUrl?: string | null;
+                            licenseUrl?: string | null;
                         }[];
                         elevationProfile: [
                             number,
@@ -21312,8 +22109,189 @@ export interface operations {
                                     longitude: number;
                                 };
                                 description?: string;
+                                slug?: string;
+                                /** Format: uuid */
+                                mediaId?: string;
                             }[];
                         }[];
+                        destinationLinks?: {
+                            routes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                            experiences: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                            collections: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                            destinations: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "destination" | "route" | "experience" | "article" | "season";
+                                slug: string;
+                                title: string;
+                                summary: string;
+                                universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                position: {
+                                    latitude: number;
+                                    longitude: number;
+                                } | null;
+                                hero: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    role: string;
+                                    reference: string | null;
+                                    alt: string | null;
+                                    caption: string | null;
+                                    credit: string | null;
+                                    illustrative: boolean;
+                                    sourceUrl?: string | null;
+                                    licenseUrl?: string | null;
+                                } | null;
+                                editorialConcept: boolean;
+                                isDemo: boolean;
+                                geometry: {
+                                    /** @constant */
+                                    type: "MultiLineString";
+                                    coordinates: [
+                                        number,
+                                        number
+                                    ][][];
+                                } | null;
+                                disciplines: {
+                                    /** @enum {string} */
+                                    universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                                    discipline: string;
+                                }[];
+                            }[];
+                        } | null;
                     };
                 };
             };
@@ -21858,6 +22836,88 @@ export interface operations {
             };
             /** @description Request rejected */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    subscribeAdventureDestination: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    email: string;
+                    /** @constant */
+                    consentAccepted: true;
+                    /** @constant */
+                    consentReference: "adventure-destination-notification-v1";
+                    captchaToken: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Received */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "received";
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

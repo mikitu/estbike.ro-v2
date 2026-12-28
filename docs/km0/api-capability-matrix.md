@@ -293,6 +293,7 @@ Toate rutele de mai jos sunt sub `/v1/staff`. Citirile urmează permisiunile de 
 | Capability | Scope |
 | --- | --- |
 | Editorial records | Database-backed destination, route and experience management with universe links and revision checks |
+| Destinații | Geografie, pregătire, media și relații canonice editabile, previzualizare staff și registru de notificări cu permisiune. [Contract API](../adventure-hub/api-contracts.md#destination-experience) |
 | Publication and verification | Readiness queue, GPX version approval, evidence, withdrawal and restrictions |
 | Experience operations | Organisers, sessions, enquiry intake, confirmed capacity, cancellation and attendance |
 | Daily Tips · Nea Gică | Registru și fișă, ciornă, evaluare, instantaneu public, revizie și retragere. [Contract și operare](daily-tips.md). |

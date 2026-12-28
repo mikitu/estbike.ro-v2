@@ -40,7 +40,7 @@ Folosește `RegistryFilterBar` pentru registrele cu filtre primare, avansate și
 
 Folosește `CataloguePicker` pentru selecții canonice cu căutare în listă. Păstrează stările de încărcare, lipsă rezultate și eroare, etichetele vizibile și focusul de tastatură. Controalele de pe același rând au aceeași înălțime.
 
-Folosește `DataTable`, `Pagination` și `IconAction`. Textul se aliniază la început, numerele comparabile la final, conținutul pe mijloc vertical. Tabelele late derulează în regiunea tabelului. Un singur paginator deservește fiecare registru. Dimensiunea inițială este 25, cu 10, 25, 50 și 100 pentru contractele care le acceptă. Footerul standard are mereu 12 px sus și jos, inclusiv atunci când există o singură pagină. Paginatorii compacți de selector urmează spațierea panoului care îi conține. Intervalul, totalul și ultima pagină se afișează doar când sunt determinate din contract.
+Folosește `DataTable`, `Pagination` și `IconAction`. Componenta și interacțiunea urmează [standardul canonic de paginare EST BIKE](pagination.md), cu accent portocaliu în KM0. Textul se aliniază la început, numerele comparabile la final, conținutul pe mijloc vertical. Tabelele late derulează în regiunea tabelului. Un singur paginator deservește fiecare registru. Dimensiunea inițială este 25, cu 10, 25, 50 și 100 pentru contractele care le acceptă. Footerul standard are mereu 12 px sus și jos, inclusiv atunci când există o singură pagină. Paginatorii compacți de selector urmează spațierea panoului care îi conține. Intervalul, totalul și ultima pagină se afișează doar când sunt determinate din contract.
 
 ## Exemple
 

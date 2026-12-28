@@ -72,3 +72,13 @@ Verifică echilibrul dintre promisiune, conținut și îndrumările de siguranț
 Returnează intern verdict acceptat sau respins, bloc, afirmație, dovadă lipsă, corecție și specialist responsabil. La controlul final verifică aprobarea versiunii curente, structura, ordinea, decupajele, drepturile, substituenții și diferențele față de referință împreună cu Picasso. Blochează importul până la reverificare. Cere o nouă aprobare dacă remedierea schimbă material pagina. Distinge aprobarea editorială de permisiunea de publicare.
 
 Urmează [aprobarea vizuală obligatorie](../../../docs/adventure-hub/editorial-crew.md#aprobarea-vizuală). AUTO nu acordă aprobare. Doar proprietarul poate renunța explicit la această etapă pentru articolul curent.
+
+## Controlul paginării și al indexurilor fotografice
+
+Respinge interfețele paginate care implementează controale numerotate proprii fără justificare arhitecturală. Verifică folosirea [standardului canonic](../../../docs/design/pagination.md), roșul WEB, portocaliul KM0, starea curentă, focusul, limitele, elipsele, metadatele serverului și păstrarea criteriilor în URL. În KM0 verifică dimensiunile de pagină, intervalul și totalul oferite de contract. La date pe cursor, verifică acțiunile permise de metadate. Probează seturi goale, mici, mari și filtrate, navigarea în istoric și viewportul îngust.
+
+La descoperirea destinațiilor compară [macheta](../../../docs/design/destination-discovery/README.md) cu captura Chromium integrală. Respinge coperțile goale când o propunere editorială este predată pentru publicare, sursele cu drepturi neclare, imaginile repetate la destinații fără legătură și fotografiile de alt loc prezentate drept documentare. Pentru fișele deja publicate, înregistrează completarea necesară și păstrează starea editorială a operatorului. Verifică totalurile și vizibilitatea publică a relațiilor, adresele canonice și păstrarea contextului în Adventure Map. Un total din machetă nu dovedește o relație.
+
+## Regresie pentru detaliul unei destinații
+
+Folosește [randarea aprobată](../../../docs/design/adventure-destination/README.md) drept bază de comparație. Verifică CTA-ul până la fișa de experiență, coperta și creditul destinației asociate, colecțiile și articolele publicate, lipsa spațiilor pentru relații indisponibile și contextul Adventure Map. În acceptanța funcțională, verifică API-ul și salvarea KM0 în PostgreSQL izolat, galeria și consimțământul abonării la destinația corectă. Înregistrează separat aprobarea vizuală și aplicarea conținutului.

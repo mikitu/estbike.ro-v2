@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { WebPagination } from "../../../components/pagination";
 import {
   CommunityActions, CommunityValues, EcosystemLinks, FeaturedAdventure, landingPhoto,
   RideCards, RideEmpty, RideFilters, RideHeading, RideHero, fullCalendarHref,
@@ -29,7 +30,8 @@ export default async function RideTogetherPage({ searchParams }: { searchParams:
   const discoverable = [...upcoming, ...all.filter(event => !event.session && ["interest", "information"].includes(event.participation))];
   const filtered = uniqueEvents(filterEvents(discoverable, filters, filters.range ? dayKey(end) : undefined))
     .filter(event => event.experienceId !== featured?.experienceId || Object.values(filters).some(Boolean));
-  const page = Math.max(1, Math.min(Math.ceil(filtered.length / 4) || 1, Number.parseInt(typeof raw.page === "string" ? raw.page : "", 10) || 1));
+  const pageSize = 4;
+  const page = Math.max(1, Math.min(Math.ceil(filtered.length / pageSize) || 1, Number.parseInt(typeof raw.page === "string" ? raw.page : "", 10) || 1));
   const calendarHref = fullCalendarHref({ universe: filters.universe, region: filters.region, type: filters.type });
   return <main className="rt" id="continut">
     <RideHero kind="landing" title={<>Ride<br/> Together</>} eyebrow="Ride Together"
@@ -46,14 +48,11 @@ export default async function RideTogetherPage({ searchParams }: { searchParams:
         <RideFilters path={ridePath} state={filters} options={eventOptions(discoverable)} landing/>
         <section className="rt-section">
           <RideHeading title="Evenimente & ture în comunitate" href={calendarHref}/>
-          {filtered.length ? <RideCards events={filtered.slice((page - 1) * 4, page * 4)}/> :
+          {filtered.length ? <RideCards events={filtered.slice((page - 1) * pageSize, page * pageSize)}/> :
             <RideEmpty href={Object.values(filters).some(Boolean) ? ridePath : calendarHref}
               label={Object.values(filters).some(Boolean) ? "Resetează filtrele" : "Vezi calendarul"}>Nu sunt alte evenimente pentru această selecție.</RideEmpty>}
-          {filtered.length > 4 && <nav className="rt-pages" aria-label="Paginare evenimente">
-            {page > 1 && <Link className="site-action" href={queryHref(ridePath, { ...filters, page: String(page - 1) })}>Înapoi</Link>}
-            <span>Pagina {page} din {Math.ceil(filtered.length / 4)}</span>
-            {page * 4 < filtered.length && <Link className="site-action" href={queryHref(ridePath, { ...filters, page: String(page + 1) })}>Mai multe evenimente<ArrowRight aria-hidden="true"/></Link>}
-          </nav>}
+          <WebPagination page={page} pageSize={pageSize} total={filtered.length} label="Paginare evenimente"
+            href={number=>queryHref(ridePath,{...filters,page:String(number)})}/>
         </section>
       </>}
       <EcosystemLinks universe={filters.universe}/>

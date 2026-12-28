@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bucharestInstant, decimalMinor, localDateInput, promotionMoney } from "../features/promotions/model.ts";
-import { paginationHref } from "../lib/pagination.ts";
+import { paginationHref } from "../../../packages/ui/pagination-model.ts";
 
 test("formats exact minor units and validates operator decimals", () => {
   assert.equal(decimalMinor("12,30"), "1230");

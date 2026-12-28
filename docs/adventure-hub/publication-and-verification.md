@@ -2,6 +2,8 @@
 
 The editorial lifecycle is draft → review → published. Archival retains the record and restores through draft. Editing any published editorial record returns it to review. Destination publication does not require a route. A route or experience requires a destination link. The readiness queue reports missing relationships, operational data, route verification issues and unresolved editorial asset rights.
 
+Before first publication, a canonical destination needs an attached hero photograph with cleared rights. KM0 flags missing covers in the readiness queue and on the record. A previously published destination keeps its visibility and can be republished under the existing rules while its cover is prepared. Any pending or restricted attached editorial media still uses the existing rights review.
+
 The discovery implementation supports published editorial route and experience concepts with canonical identities. See [Adventure authoring](adventure-authoring.md) for their classification and [content import](content-import.md) for owner approval and local validation. The route access and participation requirements below govern operational eligibility.
 
 ## Route access

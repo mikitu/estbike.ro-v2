@@ -1,12 +1,13 @@
 import type { PublicAdventureRecord } from "../../../packages/api-client/adventure";
 import { adventureRead, detailHref, mediaHref, publicRoutePoints, routePhotoCreditPrefix, routePointPhoto, routeSourceLinks } from "./adventure-hub";
 import type { UniverseId } from "./adventure";
+import { destinationDetails, destinationPoints } from "./adventure-destination";
 
 import type { MapEntry, MapKind } from "./adventure-map-types";
 
-export function mapEntryHref(kind: NonNullable<MapEntry["kind"]>, slug: string) {
+export function mapEntryHref(kind: NonNullable<MapEntry["kind"]>, slug: string, point?: string) {
   const key = { route: "traseu", destination: "destinatie", experience: "experienta" }[kind];
-  return "/adventure-map?" + new URLSearchParams({ [key]: slug });
+  return "/adventure-map?" + new URLSearchParams(point ? { [key]: slug, reper: point } : { [key]: slug });
 }
 
 export function contextualMarkers(item: PublicAdventureRecord): MapEntry[] {
@@ -23,18 +24,38 @@ export function contextualMarkers(item: PublicAdventureRecord): MapEntry[] {
       description: place.region ?? undefined, href: detailHref("destination", place.slug) });
   }
   const sources = routeSourceLinks(item.blocks);
-  publicRoutePoints(item.details).forEach((point, index) => {
+  const points = destination ? destinationPoints(item) : publicRoutePoints(item.details);
+  points.forEach((point, index) => {
     if (!point.position) return;
-    const image = routePointPhoto(item.media, point.name);
+    const mediaId = "mediaId" in point ? point.mediaId : undefined;
+    const image = (mediaId ? item.media.find(entry => entry.id === mediaId) : routePointPhoto(item.media, point.name)) as
+      (PublicAdventureRecord["media"][number] & { sourceUrl?: string; licenseUrl?: string }) | undefined;
     const creditHref = image && sources.find(source => name(source.label) === name(routePhotoCreditPrefix + point.name))?.href;
+    const pointSource = destinationDetails(item).sources?.find(source =>
+      source.label.startsWith("OpenStreetMap · ") && name(source.label.slice("OpenStreetMap · ".length)) === name(point.name));
     results.push({ id: item.id + ":point:" + index, title: point.name, position: point.position, description: point.description,
-      pointIndex: index + 1, image: image ? mediaHref(image) : undefined, credit: image?.credit ?? undefined, creditHref });
+      openStreetMap: destination && !!pointSource,
+      pointIndex: index + 1, pointSlug: "slug" in point && typeof point.slug === "string" ? point.slug : undefined,
+      image: image ? mediaHref(image) : undefined, credit: image?.credit ?? undefined,
+      creditHref: image?.sourceUrl ?? creditHref, licenseHref: image?.licenseUrl });
   });
   for (const place of linked) {
     place.points.forEach((point, index) => {
       if (!point.position || results.some(entry => name(entry.title) === name(point.name))) return;
       results.push({ id: place.id + ":point:" + index, title: point.name, position: point.position, description: point.description ?? undefined });
     });
+  }
+  const links = destination ? item.destinationLinks : undefined;
+  const bounds = destination ? destinationDetails(item).bounds : undefined;
+  for (const related of [...(links?.routes ?? []), ...(links?.experiences ?? [])]) {
+    if (related.isDemo || (related.kind !== "route" && related.kind !== "experience")) continue;
+    const first = related.geometry?.coordinates[0]?.[0];
+    const position = related.position ?? (first ? { longitude: first[0], latitude: first[1] } : undefined);
+    if (!position || results.some(marker => marker.position.latitude === position.latitude && marker.position.longitude === position.longitude)) continue;
+    if (bounds && (position.longitude < bounds.west || position.longitude > bounds.east
+      || position.latitude < bounds.south || position.latitude > bounds.north)) continue;
+    results.push({ id: related.id, title: related.title, position, kind: related.kind, description: related.summary,
+      href: detailHref(related.kind, related.slug), image: related.hero ? mediaHref(related.hero) : undefined });
   }
   return results;
 }

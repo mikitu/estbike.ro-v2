@@ -1,0 +1,59 @@
+.est-pagination {
+  --pagination-control: 36px;
+  --pagination-gap: 8px;
+  --pagination-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.est-pagination[data-theme="web"] {
+  --pagination-background: var(--graphite, #191c1f);
+  --pagination-border: var(--panel-border, #383e44);
+  --pagination-text: var(--paper, #f5f5f5);
+  --pagination-accent: var(--primary, #c21d23);
+  --pagination-active-text: var(--on-primary, #fff);
+  --pagination-hover: var(--primary-surface, #2e1a20);
+  --pagination-focus: var(--accent-readable, #fa7276);
+  display: flex;
+  justify-content: center;
+  margin-block-start: clamp(24px, 2vw, 32px);
+  font-size: .92rem;
+}
+.est-pagination[data-theme="km0"] {
+  --pagination-background: #fff;
+  --pagination-border: var(--line, #ddddd4);
+  --pagination-text: var(--ink, #181916);
+  --pagination-accent: var(--accent, #f55c35);
+  --pagination-active-text: #171310;
+  --pagination-hover: #fff4ed;
+  --pagination-focus: #a73313;
+}
+.est-pagination[data-compact] { --pagination-control: 32px; }
+.est-pagination__buttons { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--pagination-gap); min-width: 0; }
+:is(.est-pagination, .panel .est-pagination) .est-pagination__control {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-inline-size: var(--pagination-control);
+  block-size: var(--pagination-control);
+  padding-inline: 5px;
+  border: 1px solid var(--pagination-border);
+  border-radius: var(--pagination-radius);
+  background: var(--pagination-background);
+  color: var(--pagination-text);
+  text-decoration: none;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1;
+}
+.est-pagination .est-pagination__control[aria-current="page"] {
+  border-color: var(--pagination-accent);
+  background: var(--pagination-accent);
+  color: var(--pagination-active-text);
+  font-weight: 800;
+}
+.est-pagination .est-pagination__control:disabled { opacity: .46; cursor: default; }
+.est-pagination :is(a, button:enabled).est-pagination__control:hover { border-color: var(--pagination-accent); background: var(--pagination-hover); }
+.est-pagination .est-pagination__control:focus-visible { outline: 2px solid var(--pagination-focus); outline-offset: 2px; }
+.est-pagination__gap { display: inline-grid; place-items: center; min-inline-size: 13px; color: var(--pagination-text); }
+@media (max-width: 420px) {
+  .est-pagination { --pagination-control: 32px; --pagination-gap: 5px; }
+}

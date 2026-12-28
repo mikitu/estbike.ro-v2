@@ -13,7 +13,8 @@ export function MutationForm({ title, heading = title, cancelHref, className, fo
 }) {
   const [result, submit, pending] = useActionState(action, initialMutation);
   const [copyMessage, setCopyMessage] = useState("");
-  const [dirty,setDirty]=useState(false);
+  const [editedAt,setEditedAt]=useState<MutationResult>();
+  const dirty=editedAt!==undefined&&(editedAt===result||!result.saved);
   const closeDrawer=useContext(MutationDrawerControls);
   useEffect(()=>{
     if(!cancelHref||!dirty||pending) return;
@@ -36,8 +37,9 @@ export function MutationForm({ title, heading = title, cancelHref, className, fo
   const submitButton=<button className="action-button" type="submit" disabled={pending}>{pending ? "Se trimite…" : title}</button>;
   return <form id={formId} className={["table-card operation-form",className].filter(Boolean).join(" ")} action={submit}
     aria-busy={pending||undefined}
+    onInput={cancelHref?()=>setEditedAt(result):undefined}
     onChange={cancelHref?event=>{
-      if(!(event.target instanceof HTMLInputElement&&event.target.type==="file"))setDirty(true);
+      if(!(event.target instanceof HTMLInputElement&&event.target.type==="file"))setEditedAt(result);
     }:undefined} onSubmit={(event) => {
     event.preventDefault();
     if (pending) return;

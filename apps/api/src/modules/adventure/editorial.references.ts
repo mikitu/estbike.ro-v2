@@ -159,7 +159,7 @@ const sources: Record<Ref['kind'],string> = {
     CASE WHEN m.rights='cleared' THEN coalesce(m.reference,'/adventure-media/'||m.id) END AS href,m.rights AS detail,
     coalesce(m.reference,'/adventure-media/'||m.id) AS image FROM adventure_media m
     LEFT JOIN adventure_content c ON c.id=m.content_id LEFT JOIN adventure_articles a ON a.id=m.article_id
-    WHERE m.role IN ('hero','gallery') AND ($1 OR NOT coalesce(c.is_demo,a.is_demo))`,
+    WHERE m.role IN ('hero','gallery') AND m.detached_at IS NULL AND ($1 OR NOT coalesce(c.is_demo,a.is_demo))`,
 };
 
 function clean(row: Option) {
@@ -235,6 +235,7 @@ export async function resolveMedia(db: Connection, refs: Ref[], demo: boolean, p
   const { rows } = await db.query<Media>(`SELECT jsonb_strip_nulls(to_jsonb(asset)) AS asset FROM (
     SELECT ${mediaFields} FROM adventure_media m LEFT JOIN adventure_content c ON c.id=m.content_id
     LEFT JOIN adventure_articles a ON a.id=m.article_id WHERE m.id=ANY($1::uuid[]) AND m.role IN ('hero','gallery')
+      AND m.detached_at IS NULL
       AND ($2 OR NOT coalesce(c.is_demo,a.is_demo) OR (NOT $3 AND EXISTS (
         SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
         WHERE rel.article_id=$4 AND rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision

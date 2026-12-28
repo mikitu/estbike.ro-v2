@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { AdventureSeason } from "../../../../components/adventure/discovery";
 import { adventureRead, localAdventurePreview } from "../../../../lib/adventure-hub";
@@ -18,13 +19,21 @@ import { editorialRepository, filterArticles } from "../../../../lib/repository-
 import { catalogueRepository, toCarouselProduct } from "../../../../lib/shop/repository";
 import { categoryHref } from "../../../../lib/shop/types";
 
+const canonicalSeason = cache((slug: string) => adventureRead(client => client.detail("season", slug)));
+
 type Props = { params: Promise<{ season: string }> };
 
 export function generateStaticParams() {
   return adventureSeasons.map(({ slug }) => ({ season: slug }));
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const season = editorialRepository.season((await params).season);
+  const { season: slug } = await params;
+  const result = await canonicalSeason(slug);
+  if (result.data && !result.data.isDemo) return {
+    title: result.data.title, description: result.data.summary,
+    alternates: { canonical: "/adventure-hub/adventure-365/" + encodeURIComponent(slug) },
+  };
+  const season = editorialRepository.season(slug);
   if (!season) notFound();
   return {
     title: season.title + " — Adventure 365", description: seasonIntros[season.slug], alternates: { canonical: seasonPath(season.slug) },
@@ -33,11 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SeasonPage({ params }: Props) {
-  const season = editorialRepository.season((await params).season);
+  const { season: slug } = await params;
+  const result = await canonicalSeason(slug);
+  if (result.data && (!result.data.isDemo || localAdventurePreview())) return <AdventureSeason item={result.data}/>;
+  const season = editorialRepository.season(slug);
   if (!season) notFound();
   if (localAdventurePreview()) {
-    const result=await adventureRead(client=>client.detail("season",season.slug));
-    return result.data?<AdventureSeason item={result.data}/>:<main className="hub-shell"><p role="status">Colecția este temporar indisponibilă.</p></main>;
+    return <main className="hub-shell"><p role="status">Colecția este temporar indisponibilă.</p></main>;
   }
   const recommended = universes.filter(universe => season.universes.some(id => id === universe.slug));
   const published = await loadArticles({ season: season.slug, limit: 4 });
