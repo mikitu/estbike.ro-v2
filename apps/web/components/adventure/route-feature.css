@@ -214,7 +214,7 @@
 .rf-detail-grid { grid-template-columns: minmax(0, 31fr) minmax(0, 37fr) minmax(0, 30fr); align-items: start; }
 .rf-detail-grid:has(> :nth-child(2)):not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rf-detail-grid:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
-.rf-prep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rf-prep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .rf-prep-grid.rf-with-tip, .rf-prep-grid:has(> :nth-child(3)) { grid-template-columns: minmax(0, 31fr) minmax(0, 34fr) minmax(0, 32fr); }
 .rf-prep-grid:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
 .rf-related-grid { grid-template-columns: minmax(0, 64fr) minmax(0, 36fr); }
@@ -228,7 +228,6 @@
 }
 
 .rf-panel { padding: calc(8 * var(--rf-u)) calc(10 * var(--rf-u)); }
-.rf-prep-grid:has(.rf-kit-image) > .rf-panel { min-height: calc(121 * var(--rf-u)); }
 
 .rf-heading {
   display: flex;
@@ -535,6 +534,8 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
 .rf-photo-gallery dialog footer span { max-width: 65ch; color: var(--rf-muted); line-height: 1.3; text-align: center; }
 .rf-photo-gallery dialog footer a { color: var(--rf-text); text-decoration: underline; text-underline-offset: .14em; }
 
+.rf-kit-inline { display: inline-flex; align-items: center; gap: .35em; text-decoration: underline; }
+.rf-kit-inline svg { width: 1em; height: 1em; }
 .rf-kit { display: grid; align-content: start; justify-items: stretch; }
 .rf-kit .rf-button { width: min(100%, calc(185 * var(--rf-u))); justify-self: center; }
 .rf-kit-image {
@@ -545,7 +546,7 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
   object-fit: cover;
   object-position: center 47%;
 }
-.rf-kit-image[data-fit="contain"] { object-fit: contain; object-position: center; }
+.rf-kit-image[data-fit="contain"] { height: auto; max-height: calc(70 * var(--rf-u)); object-fit: contain; object-position: center; }
 
 .rf-preparation {
   display: grid;
@@ -632,7 +633,7 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
     min-height: var(--rf-regional-height);
   }
   .rf-surface:not(:has(.ah-elevation)) { align-self: stretch; }
-  .rf-prep-grid:has(.rf-kit-image) > .rf-panel { min-height: 0; }
+  .rf-prep-grid { align-items: stretch; }
   .rf-heading { margin-bottom: 9px; font-size: 21px; }
   .rf-panel, .rf-about { padding: 11px 12px; }
   .rf-timeline h3, .rf-points h3, .rf-timeline p, .rf-points p { line-height: 1.28; }
@@ -643,6 +644,7 @@ a.rf-point-entry:hover h3 { text-decoration: underline; text-underline-offset: .
   .rf-photo-gallery > div:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
   .rf-photo-gallery > .rf-gallery-next { top: auto; bottom: 6px; min-width: 38px; min-height: 38px; transform: none; }
   .rf-kit-image { height: 76px; }
+  .rf-kit-image[data-fit="contain"] { max-height: 76px; }
   .rf-kit .rf-button { width: min(100%, 250px); }
   .rf-route-card-copy :is(h3, strong) { font-size: 17px; }
   .rf-readings a { min-height: 50px; }

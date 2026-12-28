@@ -34,3 +34,19 @@ test("The route index includes public editorial route proposals", {skip:!base}, 
   assert.match(html, /href="\/adventure-hub\/trasee\/delta-dunarii-bike"/);
   assert.match(html, /Idee de tură/);
 });
+
+test("Route Detail pairs discipline-specific kit photos with the matching configurator", {skip:!base}, async () => {
+  for (const [slug, activity] of [["delta-dunarii-bike", "touring"], ["transbucegi-road", "road"]]) {
+    const response = await get("/adventure-hub/trasee/" + slug);
+    assert.equal(response.status, 200, slug);
+    const html = await response.text();
+    assert.match(html, new RegExp(`src="/assets/adventure/velo/${activity}-kit-illustration\\.webp"`), slug);
+    assert.match(html, new RegExp(`href="/build-your-kit\\?univers=velo&amp;activitate=${activity}&amp;sursa=adventure_hub"`), slug);
+  }
+
+  const gravel = await get("/adventure-hub/trasee/colinele-dobrogei");
+  assert.equal(gravel.status, 200);
+  const html = await gravel.text();
+  assert.doesNotMatch(html, /class="rf-panel rf-kit"/);
+  assert.match(html, /href="\/build-your-kit\?univers=velo&amp;activitate=gravel&amp;sursa=adventure_hub"/);
+});

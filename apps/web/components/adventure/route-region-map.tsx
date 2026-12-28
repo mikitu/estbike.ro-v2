@@ -44,9 +44,10 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     (longitude - west) / (east - west) * width,
     (north - latitude) / (north - south) * height,
   ];
-  const frame = planningSegments?.length ? fitPlanningMap(planningSegments.flat().map(project), width, height)
-    : [0, 0, width, height];
-  const labelScale = planningSegments?.length ? Math.max(frame[2] / width, frame[3] / height) : 1;
+  const focus = planningSegments?.length ? planningSegments.flat()
+    : !lines.length && markers.length > 1 ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
+  const frame = focus.length ? fitPlanningMap(focus.map(project), width, height) : [0, 0, width, height];
+  const labelScale = focus.length ? Math.max(frame[2] / width, frame[3] / height) : 1;
   const scale = Math.round(2 / longitudinalKilometres * width);
   const halo = { paintOrder: "stroke", stroke: "#192318", strokeWidth: 3.6, strokeLinejoin: "round" as const };
   return <svg className="ad-discovery-map-figure" viewBox={frame.join(" ")} preserveAspectRatio="xMidYMid slice"
@@ -78,7 +79,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
         </g>
       </a>;
     })}
-    {!planningSegments?.length && <>
+    {!focus.length && <>
       <g transform={`translate(21,${height - 78})`} fill="#fff" stroke="#fff" aria-hidden="true">
         <path d={`M0 -4v4h${scale}v-4`} fill="none" strokeWidth="1.2"/>
         <text x={scale / 2} y="-6" textAnchor="middle" fontSize="10" stroke="none">2 km</text>
