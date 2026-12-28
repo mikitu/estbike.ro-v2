@@ -206,29 +206,50 @@ function Gpx({record,path,canManage,canPublish}: EditorProps & {record:Adventure
 
 function Access({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> & {record:AdventureRecord}) {
   const version = record.versionId;
+  const authority = record.accessAuthority;
   return <><div className="summary-card"><SectionHeader title="Acces și verificare"/>
     <ValueList fields={[["Acces",statusLabels[(record.access??"unknown") as keyof typeof statusLabels]],["Verificare",statusLabels[(record.verification??"pending") as keyof typeof statusLabels]]]}/>
     {record.verifications.map(item=><p key={item.id}>{statusLabels[item.result as keyof typeof statusLabels]} · {item.source_name} · Expiră {RomanianDate(item.valid_until)}
-      {item.route_version_id!==version?" · Versiune anterioară":""}{item.source_url&&<> · <a href={item.source_url}>Sursă</a></>}
+      {item.confirmed_at&&<> · Răspuns din <time dateTime={item.confirmed_at}>{new Intl.DateTimeFormat("ro-RO",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(item.confirmed_at))}</time></>}
+      {item.authority_contact&&<> · {item.authority_contact}</>}{item.segment_reference&&<> · {item.segment_reference}</>}
+      {item.public_conditions&&<> · {item.public_conditions}</>}
+      {(item.route_version_id!==version||(item.route_revision!==null&&item.route_revision!==record.revision))?" · Versiune anterioară":""}{item.source_url&&<> · <a href={item.source_url}>Sursă</a></>}
       {item.reference&&<> · {item.reference}</>}{item.notes&&<> · {item.notes}</>}{item.withdrawn_at&&<> · Retrasă: {item.withdrawal_reason}</>}</p>)}
     {record.restrictions.map(item=><p key={item.id}>{item.description} · {item.source_reference}{item.route_version_id!==version?" · Versiune anterioară":""}</p>)}
   </div>
+  {authority&&<div className="summary-card"><SectionHeader title="Contact public pentru verificarea accesului"/>
+    <ValueList fields={[["Instituție",authority.institution],["Telefon",authority.phone],["Site oficial",authority.website]]}/>
+  </div>}
+  {canPublish&&<MutationForm action={mutate.bind(null,"access-authority",path,record.id)}
+    heading="Contactul autorității" title="Salvează contactul">
+    {grid(<><Field name="institution" label="Instituție" value={authority?.institution} max={200}/>
+      <Field name="phone" label="Telefon instituțional" type="tel" value={authority?.phone} max={30}/>
+      <Field name="website" label="Site oficial (HTTPS)" type="url" value={authority?.website} max={2048}/></>)}
+  </MutationForm>}
+  {canPublish&&authority&&<MutationForm action={mutate.bind(null,"access-authority",path,record.id)}
+    heading={false} title="Elimină contactul" confirmation="Elimini datele de contact afișate pe fișa publică?">
+    <input type="hidden" name="removeAuthority" value="true"/>
+  </MutationForm>}
   {canPublish&&record.verifications.some(item=>!item.withdrawn_at)&&<MutationForm action={mutate.bind(null,"withdraw",path,record.id)}
     heading="Retrage o dovadă" title="Retrage dovada" confirmation="Retragi această dovadă din evaluarea accesului?">
     {grid(<><Options name="verification" label="Dovadă" required items={record.verifications.filter(item=>!item.withdrawn_at).map(item=>({
       id:item.id,name:item.source_name+" · "+item.result+" · "+RomanianDate(item.valid_until),
     }))}/><TextField name="reason" label="Motivul retragerii"/></>)}
   </MutationForm>}
-  {version&&canPublish&&<>
+  {canPublish&&(version||record.details.activity)&&
     <MutationForm action={mutate.bind(null,"evidence",path,record.id)} title="Înregistrează verificarea" heading="Dovadă de acces">
-      <input type="hidden" name="version" value={version}/>
+      {version ? <input type="hidden" name="version" value={version}/> : revision(record.revision)}
       {grid(<><SelectField name="result" label="Rezultat" options={["permitted","restricted","prohibited","unknown"]} labels={statusLabels}/>
-      <Field name="type" label="Tip de verificare"/><Field name="sourceName" label="Autoritatea sau sursa"/>
+      <Field name="type" label="Tip de verificare"/><Field name="sourceName" label="Instituția care a răspuns" value={authority?.institution}/>
+      <Field name="confirmedAt" label="Data răspunsului" type="date"/>
+      <Field name="authorityContact" label="Persoana sau funcția (intern)" max={200} optional/>
+      <Field name="segmentReference" label="Tronson (lasă liber pentru întregul traseu)" max={200} optional/>
+      <Field name="publicConditions" label="Condiții de acces afișate public" max={200} optional/>
       <Field name="sourceUrl" label="Adresă HTTPS a sursei" optional/><Field name="reference" label="Referință documentară" optional/>
       <Options name="evidenceMediaId" label="Document din galerie" items={record.media.filter(m=>m.role==="evidence").map(m=>({id:m.id,name:m.caption??m.provenance}))}/>
       <Field name="validUntil" label="Expiră la (ISO 8601 cu fus orar)"/><TextField name="notes" label="Notițe" optional/></>)}
-    </MutationForm>
-    <MutationForm action={mutate.bind(null,"restriction",path,record.id)} title="Adaugă restricția" heading="Restricție">
+    </MutationForm>}
+  {version&&canPublish&&<MutationForm action={mutate.bind(null,"restriction",path,record.id)} title="Adaugă restricția" heading="Restricție">
       <input type="hidden" name="version" value={version}/>
       {grid(<><SelectField name="restriction" label="Tip" options={["motorised","protected","private","seasonal","temporary","permit","activity"]}
         labels={{motorised:"Acces motorizat",protected:"Arie protejată",private:"Proprietate privată",seasonal:"Sezonieră",temporary:"Temporară",permit:"Permis",activity:"Activitate"}}/>
@@ -236,7 +257,7 @@ function Access({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> 
       <Field name="from" label="Început (ISO 8601 cu fus orar)" optional/><Field name="until" label="Sfârșit (ISO 8601 cu fus orar)" optional/>
       <Field name="recurringRule" label="Regulă sezonieră" optional/><Field name="source" label="Sursă"/>
       <TextField name="description" label="Descriere"/></>)}
-    </MutationForm></>}
+    </MutationForm>}
   </>;
 }
 

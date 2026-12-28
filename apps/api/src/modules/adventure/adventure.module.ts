@@ -109,6 +109,12 @@ class AdventureStaffController {
     return this.assets.approve(staff.id,id(raw),id(version));
   }
 
+  @Patch('routes/:id/access-authority')
+  accessAuthority(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Body() body: unknown) {
+    requirePermission(staff,'adventure.publish');
+    return this.assets.saveAccessAuthority(staff.id,id(raw),validate(contract.accessAuthorityInput,body).authority);
+  }
+
   @Post('routes/:id/verifications')
   verify(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Body() body: unknown) {
     requirePermission(staff,'adventure.publish');

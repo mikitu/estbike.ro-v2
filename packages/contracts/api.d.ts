@@ -475,6 +475,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/staff/adventure/routes/{id}/access-authority": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires adventure.publish. */
+        patch: operations["saveAdventureAccessAuthority"];
+        trace?: never;
+    };
     "/v1/staff/adventure/routes/{id}/verifications": {
         parameters: {
             query?: never;
@@ -17593,13 +17610,23 @@ export interface operations {
                             approvedAt: string | null;
                             mediaId: string | null;
                         }[];
+                        accessAuthority: {
+                            institution: string;
+                            phone: string;
+                            /** Format: uri */
+                            website: string;
+                        } | null;
                         verifications: {
                             /** Format: uuid */
                             id: string;
-                            /** Format: uuid */
-                            route_version_id: string;
+                            route_version_id: string | null;
+                            route_revision: number | null;
                             result: string;
                             source_name: string;
+                            confirmed_at: string | null;
+                            authority_contact: string | null;
+                            segment_reference: string | null;
+                            public_conditions: string | null;
                             source_url: string | null;
                             reference: string | null;
                             /** Format: date-time */
@@ -18615,6 +18642,96 @@ export interface operations {
             };
         };
     };
+    saveAdventureAccessAuthority: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    authority: {
+                        institution: string;
+                        phone: string;
+                        /** Format: uri */
+                        website: string;
+                    } | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     verifyAdventureAccess: {
         parameters: {
             query?: never;
@@ -18628,7 +18745,8 @@ export interface operations {
             content: {
                 "application/json": {
                     /** Format: uuid */
-                    versionId: string;
+                    versionId?: string;
+                    expectedRevision?: number;
                     /** @enum {string} */
                     result: "permitted" | "restricted" | "prohibited" | "unknown";
                     type: string;
@@ -18641,6 +18759,11 @@ export interface operations {
                     notes?: string;
                     /** Format: date-time */
                     validUntil: string;
+                    /** Format: date */
+                    confirmedAt?: string;
+                    authorityContact?: string;
+                    segmentReference?: string;
+                    publicConditions?: string;
                 };
             };
         };
@@ -21083,6 +21206,23 @@ export interface operations {
                             credit: string | null;
                             illustrative: boolean;
                         } | null;
+                        routeAccess?: ({
+                            /** @constant */
+                            status: "confirmed";
+                            institution: string;
+                            /** Format: date */
+                            confirmedAt: string;
+                            conditions: string | null;
+                        } | {
+                            /** @enum {string} */
+                            status: "unconfirmed" | "partial" | "expired";
+                            authority: {
+                                institution: string;
+                                phone: string;
+                                /** Format: uri */
+                                website: string;
+                            } | null;
+                        }) | null;
                         geometry: {
                             /** @constant */
                             type: "MultiLineString";
@@ -21375,6 +21515,23 @@ export interface operations {
                             credit: string | null;
                             illustrative: boolean;
                         } | null;
+                        routeAccess?: ({
+                            /** @constant */
+                            status: "confirmed";
+                            institution: string;
+                            /** Format: date */
+                            confirmedAt: string;
+                            conditions: string | null;
+                        } | {
+                            /** @enum {string} */
+                            status: "unconfirmed" | "partial" | "expired";
+                            authority: {
+                                institution: string;
+                                phone: string;
+                                /** Format: uri */
+                                website: string;
+                            } | null;
+                        }) | null;
                         geometry: {
                             /** @constant */
                             type: "MultiLineString";

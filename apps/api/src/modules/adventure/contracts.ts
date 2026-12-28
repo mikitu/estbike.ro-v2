@@ -100,11 +100,18 @@ export const sessionQuery = pageQuery.extend({
   experienceId: canonicalId.optional(), status: sessionStatus.optional(), from: when.optional(), until: when.optional(),
 });
 export const gpxInput = z.strictObject({ expectedRevision: revision, sourceReference: short, gpx: z.string().min(1).max(90000) });
+export const accessAuthority = z.strictObject({
+  institution: short, phone: z.string().trim().regex(/^[+0-9 ().-]{6,30}$/), website: https,
+});
+export const accessAuthorityInput = z.strictObject({ authority: accessAuthority.nullable() });
 export const verificationInput = z.strictObject({
-  versionId: canonicalId, result: z.enum(['permitted','restricted','prohibited','unknown']), type: short,
+  versionId: canonicalId.optional(), expectedRevision: revision.optional(), result: z.enum(['permitted','restricted','prohibited','unknown']), type: short,
   sourceName: short, sourceUrl: https.optional(), reference: short.optional(), evidenceMediaId: canonicalId.optional(),
   notes: long.optional(), validUntil: when,
-}).refine(value => value.sourceUrl || value.reference || value.evidenceMediaId, 'Record the evidence source');
+  confirmedAt: z.iso.date().optional(), authorityContact: short.optional(),
+  segmentReference: short.optional(), publicConditions: short.optional(),
+}).refine(value => value.sourceUrl || value.reference || value.evidenceMediaId, 'Record the evidence source')
+  .refine(value => value.versionId || (value.expectedRevision && value.confirmedAt), 'Select the GPX version or record the date of the authority response for this route revision');
 export const restrictionInput = z.strictObject({
   versionId: canonicalId, verificationId: canonicalId.optional(),
   kind: z.enum(['motorised','protected','private','seasonal','temporary','permit','activity']),
@@ -198,7 +205,10 @@ export const staffContentDetail = contentRow.extend({
   supportingOrganisers: z.array(z.uuid()), media: z.array(publicMedia.extend({ rights: z.string(), provenance: z.string() })),
   versions: z.array(z.object({ id: z.uuid(), version: z.number(), geometry: geometry.nullable(),
     source: z.string(), approvedAt: z.iso.datetime().nullable(), mediaId: z.uuid().nullable() })),
-  verifications: z.array(z.object({ id: z.uuid(), route_version_id: z.uuid(), result: z.string(), source_name: z.string(),
+  accessAuthority: accessAuthority.nullable(),
+  verifications: z.array(z.object({ id: z.uuid(), route_version_id: z.uuid().nullable(), route_revision: z.number().int().nullable(),
+    result: z.string(), source_name: z.string(), confirmed_at: z.iso.date().nullable(), authority_contact: z.string().nullable(),
+    segment_reference: z.string().nullable(), public_conditions: z.string().nullable(),
     source_url: z.string().nullable(), reference: z.string().nullable(), valid_until: z.iso.datetime(), notes: z.string().nullable(), withdrawn_at: z.iso.datetime().nullable(),
     withdrawal_reason: z.string().nullable() })),
   restrictions: z.array(z.object({ id: z.uuid(), route_version_id: z.uuid(), kind: z.string(),
@@ -221,6 +231,10 @@ export const discoveryGuide = z.object({
     credit: z.string().optional(), illustrative: z.boolean().optional() }).nullable(),
 });
 export const publicContentDetail = publicContentRow.extend({
+  routeAccess: z.discriminatedUnion('status', [
+    z.object({ status: z.literal('confirmed'), institution: short, confirmedAt: z.iso.date(), conditions: short.nullable() }),
+    z.object({ status: z.enum(['unconfirmed','partial','expired']), authority: accessAuthority.nullable() }),
+  ]).nullish(),
   geometry: geometry.nullable(), gpxMediaId: z.uuid().nullable(), media: z.array(publicMedia),
   elevationProfile: z.array(z.array(z.tuple([z.number().nonnegative(),z.number()]))).nullable(),
   related: z.array(z.object({ kind: publicKind,slug,title:z.string() })), recommendations: z.array(recommendationRow),

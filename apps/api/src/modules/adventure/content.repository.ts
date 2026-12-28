@@ -14,6 +14,9 @@ type Content = z.infer<typeof contract.contentInput>;
 type Filters = z.infer<typeof contract.contentQuery>;
 type Row = z.infer<typeof contract.contentRow>;
 
+const authorityProjection = `CASE WHEN authority.route_id IS NOT NULL THEN
+  jsonb_build_object('institution',authority.institution,'phone',authority.phone,'website',authority.website) END`;
+
 const contentFields = `c.id, c.kind, c.slug, c.title, c.summary, c.publication, c.featured, c.revision, c.details,
   c.is_demo AS "isDemo", c.editorial_concept AS "editorialConcept", c.updated_at AS "updatedAt", c.organiser_id AS "organiserId", o.name AS organiser,
   a.access, a.verification, a.version_id AS "versionId",
@@ -144,7 +147,7 @@ export class AdventureContent {
 
   async get(id: string) {
     const { rows: [row] } = await this.db.pool.query< Row >(`
-      SELECT ${contentFields}, c.blocks, c.seo_title AS "seoTitle", c.seo_description AS "seoDescription",
+      SELECT ${contentFields}, ${authorityProjection} AS "accessAuthority", c.blocks, c.seo_title AS "seoTitle", c.seo_description AS "seoDescription",
         ${issueSelect} AS issues,
         coalesce((SELECT jsonb_agg(jsonb_build_object('id', l.target_id, 'title', t.title, 'kind', t.kind, 'role', l.role)
           ORDER BY t.title) FROM adventure_links l JOIN adventure_content t ON t.id=l.target_id WHERE l.source_id=c.id AND t.kind IN ('destination','route','experience') AND ($1 OR NOT t.is_demo)), '[]') AS links,
@@ -166,7 +169,8 @@ export class AdventureContent {
         coalesce((SELECT jsonb_agg(jsonb_build_object('action',action,'actor',s.display_name,'at',recorded_at) ORDER BY recorded_at DESC)
           FROM (SELECT action,actor_id,recorded_at FROM audit_events WHERE resource_id=c.id::text ORDER BY recorded_at DESC LIMIT 50) history
           JOIN staff_accounts s ON s.id=history.actor_id), '[]') AS history
-      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.id=$2`, [demoContentEnabled(), id, localDemoDatabaseEnabled()]);
+      FROM adventure_content c ${joins} LEFT JOIN adventure_route_access_authorities authority ON authority.route_id=c.id
+      WHERE (NOT c.is_demo OR $1) AND c.id=$2`, [demoContentEnabled(), id, localDemoDatabaseEnabled()]);
     if (!row) throw new NotFoundException();
     return { ...row, recommendations: await this.recommendations(id, false) };
   }
@@ -181,11 +185,30 @@ export class AdventureContent {
   }
 
   private async publicRow(kind: z.infer<typeof contract.publicKind>, slug: string, eventPreview: boolean, includeConcepts = false) {
-    const editorialSource = includeConcepts ? 'adventure_discovery_content($3)' : 'adventure_web_content($3)';
+    const editorialSource = includeConcepts ? `(
+      SELECT * FROM adventure_discovery_content($3)
+      UNION ALL
+      SELECT r.* FROM adventure_content r
+      JOIN adventure_route_access_authorities contact ON contact.route_id=r.id
+      LEFT JOIN adventure_route_access access ON access.id=r.id
+      WHERE r.kind='route' AND r.slug=$2 AND r.publication='published' AND NOT r.is_demo AND NOT r.editorial_concept
+        AND NOT (access.approved_at IS NOT NULL AND access.access='permitted' AND access.verification='verified')
+    )` : 'adventure_web_content($3)';
     const source = eventPreview ? eventContentSource('$4') : editorialSource;
     const parameters = [kind, slug, adventureWebDemoEnabled(), localDemoDatabaseEnabled()];
     const { rows: [row] } = await this.db.pool.query(`SELECT ${publicFields},
       ${publicPosition("$3")} AS position,
+      CASE WHEN c.kind='route' AND NOT c.is_demo THEN
+        CASE WHEN response.confirmation IS NOT NULL AND NOT response.blocked
+            AND (a.version_id IS NULL OR (a.access='permitted' AND a.verification='verified'))
+          THEN response.confirmation
+          WHEN authority.route_id IS NOT NULL OR response.dated THEN jsonb_build_object(
+            'status', CASE WHEN response.partial THEN 'partial'
+                           WHEN response.dated AND NOT response.active THEN 'expired'
+                           ELSE 'unconfirmed' END,
+            'authority', ${authorityProjection})
+        END
+      END AS "routeAccess",
       CASE WHEN ${eligibleRouteVersion} THEN v.geometry END AS geometry,
       CASE WHEN ${eligibleRouteVersion} THEN v.elevation_profile END AS "elevationProfile",
       CASE WHEN ${eligibleRouteVersion} THEN v.gpx_media_id END AS "gpxMediaId",
@@ -211,6 +234,26 @@ export class AdventureContent {
           UNION SELECT l.source_id FROM adventure_links l WHERE l.target_id=c.id) relationships
         JOIN ${source} t ON t.id=relationships.id), '[]') AS related
       FROM ${source} c ${joins} LEFT JOIN adventure_route_versions v ON v.id=a.version_id
+      LEFT JOIN adventure_route_access_authorities authority ON authority.route_id=c.id
+      LEFT JOIN adventure_content canonical_route ON canonical_route.id=c.id AND c.kind='route'
+      LEFT JOIN LATERAL (
+        SELECT
+          (array_agg(jsonb_build_object('status','confirmed','institution',source_name,
+            'confirmedAt',confirmed_at,'conditions',public_conditions)
+            ORDER BY confirmed_at DESC,verified_at DESC,id) FILTER
+            (WHERE active AND confirmed_at IS NOT NULL AND result='permitted' AND segment_reference IS NULL))[1] AS confirmation,
+          coalesce(bool_or(active AND result<>'permitted'),false) AS blocked,
+          coalesce(bool_or(active AND confirmed_at IS NOT NULL AND result='permitted' AND segment_reference IS NOT NULL),false) AS partial,
+          count(confirmed_at)>0 AS dated,
+          count(confirmed_at) FILTER (WHERE active)>0 AS active
+        FROM (
+          SELECT e.*, e.valid_until > statement_timestamp() AS active
+          FROM adventure_route_verifications e
+          WHERE c.kind='route' AND NOT c.is_demo AND e.route_id=c.id AND e.withdrawn_at IS NULL
+            AND (e.route_version_id=a.version_id AND a.activity_matches
+              OR (a.version_id IS NULL AND e.route_version_id IS NULL AND e.route_revision=canonical_route.revision))
+        ) evidence
+      ) response ON true
       WHERE c.kind=$1 AND c.slug=$2`, parameters);
     return row;
   }

@@ -9,7 +9,7 @@ import { requireSession } from "../../lib/session";
 import type { AdventureWrite } from "./config";
 
 type Body<K extends keyof operations> = operations[K] extends {requestBody:{content:{"application/json":infer T}}} ? T : never;
-type Operation = "record" | "publish" | "gpx" | "approve" | "evidence" | "withdraw" | "restriction" | "media" | "media-edit" | "recommendation" |
+type Operation = "record" | "publish" | "gpx" | "approve" | "evidence" | "access-authority" | "withdraw" | "restriction" | "media" | "media-edit" | "recommendation" |
   "organiser" | "session" | "enquiry" | "participation" | "attendance" | "discovery";
 
 function text(form: FormData, name: string) {
@@ -127,11 +127,20 @@ export async function mutate(operation: Operation, path: string, id: string | un
       case "approve":
         await api.post("/v1/staff/adventure/routes/{id}/versions/{version}/approval",{params:{...params,version:read("version")}});
         break;
+      case "access-authority":
+        await api.patch("/v1/staff/adventure/routes/{id}/access-authority",{params,body:{
+          authority:form.has("removeAuthority") ? null : {
+            institution:read("institution"),phone:read("phone"),website:read("website"),
+          },
+        }});
+        break;
       case "evidence":
         await api.post("/v1/staff/adventure/routes/{id}/verifications",{params,body:{
-          versionId:read("version"),result:read("result") as Body<"verifyAdventureAccess">["result"],type:read("type"),
+          versionId:optional("version"),expectedRevision:number("revision"),result:read("result") as Body<"verifyAdventureAccess">["result"],type:read("type"),
           sourceName:read("sourceName"),sourceUrl:optional("sourceUrl"),reference:optional("reference"),notes:optional("notes"),validUntil:read("validUntil"),
-          evidenceMediaId:optional("evidenceMediaId"),
+          evidenceMediaId:optional("evidenceMediaId"),confirmedAt:optional("confirmedAt"),
+          authorityContact:optional("authorityContact"),segmentReference:optional("segmentReference"),
+          publicConditions:optional("publicConditions"),
         }});
         break;
       case "withdraw":
