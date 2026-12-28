@@ -95,9 +95,9 @@ Păstrează miza de mică amploare, replica firească, pauza panoramică și în
 
 [Desktop aprobat, 1440 px](../../assets/screenshots/editorial/technical-preparation-approved-desktop.jpg) · [Mobil aprobat, 390 px](../../assets/screenshots/editorial/technical-preparation-approved-mobile.jpg) · [Standardul pentru prima previzualizare](editorial-crew.md#prima-previzualizare-a-unui-ghid-tehnic-de-pregătire).
 
-Ciornă demo locală `5f7c522b-4f08-4e93-b79b-a65b2a446e37`, revizia 1. Slug `control-inainte-de-tura`, cheie externă din schița locală `moto-control-inainte-de-tura`. Cele zece ilustrații identice cu setul aprobat se află în [biblioteca WEB](../../apps/web/public/assets/editorial/control-inainte-de-tura/). Manifestul păstrează proveniența în notele editoriale, iar registrul media păstrează drepturile în așteptare. Folosește referința înainte de prima randare a următorului ghid tehnic, inclusiv când proiectul pornește fără machetă nouă.
+Referință demo publicată local la 26 decembrie 2026, cu UUID `5f7c522b-4f08-4e93-b79b-a65b2a446e37`, revizia 1. Slug `control-inainte-de-tura`, cheie externă din schița locală `moto-control-inainte-de-tura`. Cele zece ilustrații identice cu setul aprobat se află în [biblioteca WEB](../../apps/web/public/assets/editorial/control-inainte-de-tura/). Manifestul păstrează proveniența în notele editoriale, iar cele zece ilustrații au fost aprobate pentru publicarea locală. Folosește referința înainte de prima randare a următorului ghid tehnic, inclusiv când proiectul pornește fără machetă nouă.
 
-Importul local a trecut validarea referințelor și reimportul idempotent. Randarea reviziei salvate a fost verificată în WEB la 1440, 1024 și 390 px și în KM0 autentificat la 1440 și 390 px. Sumarul, panoul și PDF-ul păstrează aceleași trei grupe și opt elemente. În rendererul local durata este recalculată la patru minute. Pagina de referință rămâne ciornă.
+Importul local a trecut validarea referințelor și reimportul idempotent. Randarea reviziei salvate a fost verificată în WEB la 1440, 1024 și 390 px și în KM0 autentificat la 1440 și 390 px. Sumarul, panoul și PDF-ul păstrează aceleași trei grupe și opt elemente. În rendererul local durata este recalculată la patru minute.
 
 ## Referința aprobată 05 · Ghid de pregătire VELO
 
