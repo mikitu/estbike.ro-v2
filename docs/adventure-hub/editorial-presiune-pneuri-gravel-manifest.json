@@ -1,0 +1,573 @@
+{
+  "document": {
+    "title": "Cum adaptezi presiunea pneurilor de gravel?",
+    "subtitle": "Patru tabele pentru anvelope tubeless de 40, 45, 50 și 55 mm, la 85 kg în total. Află ce să măsori înainte de tură și cum să ajustezi presiunea pe teren.",
+    "summary": "Patru tabele pentru anvelope tubeless de 40, 45, 50 și 55 mm, la 85 kg în total. Află ce să măsori înainte de tură și cum să ajustezi presiunea pe teren.",
+    "composition": "magazine",
+    "template": "technical-guide",
+    "category": "ghid",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [],
+    "tags": [],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "23bf531b-2d37-416d-aeb5-7d7dc5bd23ff",
+      "alt": "Ciclistă cu bicicleta gravel pe un drum de pietriș la marginea pădurii"
+    },
+    "focal": {
+      "x": 76,
+      "y": 52
+    },
+    "seoTitle": "Cum adaptezi presiunea pneurilor de gravel?",
+    "seoDescription": "Patru tabele pentru anvelope tubeless de 40, 45, 50 și 55 mm, la 85 kg în total. Află ce să măsori înainte de tură și cum să ajustezi presiunea pe teren.",
+    "highlights": [
+      {
+        "title": "Măsoară lățimea",
+        "description": "Pe anvelopa montată",
+        "icon": "ruler",
+        "blockId": "de54daf8-368a-4563-bfb3-9224602210fe"
+      },
+      {
+        "title": "Verifică limitele",
+        "description": "Anvelopă și jantă",
+        "icon": "shield",
+        "blockId": "c3f96818-a1f9-49b0-a6ae-f39b443524f8"
+      },
+      {
+        "title": "Compară la 85 kg",
+        "description": "Patru lățimi, trei terenuri",
+        "icon": "engine",
+        "blockId": "ab26765f-f9a3-4325-b2cc-d01fdefd1bdd"
+      },
+      {
+        "title": "Testează pe teren",
+        "description": "O roată pe rând",
+        "icon": "route",
+        "blockId": "c4b27ad6-d9b5-4612-824d-fab2bdf97a74"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "de54daf8-368a-4563-bfb3-9224602210fe",
+        "schemaVersion": 1,
+        "heading": "Măsoară anvelopa pe jantă",
+        "anchor": "masoara",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "La primul viraj pe pietriș simți că roata din față saltă. Înainte să dai drumul la aer după ureche, pune manometrul pe valvă. Urechea îți spune că a ieșit aer. Manometrul îți spune cât.",
+            "Măsoară cu șublerul carcasa umflată, în punctul cel mai lat al anvelopei montate. Măsoară ambele roți. Apoi cântărește tot ce pleacă la drum împreună cu tine, inclusiv bicicleta, echipamentul, apa și bagajele. Dacă ai încărcat mult o roată, folosește un calculator care acceptă sarcina măsurată separat pe fiecare roată."
+          ],
+          "author": "Copertă ilustrativă generată cu AI"
+        }
+      },
+      {
+        "id": "9e1a91e3-ac20-49c9-b0a5-3a8884b74f6b",
+        "schemaVersion": 1,
+        "anchor": "foto-masurare",
+        "type": "image",
+        "content": {
+          "image": {
+            "mediaRef": "e3296ba5-96ec-4d15-9ca3-8e096d381638",
+            "alt": "Șubler așezat transversal pe o anvelopă de gravel montată",
+            "caption": "Pune șublerul pe lățimea carcasei umflate și montate pe jantă.",
+            "credit": "Ilustrație generată cu AI"
+          },
+          "alignment": "wide",
+          "ratio": "16 / 9"
+        }
+      },
+      {
+        "id": "c3f96818-a1f9-49b0-a6ae-f39b443524f8",
+        "schemaVersion": 1,
+        "heading": "Verifică limitele înainte de tură",
+        "anchor": "limite",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Verifică dimensiunea anvelopei și lățimea internă admise de producătorii anvelopei și jantei, plus spațiul cerut de fabricantul cadrului și al furcii. La hookless, verifică aprobarea pentru combinația exactă. Respectă intervalul comun de presiune, inclusiv orice minim aplicabil, și plafonul cel mai mic. Dacă nu poți stabili intervalul pentru montajul tău, verifică documentația sau cere ajutor la atelier înainte să pleci."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Compatibilitatea anvelopă–jantă · Continental",
+                  "url": "https://www.continental-tires.com/tire-knowledge/tire-rim-combinations-etrto-standards/"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "7d7cca52-89fd-4b90-b13b-1749d6273fe4",
+        "schemaVersion": 1,
+        "heading": "Scenariul de calcul",
+        "anchor": "scenariu",
+        "placement": "sidebar",
+        "type": "facts",
+        "content": {
+          "items": [
+            {
+              "icon": "scale",
+              "label": "Masă totală",
+              "value": "85 kg, cu bicicletă și echipament"
+            },
+            {
+              "icon": "wheel",
+              "label": "Roți și montaj",
+              "value": "700C, tubeless fără insert"
+            },
+            {
+              "icon": "route",
+              "label": "Condiții",
+              "value": "Teren uscat"
+            },
+            {
+              "icon": "shield",
+              "label": "Limitele montajului",
+              "value": "Ambele limite contează. Folosește intersecția intervalelor anvelopei și jantei pentru montajul exact."
+            },
+            {
+              "icon": "tools",
+              "label": "Unelte pentru probă",
+              "value": "Șubler, cântar și manometru"
+            }
+          ]
+        }
+      },
+      {
+        "id": "18f2dfd5-a32c-4257-a5fe-ab8ca4b7afd4",
+        "schemaVersion": 1,
+        "anchor": "atelier",
+        "placement": "sidebar",
+        "type": "cta",
+        "content": {
+          "title": "Montajul la atelier",
+          "description": "Dacă talonul pierde aer sau janta a fost lovită, verifică ansamblul înainte de tura următoare.",
+          "cta": {
+            "label": "Vezi Service & Workshop",
+            "context": "service"
+          }
+        }
+      },
+      {
+        "id": "9f38abc2-4c85-4b2d-a100-48114e57c48d",
+        "schemaVersion": 1,
+        "heading": "Recunoaște pietrișul înainte să alegi rândul",
+        "anchor": "teren",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "presentation": "compact",
+          "items": [
+            {
+              "title": "Pietriș compact",
+              "description": "Granulele mici stau prinse într-o suprafață fermă. Roata găsește sprijin aproape continuu.",
+              "image": {
+                "mediaRef": "13a7fb15-ba2d-45ca-bd22-6ebc495c60e6",
+                "alt": "Drum neted, cu pietriș fin bine tasat",
+                "credit": "Ilustrație generată cu AI"
+              }
+            },
+            {
+              "title": "Teren mixt",
+              "description": "Urmele tasate alternează cu petice de pietriș mobil. Aderența se schimbă când treci de pe o urmă pe alta.",
+              "image": {
+                "mediaRef": "7c654c71-4559-4c63-9b5d-5b0a7c11b585",
+                "alt": "Urmă compactă care alternează cu petice de pietriș mobil",
+                "credit": "Ilustrație generată cu AI"
+              }
+            },
+            {
+              "title": "Pietriș afânat, grosier",
+              "description": "Pietrele mari fug sub roată sau lovesc carcasa. Pe muchii, urmărește cât sprijin are anvelopa la impact.",
+              "image": {
+                "mediaRef": "266f3b56-195c-455c-a52a-1f095842aebc",
+                "alt": "Pietre mari, colțuroase și răsfirate pe drum",
+                "credit": "Ilustrație generată cu AI"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "ab26765f-f9a3-4325-b2cc-d01fdefd1bdd",
+        "schemaVersion": 1,
+        "heading": "Cum am calculat presiunile la 85 kg",
+        "anchor": "metoda",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Am folosit același calculator Vittoria pentru toate cele 12 combinații. Am ales gravel endurance fără asistență electrică, roți de 700C, montaj tubeless fără insert și stil Enthusiast. Cele 85 kg, cu bicicletă și echipament, intră în intervalul 82–89 kg al calculatorului. Pentru toate suprafețele am ales condiții uscate și zero corecție de temperatură (opțiunea „No / I don’t know”)."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Am schimbat doar terenul și lățimea măsurată, aceeași pe ambele roți în fiecare calcul. Lățimea montată reflectă și efectul jantei. În acest scenariu, modelul calculează presiunea față la 95% din cea spate. Raportul descrie presiunile din model. Pentru sarcinile reale pe roți, cântărește bicicleta cu echipamentul tău."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Cele două unități sunt rotunjite separat din aceeași valoare nerotunjită, la două zecimale în bar și una în PSI, așa cum le afișează calculatorul. Folosește cifrele ca repere de pornire, în limitele montajului tău."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "În calculator, cele trei suprafețe sunt Hardpack, Mixed Terrain și Coarse Loose. Toate sunt evaluate pe uscat."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Calculatorul de presiune Vittoria",
+                  "url": "https://int.vittoria.com/pages/tire-pressure"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "acf04270-24d8-433b-a582-bffc530f0a2c",
+        "schemaVersion": 1,
+        "heading": "Tubeless 40 mm",
+        "anchor": "tubeless-40",
+        "placement": "wide",
+        "type": "comparison-table",
+        "content": {
+          "rowHeading": "Teren",
+          "columns": [
+            {
+              "title": "Față (bar / PSI)"
+            },
+            {
+              "title": "Spate (bar / PSI)"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Pietriș compact",
+              "cells": [
+                "2,45 / 35,6",
+                "2,58 / 37,4"
+              ]
+            },
+            {
+              "label": "Teren mixt",
+              "cells": [
+                "2,40 / 34,8",
+                "2,53 / 36,7"
+              ]
+            },
+            {
+              "label": "Pietriș afânat",
+              "cells": [
+                "2,38 / 34,5",
+                "2,50 / 36,3"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "a403dee2-755d-4ce5-809c-d6cab2e3c076",
+        "schemaVersion": 1,
+        "heading": "Tubeless 45 mm",
+        "anchor": "tubeless-45",
+        "placement": "wide",
+        "type": "comparison-table",
+        "content": {
+          "rowHeading": "Teren",
+          "columns": [
+            {
+              "title": "Față (bar / PSI)"
+            },
+            {
+              "title": "Spate (bar / PSI)"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Pietriș compact",
+              "cells": [
+                "2,14 / 31,1",
+                "2,26 / 32,7"
+              ]
+            },
+            {
+              "label": "Teren mixt",
+              "cells": [
+                "2,10 / 30,5",
+                "2,21 / 32,1"
+              ]
+            },
+            {
+              "label": "Pietriș afânat",
+              "cells": [
+                "2,08 / 30,1",
+                "2,19 / 31,7"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "964ff1c7-987a-455d-bce6-9a800f29d70d",
+        "schemaVersion": 1,
+        "heading": "Tubeless 50 mm",
+        "anchor": "tubeless-50",
+        "placement": "wide",
+        "type": "comparison-table",
+        "content": {
+          "rowHeading": "Teren",
+          "columns": [
+            {
+              "title": "Față (bar / PSI)"
+            },
+            {
+              "title": "Spate (bar / PSI)"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Pietriș compact",
+              "cells": [
+                "1,99 / 28,9",
+                "2,10 / 30,4"
+              ]
+            },
+            {
+              "label": "Teren mixt",
+              "cells": [
+                "1,95 / 28,3",
+                "2,05 / 29,8"
+              ]
+            },
+            {
+              "label": "Pietriș afânat",
+              "cells": [
+                "1,93 / 28,0",
+                "2,03 / 29,5"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "3384e4be-d240-4eb9-bca5-825a532742df",
+        "schemaVersion": 1,
+        "heading": "Tubeless 55 mm",
+        "anchor": "tubeless-55",
+        "placement": "wide",
+        "type": "comparison-table",
+        "content": {
+          "rowHeading": "Teren",
+          "columns": [
+            {
+              "title": "Față (bar / PSI)"
+            },
+            {
+              "title": "Spate (bar / PSI)"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Pietriș compact",
+              "cells": [
+                "1,84 / 26,7",
+                "1,94 / 28,1"
+              ]
+            },
+            {
+              "label": "Teren mixt",
+              "cells": [
+                "1,80 / 26,1",
+                "1,90 / 27,5"
+              ]
+            },
+            {
+              "label": "Pietriș afânat",
+              "cells": [
+                "1,78 / 25,8",
+                "1,88 / 27,2"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "c4b27ad6-d9b5-4612-824d-fab2bdf97a74",
+        "schemaVersion": 1,
+        "heading": "Testează pe aceeași porțiune",
+        "anchor": "proba",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Alege o porțiune familiară și intră la o viteză moderată. Dacă roata saltă pe pietriș mărunt și anvelopa stă ferm în viraje, încearcă să scazi aproximativ 0,1 bar (1,5 PSI), în intervalul permis. Schimbă presiunea la o singură roată și repetă porțiunea cu același manometru și la o viteză apropiată."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Dacă anvelopa se pliază, pierde aer sau simți că janta a lovit, oprește proba. Verifică anvelopa, talonul, janta și presiunea înainte să continui."
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "4a0afffa-1709-4da1-84fa-1168cc325f04",
+            "alt": "Ciclist care verifică presiunea unei anvelope cu un manometru",
+            "caption": "Verifică presiunea cu același manometru la fiecare probă.",
+            "credit": "Ilustrație generată cu AI"
+          },
+          "mediaSide": "left",
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "6037858b-ce06-4427-8ff5-6ef60dfb47b1",
+        "schemaVersion": 1,
+        "heading": "Echipament pentru reglaj și tubeless",
+        "anchor": "echipament",
+        "placement": "wide",
+        "type": "feature-grid",
+        "content": {
+          "items": [
+            {
+              "title": "Manometru pentru bicicletă",
+              "description": "Caută o scară lizibilă în zona de presiune la care rulezi și un cap potrivit valvei tale.",
+              "icon": "engine",
+              "link": {
+                "label": "Vezi categoria",
+                "reference": {
+                  "kind": "category",
+                  "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+                }
+              }
+            },
+            {
+              "title": "Pompă cu manometru",
+              "description": "O pompă de podea te ajută să reglezi presiunea acasă. Alege capul potrivit pentru valva bicicletei.",
+              "icon": "tools",
+              "link": {
+                "label": "Vezi categoria",
+                "reference": {
+                  "kind": "category",
+                  "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+                }
+              }
+            },
+            {
+              "title": "Accesorii tubeless",
+              "description": "Verifică lichidul de etanșare, lățimea benzii de jantă și lungimea valvelor după indicațiile componentelor.",
+              "icon": "wheel",
+              "link": {
+                "label": "Vezi categoria",
+                "reference": {
+                  "kind": "category",
+                  "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "c1083fbe-6d67-44a9-858c-62f4a47f7b3b",
+        "schemaVersion": 1,
+        "heading": "Păstrează reglajul pentru tura următoare",
+        "anchor": "notite",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Notează presiunile față și spate lângă traseu și bagaje. Când adaugi o geantă sau schimbi anvelopele, ai de unde porni fără să ghicești ce ai făcut tura trecută."
+          ]
+        }
+      },
+      {
+        "id": "4aaaf402-20ac-5781-95dd-ff5a2ebac7cf",
+        "schemaVersion": 1,
+        "anchor": "lecturi-asociate",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "8879b5e2-a6ad-4f32-90df-9b7a84ec8fab"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "article",
+        "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+      },
+      {
+        "kind": "article",
+        "id": "8879b5e2-a6ad-4f32-90df-9b7a84ec8fab"
+      },
+      {
+        "kind": "category",
+        "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+      },
+      {
+        "kind": "category",
+        "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+      }
+    ],
+    "sidebar": []
+  },
+  "notes": "Aprobare explicită pentru previzualizarea locală feae957dca5548886068b0f4b22593ea43036655f8eafee9dec058d140bcdaaa. Import autorizat exclusiv ca ciornă.\n12 combinații Vittoria verificate, 48 valori convertite din presiunile nerotunjite. Gravel endurance, 700C, TLR fără insert, fără E-bike, Enthusiast, 85 kg în intervalul 82–89 kg, condiții uscate și corecție de temperatură zero. https://int.vittoria.com/pages/tire-pressure\nIlustrații OpenAI ImageGen aprobate pentru această previzualizare locală. Blocul tehnic related fixează exclusiv cele două lecturi din capturile aprobate, fără a randa o secțiune suplimentară.",
+  "changeSummary": "Import local al reviziei gravel aprobate",
+  "schemaVersion": 1,
+  "externalKey": "presiune-pneuri-gravel",
+  "slug": "presiune-pneuri-gravel",
+  "isDemo": true,
+  "source": "estbike-editorial-crew"
+}

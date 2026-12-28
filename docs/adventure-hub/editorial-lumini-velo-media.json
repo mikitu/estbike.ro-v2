@@ -1,0 +1,92 @@
+{
+  "media": [
+    {
+      "mediaRef": "dc74f226-72fd-4ab5-aeac-dc1a2c6b539a",
+      "alt": "Ciclist pe un drum la amurg, cu farul aprins",
+      "caption": "Ilustrație de deschidere.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/lumini-velo-preview/coperta.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "sha256": "d2d3c37d6b8cdbb69678955c1cffd1b59f845a78cc66cfe2a66c89058aa6c5ae",
+      "position": 0
+    },
+    {
+      "mediaRef": "719139db-152d-478b-a689-0b52a6ab8552",
+      "alt": "Ciclist pe o pistă din oraș la amurg",
+      "caption": "Navetă pe o stradă iluminată.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/lumini-velo-preview/oras.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "sha256": "dace138ec4ae8bde491435f146ede0eb756cae8cc056553c8388691b360ed823",
+      "position": 1
+    },
+    {
+      "mediaRef": "133ab2f5-2a34-4743-a3d4-15ef26544793",
+      "alt": "Ciclist și fascicul de lumină pe un drum neiluminat",
+      "caption": "Fascicul orientat spre carosabil.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/lumini-velo-preview/drum.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "sha256": "a000590b50492d390dd8312a94e6fd9f9b5d601c10552f0b0097d5cf0fb4884f",
+      "position": 2
+    },
+    {
+      "mediaRef": "436b3f04-cfba-4282-a393-bdacd078036c",
+      "alt": "Far de bicicletă care luminează rădăcinile de pe potecă",
+      "caption": "Iluminarea terenului în apropiere.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/lumini-velo-preview/poteca.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub",
+      "sha256": "a148d4da4a54982a506ed3575028edc1dc51eabe052b7f275d25e899f26b12d1",
+      "position": 3
+    },
+    {
+      "mediaRef": "ad59eb23-dcfb-4932-afa9-ba4de4a7e61e",
+      "alt": "Schema compară un fascicul îngust și unul lat la același flux și aceeași distanță. Primul concentrează lumina pe o zonă mai mică.",
+      "caption": "Schemă conceptuală. Dimensiunea petelor și tonurile nu reprezintă măsurători.",
+      "credit": "Adventure Hub · Schemă editorială",
+      "href": "/assets/editorial/lumini-velo-final/fascicul.svg",
+      "illustrative": true,
+      "provenance": "Schemă editorială vectorială, fără serii măsurate",
+      "sha256": "52d20be28a35d97e1505b83a4cb41d9c8e6ac0b19584919bc6aaf452938a0f6a",
+      "position": 4
+    },
+    {
+      "mediaRef": "d69f2dcd-2e31-491c-a25b-d2068ddf81fb",
+      "alt": "Două scenarii conceptuale pornesc de la fluxul măsurat la 30 de secunde. Curba punctată coboară mai devreme, iar ambele ajung la linia de 10%.",
+      "caption": "Schemă conceptuală. Curbele nu reprezintă un produs. Linia de 10% arată pragul pentru modurile obișnuite în FL 1-2025.",
+      "credit": "Adventure Hub · Schemă editorială",
+      "href": "/assets/editorial/lumini-velo-final/autonomie.svg",
+      "illustrative": true,
+      "provenance": "Schemă editorială vectorială, fără serii măsurate",
+      "sha256": "ebefaa9e4a4292fc35200e82c9e0ee448c29ff769ccbe8b5d6a935ef9956ed03",
+      "position": 5
+    },
+    {
+      "mediaRef": "afa27cd7-b7ea-4e21-a0d5-17f01352a79a",
+      "alt": "Far frontal alb montat pe ghidonul unei biciclete",
+      "caption": "Imagine ilustrativă",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/lumini-velo-final/far.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI. Arată montajul, fără a reprezenta un produs din catalog.",
+      "sha256": "33f787e305c5ebc0526956296e68c0afbb09a1445e8aee719af50da923a19300",
+      "position": 6
+    },
+    {
+      "mediaRef": "c29bbf1f-aae7-44d4-ad7b-a79be82b48dd",
+      "alt": "Stop roșu montat pe tija șeii, vizibil sub borsetă",
+      "caption": "Imagine ilustrativă",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/lumini-velo-final/stop.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI. Arată montajul, fără a reprezenta un produs din catalog.",
+      "sha256": "245ef0ade7dd6ad70a60d6d4bd29f64aaa3398b183040e68e313ad67e9e84691",
+      "position": 7
+    }
+  ]
+}

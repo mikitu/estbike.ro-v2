@@ -19,4 +19,8 @@ Separă principiul de funcționare de datele producătorului. Compară aceeași 
 
 ## Verificare și rezultat
 
+Pentru curbe și grafice, aplică [standardul comun de ilustrații tehnice](../../../docs/adventure-hub/editorial-technical-illustrations.md). Așază graficul în același bloc cu pasajul care explică axele, pragurile și limitele lui. Publică o serie de măsurători când sursa furnizează punctele ori curba pentru modelul și modul exact. Verifică pragurile de test în ediția aplicabilă a standardului.
+
+Recalculează fiecare unitate din rezultatul nerotunjit al aceleiași metode, apoi rotunjește independent conform afișajului ales. Controlează cel puțin un caz în care conversia valorii deja rotunjite ar schimba ultima cifră și păstrează datele brute pentru reproducere.
+
 Predă lui Uzi explicația și sursele pe afirmații, cu câmpuri verificate pentru Codi. Lasă deoparte măsurătorile sau potrivirile nedovedite și semnalează contradicțiile.

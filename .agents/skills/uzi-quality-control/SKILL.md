@@ -5,11 +5,17 @@ description: "Verifică integritatea și publicabilitatea articolelor. Uzi, vali
 
 # Uzi · Control editorial
 
+Aplică [regula comună pentru linkuri externe](../../../docs/adventure-hub/editorial-crew.md#surse-și-credite-în-articol). Verifică înainte de aprobare că se deschid într-o filă nouă cu `target="_blank"` și `rel="noopener noreferrer"`.
+
 Aplică [protocolul comun, vocea narativă și umorul EST BIKE](../../../docs/adventure-hub/editorial-crew.md) și [contractul Studio](../../../docs/adventure-hub/editorial-authoring-guide.md). Preia cererea, materialele și deciziile existente. Lucrează doar pe aria solicitată. Pentru un articol complet urmează fluxul lui Max.
 
 ## AUTO
 
 Verifică împreună cu Eminescu valoarea independentă de cumpărare, deschiderea, ritmul și finalul. Aplică integral verificările din protocol, inclusiv naturalețea, publicul și cursivitatea umorului. Respinge anecdotele fabricate și glumele care alterează faptele sau siguranța. Confruntă fiecare afirmație sensibilă cu sursa exactă.
+
+Formulează promisiunea titlului ca întrebare a cititorului și caută răspunsul în pagina randată. Dacă titlul promite o comparație de echipament, verifică dacă opțiunile au criterii comune și compromisuri utile pentru alegere. Respinge pagina când oferă doar descrieri și o trimitere la catalog. Controlează dacă schemele tehnice ajută la decizie și dacă exemplele conceptuale se disting clar de măsurători.
+
+Aplică [standardul comun de ilustrații tehnice](../../../docs/adventure-hub/editorial-technical-illustrations.md) pentru două verificări distincte. Confirmă sensul tehnic din surse și verifică în captura integrală dacă diagrama și pasajul ei formează un singur bloc, cu lățimi egale pe desktop și în ordinea de lectură pe mobil. Controlează legenda, contrastul și spațiul din jur.
 
 ## INTERACTIVE
 
@@ -32,6 +38,8 @@ Pentru ghidurile de pregătire, cere [fișa de compoziție completată](../../..
 La [prima previzualizare tehnică](../../../docs/adventure-hub/editorial-crew.md#prima-previzualizare-a-unui-ghid-tehnic-de-pregătire), verifică în randare continuitatea de la introducere și panou la fișele late, proba cu bagaje și încheiere. Verifică dovada că fiecare fotografie explică gestul din fișă și că relațiile duc la locul în care cititorul poate acționa. Verifică separat coerența checklistului și verdictul vizual.
 
 ## Control după o previzualizare respinsă
+
+Respinge alinierea inegală a tabelelor cu aceeași structură și verifică ordinea pe mobil. Pentru presiuni afișate în două unități, cere dovada conversiei din rezultatul nerotunjit și formularea care delimitează precizia afișajului de reglajul practic.
 
 Respinge livrarea dacă un fișier respins rămâne în pagina nouă, dacă atribuirea este dublată sau dacă o lipsă este declarată fără reverificarea sursei canonice. Inspectează structura efectivă, hero, galeria, harta și sidebarul. Respinge copia statică a unui Daily Tip cu relație canonică disponibilă. Vezi [standardul comun](../../../docs/adventure-hub/editorial-destination-guide.md#controlul-unei-revizii-respinse).
 

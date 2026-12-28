@@ -1,0 +1,67 @@
+{
+  "articleId": "849507d4-4839-4afb-82f9-c4e96afbd6b7",
+  "slug": "presiune-pneuri-gravel",
+  "revision": 1,
+  "media": [
+    {
+      "id": "23bf531b-2d37-416d-aeb5-7d7dc5bd23ff",
+      "file": "apps/web/public/assets/editorial/presiune-gravel-preview/hero.webp",
+      "alt": "Ciclistă cu bicicleta gravel pe un drum de pietriș la marginea pădurii",
+      "illustrative": true,
+      "mime": "image/webp",
+      "sha256": "7aa634aa3cd4af1ba6ebd34251b285f2408c07df898a0577f43909b01f3aac08",
+      "bytes": 155534,
+      "approvalScope": "local-publication"
+    },
+    {
+      "id": "e3296ba5-96ec-4d15-9ca3-8e096d381638",
+      "file": "apps/web/public/assets/editorial/presiune-gravel-preview/masurare.webp",
+      "alt": "Șubler așezat transversal pe o anvelopă de gravel montată",
+      "illustrative": true,
+      "mime": "image/webp",
+      "sha256": "961dc848381dc895880d701847be83d06daf2112e04b450b86eb58f04970743b",
+      "bytes": 85266,
+      "approvalScope": "local-publication"
+    },
+    {
+      "id": "4a0afffa-1709-4da1-84fa-1168cc325f04",
+      "file": "apps/web/public/assets/editorial/presiune-gravel-preview/manometru.webp",
+      "alt": "Ciclist care verifică presiunea unei anvelope cu un manometru",
+      "illustrative": true,
+      "mime": "image/webp",
+      "sha256": "a5740f3d0e56c3468829cc92495c079905706fbdb308f2589d3287911bd24190",
+      "bytes": 151322,
+      "approvalScope": "local-publication"
+    },
+    {
+      "id": "13a7fb15-ba2d-45ca-bd22-6ebc495c60e6",
+      "file": "apps/web/public/assets/editorial/presiune-gravel-preview/teren-compact.webp",
+      "alt": "Drum neted, cu pietriș fin bine tasat",
+      "illustrative": true,
+      "mime": "image/webp",
+      "sha256": "94f19b8591335c23dc01960cd4d663f0f6d4f2180da96cc7ed5503e89b070f60",
+      "bytes": 261402,
+      "approvalScope": "local-publication"
+    },
+    {
+      "id": "7c654c71-4559-4c63-9b5d-5b0a7c11b585",
+      "file": "apps/web/public/assets/editorial/presiune-gravel-preview/teren-mixt.webp",
+      "alt": "Urmă compactă care alternează cu petice de pietriș mobil",
+      "illustrative": true,
+      "mime": "image/webp",
+      "sha256": "780d47bd25c5180ba5e072d2410bb5e6936e109fdfb0643e307006f0e0d07a34",
+      "bytes": 338332,
+      "approvalScope": "local-publication"
+    },
+    {
+      "id": "266f3b56-195c-455c-a52a-1f095842aebc",
+      "file": "apps/web/public/assets/editorial/presiune-gravel-preview/teren-afanat.webp",
+      "alt": "Pietre mari, colțuroase și răsfirate pe drum",
+      "illustrative": true,
+      "mime": "image/webp",
+      "sha256": "87ec898a34494cf632e794a593795e4736026f9c71c1b4920a564b95327f6899",
+      "bytes": 295126,
+      "approvalScope": "local-publication"
+    }
+  ]
+}

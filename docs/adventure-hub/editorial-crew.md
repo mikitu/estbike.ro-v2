@@ -204,7 +204,11 @@ Picasso conduce [producția imaginilor](editorial-media-manifest.md#producția-v
 
 ### Surse și credite în articol
 
+Deschide toate linkurile externe din articol într-o filă nouă cu `target="_blank"` și `rel="noopener noreferrer"`. Linkurile interne și ancorele din cuprins se deschid în fila curentă. Verifică atributele și comportamentul în pagina randată înainte de predare.
+
 Aplică în toate familiile și universurile. Înregistrează cercetarea, dovezile și proveniența în notele interne ale ciornei și fișele media Studio. Înainte de import păstrează-le în artefactul de lucru. Include în articol doar legăturile care ajută decizia cititorului, în contextul potrivit. Nu genera automat „Surse și fotografii”, „Bibliografie” sau „Referințe” și nu le înscrie în cuprins fără un motiv editorial explicit. Păstrează creditele și licențele obligatorii în legende sau într-un control compact, cu legăturile necesare și fără titlu de secțiune. Marchează ilustrațiile generate. Comunică incertitudinile materiale în pasajul relevant. Diagnosticul administrativ rămâne în KM0.
+
+Pentru scheme și grafice, aplică [standardul de ilustrații tehnice](editorial-technical-illustrations.md) de la alegerea vizualului până la controlul paginii randate.
 
 Pentru comparația înainte de aprobare, folosește [standardul Destination Guide](editorial-destination-guide.md) atunci când ghidul prezintă o destinație.
 
