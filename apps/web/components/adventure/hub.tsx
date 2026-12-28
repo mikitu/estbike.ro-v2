@@ -63,7 +63,7 @@ export function Card({item,dominant=false,compact=false}:{item:PublicAdventureCa
   const price=item.kind==="experience"?experiencePrice(d):undefined;
   const Icon=item.kind==="destination"?MapPin:item.kind==="route"?Map:Users;
   const card = <Link href={detailHref(item.kind,item.slug)} className={"ah-card"+(dominant?" ah-card-lead":"")+(compact?" ah-card-compact":"")}>
-    <Cover item={item}/><div className="ah-card-body"><span className="ah-tag"><Icon aria-hidden="true"/>{adventureKinds[item.kind]}</span>
+    <Cover item={item}/><div className="ah-card-body"><span className="ah-tag"><Icon aria-hidden="true"/>{item.kind === "route" && item.editorialConcept ? "Idee de tură" : adventureKinds[item.kind]}</span>
       <h3>{item.title}</h3>
       {(typeof d.region==="string"||typeof d.distanceMeters==="number"||typeof d.durationMinutes==="number")&&<div className="ah-meta">
         {typeof d.region==="string"&&<span><MapPin/>{d.region}</span>}

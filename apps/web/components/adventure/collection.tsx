@@ -1,7 +1,7 @@
 import type {Article, ArticleBlock} from "../../../../packages/api-client/editorial";
 import outline from "./romania.json";
 import { findReliefRegion, PlanningMapLines, RouteRegionMap } from "./route-region-map";
-import type { ReliefRegion } from "./map-geography";
+import { nationalRelief, type ReliefRegion } from "./map-geography";
 import { MapAttribution } from "./map-attribution";
 import "./collection.css";
 
@@ -40,6 +40,7 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
   rows:MapMarker[];relief?:string;tracks?:boolean;details?:boolean;label?:string;variant?:"article"|"adventure"|"preview"|"route";planningSegments?:number[][][];planningRelief?:ReliefRegion;
 }){
   const markers=rows.filter(r=>r.point);
+  const usesCopernicus = relief === nationalRelief.image;
   if(variant==="route"){
     const lines = tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : [];
     const region = findReliefRegion(markers, planningSegments ?? lines, planningRelief);
@@ -48,7 +49,7 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
   }
   if(variant==="preview")return <>
     <RegionalPreview markers={markers} relief={relief} tracks={tracks} label={label} routeDetail={false}/>
-    {relief && <MapAttribution layers={["naturalEarth"]} className="collection-preview-attribution"/>}
+    {relief && <MapAttribution layers={usesCopernicus ? ["naturalEarth", "copernicus90"] : ["naturalEarth"]} className="collection-preview-attribution"/>}
   </>;
   if(variant==="route")return <RegionalPreview markers={markers} relief={relief} tracks={tracks}
     label={label} planningSegments={planningSegments} routeDetail/>;
@@ -87,7 +88,7 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
       <polygon points={outline.map(project).join(" ")} fill="#11181a" stroke="#cbcece" strokeWidth=".85"/>
       {relief&&<><defs><clipPath id={clip}><polygon points={outline.map(project).join(" ")}/></clipPath></defs>
         <image href={relief} x={x0} y={y0} width={12*scale*.7} height={7*scale} preserveAspectRatio="none"
-          clipPath={"url(#"+clip+")"} style={{filter:"saturate(2.6) hue-rotate(24deg) contrast(1.55) brightness(.39)"}}/>
+          clipPath={"url(#"+clip+")"}/>
         <polygon points={outline.map(project).join(" ")} fill="none" stroke="white" strokeWidth=".9"/>
       </>}
       {lines.map((line,i)=><polyline key={i} points={line.map(project).join(" ")} fill="none" stroke="#fa1620" strokeWidth="2"/>)}
@@ -102,7 +103,7 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
         </a>;
       })}
     </svg>
-    <MapAttribution layers={["naturalEarth"]} className="collection-attribution"/>
+    <MapAttribution layers={usesCopernicus ? ["naturalEarth", "copernicus90"] : ["naturalEarth"]} className="collection-attribution"/>
   </div>;
 }
 
@@ -126,8 +127,8 @@ function RegionalPreview({markers,relief,tracks,label,routeDetail,planningSegmen
   return <svg className="ad-discovery-map-figure" viewBox={`0 0 480 ${height}`}
     preserveAspectRatio={routeDetail?"xMidYMid meet":"xMidYMid slice"} role="group" aria-label={label}>
     {relief&&<image href={relief} x={left} y={top} width={12*scale*.7} height={7*scale} preserveAspectRatio="none"
-      style={{filter:"saturate(1.4) hue-rotate(14deg) contrast(1.45) brightness(.45)"}}/>}
-    <rect width="480" height={height} fill="#172d1c" opacity=".45"/>
+      />}
+    {!relief && <rect width="480" height={height} fill="#24352e"/>}
     {lines.map((line,index)=><polyline key={index} points={line.map(project).map(pair=>pair.join(",")).join(" ")}
       fill="none" stroke={routeDetail?"#ff666d":"#fb2833"} strokeWidth={routeDetail?4.5:2.6}
       strokeLinecap="round" strokeLinejoin="round" style={{filter:"drop-shadow(0 0 3px #fa1620)"}}/>)}

@@ -1,8 +1,10 @@
+import type { UniverseId } from "./adventure";
+
 export type GeoBounds = { west: number; south: number; east: number; north: number };
 export type GeoPoint = { longitude: number; latitude: number };
 export type MapEntry = {
   id: string; title: string; position: GeoPoint; description?: string; href?: string; hrefLabel?: string;
-  kind?: "destination" | "route" | "experience"; image?: string; credit?: string; creditHref?: string; licenseHref?: string; openStreetMap?: boolean; pointIndex?: number; pointSlug?: string;
+  kind?: "destination" | "route" | "experience"; slug?: string; universe?: UniverseId; image?: string; credit?: string; creditHref?: string; licenseHref?: string; openStreetMap?: boolean; pointIndex?: number; pointSlug?: string;
 };
 export type MapContext = {
   title: string; summary: string; kind: MapEntry["kind"]; href: string; region?: string; discipline?: string;

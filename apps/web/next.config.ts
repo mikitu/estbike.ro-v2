@@ -10,6 +10,12 @@ const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
   images: { qualities: [75, 85] },
+  async headers() {
+    return [{
+      source: "/assets/adventure/maps/:asset(.*-relief\\.webp)",
+      headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
+    }];
+  },
   experimental: { agentUpgrade: false },
 };
 
