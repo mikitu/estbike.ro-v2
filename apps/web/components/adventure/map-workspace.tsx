@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, t
 import { ArrowDownToLine, ArrowRight, ChevronDown, Focus, Layers, MapPin, Maximize2, Minus, Plus, Route } from "lucide-react";
 import type { MapContext, MapEntry } from "../../lib/adventure-map-types";
 import { MapAttribution } from "./map-attribution";
-import { nationalRelief, reliefForPoints } from "./map-geography";
+import { nationalRelief, reliefForPoints, type ReliefRegion } from "./map-geography";
+import type { VeloPlanningLine } from "./velo-planning-lines";
 
 type XY = [number, number];
 const romania: XY = [25, 45.85];
@@ -25,9 +26,9 @@ function scaleDistance(pixelsPerKm: number) {
   return (factor < 1.3 ? 1 : factor < 3.5 ? 2 : factor < 7.5 ? 5 : 10) * base;
 }
 
-export function MapWorkspace({ context, markers, lines, profile, initial, contextual, emptyMessage }: {
+export function MapWorkspace({ context, markers, lines, planning, profile, initial, contextual, emptyMessage }: {
   context?: MapContext; markers: MapEntry[]; lines: number[][][]; profile?: ReactNode; initial?: string;
-  contextual: boolean; emptyMessage: string;
+  planning?: Pick<VeloPlanningLine, "coordinates" | "segments"> & { relief?: ReliefRegion }; contextual: boolean; emptyMessage: string;
 }) {
   const map = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -57,8 +58,10 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
     document.addEventListener("fullscreenchange",changed);
     return () => document.removeEventListener("fullscreenchange",changed);
   }, []);
-  const coordinates = [...markers.map(({position}) => [position.longitude,position.latitude]), ...lines.flat()];
-  const local = contextual ? reliefForPoints(coordinates) : undefined;
+  const planningSegments = planning ? planning.segments ?? [planning.coordinates] : [];
+  const hasPlanningLine = planningSegments.length > 0;
+  const coordinates = [...markers.map(({position}) => [position.longitude,position.latitude]), ...lines.flat(), ...(planning?.coordinates ?? [])];
+  const local = contextual ? reliefForPoints(coordinates, planning?.relief) : undefined;
   const layer = local ?? nationalRelief;
   const { west, south, east, north } = layer.bounds;
   const latKm = 111.32;
@@ -77,7 +80,7 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
   const scale = (contextual && local ? Math.min(coverage,scaleFit) : hasPoints ? Math.max(scaleFit,Math.min(width/layerWidth,height/layerHeight)) : coverage) * zoom;
   const fitted: XY = hasPoints ? [(x0+x1)/2,(y0+y1)/2] : project(romania);
   let target = focus ? project(focus) : fitted;
-  if (!focus && local && !lines.length && hasPoints) {
+  if (!focus && local && !lines.length && !hasPlanningLine && hasPoints) {
     target = width >= 710
       ? [(fitted[0]+layerWidth/2)/2, clamp(layerHeight*.48, y1-height*.43/scale, y0+height*.43/scale)]
       : [fitted[0], fitted[1] + height * .055 / scale];
@@ -123,9 +126,9 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
     setPan([drag.current.pan[0]+event.clientX-drag.current.x,drag.current.pan[1]+event.clientY-drag.current.y]);
   }
   const distance = scaleDistance(scale);
-  const sources: ("naturalEarth"|"copernicus"|"openStreetMap")[] = local
-    ? [...(showRelief ? ["copernicus" as const] : []), ...(showLabels || showMarkers ? ["openStreetMap" as const] : [])]
-    : showRelief ? ["naturalEarth"] : [];
+  const sources: ("naturalEarth"|"copernicus"|"openStreetMap")[] = [];
+  if (showRelief) sources.push(local ? "copernicus" : "naturalEarth");
+  if ((local && (showLabels || showMarkers)) || (showTrack && hasPlanningLine)) sources.push("openStreetMap");
 
   return <div className="am-workspace">
     <section className="am-map" id="harta" ref={map} aria-label={context ? "Harta " + context.title : "Hartă de explorare"}>
@@ -135,6 +138,8 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
           {showRelief && <image href={layer.image} x={left} y={top} width={layerWidth*scale} height={layerHeight*scale} preserveAspectRatio="none"/>}
           {showTrack && lines.map((line,index) => <polyline key={index} className="am-track"
             points={line.map(point => screen(point).join(",")).join(" ")}/>)}
+          {showTrack && planningSegments.map((segment,index) => <polyline key={index} className="am-planning-track"
+            points={segment.map(point => screen(point).join(",")).join(" ")}/>)}
         </svg>
         {showLabels && layer.places.filter(place => !markers.some(marker => marker.title === place.title)).map(place => {
           const [x,y] = screen(place.point);
@@ -151,13 +156,15 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
           </button>;
         })}
       </div>
+      {showTrack && hasPlanningLine && <p className="am-planning-legend"><span aria-hidden="true"/>Traseu orientativ</p>}
       <details className="am-layers">
         <summary><Layers aria-hidden="true"/>Straturi</summary>
         <div>
           <label><input type="checkbox" checked={showRelief} onChange={event => setShowRelief(event.target.checked)}/>Relief</label>
           {!!layer.places.length && <label><input type="checkbox" checked={showLabels} onChange={event => setShowLabels(event.target.checked)}/>Denumiri geografice</label>}
           <label><input type="checkbox" checked={showMarkers} onChange={event => setShowMarkers(event.target.checked)}/>Repere</label>
-          {!!lines.length && <label><input type="checkbox" checked={showTrack} onChange={event => setShowTrack(event.target.checked)}/>Trasee</label>}
+          {(lines.length > 0 || hasPlanningLine) && <label><input type="checkbox" checked={showTrack}
+            onChange={event => setShowTrack(event.target.checked)}/>{hasPlanningLine ? "Traseu orientativ" : "Trasee"}</label>}
         </div>
       </details>
       <div className="am-controls" aria-label="Comenzi hartă">
@@ -169,7 +176,7 @@ export function MapWorkspace({ context, markers, lines, profile, initial, contex
       </div>
       <div className="am-north" aria-hidden="true">N<span>▲</span></div>
       <div className="am-scale" aria-hidden="true" style={{width:distance*scale}}>{distance < 1 ? `${Math.round(distance*1000)} m` : `${distance} km`}</div>
-      {!markers.length && !lines.length && <p className="am-empty" role="status">{emptyMessage}</p>}
+      {!markers.length && !lines.length && !hasPlanningLine && <p className="am-empty" role="status">{emptyMessage}</p>}
       {showMarkers && selected && <div className="am-selection" aria-live="polite">
         {selected.image && <Image src={selected.image} width={128} height={94} alt="" unoptimized/>}
         <div><strong>{selected.title}</strong>{selected.description && <small>{selected.description}</small>}{selected.credit && <small>{selected.creditHref

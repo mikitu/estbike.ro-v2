@@ -10,6 +10,7 @@ import { CollectionMap, collectionRows } from "../../components/adventure/collec
 import { ElevationProfile, estimate, kilometers, officialRouteGpx } from "../../components/adventure/route-detail";
 import { MapFilters } from "../../components/adventure/map-filters";
 import { MapWorkspace } from "../../components/adventure/map-workspace";
+import { getVeloPlanningLine, getVeloPlanningRelief } from "../../components/adventure/velo-planning-lines";
 import "../../components/adventure/map-workspace.css";
 
 export const metadata = { title: "Adventure Map" };
@@ -58,9 +59,14 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const electric = query.electric === "true" && universe === "velo" ? "true" : undefined;
   const overview = !key ? await exploreMap({ universe, kind:filterKind, discipline, page, electric }) : undefined;
   const points: MapEntry[] = record ? contextualMarkers(record) : overview?.markers ?? [];
-  // The public API only supplies an approved eligible version. Editorial and demo records never draw a track.
+  // The public API only supplies an approved eligible version.
   const geometry = record?.kind === "route" && !record.editorialConcept ? record.geometry : null;
   const lines = geometry?.coordinates ?? overview?.lines ?? [];
+  const candidate = record?.kind === "route" && record.editorialConcept && record.universes.includes("velo")
+    ? getVeloPlanningLine(record.slug) : undefined;
+  const planning = candidate && record ? {
+    coordinates: candidate.coordinates, segments: candidate.segments, relief: getVeloPlanningRelief(record.slug),
+  } : undefined;
   const profile = geometry && record ? record.elevationProfile : null;
   const linked = record?.linkedDestinations?.find(place => place.position);
   const regionValue = record?.details.region;
@@ -76,13 +82,17 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   if (record?.kind === "route" && context) {
     const details = record.details;
     const actual = typeof details.distanceMeters === "number";
-    const distance = actual ? kilometers(details.distanceMeters as number) : estimate(details.planningDistanceMeters, kilometers);
+    const calculatedDistance = candidate?.distanceMeters && !details.type
+      ? "≈ " + kilometers(Math.round(candidate.distanceMeters / 100) * 100) : undefined;
+    const distance = actual ? kilometers(details.distanceMeters as number)
+      : calculatedDistance ?? estimate(details.planningDistanceMeters, kilometers);
     if (distance) context.metrics.push({label:actual ? "Distanță" : "Distanță orientativă", value:distance});
     if (typeof details.difficulty === "string") context.metrics.push({label:"Dificultate", value:details.difficulty, accent:true});
-    const type = typeof details.type === "string" ? routeTypes[details.type] : undefined;
+    const typeKey = typeof details.type === "string" ? details.type : candidate?.mapKind;
+    const type = typeKey ? routeTypes[typeKey] : undefined;
     if (type) context.metrics.push({label:"Tip", value:type});
     const official = officialRouteGpx(routeSourceLinks(record.blocks));
-    if (official) context.gpx = {href:official.href, external:true};
+    if (official && !candidate) context.gpx = {href:official.href, external:true};
     else if (geometry && record.gpxMediaId) context.gpx = {href:mediaHref({id:record.gpxMediaId, reference:null})};
   }
   return <main className="am-shell" id="continut">
@@ -93,7 +103,8 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
     </div>
     <MapFilters universe={universe} discipline={discipline} kind={filterKind} electric={electric} inContext={!!record}/>
     <MapWorkspace key={record ? `${record.id}:${initial ?? ""}` : `${universe}:${filterKind}:${discipline}:${page}`}
-      context={context} markers={points} lines={lines} profile={profile ? <ElevationProfile lines={profile}/> : undefined} initial={initial} contextual={!!key}
+      context={context} markers={points} lines={lines} planning={planning}
+      profile={profile ? <ElevationProfile lines={profile}/> : undefined} initial={initial} contextual={!!key}
       emptyMessage={key ? requested?.unavailable ? "Fișa este temporar indisponibilă." : "Nu există repere publice pentru această selecție." : overview?.unavailable ? "Reperele sunt temporar indisponibile." : "Nu am găsit repere pentru filtrele selectate."}/>
     {!key && (page > 1 || overview?.more) && <nav className="am-pagination" aria-label="Paginare hartă">
       {page > 1 && <Link href={pageLink(page-1)}>Pagina anterioară</Link>}

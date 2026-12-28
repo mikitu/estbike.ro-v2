@@ -29,6 +29,12 @@ Pentru un traseu documentat, verifică ordinea coordonatelor, limitele, capetele
 
 Urmează [regulile de publicare și acces](publication-and-verification.md) pentru documentare, aprobare și restricții. Un parcurs documentat poate înlocui o propunere pe aceeași fișă, prin revizia ei și o versiune de traseu verificată pentru activitatea declarată.
 
+## Linii orientative VELO în previzualizare
+
+În sesiunea WEB de dezvoltare, `ESTBIKE_VELO_MAP_PREVIEW_FILE` indică registrul JSON cu propunerile locale, indexat după slug. Fiecare intrare are coordonate în ordinea longitudine, latitudine și poate include segmente, repere, tipul traseului și distanța orientativă. `ESTBIKE_VELO_MAP_RELIEF_FILE` indică registrul local opțional de relief, cu limitele geografice ale imaginii și reperele de hartă. Fără configurare explicită, WEB caută fișierele în `.next/velo-planning-lines.json` și `.next/velo-planning-relief.json`.
+
+Fișa și Adventure Map desenează propunerea cu linie întreruptă. Registrele locale sunt citite numai în dezvoltare. Pentru publicare, fluxul Adventure Hub folosește versiunea GPX și dovada de acces aprobate. Păstrează sursele și drepturile lângă fiecare propunere.
+
 ## Media și previzualizare
 
 Stabilește pentru fiecare fișă cadrul de copertă, încadrarea pentru card și imaginile de detaliu care ajută cititorul să înțeleagă locul sau activitatea. Înregistrează alt text, proveniența, drepturile și caracterul ilustrativ în biblioteca media Adventure. Folosește imagini documentare pentru repere, condiții sau acces atunci când cadrul susține o afirmație factuală. Imaginile generate pot ilustra experiența și rămân în afara dovezilor de verificare.

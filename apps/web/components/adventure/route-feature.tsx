@@ -14,6 +14,7 @@ import { CollectionMap, type MapMarker } from "./collection";
 import { ElevationProfile, estimate, kilometers, list, minutes, officialRouteGpx } from "./route-detail";
 import { RouteFeatureActions, RouteMapZoom } from "./route-feature-controls";
 import { RouteMapAttribution } from "./route-region-map";
+import { getVeloPlanningLine, getVeloPlanningRelief } from "./velo-planning-lines";
 import "./route-feature.css";
 
 const seasonNames: Record<string, string> = { primavara: "Primăvară", vara: "Vară", toamna: "Toamnă", iarna: "Iarnă" };
@@ -130,6 +131,13 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const level = (value: unknown) => typeof value === "string" ? routeLevels[value] ?? value : undefined;
   const elevation = (value: unknown) => finite(value) ? `${metres.format(value)} m` : undefined;
   const geometry = item.editorialConcept || item.isDemo ? null : item.geometry;
+  const planned = item.editorialConcept && !item.isDemo && item.universes.includes("velo")
+    ? getVeloPlanningLine(item.slug) : undefined;
+  const planningSegments = planned ? planned.segments ?? [planned.coordinates] : undefined;
+  const planningRelief = planned ? getVeloPlanningRelief(item.slug) : undefined;
+  const itinerary = planned?.stops?.map(stop => stop.name).join(" – ");
+  const itineraryNotes = details.type ? [] : planned?.notes ?? [];
+  const routeAccess = planned && !details.type && item.routeAccess?.status === "confirmed" ? undefined : item.routeAccess;
   const profile = geometry ? item.elevationProfile : null;
   const sources = routeSourceLinks(item.blocks);
   const officialGpx = officialRouteGpx(sources);
@@ -141,8 +149,9 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const kitActivity = universe && discipline
     ? activities[universe.slug].find(([slug, label]) => normalized(slug) === normalized(discipline) || normalized(label) === normalized(discipline))?.[0]
     : undefined;
-  const routeType = typeof details.type === "string" ? routeTypes[details.type] : undefined;
-  const surface = [...new Set(list(details.surfaces))];
+  const typeKey = typeof details.type === "string" ? details.type : planned?.mapKind;
+  const routeType = typeKey ? routeTypes[typeKey] : undefined;
+  const surface = [...new Set(planned?.surfaces ?? list(details.surfaces))];
   const region = destination?.region ?? destination?.title;
   const season = list(details.seasons).map(displaySeason).join(" · ");
   const path = detailHref("route", item.slug);
@@ -164,8 +173,9 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const preparation = item.blocks.filter(block => block.type === "equipment");
   const faq = item.blocks.filter(block => block.type === "faq");
   const stages = Array.isArray(details.stages) ? details.stages.filter(isStage) : [];
-  const primary = geometry?.coordinates[0]?.[0] ?? (destination?.position ? positionTuple(destination.position) : undefined);
-  const markers: MapMarker[] = primary ? [{ id: item.id, number: 1, title: destination?.title ?? item.title, href: mapHref,
+  const mapTitle = planned?.stops?.[0]?.name ?? destination?.title ?? item.title;
+  const primary = geometry?.coordinates[0]?.[0] ?? planned?.coordinates[0] ?? (destination?.position ? positionTuple(destination.position) : undefined);
+  const markers: MapMarker[] = primary ? [{ id: item.id, number: 1, title: mapTitle, href: mapHref,
     point: primary, route: geometry ? { geometry } : undefined }] : [];
   const points = publicRoutePoints(details).map((point, index) => {
     const source = sources.find(source => normalized(source.label) === normalized(point.name));
@@ -181,13 +191,18 @@ export async function RouteFeature({ item, fallbackImage, children }: {
     markers.push({ id: target.id, number: markers.length + 1, title: target.title, point: positionTuple(target.position),
       href: detailHref("destination", target.slug) });
   }
+  const mapLabel = planned ? "Traseu orientativ – " + item.title
+    : geometry ? "Harta traseului" : "Harta destinației și a reperelor";
+  const mapLegend = planned ? ["Traseu orientativ", routeType?.toLocaleLowerCase("ro")].filter(Boolean).join(" · ")
+    : geometry ? "Adventure Map" : "Repere geografice";
   const photoCredits = sources.filter(source => source.label.startsWith(routePhotoCreditPrefix));
   const sourceLinks = sources.filter(source => source !== officialGpx && !photoCredits.includes(source)
     && !points.some(point => point.source === source));
   const distances = stageDistances([...points, ...destinations.map(entry => ({ name: entry.title, position: entry.position ?? undefined }))], geometry, profile);
   const facts = [
     { label: "Zonă", value: region, Icon: MapPin },
-    { label: finite(details.distanceMeters) ? "Distanță" : "Distanță orientativă", value: distance(item), Icon: Route },
+    { label: finite(details.distanceMeters) ? "Distanță" : "Distanță orientativă", value: planned?.distanceMeters && !details.type
+      ? "≈ " + kilometers(Math.round(planned.distanceMeters / 100) * 100) : distance(item), Icon: Route },
     { label: "Urcare cumulată", value: elevation(details.elevationGainMeters), Icon: ArrowUp, secondary: elevationEstimate },
     { label: "Altitudine maximă", value: elevation(details.maximumElevationMeters), Icon: Mountain, secondary: elevationEstimate },
     { label: "Durată estimată", value: duration(item), Icon: Clock3 },
@@ -216,9 +231,9 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const kit = kitHref({ univers: universe?.slug, activitate: kitActivity, sursa: "adventure_hub" });
   const kitPhoto = kitPhotos[`${universe?.slug}/${kitActivity}`];
   const hasAbout = Boolean(intro || expectations || overviewHighlights.length || other.length || faq.length);
-  const hasAccess = Boolean(surface.length || practical.length || safety.length || profile || sourceLinks.length || item.routeAccess);
+  const hasAccess = Boolean(surface.length || practical.length || safety.length || profile || sourceLinks.length || itineraryNotes.length || routeAccess);
   const compactAccess = hasAbout && markers.length > 0 && hasAccess && !profile && !practical.length
-    && !safety.length && !sourceLinks.length && !item.routeAccess && surface.length === 1;
+    && !safety.length && !sourceLinks.length && !itineraryNotes.length && !routeAccess && surface.length === 1;
 
   return <main className="route-feature" id="continut">
     <header className="rf-hero">
@@ -238,7 +253,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
         <p>{item.summary}</p>
         <RouteFeatureActions id={item.id} title={item.title} href={path} mapHref={markers.length ? "#harta-traseului" : undefined}
           gpxHref={geometry && item.gpxMediaId ? `/adventure-media/${item.gpxMediaId}` : undefined}
-          officialGpxHref={item.routeAccess && !geometry ? undefined : officialGpx?.href}/>
+          officialGpxHref={planned || (item.routeAccess && !geometry) ? undefined : officialGpx?.href}/>
       </div>
     </header>
 
@@ -255,6 +270,7 @@ export async function RouteFeature({ item, fallbackImage, children }: {
           {hasAbout && <section className="rf-about">
             <h2 className="rf-heading">Despre traseu</h2>
             {intro && <p>{intro.text}</p>}
+            {itinerary && !details.type && <p><strong>Parcurs propus</strong> · {itinerary}</p>}
             {expectations && <p>{expectations.text}</p>}
             {overviewHighlights.map((block, index) => <p key={index}>{block.heading && <strong>{block.heading} · </strong>}{block.text}</p>)}
             {other.length > 0 && <p className="rf-source-links">{other.map(entry =>
@@ -266,22 +282,26 @@ export async function RouteFeature({ item, fallbackImage, children }: {
               </div>)}
             </details>}
           </section>}
-          {markers.length > 0 && <section className="rf-map" id="harta-traseului" aria-label={geometry ? "Harta traseului" : "Harta destinației și a reperelor"}>
+          {markers.length > 0 && <section className="rf-map" id="harta-traseului" aria-label={mapLabel} data-planning-map={planned ? "" : undefined}>
             <RouteMapZoom>
-              <div className="rf-map-image"><CollectionMap rows={markers} tracks={Boolean(geometry)} variant="route" label={geometry ? "Harta traseului" : "Harta destinației și a reperelor"} relief="/assets/editorial/relief-ro.webp"/></div>
+              <div className="rf-map-image"><CollectionMap rows={markers} tracks={Boolean(geometry)} variant="route"
+                label={mapLabel} planningSegments={planningSegments} planningRelief={planningRelief} relief="/assets/editorial/relief-ro.webp"/></div>
             </RouteMapZoom>
             <a href={mapHref + "#harta"} className="rf-map-label"><MapPin aria-hidden="true"/>
-              <span>{destination?.title ?? item.title}<small>{geometry ? "Adventure Map" : "Repere geografice"}</small></span><ArrowRight aria-hidden="true"/>
+              <span>{planned ? "Adventure Map" : mapTitle}<small>{mapLegend}</small></span><ArrowRight aria-hidden="true"/>
             </a>
-            <RouteMapAttribution markers={markers} tracks={Boolean(geometry)}/>
+            <RouteMapAttribution markers={markers} tracks={Boolean(geometry)} planningSegments={planningSegments} planningRelief={planningRelief}/>
           </section>}
           {hasAccess && <Panel title={profile ? "Profil de altitudine" : surface.length
-            ? practical.length || safety.length || sourceLinks.length || item.routeAccess ? "Suprafață și acces" : "Suprafață"
+            ? practical.length || safety.length || sourceLinks.length || itineraryNotes.length || routeAccess ? "Suprafață și acces" : "Suprafață"
             : "Acces"} className="rf-surface">
             {profile && <ElevationProfile lines={profile}/>}
             {surface.length > 0 && (profile ? <p className="rf-profile-surface"><strong>Suprafață</strong> {surface.join(" · ")}</p> :
               <ul>{surface.map(entry => <li key={entry}>{entry}</li>)}</ul>)}
-            {item.routeAccess && <RouteAccess access={item.routeAccess}/>}
+            {routeAccess && <RouteAccess access={routeAccess}/>}
+            {itineraryNotes.length > 0 && <div className="rf-practical">
+              {itineraryNotes.map(note => <p key={note}>{note}</p>)}
+            </div>}
             {practical.length > 0 && <div className="rf-practical">
               {practical.map((block, index) => <p key={index}>{block.text}</p>)}
             </div>}
