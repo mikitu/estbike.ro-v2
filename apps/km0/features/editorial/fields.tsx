@@ -29,12 +29,14 @@ const labels:Record<string,string> = {
   highlights:"Repere în antet",blockId:"Secțiune asociată",relationships:"Relații ale articolului",template:"Șablon",category:"Categorie editorială",
   items:"Elemente",features:"Caracteristici",advantages:"Avantaje",limitations:"Limitări",columns:"Coloane",rows:"Rânduri",cells:"Celule",
   highlighted:"Coloană evidențiată (de la 0)",notes:"Note",quote:"Citat",attribution:"Atribuire",source:"Sursă",cta:"Acțiune",
-  question:"Întrebare",answer:"Răspuns",reason:"Motivul recomandării",label:"Etichetă",alignment:"Aliniere",ratio:"Proporții",
+  question:"Întrebare",answer:"Răspuns",reason:"Motivul recomandării",label:"Etichetă",alignment:"Aliniere",ratio:"Raportul imaginii",
+  mediaLayout:"Proporții text / imagine",mediaFit:"Încadrare imagine",
   takeaways:"Idei principale",link:"Legătură",links:"Legături",variant:"Variantă",url:"Adresă HTTPS",context:"Destinație internă",
   icon:"Pictogramă",text:"Text",important:"Prioritar",classification:"Clasificare recomandare",poster:"Imagine de copertă",
   transcript:"Transcriere",warning:"Atenționare",parts:"Fragmente de text",emphasis:"Evidențiere",layout:"Așezare",mediaSide:"Poziția imaginii",fields:"Câmpuri afișate",fallbackReference:"Reper alternativ",sidebar:"Panouri laterale",note:"Notă explicativă",
 };
 const choices:Record<string,string> = {
+  contain:"Imagine integrală",cover:"Decupaj pentru umplere",
   essentials:"Echipamente esențiale",profiles:"Profiluri de utilizare",snowflake:"Fulg de zăpadă",levels:"Niveluri",alimentare:"Alimentare",platforma:"Platformă",suspensieFata:"Suspensie față",suspensieSpate:"Suspensie spate",
   carena:"Carenă",propulsie:"Propulsie",afisaj:"Afișaj",depozitare:"Volum de depozitare",sarcina:"Sarcină maximă",waves:"Valuri",display:"Ecran",
   senila:"Șenilă",profilSenila:"Profil șenilă",schiuri:"Schiuri",putereHp:"Putere declarată (hp)",

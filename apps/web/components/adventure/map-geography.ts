@@ -1,0 +1,40 @@
+export interface ReliefRegion {
+  bounds: { west: number; south: number; east: number; north: number };
+  image: string;
+  places: { title: string; point: [number, number]; terrain?: boolean }[];
+}
+
+const reliefRegions: ReliefRegion[] = [
+  {
+    bounds: { west: 25.135, south: 45.406, east: 25.475, north: 45.584 },
+    image: "/assets/adventure/maps/piatra-craiului-relief.webp",
+    places: [
+      { title: "Piatra Craiului", point: [25.189, 45.540], terrain: true },
+      { title: "Măgura", point: [25.29458, 45.52393] },
+      { title: "Peștera", point: [25.28732, 45.50878] },
+      { title: "Dâmbovicioara", point: [25.217, 45.433] },
+    ],
+  },
+  {
+    bounds: { west: 25.282, south: 45.166, east: 25.688, north: 45.435 },
+    image: "/assets/adventure/maps/transbucegi-relief.webp",
+    places: [
+      { title: "Munții Bucegi", point: [25.398, 45.397], terrain: true },
+      { title: "Sinaia", point: [25.551, 45.349] },
+      { title: "Lacul Bolboci", point: [25.430, 45.360] },
+    ],
+  },
+];
+
+export function reliefForPoints(points: number[][], planned?: ReliefRegion) {
+  if (!points.length) return undefined;
+  const contains = ({ bounds }: ReliefRegion) => points.every(([longitude, latitude]) =>
+    longitude >= bounds.west && longitude <= bounds.east && latitude >= bounds.south && latitude <= bounds.north);
+  return planned && contains(planned) ? planned : reliefRegions.find(contains);
+}
+
+export const nationalRelief: ReliefRegion = {
+  bounds: { west: 19, south: 42, east: 31, north: 49 },
+  image: "/assets/editorial/relief-ro.webp",
+  places: [],
+};

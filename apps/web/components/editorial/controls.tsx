@@ -97,21 +97,23 @@ export function GalleryStrip({label,children,products=false}:{label:string;child
   </div>;
 }
 
-export function PhotoGallery({photos}:{photos:{src:string;alt:string;caption:string}[]}) {
+export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;caption:string}[];variant?:"route"}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [index,setIndex]=useState(0);
   const active=photos[index];
+  if (!active) return null;
   function open(i:number) {
     setIndex(i);
     dialog.current?.showModal();
   }
   function step(n:number) {setIndex(i=>(i+n+photos.length)%photos.length);}
-  return <div className="ed-photo-gallery">
+  return <div className={variant==="route"?"ed-photo-gallery rf-photo-gallery":"ed-photo-gallery"}>
     <div>{photos.slice(0,4).map((photo,i)=><button key={i} type="button" onClick={()=>open(i)} aria-label={"Mărește fotografia "+(i+1)+" · "+photo.alt}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Shared with the staff preview. */}
       <img src={photo.src} alt={photo.alt} loading="lazy"/>
     </button>)}</div>
-    <button type="button" onClick={()=>open(0)}>Vezi galeria completă ↗</button>
+    {variant==="route"?<button className="rf-gallery-next" type="button" aria-label="Vezi galeria completă" onClick={()=>open(0)}><ChevronRight aria-hidden="true"/></button>:
+      <button type="button" onClick={()=>open(0)}>Vezi galeria completă ↗</button>}
     <dialog aria-label="Galerie foto" ref={dialog} onKeyDown={e=>{
       if (e.key==="ArrowLeft") step(-1);
       if (e.key==="ArrowRight") step(1);
@@ -121,7 +123,7 @@ export function PhotoGallery({photos}:{photos:{src:string;alt:string;caption:str
       <img src={active.src} alt={active.alt}/>
       <footer>
         {photos.length>1 && <button type="button" onClick={()=>step(-1)} aria-label="Fotografia anterioară"><ChevronLeft/></button>}
-        <span aria-live="polite">{index+1} / {photos.length} · {active.caption}</span>
+        <span aria-live="polite">{index+1} / {photos.length}{active.caption?" · "+active.caption:""}</span>
         {photos.length>1 && <button type="button" onClick={()=>step(1)} aria-label="Fotografia următoare"><ChevronRight/></button>}
       </footer>
     </dialog>

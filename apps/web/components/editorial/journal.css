@@ -35,8 +35,6 @@
   & .ed-split[data-media-side=left] {grid-template-columns:47% 1fr}
   & .ed-split[data-media-side=left] img {aspect-ratio:3.85!important;object-position:50% 24%}
   & .ed-split[data-media-side=right] img {aspect-ratio:2!important}
-  & .ed-section:has(.ed-split[data-media-side=right])>.ed-heading {max-width:64%}
-  & .ed-split[data-media-side=right] figure {margin-top:-2em}
   & [data-quote=highlight] {margin:.5em;border:1px solid var(--ed-accent);border-radius:5px;align-items:center;padding:.55em .7em;gap:.48em}
   & [data-quote=highlight]:before {content:'“';color:var(--ed-red);font:bold italic 4.5em/.65 Georgia}
   & [data-quote=highlight] blockquote {margin:0;font-size:1.24em;font-style:italic}
@@ -166,6 +164,9 @@
   & .prep-options {grid-column:span 2;padding:.7em;background:#181d21;border-radius:5px}
   & .prep-options b {margin-left:0}
   & fieldset {border:0;display:flex;gap:.65em;flex-wrap:wrap;padding:.5em 0;margin:0}
+  & .prep-group-choice {padding:0 .35em .75em;gap:.45em 1em}
+  & .prep-group-choice legend {font-size:.9em;font-weight:700;padding:0 0 .2em}
+  & .prep-group-choice label {gap:.45em;font-size:.9em}
   & select {color-scheme:dark;font:inherit;padding:.3em}
   & .prep-options a {display:block;padding:.35em 0;text-decoration:underline}
   & footer {gap:1.25em;margin:.8em .36em 0}
@@ -174,9 +175,11 @@
 }
 .prep-kit {
   position:relative;isolation:isolate;margin-top:calc(1.15 * var(--ed-layout-unit,1vw));padding:.7em 1em .85em 53%;
+  &:not([data-illustrated]) {padding-left:1em;min-height:0}
   & img {position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,#000 39%,transparent 57%)}
   & p {line-height:1.22}
 }
+.ed-article[data-journal] .prep-list[data-group-choice] img {object-fit:contain}
 .ed-article .ed-tips {
   display:flex;align-items:stretch;min-height:calc(10.8 * var(--ed-layout-unit,1vw));
   & figure {width:44%;position:relative;flex:none}
@@ -213,7 +216,7 @@
     & .ed-body>[data-block=introduction] {order:-2}
     & .prep-list img {position:relative;object-fit:cover}
     & .prep-list .prep-row {margin-bottom:.5em}
-    & .prep-kit {min-height:150px}
+    & .prep-kit[data-illustrated] {min-height:150px}
   }
 }
 @media(max-width:650px){
@@ -244,7 +247,7 @@
     & .prep-panel {padding:.65em;font-size:.94em}
     & .prep-panel footer {gap:.5em;margin-inline:0}
     & .prep-side h2 {font-size:1.4em}
-    & .prep-kit {padding-left:43%}
+    & .prep-kit[data-illustrated] {padding-left:43%}
     & .prep-kit img {mask-image:linear-gradient(90deg,black 20%,transparent 50%)}
     & .ed-tips {display:block}
     & .ed-tips figure {width:100%}
@@ -332,6 +335,30 @@
 .ed-article [data-illustration] summary {cursor:pointer;font-size:.92em;font-weight:700}
 .ed-article [data-illustration] summary::marker {color:var(--ed-red)}
 .ed-article [data-illustration] p {margin-bottom:.25em}
+:is(
+  .ed-article[data-journal] .ed-split[data-illustration][data-media-side="right"],
+  .ed-article .ed-split[data-media-layout]:is([data-media-side="left"], [data-media-side="right"])
+) {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ed-text-column, 1fr)) minmax(0, var(--ed-media-column, 1fr));
+  align-items: start;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  padding: 0;
+  border: 0;
+  & figure {margin: 0;}
+  & figure img {aspect-ratio: var(--ed-media-ratio, 16 / 9) !important;}
+  &[data-media-layout="60/40"] {--ed-text-column: 60fr; --ed-media-column: 40fr;}
+  &[data-media-layout="65/35"] {--ed-text-column: 65fr; --ed-media-column: 35fr;}
+  &[data-media-layout][data-media-side="left"] {
+    grid-template-columns: minmax(0, var(--ed-media-column, 1fr)) minmax(0, var(--ed-text-column, 1fr));
+  }
+  &[data-media-fit="contain"] figure img {object-fit: contain;}
+  &[data-media-fit="cover"] figure img {object-fit: cover;}
+  @media (max-width: 800px) {
+    grid-template-columns: minmax(0, 1fr);
+    &[data-media-layout][data-media-side="left"] .ed-image {grid-column: auto; grid-row: auto;}
+  }
+}
 .ed-process,.ed-explore {border:1px solid var(--ed-line);border-radius:8px;display:flex;list-style:none;padding:0;margin:0}
 .ed-process li {flex:1;position:relative}
 .ed-process li>* {display:flex;padding:.75em .45em .9em 1.55em;gap:.55em}

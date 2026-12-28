@@ -9,7 +9,7 @@ import { demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEna
 import { commercialWrite } from '../audit/commercial-write';
 import { storage } from '../catalogue/product-storage';
 import { checkRevision, lockContent } from './content.repository';
-import { parseGpx } from './gpx';
+import { parseGpxTrack } from './gpx';
 import type * as contract from './contracts';
 
 import { eventContentSource } from './public-events';
@@ -42,7 +42,7 @@ export class AdventureAssets {
   constructor(private readonly db: Database) {}
 
   uploadGpx(actor: string, route: string, input: z.infer<typeof contract.gpxInput>) {
-    const geometry = parseGpx(input.gpx);
+    const { geometry, elevationProfile } = parseGpxTrack(input.gpx);
     const bytes = Buffer.from(input.gpx);
     const checksum = createHash('sha256').update(bytes).digest('hex');
     const id = randomUUID();
@@ -54,11 +54,11 @@ export class AdventureAssets {
         checkRevision(input.expectedRevision,content.revision);
         await db.query(`INSERT INTO adventure_media(id,content_id,role,bucket,object_key,mime,provenance,rights,created_by)
           VALUES ($1,$2,'gpx',$3,$4,$5,$6,'restricted',$7)`,[asset,route,bucket,key,mime,input.sourceReference,actor]);
-        await db.query(`INSERT INTO adventure_route_versions(id,route_id,version_number,gpx_media_id,geometry,checksum,source_reference,created_by,activity)
+        await db.query(`INSERT INTO adventure_route_versions(id,route_id,version_number,gpx_media_id,geometry,checksum,source_reference,created_by,activity,elevation_profile)
           SELECT $1,$2,coalesce(max(version_number),0)+1,$3,$4,$5,$6,$7,
-            (SELECT details->>'activity' FROM adventure_content WHERE id=$2)
+            (SELECT details->>'activity' FROM adventure_content WHERE id=$2),$8::jsonb
           FROM adventure_route_versions WHERE route_id=$2`,
-        [id,route,asset,geometry,checksum,input.sourceReference,actor]);
+        [id,route,asset,geometry,checksum,input.sourceReference,actor,elevationProfile ? JSON.stringify(elevationProfile) : null]);
         await db.query(`UPDATE adventure_content SET publication=CASE WHEN publication='published' THEN 'review' ELSE publication END,
           revision=revision+1,updated_at=now(),updated_by=$2 WHERE id=$1`,[route,actor]);
         return { id };
@@ -76,19 +76,49 @@ export class AdventureAssets {
     });
   }
 
+  saveAccessAuthority(actor: string, route: string, authority: z.infer<typeof contract.accessAuthorityInput>['authority']) {
+    return commercialWrite(this.db,actor,'adventure.access.authority',route,async db => {
+      await lockContent(db,route,'route');
+      if (authority) {
+        await db.query(`INSERT INTO adventure_route_access_authorities (route_id,institution,phone,website)
+          VALUES ($1,$2,$3,$4) ON CONFLICT (route_id) DO UPDATE SET
+          institution=excluded.institution,phone=excluded.phone,website=excluded.website`,
+        [route,authority.institution,authority.phone,authority.website]);
+      } else {
+        await db.query('DELETE FROM adventure_route_access_authorities WHERE route_id=$1',[route]);
+      }
+      return { id: route };
+    });
+  }
+
   verify(actor: string, route: string, input: z.infer<typeof contract.verificationInput>) {
     const id = randomUUID();
     if (Date.parse(input.validUntil) <= Date.now()) throw new BadRequestException('Data de expirare trebuie să fie în viitor.');
     return commercialWrite(this.db,actor,'adventure.access.verify',route,async db => {
-      await lockContent(db,route,'route');
+      const current = await lockContent(db,route,'route');
+      if (!input.versionId) {
+        const { rows: [routeState] } = await db.query(`SELECT c.details->>'activity' AS activity,a.version_id
+          FROM adventure_content c JOIN adventure_route_access a ON a.id=c.id WHERE c.id=$1`,[route]);
+        if (current.revision !== input.expectedRevision || routeState.version_id)
+          throw new ConflictException('Fișa s-a modificat. Reîncarcă și verifică versiunea curentă.');
+        if (!routeState.activity) throw new BadRequestException('Configurează activitatea traseului.');
+      }
+      if (input.confirmedAt) {
+        const { rows: [period] } = await db.query(`SELECT $1::date <= (now() AT TIME ZONE 'Europe/Bucharest')::date
+          AND $1::date <= ($2::timestamptz AT TIME ZONE 'Europe/Bucharest')::date AS valid`,[input.confirmedAt,input.validUntil]);
+        if (!period.valid) throw new BadRequestException('Verifică data răspunsului și perioada de valabilitate.');
+      }
       if (input.evidenceMediaId) {
         const evidence = await db.query(`SELECT id FROM adventure_media WHERE content_id=$1 AND id=$2 AND role='evidence' AND NOT illustrative`,[route,input.evidenceMediaId]);
         if (!evidence.rowCount) throw new BadRequestException('Selectează o dovadă documentară a traseului.');
       }
       await db.query(`INSERT INTO adventure_route_verifications(id,route_id,route_version_id,result,verification_type,
-        source_name,source_url,reference,evidence_media_id,notes,verified_by,valid_until)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,[id,route,input.versionId,input.result,input.type,input.sourceName,
-        input.sourceUrl ?? null,input.reference ?? null,input.evidenceMediaId ?? null,input.notes ?? null,actor,input.validUntil]);
+        source_name,source_url,reference,evidence_media_id,notes,verified_by,valid_until,
+        route_revision,confirmed_at,authority_contact,segment_reference,public_conditions)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,[id,route,input.versionId ?? null,input.result,input.type,input.sourceName,
+        input.sourceUrl ?? null,input.reference ?? null,input.evidenceMediaId ?? null,input.notes ?? null,actor,input.validUntil,
+        input.versionId ? null : current.revision,input.confirmedAt ?? null,input.authorityContact ?? null,
+        input.segmentReference ?? null,input.publicConditions ?? null]);
       return { id };
     });
   }
@@ -138,9 +168,19 @@ export class AdventureAssets {
     return commercialWrite(this.db,actor,'adventure.media.edit',content,async db => {
       await lockAssetOwner(db,content,article);
       const owner = article ? 'article_id' : 'content_id';
-      const result = await db.query(`UPDATE adventure_media SET rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position)
+      if (input.makeHero) {
+        if (article || input.rights!=='cleared') throw new BadRequestException('Alege o imagine autorizată pentru copertă.');
+        const candidate = await db.query(`SELECT 1 FROM adventure_media m
+          WHERE m.content_id=$1 AND m.id=$2 AND m.role IN ('hero','gallery')
+          AND NOT EXISTS (SELECT 1 FROM adventure_discovery_pages p WHERE p.hero_media_id=m.id)
+          AND NOT EXISTS (SELECT 1 FROM adventure_discovery_navigation n WHERE n.hero_media_id=m.id)`,[content,id]);
+        if (!candidate.rowCount) throw new BadRequestException('Alege o imagine din galeria fișei.');
+        await db.query(`UPDATE adventure_media SET role='gallery' WHERE content_id=$1 AND id<>$2 AND role='hero'`,[content,id]);
+      }
+      const result = await db.query(`UPDATE adventure_media SET rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position),
+        role=CASE WHEN $8 THEN 'hero' ELSE role END
         WHERE ${owner}=$1 AND id=$2 AND role<>'gpx'`,
-      [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null]);
+      [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null,input.makeHero ?? false]);
       if (!result.rowCount) throw new NotFoundException();
       return { id };
     });
@@ -168,9 +208,13 @@ export class AdventureAssets {
             SELECT 1 FROM adventure_article_references rel JOIN adventure_articles article ON article.id=rel.article_id
             WHERE rel.kind='media' AND rel.target_id=m.id AND rel.revision=article.published_revision
               AND article.archived_at IS NULL AND ($4 OR NOT article.is_demo)
-          )) OR (visible.id IS NOT NULL AND
-            ((m.role IN ('hero','gallery') AND m.rights='cleared') OR
-             (m.role='gpx' AND NOT c.is_demo AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id))))
+          )) OR ((visible.id IS NOT NULL OR (c.editorial_concept AND c.publication='published')
+            OR (NOT c.is_demo AND (EXISTS (SELECT 1 FROM adventure_discovery_pages p WHERE p.hero_media_id=m.id)
+              OR EXISTS (SELECT 1 FROM adventure_discovery_navigation n WHERE n.hero_media_id=m.id))))
+            AND m.role IN ('hero','gallery') AND m.rights='cleared')
+          OR (visible.id IS NOT NULL AND m.role='gpx' AND NOT c.is_demo AND NOT c.editorial_concept
+            AND a.approved_at IS NOT NULL AND a.access='permitted' AND a.verification='verified'
+            AND EXISTS(SELECT 1 FROM adventure_route_versions v WHERE v.id=a.version_id AND v.gpx_media_id=m.id))
         ))
       )`,
     [id,!publicOnly && demoContentEnabled(),publicOnly,publicOnly && localDemoDatabaseEnabled()]);

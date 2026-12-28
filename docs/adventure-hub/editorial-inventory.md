@@ -39,6 +39,9 @@ Am reconstruit lotul de 23 din cele 19 sluguri explicite din [previews.ts](../..
 | extra | [snow-rucsac-iarna](editorial-snow-rucsac-iarna-manifest.json) | snow | technical-guide | r1 | Organizarea rucsacului pentru o ieșire de iarnă |
 | extra | [snow-stratificare-iarna](editorial-snow-stratificare-iarna-manifest.json) | snow | technical-guide | r1 | Trei straturi pentru echipamentul de iarnă |
 
+| extra | [trusa-pana](editorial-trusa-pana-manifest.json) | velo | adventure-preparation-guide | r1, publicat | Trusa de pană pentru o tură pe bicicletă |
+| extra | [apa-tura-velo](editorial-apa-tura-velo-manifest.json) | velo | adventure-preparation-guide | r1, publicat | Cum planifici apa pentru o tură de o zi |
+
 ## Contract și limite
 
 - [Registrul v1](../../apps/api/src/modules/adventure/editorial.contract.ts) expune 11 șabloane și 31 de blocuri. Vezi [regulile de alegere](editorial-crew.md). Grupele templates sunt configurabile. JSON Schema nu acoperă toate rafinările Zod și verificările [importului](../../apps/api/src/modules/adventure/editorial.repository.ts).
@@ -54,6 +57,17 @@ Din rădăcina proiectului, Codex CLI 0.179.0 a raportat prin app-server skills/
 ## Lucas · VELO
 
 [Lucas](../../.agents/skills/lucas-cycling/SKILL.md) este specialistul principal pentru VELO în workflow-ul comun. [Auditul de presiune gravel](editorial-gravel-pressure-audit.md) documentează prima misiune. Materialul sursă și capturile sale sunt artefacte de lucru. Auditul rămâne material de lucru, anterior aprobării vizuale și importului. În proba EST-122, Codex CLI 0.179.0 a listat 12 roluri Crew și skillul inițial Nea Gică din rădăcina repo-ului, toate active. O sesiune nouă, pornită din dosarul de materiale cu acces doar de citire, a deschis efectiv Max, Lucas, Samu, Picasso și rolurile comune pentru auditul gravel.
+
+## Skilluri native independente
+
+Inventarul nativ cuprinde cele 12 [roluri ale redacției](editorial-crew.md#cine-lucrează-la-articol) și două skilluri cu intrare directă. [Bootstrapul](editorial-bootstrap.md) și [regresia de descoperire](editorial-regression.md#descoperire) se aplică tuturor.
+
+| Skill | Rol | Flux |
+| --- | --- | --- |
+| [Nea Gică · `nea-gica-daily-tips`](../../.agents/skills/nea-gica-daily-tips/SKILL.md) | Sfatul zilei și răspunsuri scurte de atelier | [Daily Tips](daily-tips-authoring.md) |
+| [GPS-u’ · `gpsu-adventure-builder`](../../.agents/skills/gpsu-adventure-builder/SKILL.md) | Director de aventură și expediții, responsabil de conținutul canonic Adventure Hub | [Autorare Adventure Hub](adventure-authoring.md) |
+
+[Acceptanța GPS-u’](gpsu-acceptance.md) documentează descoperirea nativă și verificarea primei colecții VELO.
 
 ## Referința aprobată 01 · Editorial Crew
 
@@ -84,3 +98,17 @@ Păstrează miza de mică amploare, replica firească, pauza panoramică și în
 Referință demo publicată local la 26 decembrie 2026, cu UUID `5f7c522b-4f08-4e93-b79b-a65b2a446e37`, revizia 1. Slug `control-inainte-de-tura`, cheie externă din schița locală `moto-control-inainte-de-tura`. Cele zece ilustrații identice cu setul aprobat se află în [biblioteca WEB](../../apps/web/public/assets/editorial/control-inainte-de-tura/). Manifestul păstrează proveniența în notele editoriale, iar cele zece ilustrații au fost aprobate pentru publicarea locală. Folosește referința înainte de prima randare a următorului ghid tehnic, inclusiv când proiectul pornește fără machetă nouă.
 
 Importul local a trecut validarea referințelor și reimportul idempotent. Randarea reviziei salvate a fost verificată în WEB la 1440, 1024 și 390 px și în KM0 autentificat la 1440 și 390 px. Sumarul, panoul și PDF-ul păstrează aceleași trei grupe și opt elemente. În rendererul local durata este recalculată la patru minute.
+
+## Referința aprobată 05 · Ghid de pregătire VELO
+
+[Trusa de pană pentru o tură pe bicicletă](editorial-trusa-pana-manifest.json) este reperul VELO pentru `adventure-preparation-guide`. Proprietarul a aprobat vizual și editorial versiunea `0f0b2af9cc8b`. Ghidul demo cu UUID `be1f51a8-57a4-44c8-a87d-5cf94b3458cb` a fost publicat local la 26 decembrie 2026, la revizia 1. [Pagina publică locală](http://127.0.0.1:3002/adventure-hub/articole/trusa-pana).
+
+Folosește un singur bloc `preparation` pentru grupele fotografice, bife și PDF. Grupele comune se combină cu montajul ales, iar piesele care nu se aplică ies din total. Panoul lateral trimite montajul ales către Build Your Kit. Cardurile tehnice au aceeași greutate vizuală și încep pe toată lățimea după sidebar. Sursele apar lângă gestul pe care îl explică. Păstrează româna practică și umorul discret, cu indicații de compatibilitate verificabile.
+
+[Desktop aprobat, 1440 px](../../assets/screenshots/editorial/velo-preparation-approved-desktop.jpg) · [Mobil aprobat, 390 px](../../assets/screenshots/editorial/velo-preparation-approved-mobile.jpg) · [Registrul celor șapte ilustrații](editorial-trusa-pana-media.json). Manifestul consemnează sursele tehnice. Trecerea spre Kit preia montajul prin UUID, iar Service & Workshop, cele două categorii și cele două lecturi VELO folosesc entități canonice. Pentru furnizorii de piese și accesorii, urmărește [EST-126](https://estbike.atlassian.net/browse/EST-126).
+
+Reimportul identic a păstrat revizia 1. În KM0 și WEB local au trecut verificările la 1440, 768, 390 și 320 px, inclusiv trecerea sub sidebar, schimbarea între montaje, exporturile PDF și cele două destinații din Build Your Kit. Lista a ajuns la 5/5 pentru fiecare montaj și la 4/4 când camera de rezervă pentru tubeless a fost marcată ca neaplicabilă. Proprietarul a aprobat cele șapte ilustrații pentru publicarea locală.
+
+Reperul completează ghidurile moto și regulile comune consolidate în [EST-124](editorial-workshop-reconciliation.md). Pentru configurarea blocului și a kitului, folosește [ghidul de autorare](editorial-authoring-guide.md#pregătire-povești-și-cumpărare).
+
+Edițiile de producție sunt la revizia 1 pentru [trusa de pană](https://web-1ntd.vercel.app/adventure-hub/articole/trusa-pana) și [planificarea apei](https://web-1ntd.vercel.app/adventure-hub/articole/apa-tura-velo). Manifestele păstrează documentele editoriale aprobate, iar registrele media identifică ilustrațiile și verificările de integritate.

@@ -11,6 +11,8 @@ Aplică [protocolul comun, vocea narativă și umorul EST BIKE](../../../docs/ad
 
 Pornește de la utilizări și compromisuri. Compară opțiuni pe aceleași criterii prin analogii familiare. Caută produse și variante canonice sau categorii de descoperire dacă lipsesc ofertele.
 
+Un ghid comparativ de echipament trebuie să ofere o comparație prin care cititorul poate decide. Aplică aceleași criterii tuturor opțiunilor, arată compromisurile într-un tabel sau în fișe aliniate și delimitează recomandările confirmate. Descrierile succesive și legătura către catalog nu îndeplinesc singure această promisiune.
+
 ## INTERACTIVE
 
 În INPUT integrează bugetul și preferințele reale. În AUTO propune profiluri distincte fără să presupui un câștigător universal.

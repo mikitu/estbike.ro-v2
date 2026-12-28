@@ -2,6 +2,8 @@
 
 Vezi [protocolul redacției Codex](editorial-crew.md) și [inventarul verificat](editorial-inventory.md). Numerele din exemplele de seed descriu etapele respective.
 
+Pentru fișele canonice la care trimit articolele, folosește [autorarea destinațiilor, traseelor și experiențelor](adventure-authoring.md).
+
 Articolele au o adresă canonică sub `/adventure-hub/articole/<slug>`. Identitatea rămâne aceeași când publici o revizie nouă. Adresa se schimbă doar la publicarea unei propuneri explicite.
 
 ## KM0
@@ -40,6 +42,8 @@ curl --fail-with-body -H "Authorization: Bearer $ESTBIKE_STAFF_TOKEN" \
 ```
 
 Blocurile folosesc `id` UUID, tip, versiune de schemă, titlu opțional, ancoră opțională și configurație structurată. Registrul include introducere, text formatat, imagine, galerie, video prin link aprobat, carduri comparative, criterii, tabel, avantaje și limite, checklist, pași, notă, citat, FAQ, recomandări de catalog și Adventure, CTA, articole asociate și concluzie. Șabloanele pornesc de la combinații de blocuri pe care editorul le poate modifica.
+
+Pentru tabele comparative statice cu aceleași antete și etichete de rând, folosește blocuri consecutive `comparison-table` cu `placement: wide`. Rendererul le grupează după sidebar în două coloane egale pe desktop și într-o coloană pe ecrane înguste. Blocurile `side` rămân destinate perechilor editoriale asimetrice.
 
 Alege referințe folosind rezultatele căutării API. Prețurile, ratingurile, stocul, specificațiile și condițiile de acces nu fac parte din manifest. Linkurile externe acceptă HTTPS. Verifică sursa fiecărei afirmații tehnice și marchează materialele ilustrative în registrul media.
 
@@ -152,6 +156,7 @@ node --env-file=.env scripts/seed-editorial-local.cjs ghid-mtb
 Scriptul înregistrează resursele locale, validează manifestul prin dry run, apoi face importul și publicarea. Pentru validare fără publicare folosește importul Studio în mod dry run cu manifestul de mai jos. O versiune manuală în lucru blochează înlocuirea. Nu schimba externalKey la modificarea titlului.
 
 - [Ghid de pregătire](editorial-echipament-tura-trei-zile-manifest.json). Creează un bloc preparation. În KM0 adaugă grupe, apoi elemente. Deschide rândul pentru a modifica denumirea, cantitatea, unitatea, iconul, imaginea, legăturile sau condiția. Reordonează în aceeași listă prin tragerea titlului ori prin săgeți. Păstrează groupId și itemId la redenumire și reordonare. O intrare conditional necesită condition. KitSlot indică o poziție din universul ales. Pune products cu fromChecklist și carousel pe toată lățimea. Alege points și tips pentru cele două liste de lectură. Verifică modificările în preview, unde bifele nu sunt salvate.
+- Pentru grupe alternative în `preparation`, configurează `groupChoice.label` și `groupChoice.groupIds` cu ID-uri distincte din bloc. Grupele din afara selecției rămân comune. Contorul, PDF-ul și transferul spre kit includ grupele comune și alegerea cititorului. Pentru un panou VELO de trusă de pană, `kit.purpose: "velo-puncture"` deschide Build Your Kit în contextul dedicat. `kit.tyreSetupGroups` leagă cheile `camera` și `tubeless` de cele două UUID-uri alternative, astfel încât alegerea să schimbe îndrumarea din kit. Câmpurile sunt opționale în schema blocului v1 și nu cer o migrare a datelor.
 - [Ghid tehnic de pregătire premium](editorial-moto-control-inainte-de-tura-manifest.json). Leagă introducerea ilustrată de sumarul și panoul unui singur bloc `preparation`. În corp, folosește fișe fotografice `comparison-cards` pe toată lățimea, `cta` către Service când e cazul, `rich-text` cu fotografie pentru probă și `quote` cu `dailyTipId`. Verifică PDF-ul, kitul și relațiile înainte de predare. [Capturi și criterii](editorial-inventory.md#referința-aprobată-04--ghid-tehnic-de-pregătire-premium).
 - [Poveste Adventure](editorial-o-noapte-la-2000-m-manifest.json). Folosește rich-text cu mediaSide panorama, left sau right, quote cu stil highlight, apoi feature-grid. Alege poziția sidebar pentru facts, gallery și cta. Leagă ghidul prin articolul canonic și comunitatea prin contextul ride-together. O poveste fictivă are clasificare în antet și nu generează trasee, participanți sau evenimente.
 - [Ghid MTB](editorial-ghid-mtb-manifest.json). Alege același buying-guide folosit de [ATV](editorial-atv-manifest.json), compoziția magazine și universul velo. Cardurile comparative folosesc overlay sau compact. În rich-text selectează imaginea din bibliotecă, activează illustration și completează moreTitle și sections pentru explicațiile extensibile. Alege poziția side pentru comparația în paralel. Folosește steps cu process pentru secvența conectată. Linkurile pot indica un singur context, o referință canonică sau un bloc. Pentru mărime alege blocul diagramei. Pentru produse folosește items și, separat, discovery pentru modele sau categorii. Publică numai referințe vizibile. Pentru legăturile spre showroom și kit folosește activitatea mtb.

@@ -1,0 +1,10 @@
+ARG API_IMAGE
+FROM ${API_IMAGE}
+
+WORKDIR /app
+COPY --chown=node:node apps/api/scripts/adventure-discovery/*.cjs ./scripts/adventure-discovery/
+COPY --chown=node:node apps/web/public/assets/adventure/velo/*.webp ./velo-assets/
+RUN test -r /app/dist/core/database-config.js \
+    && test -r /app/dist/modules/catalogue/product-storage.js \
+    && test -r /app/velo-assets/hero.webp
+CMD ["node", "scripts/adventure-discovery/import-velo.cjs", "--aws", "--dry-run"]

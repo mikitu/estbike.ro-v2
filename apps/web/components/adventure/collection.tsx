@@ -1,5 +1,8 @@
 import type {Article, ArticleBlock} from "../../../../packages/api-client/editorial";
 import outline from "./romania.json";
+import { findReliefRegion, PlanningMapLines, RouteRegionMap } from "./route-region-map";
+import type { ReliefRegion } from "./map-geography";
+import { MapAttribution } from "./map-attribution";
 import "./collection.css";
 
 type Collection=Extract<ArticleBlock,{type:"route-collection"}>;
@@ -27,10 +30,28 @@ export function collectionRows(article:Article){
   }).map((row,index)=>({...row,number:index+1}));
 }
 export type Rows=ReturnType<typeof collectionRows>;
+export type MapMarker = Pick<Rows[number], "id" | "title" | "href" | "number"> & {
+  point?: number[];
+  route?: { geometry: { coordinates: number[][][] } } | null;
+};
 
 // Natural Earth 1:50m, Admin 0, Romania (public domain). All layers use the same projection.
-export function CollectionMap({rows,tracks=false,details=false,relief}:{rows:Rows;relief?:string;tracks?:boolean;details?:boolean}){
+export function CollectionMap({rows,tracks=false,details=false,relief,label="Reperele colecției",variant="article",planningSegments,planningRelief}:{
+  rows:MapMarker[];relief?:string;tracks?:boolean;details?:boolean;label?:string;variant?:"article"|"adventure"|"preview"|"route";planningSegments?:number[][][];planningRelief?:ReliefRegion;
+}){
   const markers=rows.filter(r=>r.point);
+  if(variant==="route"){
+    const lines = tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : [];
+    const region = findReliefRegion(markers, planningSegments ?? lines, planningRelief);
+    if (region) return <RouteRegionMap region={region} markers={markers} lines={lines}
+      planningSegments={planningSegments} label={label}/>;
+  }
+  if(variant==="preview")return <>
+    <RegionalPreview markers={markers} relief={relief} tracks={tracks} label={label} routeDetail={false}/>
+    {relief && <MapAttribution layers={["naturalEarth"]} className="collection-preview-attribution"/>}
+  </>;
+  if(variant==="route")return <RegionalPreview markers={markers} relief={relief} tracks={tracks}
+    label={label} planningSegments={planningSegments} routeDetail/>;
   if(!markers.length)return null;
   const lines=tracks?markers.flatMap(r=>r.route?.geometry.coordinates??[]):[];
   const points=[...outline,...markers.flatMap(r=>r.point?[r.point]:[])];
@@ -60,9 +81,9 @@ export function CollectionMap({rows,tracks=false,details=false,relief}:{rows:Row
     placed.push([px,py]);
     return {...marker,x,y,px,py};
   });
-  const clip=details?"map-country":"article-country";
-  return <div className="collection-chart">
-    <svg viewBox="0 0 300 190" aria-label="Reperele colecției" role="group">
+  const clip=variant==="adventure"?"adventure-map-country":details?"map-country":"article-country";
+  return <div className={"collection-chart collection-chart-"+variant}>
+    <svg viewBox="0 0 300 190" aria-label={label} role="group">
       <polygon points={outline.map(project).join(" ")} fill="#11181a" stroke="#cbcece" strokeWidth=".85"/>
       {relief&&<><defs><clipPath id={clip}><polygon points={outline.map(project).join(" ")}/></clipPath></defs>
         <image href={relief} x={x0} y={y0} width={12*scale*.7} height={7*scale} preserveAspectRatio="none"
@@ -81,5 +102,43 @@ export function CollectionMap({rows,tracks=false,details=false,relief}:{rows:Row
         </a>;
       })}
     </svg>
+    <MapAttribution layers={["naturalEarth"]} className="collection-attribution"/>
   </div>;
+}
+
+function RegionalPreview({markers,relief,tracks,label,routeDetail,planningSegments}:{
+  markers:MapMarker[];relief?:string;tracks:boolean;label:string;routeDetail:boolean;planningSegments?:number[][][];planningRelief?:ReliefRegion;
+}){
+  const marker = markers[0];
+  const lines=tracks?marker?.route?.geometry.coordinates??[]:[];
+  const point=marker?.point ?? [25,45.5];
+  const visibleMarkers = routeDetail ? markers : markers.slice(0, 1);
+  const extentLines=planningSegments ?? lines;
+  const coordinates=[point,...extentLines.flat(),...visibleMarkers.flatMap(entry => entry.point ? [entry.point] : [])];
+  const [west,east,south,north]=coordinates.reduce(([w,e,s,n],[x,y])=>[Math.min(w,x),Math.max(e,x),Math.min(s,y),Math.max(n,y)],
+    [point[0],point[0],point[1],point[1]]);
+  const centerX=(east+west)/2,centerY=(north+south)/2;
+  const height=routeDetail?320:128;
+  const scale=Math.min((routeDetail?360:114)/Math.max(.015,(east-west)*.7),
+    (routeDetail?245:39)/Math.max(.011,north-south),extentLines.length||visibleMarkers.length>1?6200:88);
+  const project=([x,y]:number[])=>[(routeDetail?240:292)+(x-centerX)*scale*.7,(routeDetail?160:68)-(y-centerY)*scale];
+  const [left,top]=project([19,49]);
+  return <svg className="ad-discovery-map-figure" viewBox={`0 0 480 ${height}`}
+    preserveAspectRatio={routeDetail?"xMidYMid meet":"xMidYMid slice"} role="group" aria-label={label}>
+    {relief&&<image href={relief} x={left} y={top} width={12*scale*.7} height={7*scale} preserveAspectRatio="none"
+      style={{filter:"saturate(1.4) hue-rotate(14deg) contrast(1.45) brightness(.45)"}}/>}
+    <rect width="480" height={height} fill="#172d1c" opacity=".45"/>
+    {lines.map((line,index)=><polyline key={index} points={line.map(project).map(pair=>pair.join(",")).join(" ")}
+      fill="none" stroke={routeDetail?"#ff666d":"#fb2833"} strokeWidth={routeDetail?4.5:2.6}
+      strokeLinecap="round" strokeLinejoin="round" style={{filter:"drop-shadow(0 0 3px #fa1620)"}}/>)}
+    <PlanningMapLines segments={planningSegments} project={project}/>
+    {visibleMarkers.map(entry => {
+      if (!entry.point) return null;
+      const [x, y] = project(entry.point);
+      return <a key={entry.id} href={entry.href} aria-label={"Vezi pe hartă "+entry.title}>
+        <title>{entry.title}</title>
+        <g transform={`translate(${x},${y})`}><path fill="#e00006" stroke="white" strokeWidth="2.8" d="M0 0Q-8-6-8-12a8 8 0 0 1 16 0Q8-6 0 0Z"/></g>
+      </a>;
+    })}
+  </svg>;
 }

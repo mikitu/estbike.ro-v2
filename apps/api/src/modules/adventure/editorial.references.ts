@@ -3,6 +3,8 @@ import type { z } from 'zod';
 import { eventContentSource } from './public-events';
 import { paged } from './content.repository';
 import { geometry, position } from './contracts';
+import { articleMediaFields as mediaFields } from './article-media';
+export { publicArticleHero } from './article-media';
 import type * as contract from './editorial.contract';
 
 type Connection = Pool | PoolClient;
@@ -226,12 +228,6 @@ export async function resolveReferences(db: Connection, refs: Ref[], demo: boole
   }
   return results;
 }
-
-const mediaFields = `m.id AS "mediaRef",coalesce(m.reference,'/adventure-media/'||m.id) AS href,
-  m.alt,m.caption,m.credit,m.illustrative`;
-export const publicArticleHero = `(SELECT jsonb_strip_nulls(to_jsonb(hero)) FROM (
-  SELECT ${mediaFields} FROM adventure_media m WHERE m.id=nullif(r.document#>>'{hero,mediaRef}','')::uuid AND m.rights='cleared'
-  AND m.role IN ('hero','gallery')) hero)`;
 
 export async function resolveMedia(db: Connection, refs: Ref[], demo: boolean, preview: boolean, articleId: string | null = null) {
   const ids = refs.filter(ref=>ref.kind === 'media').map(ref=>ref.id);

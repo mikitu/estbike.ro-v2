@@ -23,6 +23,8 @@ Nu lăsa articolul să devină un zid de text după primele fotografii. Pentru f
 
 Stabilește hero, fir fotografic, proporții, echilibrul coloanelor, densitate, decupaje, tranziții și culoare înainte de selecție. Testează cadrele la dimensiune reală. Produce ilustrațiile lipsă cu instrumentul disponibil. Ține proveniența în fișele media și prezintă atribuirea obligatorie compact. Nu adăuga bibliografie automată. Vezi [ghidul de destinație](../../../docs/adventure-hub/editorial-destination-guide.md) și [protocolul comun](../../../docs/adventure-hub/editorial-crew.md#surse-și-credite-în-articol).
 
+Folosește o explicație vizuală când clarifică un concept tehnic sau o diferență dintre opțiuni. Aplică [standardul comun de ilustrații tehnice](../../../docs/adventure-hub/editorial-technical-illustrations.md) pentru identitate, sursa editabilă, lizibilitate și legendă. Integrează diagrama și explicația în compoziția reutilizabilă cu două coloane egale pe desktop și flux vertical pe mobil.
+
 Pentru ghidurile de pregătire, înscrie în [fișa comună](../../../docs/adventure-hub/editorial-crew.md#fișa-de-compoziție-a-ghidurilor-de-pregătire) cadrele din deschidere, corp și final, fiecare cu gestul ilustrat, imaginea livrată și starea decupajului la ambele lățimi. Verificarea producției vizuale continuă după copertă, până când cadrele necesare apar în randare.
 
 Pentru un [ghid tehnic de pregătire](../../../docs/adventure-hub/editorial-crew.md#prima-previzualizare-a-unui-ghid-tehnic-de-pregătire), planifică aceeași serie fotografică pentru introducere, fișele de inspecție, proba încărcată și panoul de kit. Schimbă punctul de vedere ca să explici fiecare gest. Verifică trecerea de la coloane la întreaga lățime și recunoașterea piesei în decupajul real pe mobil.
@@ -33,6 +35,8 @@ Compară hero și fotografia introductivă la dimensiunea reală. Introducerea a
 
 ## Control după o previzualizare respinsă
 
+Când cadrele explică diferențe de suprafață, păstrează scara și unghiul comparabile și verifică textura vizibilă în decupajul comun. O fotografie de măsurare trebuie să păstreze instrumentul și piesa în cadru, la o scară la care cititorul înțelege gestul.
+
 Pentru imagini respinse, livrează cadre noi la pozițiile cerute și verifică comparația vechi/nou. Controlează vizibilitatea subiectului și atribuirile efectiv randate, inclusiv cele preluate din metadata. Păstrează scara hărții și contrastează marcajele folosind date reale. Vezi [standardul comun](../../../docs/adventure-hub/editorial-destination-guide.md#controlul-unei-revizii-respinse).
 
 ## Adventure Story
@@ -40,6 +44,18 @@ Pentru imagini respinse, livrează cadre noi la pozițiile cerute și verifică 
 Pentru povești centrate pe personaje, fă din oameni subiectul principal. Refolosește referințe vizuale pentru chipuri, haine, motociclete și decor în cadrele generate. Arată evoluția luminii. Folosește detaliile de obiecte ca sprijin și panorama ca pauză narativă. Vezi [standardul poveștilor](../../../docs/adventure-hub/editorial-adventure-story.md).
 
 ## Verificare și rezultat
+
+Folosește [macheta Adventure Map aprobată](../../../docs/design/adventure-map/README.md) pentru coloane, densitate, selecția reperelor, stratul de relief, credite și panoul mobil. Păstrează proveniența imaginii fără etichete publice suplimentare, în afara celor solicitate sau obligatorii.
+
+Verifică atât pagina din care pleacă utilizatorul, cât și fiecare destinație accesibilă printr-un CTA public. Aplică același standard de compoziție și lizibilitate pe desktop și mobil și verifică dacă acțiunea păstrează contextul promis.
+
+La un traseu Adventure Hub păstrează compoziția, proporțiile și densitatea din machetă. Verifică în render tranziția dintre foto și titlu, decupajul la desktop și mobil, lizibilitatea reperelor geografice și dimensiunea fișelor tehnice. Când datele oficiale lipsesc, adaptează modulele din compoziția comună ca să eviți suprafețele goale. Alege pentru galerie cadre cu roluri distincte care arată peisajul, reperul, terenul și perspectiva de explorare. Verifică drepturile, creditele și relevanța miniaturilor în dimensiunea reală de afișare.
+
+Pentru o fișă de traseu, alcătuiește separat selecția pentru copertă, panoul Build Your Kit al disciplinei, miniaturile de reper și secvența galeriei. La Build Your Kit păstrează gruparea fotografică aprobată, verifică vizibilitatea obiectelor la lățimea cardului și confirmă disciplina împreună cu specialistul. Dacă lipsește o imagine eligibilă, caută un activ autorizat sau pregătește o ilustrație de categorie. Verifică drepturile înainte de a folosi o fotografie găsită în materiale ori în catalog.
+
+Leagă o miniatură de reper numai când sursa confirmă locul pe care îl descrie legenda. O vedere din apropiere poate ilustra parcursul în galerie, cu locul spus precis. Galeria de traseu urmărește perspectiva din mers, succesiunea terenului și deciziile de pe parcurs. Preferă cadrele documentare ale activității și ale suprafeței. Dacă lipsesc imagini cu participanți, folosește cadre reale ale terenului care se vede din mers și consemnează limita. Păstrează fotografia de copertă aprobată în afara repetițiilor decorative.
+
+Compară intern pagina completă cu macheta la aceeași lățime, explică diferențele de compoziție și corectează-le înainte de prima comparație a proprietarului. Poziția corectă a secțiunilor este doar una dintre verificări.
 
 Verifică pagina la dimensiunea de lectură și în captura integrală. Urmărește ritmul de la primul capitol până la ultimul cadru. Grupează titlul, textul și fotografia când alcătuiesc aceeași secțiune. Propune lui Codi o configurație sau o corecție reutilizabilă când proporțiile ori sidebarul întrerup lectura.
 

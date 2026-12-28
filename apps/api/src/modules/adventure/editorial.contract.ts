@@ -48,7 +48,8 @@ const routeField = z.enum(['activity','distance','version','verification']);
 const sidebar = obj({type:z.enum(['destination','map','events','club','conditions']), title:short.optional(),
   description:short.optional(), reference:geographyRef.optional(), image:image.optional() });
 const mediaSide = z.enum(['left','right','panorama']);
-const aspectRatio = z.enum(['16 / 9','4 / 3','1 / 1','5 / 2']);
+const aspectRatio = z.enum(['16 / 9','4 / 3','1 / 1','5 / 2','3 / 1']);
+const textMediaLayout = z.enum(['50/50','60/40','65/35']);
 
 const productField = obj({ attributeId:id, label:short.optional(), icon:icon.optional() });
 const detailPhoto = obj({ photoId:id, caption:short.optional() });
@@ -67,12 +68,24 @@ const packingItem = obj({
 const preparation = obj({
   compact:z.boolean().optional(),
   ...title, groups:list(obj({groupId:id,...title,icon,image:image.optional(),category:targets(z.enum(['category'])).optional(),entries:list(packingItem,32)}),12),
+  groupChoice:obj({label:short,groupIds:z.array(id).min(2).max(12)}).optional(),
   activity:slug.optional(), season:season.optional(), days:z.int().positive().max(365).optional(),
-  kit:obj({...title,image:image.optional(),actionLabel:short}).optional(),
+  kit:obj({
+    ...title,image:image.optional(),actionLabel:short,purpose:z.literal('velo-puncture').optional(),
+    tyreSetupGroups:obj({camera:id,tubeless:id}).optional(),
+  }).optional(),
 }).refine(c=>{
   const ids=c.groups.flatMap(g=>[g.groupId,...g.entries.map(i=>i.itemId)]);
   return new Set(ids).size===ids.length;
-},'Fiecare grup și element trebuie să aibă o identitate unică.');
+},'Fiecare grup și element trebuie să aibă o identitate unică.').refine(c=>{
+  const choices=c.groupChoice?.groupIds;
+  return !choices || (new Set(choices).size===choices.length && choices.every(id=>c.groups.some(g=>g.groupId===id)));
+},{path:['groupChoice','groupIds'],message:'Alege grupuri distincte din această listă.'}).refine(c=>{
+  const setups=c.kit?.tyreSetupGroups;
+  const choices=c.groupChoice?.groupIds;
+  return !setups || (c.kit?.purpose==='velo-puncture' && choices?.length===2 &&
+    setups.camera!==setups.tubeless && choices.includes(setups.camera) && choices.includes(setups.tubeless));
+},{path:['kit','tyreSetupGroups'],message:'Leagă cele două montaje VELO de grupurile alternative din listă.'});
 
 const metric=z.enum(['surface','gain','maximum','duration','difficulty','destination','region','context','type','activity','distance','version','verification']);
 const collection=obj({
@@ -89,7 +102,7 @@ export const library = {
     initial:{actionLabel:'Vezi traseele pe hartă'}},
   preparation:{label:'Checklist de pregătire',group:'Adventure',schema:preparation,initial:{title:'Checklist',groups:[]}},
   facts:{label:'Detalii editoriale',group:'Structurat',schema:obj({items:list(obj({icon,label:short,value:short}))}),initial:{items:[]}},
-  'rich-text': { label:'Text editorial', group:'Editorial', schema:obj({ ...prose, framed:z.boolean().optional(), illustration:z.boolean().optional(), moreTitle:short.optional(), photoId:id.optional(), focusY:z.number().min(0).max(100).optional(), sections: list(z.union([richParagraph,richHeading,richList])).optional(), image:image.optional(), mediaSide:mediaSide.optional(), ratio:aspectRatio.optional() }), initial:{ paragraphs:[] } },
+  'rich-text': { label:'Text editorial', group:'Editorial', schema:obj({ ...prose, framed:z.boolean().optional(), illustration:z.boolean().optional(), moreTitle:short.optional(), photoId:id.optional(), focusY:z.number().min(0).max(100).optional(), sections: list(z.union([richParagraph,richHeading,richList])).optional(), image:image.optional(), mediaSide:mediaSide.optional(), ratio:aspectRatio.optional(), mediaLayout:textMediaLayout.optional(), mediaFit:z.enum(['contain','cover']).optional() }), initial:{ paragraphs:[] } },
   introduction: { label:'Introducere', group:'Editorial', schema:obj({ ...prose, summary:text.optional(), image:image.optional(), author:short.optional(), mediaSide:mediaSide.optional(), ratio:aspectRatio.optional() }), initial:{ paragraphs:[] } },
   image: { label:'Imagine', group:'Media', schema:obj({ image:image.optional(), alignment:z.enum(['wide','center']).optional(), ratio:z.enum(['16 / 9','4 / 3','1 / 1']).optional() }), initial:{} },
   gallery: { label:'Galerie', group:'Media', schema:obj({ items:list(image), photos:list(detailPhoto).optional(), layout:z.enum(['grid','strip']).optional() }), initial:{ items:[] } },
@@ -104,7 +117,7 @@ export const library = {
   'comparison-cards': { label:'Carduri comparative', group:'Structurat', schema:obj({ presentation:z.enum(['overlay','compact','guide','profiles','use-cases']).optional(),items:list(item,12) }), initial:{ items:[] } },
   'feature-grid': { label:'Criterii', group:'Structurat', schema:obj({ fromCards:z.boolean().optional(), image:image.optional(), closeUp:z.boolean().optional(), navigation:z.boolean().optional(),assessment:short.optional(), items:list(obj({ ...title, icon, link:cta.optional() }),12) }), initial:{ items:[] } },
   'comparison-table': { label:'Tabel comparativ', group:'Structurat', schema:obj({ fromCards:z.boolean().optional(),rowHeading:short.optional(),specFields:list(specField,7).optional(),byCriterion:z.boolean().optional(), columns:list(obj({ key:slug.optional(),title:short,observation:short.optional(),icon:icon.optional(), reference:targets(z.enum(['product','variant','vehicle','configuration'])).optional() }),8),
-    rows:list(obj({ label:short, cells:list(short,8) })), highlighted:z.number().int().min(0).max(7).optional(), notes:text.optional() }).refine(
+    rows:list(obj({ label:short, cells:list(short,8) })), wrap:z.boolean().optional(), highlighted:z.number().int().min(0).max(7).optional(), notes:text.optional() }).refine(
     value => (!value.specFields?.length || (!value.fromCards&&!value.rows.length && value.columns.every(c=>c.reference?.kind==='configuration') &&
       new Set(value.columns.map(c=>c.reference?.id)).size===value.columns.length && new Set(value.specFields).size===value.specFields.length))
       && (!value.byCriterion || value.fromCards) && value.rows.every(row => row.cells.length === value.columns.length) && (value.highlighted === undefined || value.highlighted < value.columns.length),
@@ -122,7 +135,7 @@ export const library = {
   callout: { label:'Notă editorială', group:'Editorial', schema:obj({ variant:z.enum(['sfat','important','atentie','nota','practic']), text:text.optional() }), initial:{ variant:'sfat' } },
   quote: { label:'Citat', group:'Editorial', schema:obj({ quote:text.optional(), dailyTipId:id.optional(), context:short.optional(), style:z.enum(['highlight','simple']).optional(), attribution:short.optional(), source:link.optional(), image:image.optional() }).refine(value=>!value.dailyTipId||!(value.quote||value.context||value.attribution||value.source),'Pentru un sfat zilnic, păstrează doar referința și prezentarea.'), initial:{} },
   faq: { label:'Întrebări frecvente', group:'Editorial', schema:obj({ items:list(obj({ question:short, answer:text })) }), initial:{ items:[] } },
-  products: { label:'Echipament recomandat', group:'Comercial', schema:obj({ fromCards:z.boolean().optional(), items:list(product,16), discovery:list(obj({topic:short.optional(),cta:cta.optional(),allUniverses:z.boolean().optional(),reference:targets(z.enum(['vehicle','configuration','category'])),image:image.optional(),reason:short.optional()}),12).optional(), description:short.optional(), fromChecklist:z.boolean().optional(), carousel:z.boolean().optional(), reviewed:targets(z.enum(['product','variant'])).optional(), category:targets(z.enum(['category'])).optional(), featuredHeading:short.optional(), actionLabel:short.optional(), alternativesHeading:short.optional() }), initial:{ items:[] } },
+  products: { label:'Echipament recomandat', group:'Comercial', schema:obj({ fromCards:z.boolean().optional(), items:list(product,16), discovery:list(obj({topic:short.optional(),cta:cta.optional(),allUniverses:z.boolean().optional(),reference:targets(z.enum(['vehicle','configuration','category'])),image:image.optional(),imageStyle:z.literal('cover').optional(),reason:short.optional()}),12).optional(), description:short.optional(), fromChecklist:z.boolean().optional(), carousel:z.boolean().optional(), reviewed:targets(z.enum(['product','variant'])).optional(), category:targets(z.enum(['category'])).optional(), featuredHeading:short.optional(), actionLabel:short.optional(), alternativesHeading:short.optional() }), initial:{ items:[] } },
   vehicles: { label:'Vehicule recomandate', group:'Comercial', schema:obj({ items:list(vehicle,12) }), initial:{ items:[] } },
   destinations: { label:'Destinații și trasee', group:'Adventure', schema:obj({ items:list(dest,12) }), initial:{ items:[] } },
   geography: { label:'Hartă și repere geografice', group:'Adventure', schema:obj({

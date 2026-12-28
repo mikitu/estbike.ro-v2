@@ -31,6 +31,9 @@ const universeArticles = universeLandings.flatMap(({ editorial }) => editorial.i
 const allArticles = [...articles, ...universeArticles];
 const allProducts = [...new Map([...products, ...universeLandings.flatMap(({ picks }) => picks.items)]
   .map((product) => [product.slug, product])).values()];
+const canonicalVeloRouteAliases = new Set([
+  "piatra-craiului-mtb", "transbucegi-road", "cicloturul-apusenilor", "delta-dunarii-bike",
+]);
 
 function marineDestinationDetails(marine: NonNullable<AdventureRoute["marine"]>) {
   if (marine.access === "unverified") {
@@ -173,7 +176,8 @@ const entries: DetailEntry[] = [
 type PageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return [...new Set([...entries.map(({ slug }) => slug), ...allArticles.map(({ slug }) => slug), ...universeLandings.map(({ id }) => "articole-" + id)])].map(slug => ({ slug }));
+  return [...new Set([...entries.map(({ slug }) => slug), ...allArticles.map(({ slug }) => slug), ...universeLandings.map(({ id }) => "articole-" + id)])]
+    .filter(slug => slug !== "trasee-velo").map(slug => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -184,7 +188,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DiscoverPage({ params, searchParams }: PageProps & {searchParams:SearchParams}) {
   const { slug } = await params;
-  if (localAdventurePreview() && slug === "adventure-map") {
+  if (slug.startsWith("traseu-") && canonicalVeloRouteAliases.has(slug.slice("traseu-".length))) {
+    permanentRedirect(detailHref("route", slug.slice("traseu-".length)));
+  }
+  if (slug === "adventure-map") {
     redirect(editorialHref("/adventure-map",{universe:editorialQuery(await searchParams).universe}));
   }
   if (localAdventurePreview() && slug.startsWith("trasee-") && slug !== "trasee-snow") {
@@ -194,7 +201,6 @@ export default async function DiscoverPage({ params, searchParams }: PageProps &
   if (localAdventurePreview() && slug.startsWith("traseu-")) {
     const concept=universeLandings.flatMap(item=>item.routes.items).find(item=>routeDetailSlug(item.slug)===slug);
     const aliases:Record<string,string>={transalpina:"pasul-urdele",transfagarasan:"lacul-balea","maramures-adventure":"pasul-prislop",
-      "piatra-craiului-mtb":"zarnesti","transbucegi-road":"cabana-dichiu","cicloturul-apusenilor":"padis","delta-dunarii-bike":"sfantu-gheorghe-delta",
       "valea-doftanei-off-road":"valea-doftanei","muntii-bucegi-atv":"busteni","padurea-calimani":"vatra-dornei","tara-lapusului-adventure":"targu-lapus",
       "marine-delta-dunarii":"sulina","marine-lacul-bicaz":"lacul-izvorul-muntelui","marine-lacul-colibita":"lacul-colibita","marine-marea-neagra":"constanta"};
     if (concept) redirect(detailHref("destination",aliases[concept.slug]??concept.slug));

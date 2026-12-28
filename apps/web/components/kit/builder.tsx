@@ -22,6 +22,10 @@ type Params = { [key: string]: string | undefined };
 type Dialog = "save" | "share" | "basket" | "consult" | "replace";
 type Tab = "recommended" | "alternatives" | "compare";
 const navTabs: readonly [Tab,string][] = [["recommended","Kit recomandat"],["alternatives","Alternative"],["compare","Compară"]];
+const punctureSetup = {
+  camera: { label:"Cu cameră", equipment:"Adaugă o cameră de rezervă compatibilă cu roata și petice potrivite materialului ei." },
+  tubeless: { label:"Tubeless", equipment:"Adaugă fitiluri și unealta lor. Ia și o cameră de rezervă dacă producătorii anvelopei și jantei o permit." },
+};
 const alternativeImages = {
   moto:{premium:"disciplines/moto-adventure.webp",balanced:"disciplines/moto-touring.webp",budget:"disciplines/moto-off-road.webp"},
   velo:{premium:"disciplines/velo-mtb.webp",balanced:"disciplines/velo-gravel.webp",budget:"disciplines/velo-urban.webp"},
@@ -111,6 +115,8 @@ export function KitBuilder({ params }: { params: Params }) {
   const suggestions = params.sursa==="articol" && kitId(params.articol) && params.univers===config.universe
     ? kitTemplates[config.universe].filter(slot=>slot.category===params.categorie) : [];
   const focus = suggestions.length===1 ? suggestions[0] : undefined;
+  const punctureKit = params.sursa==="pregatire" && params.scop==="trusa-pana" && config.universe==="velo";
+  const tyreSetup = params.montaj==="camera" || params.montaj==="tubeless" ? punctureSetup[params.montaj] : undefined;
   const result=calculateKit(config,vehicle);
   const altConfig=(value:Level):KitConfig=>({...config,level:value,choices:{}});
   const alternatives=kitLevels.filter(([value])=>value!==config.level).map(([level])=>({level,result:calculateKit(altConfig(level),vehicle)}));
@@ -238,6 +244,12 @@ export function KitBuilder({ params }: { params: Params }) {
           {saved&&<p className="kit-notice">{saved.name} · {saved.total!==result.total?"Total anterior "+formatMoney(saved.total)+". Prețurile au fost recalculate.":"Prețurile, stocurile și variantele au fost reverificate în catalogul demo."}</p>}
           {navTabs.map(([id])=><div key={id} id={"kit-panel-"+id} role="tabpanel" aria-labelledby={"kit-tab-"+id} hidden={tab!==id} className="kit-tabpanel">
           {tab===id&&id==="recommended"&&<>
+            {punctureKit && <div className="kit-notice">
+              <strong>Trusă de pană pentru bicicletă{tyreSetup && " · "+tyreSetup.label}</strong>
+              <p>Alege pompa după valvă și levierele după jantă. {tyreSetup?.equipment??"Adaugă camera potrivită roții sau kitul de fitiluri pentru montajul tubeless."}</p>
+              <Link className="arrow-link" href="/echipamente/accesorii?univers=velo">Accesorii</Link>{" · "}
+              <Link className="arrow-link" href="/echipamente/piese-consumabile?univers=velo">Piese și consumabile</Link>
+            </div>}
             {focus && <div className="kit-notice">
               <strong>{focus.label}</strong> {focus.fit && "Verifică prinderile și piesele necesare pentru vehiculul ales. "}
               {candidatesFor(focus,config,vehicle).some(c=>c.available)

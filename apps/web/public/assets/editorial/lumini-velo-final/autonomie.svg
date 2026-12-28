@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+    <title>Autonomie declarată și evoluția luminii</title><desc>Diagramă conceptuală. Două evoluții posibile ale luminii, una stabilă mai mult timp și una care scade din timp. Linia de 10% reprezintă criteriul FL 1 pentru modurile obișnuite, raportat la fluxul de la 30 de secunde.</desc>
+    <style>text{font-family:Arial,sans-serif} .heading{font-weight:700;fill:#fff} .label{fill:#f5f5f5} .quiet{fill:#c3c6c9}</style>
+    <rect width="1200" height="675" rx="24" fill="#111519"/>
+    <rect x="55" y="25" width="44" height="7" rx="3.5" fill="#ff3941"/>
+
+    <text x="55" y="80" font-size="48" class="heading">Cum poate scădea lumina în timp</text>
+    <text x="56" y="138" font-size="37" class="quiet">Schemă conceptuală · două scenarii</text>
+    <path d="M180 214V523H1130" fill="none" stroke="#c3c6c9" stroke-width="4"/>
+    <path d="M180 245H1130" stroke="#4a4e52" stroke-width="3" stroke-dasharray="9 13"/>
+    <path d="M180 480H1130" stroke="#ff6570" stroke-width="3" stroke-dasharray="10 11"/>
+    <text x="57" y="262" font-size="39" class="label">100%</text>
+    <text x="77" y="493" font-size="40" class="label">10%</text>
+    <path d="M180 245 C400 248 650 258 788 276 C911 294 987 363 1057 480" stroke="#f2b95d" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M180 245 C332 250 369 354 499 381 C606 398 719 408 862 480" stroke="#8ac6e9" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 13" fill="none"/>
+    <circle cx="180" cy="245" r="10" fill="#fff"/>
+    <circle cx="862" cy="480" r="10" fill="#8ac6e9"/>
+    <circle cx="1057" cy="480" r="10" fill="#f2b95d"/>
+    <text x="182" y="580" font-size="37" class="label">30 s</text>
+    <text x="1015" y="580" font-size="37" class="label">Timp</text>
+    <text x="180" y="640" font-size="37" class="quiet">10% · pragul FL 1 pentru moduri obișnuite</text>
+</svg>

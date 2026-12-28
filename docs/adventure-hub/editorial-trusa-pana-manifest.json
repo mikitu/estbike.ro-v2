@@ -1,0 +1,360 @@
+{
+  "document": {
+    "title": "Trusa de pană pentru o tură pe bicicletă",
+    "subtitle": "Un set mic are sens dacă toate piesele se potrivesc echipamentului tău.",
+    "summary": "Un set mic are sens dacă toate piesele se potrivesc echipamentului tău.",
+    "template": "adventure-preparation-guide",
+    "category": "ghid",
+    "primaryUniverse": "velo",
+    "universes": [],
+    "seasons": [],
+    "tags": [
+      "pană",
+      "tubeless",
+      "cameră"
+    ],
+    "featured": false,
+    "author": "Redacția Adventure Hub",
+    "hero": {
+      "mediaRef": "a46630b1-9639-4cd7-aac0-61bcc2c6494c",
+      "alt": "Bicicletă gravel și o trusă de pană desfăcută pe o piatră",
+      "caption": "Trusa de pană, gata de pus la loc sub șa.",
+      "credit": "Adventure Hub · Ilustrație AI"
+    },
+    "focal": {
+      "x": 62,
+      "y": 57
+    },
+    "seoTitle": "Trusa de pană pentru o tură pe bicicletă",
+    "seoDescription": "Alege o trusă de pană pentru bicicleta ta, cu cameră sau tubeless. Verifică dimensiunea, valva, pompa și unealta înainte de tură.",
+    "highlights": [],
+    "blocks": [
+      {
+        "id": "3ba6ea29-f536-44e0-ad78-2a834c3e1ee7",
+        "schemaVersion": 1,
+        "heading": "Începe cu ce scrie pe roată",
+        "anchor": "potrivire",
+        "type": "introduction",
+        "content": {
+          "paragraphs": [
+            "Citește marcajul de pe flancul fiecărei anvelope. În marcajul ETRTO 40-622, 40 este lățimea nominală în milimetri, iar 622 este diametrul de așezare pe jantă. Alege o cameră cu diametrul 622 și cu un interval de lățimi care include 40 mm. Verifică ambele roți dacă au dimensiuni diferite.",
+            "Uită-te apoi la valvă: Presta este îngustă, Schrader seamănă cu valva auto. Camera trebuie să aibă tipul de valvă potrivit jantei și o valvă suficient de lungă ca să prinzi capul pompei. Pompa poate să încapă perfect sub șa și tot să nu se înțeleagă cu valva."
+          ]
+        }
+      },
+      {
+        "id": "d429ae20-8a25-4e9c-ad34-77aa4a250fd9",
+        "schemaVersion": 1,
+        "anchor": "checklist",
+        "type": "preparation",
+        "content": {
+          "title": "Ce pui în trusă",
+          "description": "Deschide grupa care se potrivește bicicletei tale.",
+          "groups": [
+            {
+              "groupId": "793c4896-c9f7-4fb7-a873-8ad782d96e05",
+              "title": "Pentru ambele montaje",
+              "description": "Ce îți trebuie ca să umfli roata sau să ajungi la anvelopă.",
+              "icon": "tools",
+              "image": {
+                "mediaRef": "26c76f15-a45a-4e09-a6ae-057094535796",
+                "alt": "Minipompă, două leviere și o cheie imbus",
+                "caption": "Piesele comune ale trusei.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "entries": [
+                {
+                  "itemId": "53cef537-6eb3-4658-a510-f7348c19f0f1",
+                  "title": "Minipompă compatibilă",
+                  "description": "Probează capul pe valva ta și verifică dacă ajungi la presiunea de care ai nevoie.",
+                  "requirement": "required",
+                  "category": {
+                    "kind": "category",
+                    "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+                  }
+                },
+                {
+                  "itemId": "2c2c50f4-62e7-432f-a838-662cf00963d3",
+                  "title": "Leviere din plastic",
+                  "description": "Ia leviere pe care producătorul jantei le permite.",
+                  "requirement": "conditional",
+                  "condition": "Dacă ai nevoie de leviere pentru demontarea anvelopei.",
+                  "category": {
+                    "kind": "category",
+                    "id": "3ab4cc6a-4f79-8faa-806e-5f61763d4821"
+                  }
+                },
+                {
+                  "itemId": "12eb3786-f8d8-4ebc-a690-65176bda3498",
+                  "title": "Unealtă pentru ax",
+                  "description": "Poate fi o cheie imbus sau o cheie pentru piulițele axului. Probează exact unealta din trusă.",
+                  "requirement": "conditional",
+                  "condition": "Dacă roata se demontează cu cheie."
+                }
+              ]
+            },
+            {
+              "groupId": "3ec21fcd-f2f9-4c1c-a6e0-82cc03712b27",
+              "title": "Cu cameră",
+              "description": "O rezervă pe dimensiunea roții și o soluție pentru a doua pană.",
+              "icon": "wheel",
+              "image": {
+                "mediaRef": "22451f53-4daa-4856-a54e-279e4b90935d",
+                "alt": "Cameră pliată cu valvă Presta și două petice rotunde",
+                "caption": "Cameră și petice.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "entries": [
+                {
+                  "itemId": "1192a6c6-8621-4464-abb2-ccd80a7b4752",
+                  "title": "Cameră de rezervă",
+                  "description": "Alege diametrul, intervalul de lățime, tipul și lungimea valvei potrivite.",
+                  "requirement": "required",
+                  "quantity": 1,
+                  "category": {
+                    "kind": "category",
+                    "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                  }
+                },
+                {
+                  "itemId": "8c93b693-abf7-43bc-ac77-0a8c19ee6a32",
+                  "title": "Petice pentru cameră",
+                  "description": "Verifică materialul camerei. Un kit pentru butil poate fi diferit de cel pentru TPU.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                  }
+                }
+              ]
+            },
+            {
+              "groupId": "b3af1f46-784a-4a51-a913-e7c9d53c56e0",
+              "title": "Tubeless",
+              "description": "O soluție pentru perforațiile mici ale benzii de rulare și o rezervă dacă montajul o permite.",
+              "icon": "bike",
+              "image": {
+                "mediaRef": "47626233-97ba-44d1-aa4e-5b1151e05958",
+                "alt": "Inserator cu furcă și două fitiluri tubeless",
+                "caption": "Unealtă și fitiluri tubeless.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              },
+              "entries": [
+                {
+                  "itemId": "df19fd35-ee5d-4066-ad45-40e6ea9ba674",
+                  "title": "Fitiluri și unealta lor",
+                  "description": "Alege un kit pentru anvelope de bicicletă și urmează indicațiile producătorului.",
+                  "requirement": "recommended",
+                  "category": {
+                    "kind": "category",
+                    "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                  }
+                },
+                {
+                  "itemId": "1f4eb0cc-b7b2-45bd-a16c-c7ccb5a74b44",
+                  "title": "Cameră de rezervă compatibilă",
+                  "description": "Verifică dimensiunea, valva și cum scoți valva tubeless cu ce ai la tine.",
+                  "requirement": "conditional",
+                  "condition": "Dacă producătorii anvelopei și jantei permit folosirea unei camere în configurația ta.",
+                  "category": {
+                    "kind": "category",
+                    "id": "3cbc5061-9243-886e-9acd-f3bb6c766e05"
+                  }
+                }
+              ]
+            }
+          ],
+          "groupChoice": {
+            "label": "Ce montaj ai pe bicicletă?",
+            "groupIds": [
+              "3ec21fcd-f2f9-4c1c-a6e0-82cc03712b27",
+              "b3af1f46-784a-4a51-a913-e7c9d53c56e0"
+            ]
+          },
+          "kit": {
+            "title": "Completează trusa de pană",
+            "description": "Alege pompa și levierele pentru roata ta, apoi camera de rezervă sau kitul de fitiluri pentru montajul tubeless.",
+            "actionLabel": "Deschide Build Your Kit",
+            "purpose": "velo-puncture",
+            "tyreSetupGroups": {
+              "camera": "3ec21fcd-f2f9-4c1c-a6e0-82cc03712b27",
+              "tubeless": "b3af1f46-784a-4a51-a913-e7c9d53c56e0"
+            }
+          }
+        }
+      },
+      {
+        "id": "8b328fc7-3f8a-4da3-a01d-b9d22a9be3db",
+        "schemaVersion": 1,
+        "heading": "Ai făcut pană. Ce folosești întâi?",
+        "anchor": "in-tura",
+        "placement": "wide",
+        "type": "comparison-cards",
+        "content": {
+          "items": [
+            {
+              "title": "Cu cameră",
+              "description": "Caută și scoate corpul străin din anvelopă înainte să montezi camera de rezervă. Umflă ușor camera pentru montaj și verifică să nu rămână prinsă sub talon. Peticul potrivit te poate ajuta dacă mai faci o pană.",
+              "image": {
+                "mediaRef": "0aa961fb-17ae-47ca-a971-d48797a7dd6b",
+                "alt": "Cameră de bicicletă, petice și leviere pe un banc de lucru",
+                "caption": "O cameră de rezervă, petice compatibile și leviere.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              }
+            },
+            {
+              "title": "Tubeless",
+              "description": "Pentru o perforație mică în banda de rulare, lasă lichidul să ajungă la gaură. Dacă aerul continuă să iasă, folosește fitilul conform instrucțiunilor kitului. Dacă treci la cameră, scoate valva tubeless și corpul străin înainte de montaj.",
+              "image": {
+                "mediaRef": "300deeb8-0057-40b0-a105-f4d03ee37b4a",
+                "alt": "Unealtă de inserție, fitiluri tubeless și o cameră pliată",
+                "caption": "Fitilurile au propria unealtă. Camera de rezervă e o opțiune dacă montajul o permite.",
+                "credit": "Adventure Hub · Ilustrație AI"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "e1eb5718-9ec6-439e-aee9-5d14891e708f",
+        "schemaVersion": 1,
+        "heading": "Când te oprești",
+        "anchor": "cand-te-opresti",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [
+            "Oprește tura dacă flancul e tăiat, talonul sau janta sunt deteriorate, roata nu poate fi fixată corect ori anvelopa continuă să piardă aer după remediere. La o jantă hookless, combinația de jantă și anvelopă trebuie să fie aprobată inclusiv când vrei să folosești o cameră."
+          ],
+          "sections": [
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Dacă ai jante Zipp, consultă tabelul lor de compatibilitate.",
+                  "url": "https://www.sram.com/en/zipp/campaigns/hookless-tire-compatibility"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "7d2a0ded-0365-4799-aa4e-757f6e14521a",
+        "schemaVersion": 1,
+        "heading": "Fă o probă acasă",
+        "anchor": "proba-acasa",
+        "placement": "wide",
+        "type": "rich-text",
+        "content": {
+          "paragraphs": [],
+          "sections": [
+            {
+              "type": "ordered",
+              "items": [
+                "Conectează minipompa la valva fiecărei roți. Verifică dacă se fixează bine și dacă poți umfla până la presiunea de tură, în limitele jantei și anvelopei.",
+                "Demontează și remontează o roată folosind doar ce iei în tură și urmând manualul bicicletei. La frâne hidraulice pe disc, evită să apeși maneta cât timp roata este scoasă.",
+                "Înainte să pleci, verifică dacă anvelopa e așezată uniform în jantă, roata e fixată conform manualului și frâna funcționează."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "La primul schimb de cameră, urmărește pașii de montaj de la Park Tool.",
+                  "url": "https://www.parktool.com/en-us/blog/repair-help/tire-and-tube-removal-and-installation"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "parts": [
+                {
+                  "text": "Cum scoți valva tubeless, în ghidul Schwalbe.",
+                  "url": "https://www.schwalbe.com/en/technology-faq/tubeless/"
+                }
+              ]
+            }
+          ],
+          "image": {
+            "mediaRef": "0af9be73-72be-4ba1-a2b6-e349c52a751d",
+            "alt": "Ciclist care probează o minipompă conectată la valva roții",
+            "caption": "Probează acasă minipompa și unealta pe care le iei efectiv în tură.",
+            "credit": "Adventure Hub · Ilustrație AI"
+          },
+          "mediaSide": "right",
+          "ratio": "4 / 3"
+        }
+      },
+      {
+        "id": "bd9c8180-3bcb-45e0-a53e-86543b65bd65",
+        "schemaVersion": 1,
+        "anchor": "atelier",
+        "placement": "wide",
+        "type": "cta",
+        "content": {
+          "title": "O verificare la atelier",
+          "description": "Dacă ai dubii despre jantă, valvă sau montajul tubeless, adu bicicleta și trusa. Verifică împreună cu mecanicul ce se potrivește și cum scoți roata.",
+          "cta": {
+            "label": "Vezi Service & Workshop",
+            "context": "service"
+          },
+          "variant": "outline"
+        }
+      },
+      {
+        "id": "31f8ff59-dd51-423d-a7eb-3e71ff3f2a23",
+        "schemaVersion": 1,
+        "anchor": "gata-de-tura",
+        "placement": "wide",
+        "type": "conclusion",
+        "content": {
+          "paragraphs": [
+            "Când ai probat pompa, camera și unealta pe bicicleta ta, închide borseta și pleacă la tură. E mult mai plăcut să afli acasă cum se scoate roata decât să înveți pe marginea drumului, cu mănușile ude. Și dacă îți scapă piulița valvei, o găsești mai repede pe podea decât în pietriș."
+          ]
+        }
+      },
+      {
+        "id": "23759e20-8f36-46b8-aa9b-dbc3361a7a09",
+        "schemaVersion": 1,
+        "heading": "Mai multe ghiduri VELO",
+        "anchor": "ghiduri-velo",
+        "type": "related",
+        "content": {
+          "items": [
+            {
+              "reference": {
+                "kind": "article",
+                "id": "849507d4-4839-4afb-82f9-c4e96afbd6b7"
+              }
+            },
+            {
+              "reference": {
+                "kind": "article",
+                "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "kind": "article",
+        "id": "849507d4-4839-4afb-82f9-c4e96afbd6b7"
+      },
+      {
+        "kind": "article",
+        "id": "a680045d-0d51-4a47-9d26-afb6ab7c7fa0"
+      }
+    ],
+    "sidebar": []
+  },
+  "notes": "Aprobare vizuală și editorială a previzualizării 0f0b2af9cc8b. Import autorizat ca ciornă locală. Caseta Kit transmite montajul selectat prin asocierea celor două UUID-uri, fără schimbarea textului sau a imaginilor aprobate.\nETRTO, dimensiunea camerei, tipul și lungimea valvei, montarea și limitele: https://www.schwalbe.com/en/technology-faq/tire-sizes/ · https://www.schwalbe.com/en/technology-faq/tube/ · https://www.schwalbe.com/en/technology-faq/mounting/\nMontaj cu cameră, corp străin, leviere și unelte pentru demontare: https://www.parktool.com/en-us/blog/repair-help/tire-and-tube-removal-and-installation · Petice TPU: https://www.schwalbe.com/en/AEROTHAN-GLUELESS-PATCHES\nTubeless, lichid, valvă, cameră de rezervă și fitiluri pentru perforații mici: https://www.schwalbe.com/en/technology-faq/tubeless/ · https://www.parktool.com/en-us/product/tubeless-tire-plug-tool-tpt-1\nPereche jantă hookless și anvelopă, inclusiv cu cameră: https://www.sram.com/en/zipp/campaigns/hookless-tire-compatibility · https://www.schwalbe.com/en/technology-faq/hookless/\nDisc hidraulic și roată demontată: https://si.shimano.com/en/pdfs/si/8KC0A/SI-8KC0A-001-ENG.pdf. Fixarea și presiunea se verifică după manualele componentelor exacte.\nȘapte ilustrații originale ImageGen, utilizate în ciorna locală și marcate ca ilustrative. Testarea compatibilității a fost documentară. Relații: categorii canonice, Service și două ghiduri VELO. Catalogul local nu are oferte confirmate pentru aceste piese și Daily Tips nu are un sfat publicat relevant. Furnizori VELO: EST-126.",
+  "changeSummary": "Reper VELO aprobat și importat în KM0 local",
+  "schemaVersion": 1,
+  "externalKey": "trusa-pana",
+  "slug": "trusa-pana",
+  "isDemo": true,
+  "source": "estbike-editorial-crew"
+}

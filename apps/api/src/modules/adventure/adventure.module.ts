@@ -12,6 +12,8 @@ import { dailyTipsControllers } from './daily-tips.controller';
 import { DailyTips } from './daily-tips.repository';
 import { AdventureAssets } from './assets';
 import { AdventureContent } from './content.repository';
+import { AdventureDiscovery } from './discovery.repository';
+import * as discovery from './discovery.contract';
 import { AdventureOperations } from './operations.repository';
 import * as contract from './contracts';
 
@@ -20,7 +22,20 @@ const id = (raw: string) => validate(canonicalId,raw);
 @Controller('v1/staff/adventure')
 @UseGuards(SessionGuard)
 class AdventureStaffController {
-  constructor(private readonly content: AdventureContent, private readonly assets: AdventureAssets, private readonly operations: AdventureOperations) {}
+  constructor(private readonly content: AdventureContent, private readonly assets: AdventureAssets, private readonly operations: AdventureOperations,
+    private readonly discovery: AdventureDiscovery) {}
+
+  @Get('discovery/:universe')
+  discoveryConfiguration(@Req() { staff }: SessionRequest, @Param('universe') value: string) {
+    requirePermission(staff,'adventure.read');
+    return this.discovery.configuration(validate(universe,value));
+  }
+
+  @Patch('discovery/:universe')
+  updateDiscovery(@Req() { staff }: SessionRequest, @Param('universe') value: string, @Body() body: unknown) {
+    requirePermission(staff,'adventure.publish');
+    return this.discovery.update(staff.id,validate(universe,value),validate(discovery.updateDiscovery,body));
+  }
 
   @Get('dashboard')
   dashboard(@Req() { staff }: SessionRequest, @Query('universe') query: unknown) {
@@ -92,6 +107,12 @@ class AdventureStaffController {
   approve(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Param('version') version: string) {
     requirePermission(staff,'adventure.publish');
     return this.assets.approve(staff.id,id(raw),id(version));
+  }
+
+  @Patch('routes/:id/access-authority')
+  accessAuthority(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Body() body: unknown) {
+    requirePermission(staff,'adventure.publish');
+    return this.assets.saveAccessAuthority(staff.id,id(raw),validate(contract.accessAuthorityInput,body).authority);
   }
 
   @Post('routes/:id/verifications')
@@ -203,7 +224,12 @@ class AdventureStaffController {
 @Controller('v1/public/adventure')
 class AdventurePublicController {
   constructor(private readonly content: AdventureContent, private readonly assets: AdventureAssets, private readonly operations: AdventureOperations,
-    private readonly accounts: WebsiteAccounts, private readonly captcha: ServiceCaptcha) {}
+    private readonly accounts: WebsiteAccounts, private readonly captcha: ServiceCaptcha, private readonly discovery: AdventureDiscovery) {}
+
+  @Get('discovery')
+  discover(@Query() query: unknown) {
+    return this.discovery.read(validate(discovery.discoveryQuery,query));
+  }
 
   @Get('content')
   async landing(@Query() query: unknown) {
@@ -221,8 +247,9 @@ class AdventurePublicController {
   }
 
   @Get('content/:kind/:slug')
-  detail(@Param('kind') kind: string,@Param('slug') value: string) {
-    return this.content.publicDetail(validate(contract.publicKind,kind),validate(slug,value));
+  detail(@Param('kind') kind: string,@Param('slug') value: string,@Query('includeConcepts') flag: unknown) {
+    const includeConcepts=validate(contract.publicDetailQuery.shape.includeConcepts,flag);
+    return this.content.publicDetail(validate(contract.publicKind,kind),validate(slug,value),false,includeConcepts==='true');
   }
 
   @Get('events')
@@ -261,6 +288,6 @@ class AdventurePublicController {
 @Module({
   imports: [IdentityModule],
   controllers: [AdventureStaffController,AdventurePublicController,...editorialControllers,...dailyTipsControllers],
-  providers: [DailyTips,AdventureEditorial,AdventureContent,AdventureAssets,AdventureOperations,ServiceCaptcha],
+  providers: [DailyTips,AdventureEditorial,AdventureContent,AdventureDiscovery,AdventureAssets,AdventureOperations,ServiceCaptcha],
 })
 export class AdventureModule {}

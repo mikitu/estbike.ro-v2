@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+  <title id="title">Traseu ipotetic de patru ore, calculat pe segmente</title>
+  <desc id="desc">După 1 h 30 min poți umple din nou. Urmează 2 h 30 min până la sosire. Dacă oprirea cade, segmentul fără apă durează 4 h.</desc>
+  <rect width="900" height="300" rx="20" fill="#13181d"/>
+  <rect x="28" y="72" width="844" height="145" rx="14" fill="#20272e"/>
+  <g font-family="Arial, sans-serif" fill="#f5f6f7">
+    <path d="M38 35h32" stroke="#e3272f" stroke-width="6"/>
+    <text x="84" y="46" font-size="32" font-weight="700">Traseu ipotetic · 4 h</text>
+    <path d="M80 137H357" stroke="#8ce1ff" stroke-width="8" stroke-linecap="round"/>
+    <path d="M357 137H820" stroke="#ff777c" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="80" cy="137" r="9"/><circle cx="357" cy="137" r="14" stroke="#13181d" stroke-width="4"/><circle cx="820" cy="137" r="9"/>
+    <g text-anchor="middle" font-size="32" font-weight="700">
+      <text x="218" y="111" fill="#8ce1ff">1 h 30 min</text>
+      <text x="589" y="111" fill="#ff9297">2 h 30 min</text>
+    </g>
+    <g text-anchor="middle" font-size="30">
+      <text x="80" y="184">Start</text>
+      <text x="357" y="184">Reumplere</text>
+      <text x="820" y="184">Sosire</text>
+    </g>
+    <text x="38" y="267" font-size="30" font-weight="700">Fără oprire, porțiunea fără apă durează 4 h.</text>
+  </g>
+</svg>

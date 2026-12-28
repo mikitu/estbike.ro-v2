@@ -34,6 +34,10 @@ Codex citește succesiv instrucțiunile rolurilor relevante în aceeași convers
 
 Un sfat zilnic, un răspuns scurt de atelier sau un lot de sfaturi intră direct la [Nea Gică](../../.agents/skills/nea-gica-daily-tips/SKILL.md), prin [fluxul Daily Tips](daily-tips-authoring.md). Când cererea produce sau revizuiește un articol, Max coordonează articolul. Codi rezolvă orice card Nea Gică prin `dailyTipId` eligibil. Dacă sfatul potrivit lipsește, notează dependența în fișa editorială și păstrează ciorna separată.
 
+### GPS-u’ · specialist independent
+
+O destinație, un traseu, o experiență sau o colecție canonică intră direct la [GPS-u’](../../.agents/skills/gpsu-adventure-builder/SKILL.md), prin [fluxul Adventure Hub](adventure-authoring.md). Max coordonează articolul atunci când cererea vizează un ghid, un reportaj sau o poveste. Dacă același proiect cere ambele livrabile, articolul leagă entitățile canonice existente sau aprobate.
+
 ### Rutarea VELO
 
 Max deschide Lucas în sesiunea curentă pentru fiecare articol cu VELO ca univers principal, inclusiv la revizie sau când cererea numește deja un specialist. Lucas conduce conținutul și păstrează expertiza specifică fiecărei familii. Adaugă Samu la orice reglaj sau comparație tehnică, Buster la review-uri, Creangă la cumpărare, Badea Cârțan la trasee și destinații, MacGyver la pregătire, întreținere și bikepacking, Vorpalach la povești și comunitate. Picasso, Eminescu, Uzi și Codi păstrează rolurile comune. Compară [primul audit VELO](editorial-gravel-pressure-audit.md) când verifici presiuni, surse sau estimatoare.
@@ -200,7 +204,11 @@ Picasso conduce [producția imaginilor](editorial-media-manifest.md#producția-v
 
 ### Surse și credite în articol
 
+Deschide toate linkurile externe din articol într-o filă nouă cu `target="_blank"` și `rel="noopener noreferrer"`. Linkurile interne și ancorele din cuprins se deschid în fila curentă. Verifică atributele și comportamentul în pagina randată înainte de predare.
+
 Aplică în toate familiile și universurile. Înregistrează cercetarea, dovezile și proveniența în notele interne ale ciornei și fișele media Studio. Înainte de import păstrează-le în artefactul de lucru. Include în articol doar legăturile care ajută decizia cititorului, în contextul potrivit. Nu genera automat „Surse și fotografii”, „Bibliografie” sau „Referințe” și nu le înscrie în cuprins fără un motiv editorial explicit. Păstrează creditele și licențele obligatorii în legende sau într-un control compact, cu legăturile necesare și fără titlu de secțiune. Marchează ilustrațiile generate. Comunică incertitudinile materiale în pasajul relevant. Diagnosticul administrativ rămâne în KM0.
+
+Pentru scheme și grafice, aplică [standardul de ilustrații tehnice](editorial-technical-illustrations.md) de la alegerea vizualului până la controlul paginii randate.
 
 Pentru comparația înainte de aprobare, folosește [standardul Destination Guide](editorial-destination-guide.md) atunci când ghidul prezintă o destinație.
 

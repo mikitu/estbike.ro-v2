@@ -1,0 +1,13 @@
+.route-bookmark-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.route-bookmark[aria-pressed="true"] {
+  border-color:#fa6b70;
+  background:#3b1a20;
+  color:#fff;
+}
+.route-bookmark[aria-pressed="true"] svg {
+  color:#ff878a;
+  fill:currentColor;
+}
+
+.ah-card-bookmark-wrap { position:relative; display:grid; min-width:0; }
+.ah-card-bookmark { position:absolute; top:8px; right:8px; min-height:44px; background:#111b20ec; }

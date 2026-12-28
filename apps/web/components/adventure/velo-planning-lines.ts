@@ -1,0 +1,37 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ReliefRegion } from "./map-geography";
+
+type Point = [number, number];
+
+export type VeloPlanningLine = {
+  coordinates: number[][];
+  segments?: number[][][];
+  stops?: { name: string; coordinates: Point }[];
+  distanceMeters?: number;
+  surfaces?: string[];
+  notes?: string[];
+  mapKind?: "loop" | "point_to_point" | "out_and_back";
+};
+
+// These registries belong to the development preview and are never loaded in production.
+function findPreviewEntry<T>(slug: string, file: string): T | undefined {
+  if (process.env.NODE_ENV !== "development") return;
+  try {
+    const records: Record<string, T> = JSON.parse(readFileSync(file, "utf8"));
+    return Object.hasOwn(records, slug) ? records[slug] : undefined;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
+  }
+}
+
+export function getVeloPlanningLine(slug: string) {
+  return findPreviewEntry<VeloPlanningLine>(slug,
+    process.env.ESTBIKE_VELO_MAP_PREVIEW_FILE ?? join(process.cwd(), ".next", "velo-planning-lines.json"));
+}
+
+export function getVeloPlanningRelief(slug: string) {
+  return findPreviewEntry<ReliefRegion>(slug,
+    process.env.ESTBIKE_VELO_MAP_RELIEF_FILE ?? join(process.cwd(), ".next", "velo-planning-relief.json"));
+}

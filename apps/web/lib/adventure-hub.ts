@@ -1,4 +1,4 @@
-import { createAdventureClient, type AdventureBrowseQuery, type PublicAdventureCard } from "../../../packages/api-client/adventure";
+import { createAdventureClient, type AdventureBrowseQuery, type PublicAdventureCard, type PublicAdventureRecord } from "../../../packages/api-client/adventure";
 import { ApiError } from "../../../packages/api-client";
 import { universes, type UniverseId } from "./adventure";
 import { websiteApiBase } from "./website-api";
@@ -46,6 +46,45 @@ export function adventureFilters(raw:Record<string,string|string[]|undefined>,sc
 }
 
 export const mediaHref = (media:{id:string;reference:string|null}) => media.reference ?? "/adventure-media/"+media.id;
+
+export const routePhotoCreditPrefix = "Foto · ";
+
+export function routeSourceLinks(blocks: PublicAdventureRecord["blocks"]) {
+  return blocks.flatMap(({ type, heading, text }) => {
+    if (type !== "related" || !heading) return [];
+    const link = URL.parse(text);
+    return link?.protocol === "https:" ? [{ label: heading, href: link.href }] : [];
+  });
+}
+
+export function routePointPhoto(media: PublicAdventureRecord["media"], pointName: string) {
+  const normalized = (text: string) => text.trim().normalize("NFC").toLocaleLowerCase("ro");
+  const name = normalized(pointName);
+  return media.find(entry => {
+    if (entry.role !== "gallery" || entry.illustrative || !entry.caption) return false;
+    const caption = normalized(entry.caption);
+    return caption === name || [" · ", " — ", " – ", " - "].some(separator => caption.startsWith(name + separator));
+  });
+}
+
+export type RoutePoint = { name: string; description?: string; position?: { latitude: number; longitude: number } };
+
+export function publicRoutePoints(details: PublicAdventureRecord["details"]): RoutePoint[] {
+  if (!Array.isArray(details.points)) return [];
+  return details.points.flatMap((entry: unknown) => {
+    if (!entry || typeof entry !== "object" || !("name" in entry) || typeof entry.name !== "string") return [];
+    const description = "description" in entry && typeof entry.description === "string" ? entry.description : undefined;
+    const coordinate = "position" in entry ? entry.position : undefined;
+    let position: RoutePoint["position"];
+    if (coordinate && typeof coordinate === "object" && "latitude" in coordinate && "longitude" in coordinate &&
+      typeof coordinate.latitude === "number" && Math.abs(coordinate.latitude) <= 90 &&
+      typeof coordinate.longitude === "number" && Math.abs(coordinate.longitude) <= 180) {
+      position = { latitude: coordinate.latitude, longitude: coordinate.longitude };
+    }
+    return [{ name: entry.name, description, position }];
+  });
+}
+
 export const roDate = (value:string,timezone="Europe/Bucharest") => new Intl.DateTimeFormat("ro-RO",{
   timeZone:timezone,dateStyle:"medium",timeStyle:"short",
 }).format(new Date(value));

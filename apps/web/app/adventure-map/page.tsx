@@ -1,29 +1,30 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { adventureRead, adventureUniverseNames, detailHref, localAdventurePreview } from "../../lib/adventure-hub";
-import { universes } from "../../lib/adventure";
-import { discover } from "../../lib/home";
-import { articlePath, editorialHref } from "../../lib/editorial/links";
+import { MapPin } from "lucide-react";
+import { adventureRead, detailHref, mediaHref, routeSourceLinks } from "../../lib/adventure-hub";
+import { exploreMap, contextualMarkers } from "../../lib/adventure-map";
+import { mapKinds, type MapContext, type MapEntry, type MapKind } from "../../lib/adventure-map-types";
 import { editorialQuery, type SearchParams } from "../../lib/editorial/query";
+import { articlePath } from "../../lib/editorial/links";
 import { loadArticle } from "../../lib/editorial/api";
 import { CollectionMap, collectionRows } from "../../components/adventure/collection";
-import { AdventureTrack } from "../../components/adventure/track";
-import { Hero } from "../../components/adventure/hub";
+import { ElevationProfile, estimate, kilometers, officialRouteGpx } from "../../components/adventure/route-detail";
+import { MapFilters } from "../../components/adventure/map-filters";
+import { MapWorkspace } from "../../components/adventure/map-workspace";
+import { getVeloPlanningLine, getVeloPlanningRelief } from "../../components/adventure/velo-planning-lines";
+import "../../components/adventure/map-workspace.css";
 
-const types = { destination:"Destinații", route:"Trasee", experience:"Experiențe", event:"Evenimente" } as const;
-const romaniaBounds = { west:20, east:30, south:43.5, north:48.5 };
-function mapHref(universe:string|undefined, kind:string) {
-  const query=new URLSearchParams({tip:kind});
-  if (universe) query.set("univers",universe);
-  return "/adventure-map?"+query;
+export const metadata = { title: "Adventure Map" };
+const routeTypes: Record<string,string> = { loop:"Circuit", point_to_point:"Punct la punct", out_and_back:"Dus–întors" };
+
+function slug(value: string | string[] | undefined) {
+  return typeof value === "string" && value.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : undefined;
+}
+function queryText(value: string | string[] | undefined) {
+  return typeof value === "string" ? value.trim().slice(0, 200) || undefined : undefined;
 }
 
-function slug(value:string|string[]|undefined) {
-  return typeof value==="string" && value.length<=100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ? value : undefined;
-}
-
-export default async function AdventureMapEntry({searchParams}:{searchParams:SearchParams}) {
-  const query=await searchParams;
+export default async function AdventureMapEntry({ searchParams }: { searchParams: SearchParams }) {
+  const query = await searchParams;
   const articleSlug=slug(query.articol);
   if(articleSlug){
     const {article}=await loadArticle(articleSlug);
@@ -40,65 +41,84 @@ export default async function AdventureMapEntry({searchParams}:{searchParams:Sea
       </main>;
     }
   }
-  const destination=slug(query.destinatie);
-  const route=slug(query.traseu);
-  const key=destination??route;
-  if (!key) return <MapOverview params={query}/>;
-  const context=await adventureRead(client=>client.detail(destination?"destination":"route",key));
-  const item=context.data;
-  const position=item?.position ?? item?.details.position;
-  const coordinates=position && typeof position==="object" && "latitude" in position && "longitude" in position &&
-    typeof position.latitude==="number" && typeof position.longitude==="number" ? position : undefined;
-  return <main className="shell" id="continut" style={{paddingBlock:"clamp(24px,5vw,70px)"}}>
-    <Link className="arrow-link" href="/adventure-map">Adventure Map</Link>
-    <h1 className="site-page-title">{item?.title??"Reper indisponibil"}</h1>
-    <section className="site-panel" style={{padding:"var(--panel-padding)",marginBlock:"18px"}}>
-      {item?.geometry && !item.isDemo ? <AdventureTrack segments={item.geometry.coordinates} label={"Geometrie aprobată: "+item.title} colour="#ec2733"/>
-        : coordinates ? <><h2 className="site-section-title">Reper geografic</h2>
-          <p>{Number(coordinates.latitude).toFixed(4)}° N, {Number(coordinates.longitude).toFixed(4)}° E</p>
-          <p>Poziție informativă din fișa destinației. Pentru deplasare verifică accesul și sursele locale.</p></>
-          : <p>Geometria navigabilă și coordonatele publice nu sunt disponibile pentru acest reper.</p>}
-    </section>
-    {item && <Link className="site-action site-action-primary" href={detailHref(item.kind,item.slug)}>Vezi fișa din Adventure Hub</Link>}
-  </main>;
-}
 
-async function MapOverview({ params }: { params: Awaited<SearchParams> }) {
-  const {universe}=editorialQuery(params);
-  if (!localAdventurePreview()) redirect(editorialHref(discover("adventure-map"), { universe }));
-  const kind=Object.keys(types).find(type=>type===params.tip) as keyof typeof types|undefined ?? "destination";
-  const result=kind==="event"
-    ? await adventureRead(client=>client.sessions({events:"true",universe,limit:100}))
-    : await adventureRead(client=>client.browse({kind,universe,limit:100,sort:"title"}));
-  const records=(result.data?.items??[]).flatMap(item=>item.position?[{
-    title:item.title, id:item.id, ...item.position,
-    href:detailHref(kind==="event"?"experience":kind,item.slug),
-  }]:[]);
-  return <main className="ah" id="continut">
-    <Hero compact title="Adventure Map" eyebrow="Hartă editorială demonstrativă"
-      summary="Explorează repere geografice și deschide fișele Adventure Hub. Punctele pentru trasee, experiențe și evenimente indică destinația asociată."/>
-    <div className="ah-shell ah-stack adventure-map-shell">
-      <nav className="ah-actions" aria-label="Tipuri de repere">
-        {Object.entries(types).map(([key,label])=><Link className={"ah-button"+(key===kind?" ah-primary":"")} key={key}
-          href={mapHref(universe,key)} aria-current={key===kind?"page":undefined}>{label}</Link>)}
-      </nav>
-      <nav className="ah-actions" aria-label="Filtru univers">
-        {[undefined,...universes.map(item=>item.slug)].map(item=><Link key={item??"toate"} className="ah-button" aria-current={item===universe?"page":undefined}
-          href={mapHref(item,kind)}>{item?adventureUniverseNames[item]:"Toate universurile"}</Link>)}
-      </nav>
-      <p role="status">{result.data?`${records.length} repere · ${types[kind]}`:"Reperele sunt temporar indisponibile."}</p>
-      {records.length>0&&<>
-        <div className="adventure-map-grid" aria-label="Amplasarea reperelor în grila de coordonate a României">
-          <span className="adventure-map-north">N ↑</span>
-          {records.map((point,index)=><a key={point.id} className="adventure-map-dot" href={`#reper-${point.id}`} aria-label={point.title}
-            title={point.title} style={{left:`${(point.longitude-romaniaBounds.west)/(romaniaBounds.east-romaniaBounds.west)*100}%`,
-              top:`${(romaniaBounds.north-point.latitude)/(romaniaBounds.north-romaniaBounds.south)*100}%`}}>{index+1}</a>)}
-        </div>
-        <ol aria-label="Repere și coordonate" className="adventure-map-index">
-          {records.map(point=><li id={`reper-${point.id}`} key={point.id}><Link href={point.href}>{point.title}</Link>
-            <small>{point.latitude.toFixed(4)}° N · {point.longitude.toFixed(4)}° E</small></li>)}
-        </ol>
-      </>}
+  const route = slug(query.traseu);
+  const destination = slug(query.destinatie);
+  const experience = slug(query.experienta);
+  const key = destination ?? route ?? experience;
+  const kind = destination ? "destination" : route ? "route" : "experience";
+  const requested = key ? await adventureRead(client => client.detail(kind, key)) : undefined;
+  const record = requested?.data?.isDemo ? undefined : requested?.data;
+  const requestedUniverse = editorialQuery(query).universe;
+  const universe = requestedUniverse && record?.universes.includes(requestedUniverse)
+    ? requestedUniverse : record?.universes[0] ?? requestedUniverse;
+  const recordDiscipline = record?.disciplines.find(entry => entry.universe === universe)?.discipline;
+  const discipline = record ? recordDiscipline : queryText(query.discipline);
+  const filterKind = typeof query.tip === "string" && Object.hasOwn(mapKinds, query.tip) ? query.tip as MapKind : undefined;
+  const page = Math.max(1, Math.min(10000, Number.parseInt(queryText(query.pagina) ?? "",10) || 1));
+  const electric = query.electric === "true" && universe === "velo" ? "true" : undefined;
+  const overview = !key ? await exploreMap({ universe, kind:filterKind, discipline, page, electric }) : undefined;
+  const points: MapEntry[] = record ? contextualMarkers(record) : overview?.markers ?? [];
+  // The public API only supplies an approved eligible version.
+  const geometry = record?.kind === "route" && !record.editorialConcept ? record.geometry : null;
+  const lines = geometry?.coordinates ?? overview?.lines ?? [];
+  const candidate = record?.kind === "route" && record.editorialConcept && record.universes.includes("velo")
+    ? getVeloPlanningLine(record.slug) : undefined;
+  const planning = candidate && record ? {
+    coordinates: candidate.coordinates, segments: candidate.segments, relief: getVeloPlanningRelief(record.slug),
+  } : undefined;
+  const profile = geometry && record ? record.elevationProfile : null;
+  const linked = record?.linkedDestinations?.find(place => place.position);
+  const regionValue = record?.details.region;
+  const region = linked?.region ?? (typeof regionValue === "string" ? regionValue : undefined);
+  const stage = queryText(query.reper);
+  const initial = stage && /^[1-9]\d{0,2}$/.test(stage) ? points.find(point => point.pointIndex === Number(stage))?.id : undefined;
+  const context: MapContext | undefined = record ? {
+    title: record.title, summary: record.summary, href: detailHref(record.kind, record.slug), kind,
+    region: region ?? undefined, discipline: recordDiscipline,
+    image: record.hero ? { src:mediaHref(record.hero), alt:record.hero.alt ?? "" } : undefined,
+    metrics: [], gpx:undefined,
+  } : undefined;
+  if (record?.kind === "route" && context) {
+    const details = record.details;
+    const actual = typeof details.distanceMeters === "number";
+    const calculatedDistance = candidate?.distanceMeters && !details.type
+      ? "≈ " + kilometers(Math.round(candidate.distanceMeters / 100) * 100) : undefined;
+    const distance = actual ? kilometers(details.distanceMeters as number)
+      : calculatedDistance ?? estimate(details.planningDistanceMeters, kilometers);
+    if (distance) context.metrics.push({label:actual ? "Distanță" : "Distanță orientativă", value:distance});
+    if (typeof details.difficulty === "string") context.metrics.push({label:"Dificultate", value:details.difficulty, accent:true});
+    const typeKey = typeof details.type === "string" ? details.type : candidate?.mapKind;
+    const type = typeKey ? routeTypes[typeKey] : undefined;
+    if (type) context.metrics.push({label:"Tip", value:type});
+    const official = officialRouteGpx(routeSourceLinks(record.blocks));
+    if (official && !candidate) context.gpx = {href:official.href, external:true};
+    else if (geometry && record.gpxMediaId) context.gpx = {href:mediaHref({id:record.gpxMediaId, reference:null})};
+  }
+  return <main className="am-shell" id="continut">
+    <nav className="am-crumbs" aria-label="Navigare"><Link href="/adventure-hub">Adventure Hub</Link><span aria-hidden="true">›</span><span aria-current="page">Adventure Map</span></nav>
+    <div className="am-heading">
+      <h1 className="site-page-title">Adventure Map</h1>
+      {context && <p><MapPin aria-hidden="true"/>{(context.region ?? context.title).replace(/,\s*/, " · ")}</p>}
     </div>
+    <MapFilters universe={universe} discipline={discipline} kind={filterKind} electric={electric} inContext={!!record}/>
+    <MapWorkspace key={record ? `${record.id}:${initial ?? ""}` : `${universe}:${filterKind}:${discipline}:${page}`}
+      context={context} markers={points} lines={lines} planning={planning}
+      profile={profile ? <ElevationProfile lines={profile}/> : undefined} initial={initial} contextual={!!key}
+      emptyMessage={key ? requested?.unavailable ? "Fișa este temporar indisponibilă." : "Nu există repere publice pentru această selecție." : overview?.unavailable ? "Reperele sunt temporar indisponibile." : "Nu am găsit repere pentru filtrele selectate."}/>
+    {!key && (page > 1 || overview?.more) && <nav className="am-pagination" aria-label="Paginare hartă">
+      {page > 1 && <Link href={pageLink(page-1)}>Pagina anterioară</Link>}
+      {overview?.more && <Link href={pageLink(page+1)}>Pagina următoare</Link>}
+    </nav>}
   </main>;
+
+  function pageLink(number:number) {
+    const next = new URLSearchParams();
+    for (const name of ["univers","tip","discipline","electric"]) {
+      const value = queryText(query[name]);
+      if (value) next.set(name,value);
+    }
+    next.set("pagina", String(number));
+    return "/adventure-map?" + next.toString();
+  }
 }
