@@ -21,6 +21,24 @@ test('preparation definitions reject duplicate identities and unexplained condit
   assert(!manifest.safeParse(doc).success);
 });
 
+test('preparation group choices only accept distinct groups from the same block',()=>{
+  const doc=example(guide);
+  const content=doc.document.blocks.find(b=>b.type==='preparation').content;
+  const [first,second]=content.groups.map(group=>group.groupId);
+  const label='Alege montajul';
+  content.groupChoice={label,groupIds:[first,second]};
+  assert.deepEqual(manifest.parse(doc).document.blocks.find(b=>b.type==='preparation').content.groupChoice,content.groupChoice);
+  for(const groupIds of [[first],[first,first],[first,content.groups[1].entries[0].itemId],[first,randomUUID()]]){
+    content.groupChoice={label,groupIds};
+    assert(!manifest.safeParse(doc).success);
+  }
+  content.groupChoice={label,groupIds:[first,second]};
+  content.kit={title:'Trusă de pană',actionLabel:'Deschide kitul',purpose:'velo-puncture',tyreSetupGroups:{camera:first,tubeless:second}};
+  assert(manifest.safeParse(doc).success);
+  content.kit.tyreSetupGroups.tubeless=first;
+  assert(!manifest.safeParse(doc).success);
+});
+
 test('journal publication, identity, revision reconciliation and private progress',{skip:!connectionString},async()=>{
   const url=new URL(connectionString);
   assert.equal(url.host,'127.0.0.1:5432');

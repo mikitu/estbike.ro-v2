@@ -1,0 +1,69 @@
+{
+  "media": [
+    {
+      "mediaRef": "e2327cc4-efd2-493f-a513-84f06b1c1a61",
+      "alt": "Ciclist lângă o bicicletă gravel cu un bidon pe cadru, pe un drum de vară",
+      "caption": "Apa pentru primul segment pleacă odată cu tine.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/apa-tura-velo-preview/hero.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub.",
+      "sha256": "5bed8426292df3988ee1980d1fefd07b5396add6f90c0fb6d7660d3e916ccd2d",
+      "position": 0
+    },
+    {
+      "mediaRef": "130d8983-2c0b-48a8-a0f2-acda65eb277c",
+      "alt": "Un bidon de bicicletă și o sticlă sigilată la o oprire în sat",
+      "caption": "Reumplere cu apă potabilă.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/apa-tura-velo-preview/oprire.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub.",
+      "sha256": "328d81bd53a8f65037ed2da412f911d3477fdce399da13fbc6859e391abea360",
+      "position": 1
+    },
+    {
+      "mediaRef": "6e9aace8-e904-410f-aefe-598430e4d0c8",
+      "alt": "Două bidoane în suporturile montate pe cadrul bicicletei",
+      "caption": "Verifică dacă poți scoate ambele bidoane cu bicicleta încărcată.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/apa-tura-velo-preview/echipament.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub.",
+      "sha256": "b326420b27c7104d38e98b48e1a7eaa4db61ae273b668591ec98c8b57bfbb171",
+      "position": 2
+    },
+    {
+      "mediaRef": "1fdc96f2-54d3-4fd0-a3a8-673381cb0e47",
+      "alt": "Rucsac de ciclism cu rezervor și furtun de băut",
+      "caption": "Rezervorul adaugă volum când spațiul pe cadru e limitat.",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/apa-tura-velo-preview/rezervor.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub.",
+      "sha256": "d642d80607148665dcb7c25503e86705d6fdd894c2c1d2ca1a8ba8095357fc17",
+      "position": 3
+    },
+    {
+      "mediaRef": "09acbfea-51ba-4b27-a4ee-0f739801e259",
+      "alt": "Traseul de patru ore este împărțit în segmente de o oră și jumătate și două ore și jumătate de o oprire confirmată.",
+      "caption": "Schemă conceptuală a exemplului. Lungimea segmentelor reprezintă timpul, nu kilometrii.",
+      "credit": "Adventure Hub · Schemă editorială",
+      "href": "/assets/editorial/apa-tura-velo-preview/segmente-compact.svg",
+      "illustrative": true,
+      "provenance": "Schemă vectorială conceptuală, realizată pentru exemplul numeric al ghidului.",
+      "sha256": "6ea9dc92516165418864c5678481fde0545a73827423fc33e7ab11b2569bd334",
+      "position": 4
+    },
+    {
+      "mediaRef": "c49b95f2-9d21-45db-9efd-c606cbb15fc5",
+      "alt": "Rucsac de hidratare și două bidoane de ciclism pe o bancă",
+      "credit": "Adventure Hub · Ilustrație AI",
+      "href": "/assets/editorial/apa-tura-velo-preview/kit.webp",
+      "illustrative": true,
+      "provenance": "Ilustrație generată cu AI pentru Adventure Hub. Prezintă echipament generic de hidratare VELO.",
+      "sha256": "168253a1916fc3ca557dc23a0352db5f9d2ba9efcf3bccecdaee3eac6fd8800e",
+      "position": 5
+    }
+  ]
+}

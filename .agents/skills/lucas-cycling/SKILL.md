@@ -41,3 +41,5 @@ Pentru comparații de gravel cu mai multe suprafețe, fixează condiția de umez
 Verifică prin fluxul comun relațiile canonice utile pentru decizia cititorului. Ai la dispoziție universul VELO, Bicycle Showroom, echipament, Build Your Kit, My Garage, Adventure Map, Ride Together, Service & Workshop, sfaturi Nea Gică și articole asociate. Include doar ce este relevant și rezolvat. Pentru reglaje păstrează fotografia documentară a piesei exacte când imaginea servește ca dovadă.
 
 Predă lui Max dovezile și punctele deschise, compoziția verificată cu Picasso și sursele pe afirmații. Oprește predarea spre aprobare dacă cifrele, compatibilitatea sau pagina randată nu trec controlul intern.
+
+Pentru un ghid de pregătire VELO, folosește [Trusa de pană](../../../docs/adventure-hub/editorial-inventory.md#referința-aprobată-05--ghid-de-pregătire-velo) ca reper pentru diferențele dintre montaje, fișele comparative și sursele plasate lângă gest. Păstrează explicația pe limba cititorului și lasă glumele scurte în afara instrucțiunilor de siguranță.
