@@ -316,6 +316,9 @@
 .rf-map-label svg { width: 1.1em; height: 1.1em; flex: none; }
 .rf-map-label > span { display: grid; line-height: 1.13; }
 .rf-map-label > span small { font-weight: 500; }
+.rf-map[data-planning-map] .rf-map-label { max-width: calc(52% - 12px); }
+.rf-map[data-planning-map] .rf-map-label > span { min-width: 0; }
+
 .rf-map-zoom {
   position: absolute;
   z-index: 2;

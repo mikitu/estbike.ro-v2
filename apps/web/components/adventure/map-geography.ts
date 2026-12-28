@@ -26,11 +26,11 @@ const reliefRegions: ReliefRegion[] = [
   },
 ];
 
-export function reliefForPoints(points: number[][]) {
+export function reliefForPoints(points: number[][], planned?: ReliefRegion) {
   if (!points.length) return undefined;
-  return reliefRegions.find(({ bounds }) => points.every(([longitude, latitude]) =>
-    longitude >= bounds.west && longitude <= bounds.east && latitude >= bounds.south && latitude <= bounds.north,
-  ));
+  const contains = ({ bounds }: ReliefRegion) => points.every(([longitude, latitude]) =>
+    longitude >= bounds.west && longitude <= bounds.east && latitude >= bounds.south && latitude <= bounds.north);
+  return planned && contains(planned) ? planned : reliefRegions.find(contains);
 }
 
 export const nationalRelief: ReliefRegion = {

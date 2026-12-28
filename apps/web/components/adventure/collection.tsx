@@ -1,6 +1,7 @@
 import type {Article, ArticleBlock} from "../../../../packages/api-client/editorial";
 import outline from "./romania.json";
-import { findReliefRegion, RouteRegionMap } from "./route-region-map";
+import { findReliefRegion, PlanningMapLines, RouteRegionMap } from "./route-region-map";
+import type { ReliefRegion } from "./map-geography";
 import { MapAttribution } from "./map-attribution";
 import "./collection.css";
 
@@ -35,21 +36,22 @@ export type MapMarker = Pick<Rows[number], "id" | "title" | "href" | "number"> &
 };
 
 // Natural Earth 1:50m, Admin 0, Romania (public domain). All layers use the same projection.
-export function CollectionMap({rows,tracks=false,details=false,relief,label="Reperele colecției",variant="article"}:{
-  rows:MapMarker[];relief?:string;tracks?:boolean;details?:boolean;label?:string;variant?:"article"|"adventure"|"preview"|"route";
+export function CollectionMap({rows,tracks=false,details=false,relief,label="Reperele colecției",variant="article",planningSegments,planningRelief}:{
+  rows:MapMarker[];relief?:string;tracks?:boolean;details?:boolean;label?:string;variant?:"article"|"adventure"|"preview"|"route";planningSegments?:number[][][];planningRelief?:ReliefRegion;
 }){
   const markers=rows.filter(r=>r.point);
   if(variant==="route"){
     const lines = tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : [];
-    const region = findReliefRegion(markers, lines);
-    if (region) return <RouteRegionMap region={region} markers={markers} lines={lines} label={label}/>;
+    const region = findReliefRegion(markers, planningSegments ?? lines, planningRelief);
+    if (region) return <RouteRegionMap region={region} markers={markers} lines={lines}
+      planningSegments={planningSegments} label={label}/>;
   }
   if(variant==="preview")return <>
     <RegionalPreview markers={markers} relief={relief} tracks={tracks} label={label} routeDetail={false}/>
     {relief && <MapAttribution layers={["naturalEarth"]} className="collection-preview-attribution"/>}
   </>;
   if(variant==="route")return <RegionalPreview markers={markers} relief={relief} tracks={tracks}
-    label={label} routeDetail/>;
+    label={label} planningSegments={planningSegments} routeDetail/>;
   if(!markers.length)return null;
   const lines=tracks?markers.flatMap(r=>r.route?.geometry.coordinates??[]):[];
   const points=[...outline,...markers.flatMap(r=>r.point?[r.point]:[])];
@@ -104,20 +106,21 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
   </div>;
 }
 
-function RegionalPreview({markers,relief,tracks,label,routeDetail}:{
-  markers:MapMarker[];relief?:string;tracks:boolean;label:string;routeDetail:boolean;
+function RegionalPreview({markers,relief,tracks,label,routeDetail,planningSegments}:{
+  markers:MapMarker[];relief?:string;tracks:boolean;label:string;routeDetail:boolean;planningSegments?:number[][][];planningRelief?:ReliefRegion;
 }){
   const marker = markers[0];
   const lines=tracks?marker?.route?.geometry.coordinates??[]:[];
   const point=marker?.point ?? [25,45.5];
   const visibleMarkers = routeDetail ? markers : markers.slice(0, 1);
-  const coordinates=[point,...lines.flat(),...visibleMarkers.flatMap(entry => entry.point ? [entry.point] : [])];
+  const extentLines=planningSegments ?? lines;
+  const coordinates=[point,...extentLines.flat(),...visibleMarkers.flatMap(entry => entry.point ? [entry.point] : [])];
   const [west,east,south,north]=coordinates.reduce(([w,e,s,n],[x,y])=>[Math.min(w,x),Math.max(e,x),Math.min(s,y),Math.max(n,y)],
     [point[0],point[0],point[1],point[1]]);
   const centerX=(east+west)/2,centerY=(north+south)/2;
   const height=routeDetail?320:128;
   const scale=Math.min((routeDetail?360:114)/Math.max(.015,(east-west)*.7),
-    (routeDetail?245:39)/Math.max(.011,north-south),lines.length||visibleMarkers.length>1?6200:88);
+    (routeDetail?245:39)/Math.max(.011,north-south),extentLines.length||visibleMarkers.length>1?6200:88);
   const project=([x,y]:number[])=>[(routeDetail?240:292)+(x-centerX)*scale*.7,(routeDetail?160:68)-(y-centerY)*scale];
   const [left,top]=project([19,49]);
   return <svg className="ad-discovery-map-figure" viewBox={`0 0 480 ${height}`}
@@ -128,6 +131,7 @@ function RegionalPreview({markers,relief,tracks,label,routeDetail}:{
     {lines.map((line,index)=><polyline key={index} points={line.map(project).map(pair=>pair.join(",")).join(" ")}
       fill="none" stroke={routeDetail?"#ff666d":"#fb2833"} strokeWidth={routeDetail?4.5:2.6}
       strokeLinecap="round" strokeLinejoin="round" style={{filter:"drop-shadow(0 0 3px #fa1620)"}}/>)}
+    <PlanningMapLines segments={planningSegments} project={project}/>
     {visibleMarkers.map(entry => {
       if (!entry.point) return null;
       const [x, y] = project(entry.point);
