@@ -118,11 +118,36 @@ test(
   },
 );
 
-test("Bikepacking prin Transilvania keeps the canonical record and omits unverified metrics", async () => {
-  const draft = await validate(require.resolve("../../../docs/design/adventure-experience/transilvania-draft.json"));
+test("Bikepacking prin Transilvania preserves the full Retezat composition and evidences estimates", async () => {
+  const draft = await validate(
+    require.resolve(
+      "../scripts/adventure-discovery/transilvania-experience-v1.json",
+    ),
+  );
   assert.equal(draft.target.id, "6b389d3e-2213-5499-8803-c76a57d231b5");
-  assert.equal(draft.input.details.itinerary.length, 2);
-  for (const day of draft.input.details.itinerary) {
-    for (const field of ["distanceMeters", "durationMinutes", "elevationGainMeters"]) assert.equal(day[field], undefined);
+  const { input, media } = draft;
+  const { itinerary, featuredMediaId, kitMediaId } = input.details;
+  assert.equal(itinerary.length, 2);
+  const used = [
+    featuredMediaId,
+    kitMediaId,
+    ...itinerary.map((day) => day.mediaId),
+  ];
+  assert.equal(new Set(used).size, used.length);
+  const photos = media.filter(
+    (m) => m.rights === "cleared" && m.role === "gallery",
+  );
+  assert(used.every((id) => photos.some((m) => m.id === id)));
+  assert(photos.filter((m) => !used.includes(m.id)).length >= 4);
+  assert.equal(input.dailyTipIds.length, 1);
+  assert.equal(input.guideIds.length, 2);
+  for (const type of ["introduction", "highlights", "equipment", "practical"])
+    assert(input.blocks.some((b) => b.type === type && b.text.trim()));
+  for (const day of itinerary) {
+    assert(day.stages.length);
+    assert(day.evidence.startsWith("https://www.openstreetmap.org/"));
+    assert.equal(day.distanceMeters, 16800);
+    assert.equal(day.durationMinutes, 120);
+    assert.equal(day.elevationGainMeters, undefined);
   }
 });

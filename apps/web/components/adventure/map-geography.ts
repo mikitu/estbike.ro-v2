@@ -51,6 +51,8 @@ export const regionalReliefs: ReliefRegion[] = [
   },
 ];
 
+export const colineRelief: ReliefRegion = { bounds: { west: 24.775, south: 46.002, east: 25.375, north: 46.292 }, showContext:true, image: "/assets/adventure/maps/coline-relief.webp" };
+
 const detailReliefs: ReliefRegion[] = [
   { bounds: { west: 22.788, south: 45.438, east: 22.97, north: 45.56 }, showContext:true, image: "/assets/adventure/maps/hateg-relief.webp" },
   {
