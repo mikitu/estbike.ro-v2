@@ -44,3 +44,16 @@ test("Route Detail pairs discipline-specific kit photos with the matching config
     assert.match(html, new RegExp(`href="/build-your-kit\\?univers=velo&amp;activitate=${activity}&amp;sursa=adventure_hub"`), slug);
   }
 });
+
+test("Ciucaș shows a planning overlay on both maps without navigation", {skip: !base}, async () => {
+  const slug = "pe-sub-crestele-ciucasului";
+  for (const path of [`/adventure-hub/trasee/${slug}`, `/adventure-map?traseu=${slug}`]) {
+    const response = await get(path);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /Traseu orientativ/);
+    assert.match(html, /ciucas-relief\.webp/);
+    assert.match(html, /Poiana Stânii/);
+    assert.doesNotMatch(html, /Descarcă GPX|GPX oficial|href="[^"]*\.gpx"/i);
+  }
+});
