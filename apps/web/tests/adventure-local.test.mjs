@@ -57,3 +57,15 @@ test("Ciucaș shows a planning overlay on both maps without navigation", {skip: 
     assert.doesNotMatch(html, /Descarcă GPX|GPX oficial|href="[^"]*\.gpx"/i);
   }
 });
+
+test("Saschiz gravel keeps its village stops and kit without navigation", {skip: !base}, async () => {
+  const slug = "o-zi-pe-dealurile-tarnavelor";
+  const response = await get("/adventure-hub/trasee/" + slug);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  for (const village of ["Saschiz", "Cloașterf", "Criț"]) assert.ok(html.includes(village));
+  for (const stop of [1, 2, 3]) assert.ok(html.includes(`traseu=${slug}&amp;reper=${stop}#harta`));
+  assert.match(html, /activitate=gravel&amp;sursa=adventure_hub/);
+  assert.match(html, /gravel-kit-illustration\.webp/);
+  assert.doesNotMatch(html, /Descarcă GPX|GPX oficial|href="[^"]*\.gpx"/i);
+});
