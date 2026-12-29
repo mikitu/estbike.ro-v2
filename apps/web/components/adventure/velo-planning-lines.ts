@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import tarnaveCoordinates from "./tarnave-planning-line.json";
 import ciucasCoordinates from "./ciucas-planning-line.json";
 import cicloturCoordinates from "./ciclotur-planning-line.json";
 import type { ReliefRegion } from "./map-geography";
@@ -39,7 +40,10 @@ const publicCicloturLine: VeloPlanningLine = {
   mapKind: "out_and_back",
 };
 
-export function getVeloPlanningLine(slug: string) {
+export function getVeloPlanningLine(slug: string): VeloPlanningLine | undefined {
+  if (slug === "o-zi-pe-dealurile-tarnavelor") {
+    return { coordinates: tarnaveCoordinates, mapKind: "out_and_back" };
+  }
   if (slug === "pe-sub-crestele-ciucasului") return publicCiucasLine;
   if (slug === "cicloturul-apusenilor") return publicCicloturLine;
   // The official Piatra Craiului concept has its own published GPX link and a landmarks-only preview.
@@ -49,6 +53,14 @@ export function getVeloPlanningLine(slug: string) {
 }
 
 export function getVeloPlanningRelief(slug: string): ReliefRegion | undefined {
+  if (slug === "o-zi-pe-dealurile-tarnavelor") return {
+    bounds: { west: 24.842, south: 46.065, east: 25.141, north: 46.246 },
+    image: "/assets/adventure/maps/tarnave-relief.webp",
+    places: [
+      { title: "Cloașterf", point: [24.992092, 46.143798] },
+      { title: "Criț", point: [25.02025, 46.121997] },
+    ],
+  };
   if (slug === "pe-sub-crestele-ciucasului") return {
     bounds: { west: 25.605, south: 45.226, east: 26.349, north: 45.658 },
     image: "/assets/adventure/maps/ciucas-relief.webp",
