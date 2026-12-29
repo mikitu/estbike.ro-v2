@@ -3,6 +3,9 @@ import { join } from "node:path";
 import tarnaveCoordinates from "./tarnave-planning-line.json";
 import ciucasCoordinates from "./ciucas-planning-line.json";
 import cicloturCoordinates from "./ciclotur-planning-line.json";
+import bucovinaCoordinates from "./bucovina-planning-line.json";
+import sinaiaCoordinates from "./sinaia-planning-line.json";
+import babadagCoordinates from "./babadag-planning-line.json";
 import type { ReliefRegion } from "./map-geography";
 
 type Point = [number, number];
@@ -30,6 +33,21 @@ function findPreviewEntry<T>(slug: string, file: string): T | undefined {
 }
 
 // Approved planning overlays only. Navigation, GPX and profiles stay with the API.
+const regionalPlans = new Map<string, { line: VeloPlanningLine; relief: ReliefRegion }>([
+  ["printre-padurile-bucovinei", {
+    line: { coordinates: bucovinaCoordinates, mapKind: "out_and_back" },
+    relief: { bounds: { west: 25.721, south: 47.431, east: 26.028, north: 47.611 }, image: "/assets/adventure/maps/bucovina-relief.webp" },
+  }],
+  ["valea-prahovei-pe-doua-roti", {
+    line: { coordinates: sinaiaCoordinates, mapKind: "loop" },
+    relief: { bounds: { west: 25.395, south: 45.257, east: 25.69, north: 45.438 }, image: "/assets/adventure/maps/sinaia-relief.webp" },
+  }],
+  ["colinele-dobrogei", {
+    line: { coordinates: babadagCoordinates, mapKind: "loop" },
+    relief: { bounds: { west: 28.484, south: 44.769, east: 28.776, north: 44.982 }, image: "/assets/adventure/maps/babadag-relief.webp" },
+  }],
+]);
+
 const publicCiucasLine: VeloPlanningLine = {
   coordinates: ciucasCoordinates,
   mapKind: "out_and_back",
@@ -48,7 +66,7 @@ export function getVeloPlanningLine(slug: string): VeloPlanningLine | undefined 
   if (slug === "cicloturul-apusenilor") return publicCicloturLine;
   // The official Piatra Craiului concept has its own published GPX link and a landmarks-only preview.
   if (slug === "piatra-craiului-mtb") return undefined;
-  return findPreviewEntry<VeloPlanningLine>(slug,
+  return regionalPlans.get(slug)?.line ?? findPreviewEntry<VeloPlanningLine>(slug,
     process.env.ESTBIKE_VELO_MAP_PREVIEW_FILE ?? join(process.cwd(), ".next", "velo-planning-lines.json"));
 }
 
@@ -65,6 +83,6 @@ export function getVeloPlanningRelief(slug: string): ReliefRegion | undefined {
     bounds: { west: 25.605, south: 45.226, east: 26.349, north: 45.658 },
     image: "/assets/adventure/maps/ciucas-relief.webp",
   };
-  return findPreviewEntry<ReliefRegion>(slug,
+  return regionalPlans.get(slug)?.relief ?? findPreviewEntry<ReliefRegion>(slug,
     process.env.ESTBIKE_VELO_MAP_RELIEF_FILE ?? join(process.cwd(), ".next", "velo-planning-relief.json"));
 }

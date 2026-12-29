@@ -75,3 +75,21 @@ test("Saschiz gravel keeps its village stops and kit without navigation", {skip:
   assert.match(html, /activitate=gravel&amp;sursa=adventure_hub/);
   assert.match(html, /gravel-kit-illustration\.webp/);
 });
+
+for (const [slug, relief, landmark] of [
+  ["printre-padurile-bucovinei", "bucovina-relief.webp", "Voroneț"],
+  ["valea-prahovei-pe-doua-roti", "sinaia-relief.webp", "Bulevardul Carol I"],
+  ["colinele-dobrogei", "babadag-relief.webp", "Slava Cercheză"],
+]) {
+  test(`${slug} shows planning context without GPX on both maps`, { skip: !base }, async () => {
+    for (const path of [`/adventure-hub/trasee/${slug}`, `/adventure-map?traseu=${slug}`]) {
+      const response = await get(path);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.match(html, /Traseu orientativ/);
+      assert.ok(html.includes(relief), path);
+      assert.ok(html.includes(landmark), path);
+      assert.doesNotMatch(html, /Descarcă GPX|GPX oficial|href="[^"]*\.gpx"/i);
+    }
+  });
+}
