@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import ciucasCoordinates from "./ciucas-planning-line.json";
 import cicloturCoordinates from "./ciclotur-planning-line.json";
 import type { ReliefRegion } from "./map-geography";
 
@@ -27,12 +28,19 @@ function findPreviewEntry<T>(slug: string, file: string): T | undefined {
   }
 }
 
+// Approved planning overlays only. Navigation, GPX and profiles stay with the API.
+const publicCiucasLine: VeloPlanningLine = {
+  coordinates: ciucasCoordinates,
+  mapKind: "out_and_back",
+};
+
 const publicCicloturLine: VeloPlanningLine = {
   coordinates: cicloturCoordinates,
   mapKind: "out_and_back",
 };
 
 export function getVeloPlanningLine(slug: string) {
+  if (slug === "pe-sub-crestele-ciucasului") return publicCiucasLine;
   if (slug === "cicloturul-apusenilor") return publicCicloturLine;
   // The official Piatra Craiului concept has its own published GPX link and a landmarks-only preview.
   if (slug === "piatra-craiului-mtb") return undefined;
@@ -40,7 +48,11 @@ export function getVeloPlanningLine(slug: string) {
     process.env.ESTBIKE_VELO_MAP_PREVIEW_FILE ?? join(process.cwd(), ".next", "velo-planning-lines.json"));
 }
 
-export function getVeloPlanningRelief(slug: string) {
+export function getVeloPlanningRelief(slug: string): ReliefRegion | undefined {
+  if (slug === "pe-sub-crestele-ciucasului") return {
+    bounds: { west: 25.605, south: 45.226, east: 26.349, north: 45.658 },
+    image: "/assets/adventure/maps/ciucas-relief.webp",
+  };
   return findPreviewEntry<ReliefRegion>(slug,
     process.env.ESTBIKE_VELO_MAP_RELIEF_FILE ?? join(process.cwd(), ".next", "velo-planning-relief.json"));
 }

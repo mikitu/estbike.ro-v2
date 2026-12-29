@@ -39,6 +39,10 @@ Fișa și Adventure Map desenează propunerea cu linie întreruptă. Registrele 
 
 În fișa publică **Cicloturul Apusenilor**, proprietarul a aprobat afișarea aceleiași linii întrerupte din previzualizare. Linia prezintă itinerarul orientativ pe DN75, Albac – Pasul Vârtop, cu retur pe același drum. Este o rutare BRouter pe baza datelor © OpenStreetMap contributors (ODbL), simplificată la o toleranță de 2 m și afișată o singură dată pe sectorul comun. Această linie nu se folosește pentru validarea accesului. Geometria navigabilă și GPX-ul urmează fluxul canonic. [BRouter](https://brouter.de/) · [Atribuire OpenStreetMap](https://www.openstreetmap.org/copyright)
 
+Pentru **Pe sub crestele Ciucașului**, linia orientativă aprobată leagă ieșirea sudică din Cheia de Poiana Stânii prin DN1A și La Triunghi. Returul folosește același drum. [BRouter](https://brouter.de/) a calculat 14.999 m pe sens pe baza datelor [© OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright). Polilinia simplificată păstrează un singur sens pentru afișare. [Descrierea locală a drumului](https://www.valeateleajenului.ro/obiective-turistice/chei/cheile-vaii-stanii/) nu confirmă accesul MTB. Păstrează fișa de concept fără geometrie navigabilă, profil sau GPX.
+
+Relieful Ciucaș folosește dalele N45 E025 și N45 E026 din [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
+
 ## Media și previzualizare
 
 Stabilește pentru fiecare fișă cadrul de copertă, încadrarea pentru card și imaginile de detaliu care ajută cititorul să înțeleagă locul sau activitatea. Înregistrează alt text, proveniența, drepturile și caracterul ilustrativ în biblioteca media Adventure. Folosește imagini documentare pentru repere, condiții sau acces atunci când cadrul susține o afirmație factuală. Imaginile generate pot ilustra experiența și rămân în afara dovezilor de verificare.
