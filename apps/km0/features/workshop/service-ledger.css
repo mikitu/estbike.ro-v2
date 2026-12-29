@@ -1,0 +1,182 @@
+.service-ledger .queue-head > div:only-of-type:not(.showroom-actions):last-child {
+  margin-left: 0;
+}
+.service-ledger .queue-stats > [data-tone],
+.service-ledger .queue-stats > [data-tone] > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.service-ledger .queue-stats strong {
+  font-variant-numeric: tabular-nums;
+}
+.ledger-quotations .queue-stats > :last-child strong {
+  font-size: clamp(17px, 1.5cqi, 24px);
+  line-height: 1.25;
+}
+.service-ledger .work-queue .km0-filter-toolbar .registry-filter-grid:not([hidden]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
+.service-ledger .work-queue .km0-filter-toolbar .registry-filter-grid > .registry-filter-search {
+  grid-column: 1/-1;
+}
+.service-ledger .work-queue .km0-filter-toolbar .registry-filter-grid > .registry-filter-actions {
+  grid-column: auto;
+  align-self: end;
+}
+.service-ledger .registry-filter-actions .km0-action {
+  width: 100%;
+}
+.service-ledger .registry-filter-results {
+  font-size: 13px;
+  color: #485467;
+  font-weight: 600;
+}
+.service-ledger .registry-filter-results [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.service-ledger .registry-filter-results [role="status"]:before {
+  content: "";
+  height: 14px;
+  border-left: 3px solid #ea6400;
+}
+.service-ledger .showroom-table-card .showroom-identity-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.service-ledger .data-table [data-column] {
+  font-variant-numeric: tabular-nums;
+}
+.service-ledger .data-table [data-column="Total cu TVA"] {
+  font-weight: 700;
+}
+.service-ledger .workshop-kanban {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+  padding: 16px;
+  background: #f7f8fa;
+}
+.service-ledger .workshop-kanban section {
+  padding: 12px;
+  min-width: 0;
+}
+.service-ledger .workshop-kanban h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+}
+.service-ledger .workshop-kanban h2 span {
+  background: #fff0df;
+  color: #913b00;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.service-ledger .workshop-job-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #fafbfc;
+  color: inherit;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.service-ledger .workshop-job-card span {
+  font-size: 13px;
+  color: #4e5966;
+}
+.service-ledger .workshop-job-card:hover {
+  border-color: #de6500;
+  background: #fff9f3;
+}
+@container queue (min-width:1051px) {
+  .service-ledger .work-queue .km0-filter-toolbar .registry-filter-grid:not([hidden]) {
+    grid-template-columns: minmax(210px, 2fr) repeat(var(--filters), minmax(0, 1fr)) 145px;
+  }
+  .service-ledger .work-queue .km0-filter-toolbar .registry-filter-grid > .registry-filter-search {
+    grid-column: auto;
+  }
+  .ledger-jobs .registry-filter-grid {
+    --filters: 4;
+  }
+  .ledger-quotations .registry-filter-grid {
+    --filters: 3;
+  }
+  .ledger-parts .registry-filter-grid {
+    --filters: 1;
+  }
+  .ledger-history .registry-filter-grid {
+    --filters: 5;
+  }
+  .ledger-history .queue-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container queue (min-width:761px) and (max-width:1050px) {
+  .ledger-history .queue-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container queue (max-width:550px) {
+  .service-ledger .queue-head > .km0-action,
+  .service-ledger .queue-head > .showroom-actions {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .ledger-quotations .queue-stats > :last-child strong {
+    padding-right: 32px;
+  }
+}
+.service-ledger:not(.ledger-parts) .data-table .showroom-identity-link,
+.ledger-parts .data-table .km0-action {
+  white-space: nowrap;
+}
+.service-ledger .data-table .status {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 600;
+}
+.service-ledger .data-table .status[data-status="draft"] {
+  background: #eaf2ff;
+  color: #205799;
+}
+.service-ledger .registry-filter-grid input[type="date"] {
+  box-sizing: border-box;
+  min-width: 0;
+}
+@container queue (min-width:1051px) and (max-width:1270px) {
+  .ledger-history .work-queue .km0-filter-toolbar .registry-filter-grid:not([hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ledger-history .work-queue .km0-filter-toolbar .registry-filter-grid > .registry-filter-search {
+    grid-column: span 2;
+  }
+}
+@container queue (min-width:1060px) and (max-width:1570px) {
+  .service-ledger .workshop-kanban {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container queue (min-width: 315px) and (max-width: 550px) {
+  .service-ledger .showroom-table-card > .table-scroll tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+  .service-ledger .showroom-table-card > .table-scroll [data-column] {
+    align-content: start;
+  }
+  .service-ledger .showroom-table-card > .table-scroll :is([data-column="Piesă / consumabil"], [data-column="Acțiuni"]) {
+    grid-column: 1 / -1;
+  }
+  .service-ledger .showroom-table-card > .table-scroll [data-column="Acțiuni"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

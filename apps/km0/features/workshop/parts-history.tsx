@@ -1,5 +1,8 @@
+import { QueueMetrics, WorkQueue } from "../../components/work-queue";
+import "./service-register.css";
+import "./service-ledger.css";
 import Link from "next/link";
-import { Archive,Eye,Package,Plus } from "lucide-react";
+import { Archive, CalendarDays, Car, ClipboardList, Eye, History, Package, PackageCheck, PackageOpen, PackageX, Plus, Wrench } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import type { ReactNode } from "react";
 import { ActionLink,IconAction } from "../../components/actions";
@@ -33,18 +36,25 @@ export async function Parts({api,principal,query,id}:WorkContext&{id?:string}) {
     inventory&&tab==="stoc"&&hasAllPermissions(principal,["locations.read"])?api.get("/v1/staff/locations",{}):undefined,
   ]);
   const s=page.summary;
-  return <div className="taxonomy showroom-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace service-register service-ledger ledger-parts operation-stack">
     <nav className="breadcrumbs"><Link href="/operatiuni">KM0</Link> / Service și workshop / Piese și consumabile</nav>
-    <PageHeader title="Piese și consumabile" description="Gestionează necesarul de piese, rezervările, consumul și aprovizionarea atelierului."
-      icon={<Package size={24}/>} actions={<>
+    <WorkQueue title="Piese și consumabile" description="Gestionează necesarul de piese, rezervările, consumul și aprovizionarea atelierului."
+      icon={Package} actions={<div className="showroom-actions">
         {hasAllPermissions(principal,["inventory.read","locations.read"])&&<ActionLink href="/operatiuni/stocuri">Vezi stocurile</ActionLink>}
         {write&&<ActionLink primary href={link(path,{...state,nou:"1"})}><Plus size={17}/> Necesar nou</ActionLink>}
-      </>}/>
+      </div>}>
     {query.salvat==="1"&&<p className="notice" role="status">Modificarea a fost salvată.</p>}
-    <Summary items={[["Necesar deschis",s.required],["Rezervate",s.held],["Eliberate la atelier",s.issued],["Consumate",s.consumed],["Necesar peste disponibil",s.shortage]]}/>
+    <QueueMetrics label="Indicatori · Piese și consumabile" items={[
+      { icon:ClipboardList, label:"Poziții deschise", value:s.required, tone:"blue" },
+      { icon:PackageCheck, label:"Rezervate", value:s.held, tone:"purple" },
+      { icon:PackageOpen, label:"Eliberate la atelier", value:s.issued, tone:"orange" },
+      { icon:Wrench, label:"Consumate", value:s.consumed, tone:"green" },
+      { icon:PackageX, label:"Poziții peste disponibil", value:s.shortage, tone:"red", href:link(path,{orderId,workshopId,tab:"aprovizionare"}), active:tab==="aprovizionare"&&!q }
+    ]}/>
+    <p className="taxonomy-soft">Necesarul se numără în poziții. Rezervările, eliberările și consumul arată cantitățile pentru atelierul și ordinul selectate.</p>
     <WorkshopTabs base={path} tabs={partTabs} selected={tab} state={{orderId,workshopId}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar path={path} label="Filtre piese atelier" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
+      <RegistryFilterBar total={page.total} path={path} label="Filtre piese atelier" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
         context={<>
         <input type="hidden" name="tab" value={tab}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
         <input type="hidden" name="limit" value={page.limit}/>
@@ -61,6 +71,7 @@ export async function Parts({api,principal,query,id}:WorkContext&{id?:string}) {
         ]}))} emptyTitle="Niciun necesar în această selecție"/>
       <Pagination resize base={path} state={state} page={page}/>
     </section>
+    </WorkQueue>
     {warehouses&&<OperationForm action="warehouse" tab={tab} title="Configurează depozitul de consum">
       <SelectField name="workshopId" label="Atelier" options={options.locations.map(item=>item.id)}
         labels={Object.fromEntries(options.locations.map(item=>[item.id,item.name]))} value={workshopId}/>
@@ -161,13 +172,19 @@ export async function ServiceHistory({api,principal,query,id}:WorkContext&{id?:s
     api.get("/v1/staff/workshop/planning/options",{}),
   ]);
   const s=page.summary;
-  return <div className="taxonomy showroom-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace service-register service-ledger ledger-history operation-stack">
     <nav className="breadcrumbs"><Link href="/operatiuni">KM0</Link> / Service și workshop / Istoric service</nav>
-    <PageHeader title="Istoric service" description="Consultă istoricul intervențiilor, pieselor utilizate și documentației de service pentru fiecare vehicul."
-      icon={<Archive size={24}/>} actions={canManual?<ActionLink href={link(path,{...state,nou:"1"})}><Plus size={17}/> Înregistrează istoric extern</ActionLink>:undefined}/>
-    <Summary items={[["Intervenții în total",s.total],["Ultimele 12 luni",s.lastYear],["Vehicule cu serie consemnată",s.vehicles],["Piese utilizate consemnate",s.parts]]}/>
+    <WorkQueue title="Istoric service" description="Consultă istoricul intervențiilor, pieselor utilizate și documentației de service pentru fiecare vehicul."
+      icon={Archive} actions={canManual?<ActionLink primary href={link(path,{...state,nou:"1"})}><Plus size={17}/> Înregistrează istoric extern</ActionLink>:undefined}>
+    <QueueMetrics label="Indicatori · Istoric service" items={[
+      { icon:History, label:"Intervenții în total", value:s.total, tone:"blue" },
+      { icon:CalendarDays, label:"În ultimele 12 luni", value:s.lastYear, tone:"orange" },
+      { icon:Car, label:"Vehicule cu serie consemnată", value:s.vehicles, tone:"purple" },
+      { icon:Package, label:"Piese utilizate", value:s.parts, tone:"green" }
+    ]}/>
+    <p className="taxonomy-soft">Indicatorii includ toate intervențiile din atelierul și perioada selectate.</p>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar label="Filtre istoric service" path={path} resetHref={link(path,{subjectId,limit:String(page.limit)})}
+      <RegistryFilterBar total={page.total} label="Filtre istoric service" path={path} resetHref={link(path,{subjectId,limit:String(page.limit)})}
         context={<>
         {subjectId&&<input name="subjectId" type="hidden" value={subjectId}/>}
         <input type="hidden" name="limit" value={page.limit}/>
@@ -180,11 +197,12 @@ export async function ServiceHistory({api,principal,query,id}:WorkContext&{id?:s
       </RegistryFilterBar>
       <DataTable columns={["Data intervenției","Ordin","Client","Vehicul","Tip intervenție","Piese","Proveniență","Acțiuni"]}
         rows={page.items.map(item=>({key:item.id,cells:[
-          dateTime(item.happenedAt),item.reference??"—",item.customer,item.vehicle,intervention[item.category as keyof typeof intervention]??serviceName(item.category),
+          <Link key="event" className="showroom-identity-link" href={path+"/"+item.id}>{dateTime(item.happenedAt)}</Link>,item.reference??"—",item.customer,item.vehicle,intervention[item.category as keyof typeof intervention]??serviceName(item.category),
           item.used??"Necunoscut",source[item.recordType],<IconAction key="view" href={path+"/"+item.id} label="Vezi intervenția"><Eye size={16}/></IconAction>,
         ]}))} emptyTitle="Nu există intervenții în selecție"/>
       <Pagination resize base={path} state={state} page={page}/>
     </section>
+    </WorkQueue>
     {canManual&&query.nou==="1"&&<TaxonomyDrawer title="Înregistrare istorică externă" returnTo={link(path,state)} editable>
       <OperationForm action="historyCreate" title="Consemnează intervenția externă" confirmation="Confirmi identitatea și sursa documentată a înregistrării?">
         <CataloguePicker kind="customer" name="customerId" label="Client CRM"/>
