@@ -303,7 +303,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
               </div>
             )}
             {!!markers.length && (
-              <div className="rf-map xp-map">
+              <div className="rf-map xp-map" data-experience={item.slug}>
                 <RouteMapZoom>
                   <div className="rf-map-image">
                     <CollectionMap variant="route" rows={markers} tracks label={item.title} />
