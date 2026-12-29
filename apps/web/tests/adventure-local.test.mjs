@@ -106,3 +106,24 @@ for (const [slug, relief, landmark] of [
     }
   });
 }
+
+test("Saxon villages links to the gravel pressure guide and the VELO parts category", { skip: !base }, async () => {
+  const route = await get("/adventure-hub/trasee/prin-satele-sasesti-ale-transilvaniei");
+  assert.equal(route.status, 200);
+  const readings = (await route.text()).match(/<ul class="rf-readings">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(readings, "Missing related guides");
+  const links = Array.from(readings.matchAll(/href="([^"]+)"/g), match => match[1]);
+  assert.deepEqual(links.slice(0, 2), [
+    "/adventure-hub/articole/presiune-pneuri-gravel",
+    "/adventure-hub/articole/trusa-pana",
+  ]);
+
+  const guide = await get(links[0]);
+  assert.equal(guide.status, 200);
+  const parts = (await guide.text()).match(/<h3>Accesorii tubeless<\/h3>\s*<p>[^<]*<\/p>\s*<a [^>]*href="([^"]+)"/)?.[1];
+  assert.equal(parts, "/echipamente/piese-consumabile?univers=velo");
+  const category = await get(parts);
+  assert.equal(category.status, 200);
+  assert.equal(category.url, new URL(parts, base).href);
+  assert.match(await category.text(), /<title>Piese &amp; Consumabile/);
+});
