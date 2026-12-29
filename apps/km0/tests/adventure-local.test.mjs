@@ -23,3 +23,20 @@ test("Adventure management requires a staff session and reads local fixtures", {
   assert.equal(routes.status,200);
   assert.match(await routes.text(),/Geometria înregistrată în fișierul GPX/);
 });
+
+test("Experience calendar renders complete Monday-first ranges and a paginated agenda", {skip:!base||!cookieFile}, async () => {
+  const cookie=(await readFile(cookieFile,"utf8")).trim();
+  for (const [view,days] of [["agenda",35],["month",35],["week",7]]) {
+    const url=new URL("/operatiuni/adventure-calendar?date=2027-01-11&limit=10&view="+view,base);
+    const response=await fetch(url,{headers:{cookie:"km0_local_session="+cookie}});
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.match(html,/Afișare calendar/);
+    assert.equal((html.match(/class="cal-cell"/g)??[]).length,days);
+    assert.match(html,/luni, 11 ianuarie 2027/);
+    if (view==="agenda") {
+      assert.match(html,/class="cal-row"/);
+      assert.ok((html.match(/class="cal-row"/g)??[]).length<=10);
+    } else assert.match(html,/class="cal-event"/);
+  }
+});
