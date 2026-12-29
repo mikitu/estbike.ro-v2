@@ -67,7 +67,8 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
   const u = item.universes[0];
   const discipline = item.disciplines?.find((entry) => entry.universe === u)?.discipline;
   const kit = (u && resolveRouteKit(u, d.activity ?? "")) || (u && resolveRouteKit(u, discipline ?? ""));
-  const hero = item.hero && mediaHref(item.hero);
+  const cover = item.media.find(m => m.id === "478a8164-c419-574b-855f-95cdf749c693") ?? item.hero;
+  const hero = cover && mediaHref(cover);
   const photos = item.media
     .filter(
       (m, index, all) =>
@@ -96,7 +97,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
     {
       label: "Durată propusă",
       value: [
-        duration(d.durationMinutes),
+        d.itinerary?.length === 1 && !d.nights ? "1 zi" : duration(d.durationMinutes),
         d.nights ? (d.nights === 1 ? "(1 noapte)" : "(" + d.nights + " nopți)") : null,
       ]
         .filter(Boolean)
@@ -142,7 +143,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
       ? (item as RecordItem & { previewTip?: { content: string } }).previewTip
       : undefined);
   const map = mapEntryHref("experience", item.slug);
-  const markers: MapMarker[] = contextualMarkers(item).flatMap(({ id, title, position, pointIndex }, i) =>
+  const allMarkers: MapMarker[] = contextualMarkers(item).flatMap(({ id, title, position, pointIndex }, i) =>
     position
       ? [
           {
@@ -163,26 +164,28 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
       !r.editorialConcept &&
       r.geometry.coordinates[0]?.[0]
     )
-      markers.push({
+      allMarkers.push({
         id: r.id,
         title: r.title,
         href: detailHref("route", r.slug),
-        number: markers.length + 1,
+        number: allMarkers.length + 1,
         point: r.geometry.coordinates[0][0],
         route: { geometry: r.geometry },
       });
-  const plan = experiencePlanning(item);
+  const plan = allMarkers.some(m => m.route) ? undefined : experiencePlanning(item);
+  const markers = plan?.pointsOnly ? allMarkers.filter(m => m.id.startsWith(item.id + ":point:")) : allMarkers;
   const days = d.itinerary ?? [];
+  const singleDay = days.length === 1 && !d.nights;
   const info = [...blocks("practical"), ...blocks("safety")];
   const intro = [...blocks("introduction"), ...blocks("expectations")];
   const equipmentText = blocks("equipment");
   const overview = u === "velo" ? "/descopera/trasee-velo" : browseHref({ universe: u, kind: "experience" });
   return (
-    <main className="xp" id="continut">
+    <main className="xp" id="continut" data-single-day={singleDay || undefined}>
       <div className="xp-hero">
         {hero && (
           <div
-            className={item.hero?.illustrative ? "xp-scene xp-illustration" : "xp-scene"}
+            className={cover !== item.hero ? "xp-scene xp-cover-gravel" : item.hero?.illustrative ? "xp-scene xp-illustration" : "xp-scene"}
             style={{ backgroundImage: "url(" + JSON.stringify(hero) + ")",
               backgroundPositionY: item.hero?.id === "b31c7171-3042-5129-8c74-7414564cac59" ? "20%" : undefined }}
           />
@@ -264,7 +267,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
                         </h3>
                         <small>
                           <Route />
-                          {[day.start, day.finish].filter(Boolean).join(" → ")}
+                          {day.start === day.finish ? day.start : [day.start, day.finish].filter(Boolean).join(" → ")}
                           {day.distanceMeters && " · " + kilometers(day.distanceMeters)}
                           {day.elevationGainMeters != null && " · +" + day.elevationGainMeters + " m"}
                           {day.durationMinutes && " · ≈ " + minutes(day.durationMinutes)}
@@ -272,7 +275,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
                         <p>{day.description}</p>
                         {day.stages?.length || day.accommodation || day.preparation ? (
                           <details>
-                            <summary>Detalii și opriri</summary>
+                            <summary>{singleDay ? <>Vezi detaliile traseului <ArrowRight size={16} /></> : "Detalii și opriri"}</summary>
                             {day.evidence && <a href={day.evidence} target="_blank" rel="noopener noreferrer">Sursa măsurătorii ↗</a>}
                             {day.evidence?.startsWith("https://www.openstreetmap.org/") && <a href="https://www.openstreetmap.org/copyright"> © OpenStreetMap contributors · ODbL</a>}
                             {(plan?.circuit || day.stages?.some(

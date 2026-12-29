@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "target": {
+    "id": "02a42559-b532-5fce-867a-1f2308960f28",
+    "slug": "o-zi-de-gravel-in-apuseni",
+    "baselineRevision": 1
+  },
+  "input": {
+    "title": "O zi de gravel în Apuseni",
+    "kind": "experience",
+    "slug": "o-zi-de-gravel-in-apuseni",
+    "universes": [
+      "velo"
+    ],
+    "disciplines": [
+      {
+        "universe": "velo",
+        "discipline": "Gravel"
+      }
+    ],
+    "editorialConcept": true,
+    "summary": "Din Gârda de Sus până în Poiana Călineasa, apoi pe pietriș spre Casa de Piatră.",
+    "expectedRevision": 1,
+    "links": [
+      {
+        "id": "a07e98ad-aff1-5709-846a-009c461de9b5",
+        "role": "destination"
+      },
+      {
+        "id": "376edd7c-6b9c-5bd6-8aa2-bdd0e40ab883",
+        "role": "destination"
+      },
+      {
+        "id": "de413ef0-66a2-527d-8987-9aaadfef8e4e",
+        "role": "route"
+      },
+      {
+        "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+        "role": "related"
+      },
+      {
+        "id": "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea",
+        "role": "related"
+      },
+      {
+        "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+        "role": "related"
+      }
+    ],
+    "guideIds": [
+      "849507d4-4839-4afb-82f9-c4e96afbd6b7",
+      "cf1fd703-3fbb-4453-9596-90902c56e581"
+    ],
+    "details": {
+      "mode": "information",
+      "type": "Tură de explorare",
+      "pricing": "unannounced",
+      "seasons": [
+        "vara",
+        "toamna"
+      ],
+      "durationMinutes": 480,
+      "operationalStatus": "planning",
+      "activity": "Gravel",
+      "difficulty": "Solicitant",
+      "assessmentSource": "Estimare editorială pentru 55,3 km cu urcare lungă și suprafețe mixte.",
+      "audience": "Individual / Grup",
+      "featuredMediaId": "b1c99601-b861-5f5d-88fb-6828c941de0f",
+      "kitMediaId": "32e03b48-278b-5065-a451-3378017686dc",
+      "itinerary": [
+        {
+          "title": "Poiana Călineasa și Casa de Piatră",
+          "start": "Gârda de Sus",
+          "finish": "Gârda de Sus",
+          "mediaId": "0533cf18-8bd8-50a8-bb0d-70afc2a25057",
+          "description": "Urci prin Cheile Ordâncușei până la poiană. Revii prin Ocoale și Ghețari, apoi urmezi valea spre Casa de Piatră. De aici te întorci pe lângă apă.",
+          "stages": [
+            {
+              "title": "Gârda de Sus – Călineasa",
+              "description": "16,3 km. Urci pe DJ 750 prin Cheile Ordâncușei, apoi urmezi drumul spre poiană.",
+              "activity": "Gravel"
+            },
+            {
+              "title": "Călineasa – Ghețari",
+              "description": "10,4 km. Revii la ramificație și treci prin Ocoale.",
+              "activity": "Gravel"
+            },
+            {
+              "title": "Ghețari – Casa de Piatră",
+              "description": "16 km. Cobori pe DC 260 prin Munună. La Gârda Seacă urmezi valea în amonte.",
+              "activity": "Gravel"
+            },
+            {
+              "title": "Casa de Piatră – Gârda de Sus",
+              "description": "12,6 km. Întorci la intrarea în sat și ții valea până la Gârda de Sus.",
+              "activity": "Gravel"
+            }
+          ],
+          "distanceMeters": 55281,
+          "durationMinutes": 330,
+          "evidence": "https://www.openstreetmap.org/#map=12/46.5079/22.8100",
+          "preparation": "Pe uscat, socotește între 4 h 30 min și 6 h 10 min de pedalat, în funcție de ritmul pe urcare și pe pietriș. Adaugă pauzele. Dacă se face târziu, după coborârea prin Munună revino direct în Gârda de Sus. Verifică local accesul înainte de plecare."
+        }
+      ],
+      "points": [
+        {
+          "name": "Gârda de Sus",
+          "position": {
+            "latitude": 46.4557047,
+            "longitude": 22.8284653
+          },
+          "description": "Plecare și sosire în sat."
+        },
+        {
+          "name": "Călineasa",
+          "position": {
+            "latitude": 46.560168,
+            "longitude": 22.8142921
+          },
+          "description": "Revii pe același drum până la ramificația spre Ocoale."
+        },
+        {
+          "name": "Casa de Piatră",
+          "position": {
+            "latitude": 46.5345926,
+            "longitude": 22.7810799
+          },
+          "description": "Întoarcere la intrarea în sat, pe drumul de pe vale."
+        }
+      ],
+      "discoveryRank": 190,
+      "schedule": "Gârda de Sus – Călineasa – Ocoale – Ghețari – Munună – Casa de Piatră – Gârda de Sus",
+      "verification": {
+        "notes": "Măsurare pe 2272 de noduri OSM, cu sectoarele comune incluse la întoarcere. Vezi docs/design/adventure-experience/apuseni.md. Accesul actual necesită confirmare."
+      }
+    },
+    "blocks": [
+      {
+        "type": "introduction",
+        "heading": "Despre experiență",
+        "text": "În Cheile Ordâncușei auzi apa înainte să vezi pârâul. Sus, la Călineasa, pădurea se deschide și ai loc să întinzi o hartă pe iarbă. Uită-te după Gârda Seacă. Pe valea ei te așteaptă partea de tură pentru care ai venit cu bicicleta de gravel."
+      },
+      {
+        "type": "highlights",
+        "heading": "Repere",
+        "text": "Urcarea printre pereții de calcar ai Ordâncușei\nPauză în Poiana Călineasa\nCoborâre prin Ghețari și Munună\nAproximativ 12 km de drum compactat, dus și întors"
+      },
+      {
+        "type": "practical",
+        "heading": "Acces și informații utile",
+        "text": "Pleci din Gârda de Sus, la intersecția cu DJ 750.\nUmple bidoanele în sat și ia mâncare pentru toată ziua.\nConfirmă accesul spre Călineasa și Casa de Piatră.\nVerifică vremea pe culme și ora apusului."
+      },
+      {
+        "type": "equipment",
+        "heading": "Ce iei cu tine",
+        "text": "Ia două bidoane, o pompă, o cameră de rezervă, leviere și o jachetă pentru coborâre. Descarcă harta înainte de plecare."
+      }
+    ]
+  },
+  "relations": [
+    {
+      "id": "a07e98ad-aff1-5709-846a-009c461de9b5",
+      "slug": "albac",
+      "kind": "destination",
+      "role": "destination"
+    },
+    {
+      "id": "376edd7c-6b9c-5bd6-8aa2-bdd0e40ab883",
+      "slug": "garda-de-sus",
+      "kind": "destination",
+      "role": "destination"
+    },
+    {
+      "id": "de413ef0-66a2-527d-8987-9aaadfef8e4e",
+      "slug": "drumurile-de-piatra-ale-apusenilor",
+      "kind": "route",
+      "role": "route"
+    },
+    {
+      "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+      "slug": "bikepacking-prin-transilvania",
+      "kind": "experience",
+      "role": "related"
+    },
+    {
+      "id": "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea",
+      "slug": "tura-cu-cortul-retezat",
+      "kind": "experience",
+      "role": "related"
+    },
+    {
+      "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+      "slug": "descopera-mtb-ul-in-bucovina",
+      "kind": "experience",
+      "role": "related"
+    }
+  ],
+  "media": [
+    {
+      "id": "478a8164-c419-574b-855f-95cdf749c693",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-0.webp",
+      "caption": "Ciclist pe un drum de piatră între fânețe",
+      "alt": "Ciclist pe un drum de piatră între fânețe",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "b1c99601-b861-5f5d-88fb-6828c941de0f",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-1.webp",
+      "caption": "Șuri și căpițe pe o culme împădurită",
+      "alt": "Șuri și căpițe pe o culme împădurită",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "0533cf18-8bd8-50a8-bb0d-70afc2a25057",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-2.webp",
+      "caption": "Ciclistă pe drumul îngust dintre stânci și apă",
+      "alt": "Ciclistă pe drumul îngust dintre stânci și apă",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "32e03b48-278b-5065-a451-3378017686dc",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-3.webp",
+      "caption": "Bicicletă gravel, cască și trusă de pană",
+      "alt": "Bicicletă gravel, cască și trusă de pană",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "1cb12412-c9d0-5e9c-ae2e-98000d8a37df",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-4.webp",
+      "caption": "Doi cicliști pe un drum de pădure lângă pârâu",
+      "alt": "Doi cicliști pe un drum de pădure lângă pârâu",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "0660fbfe-838d-5de9-8e57-750523602309",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-5.webp",
+      "caption": "Primele raze de soare peste culmile Apusenilor",
+      "alt": "Primele raze de soare peste culmile Apusenilor",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "3f88c254-24d0-5aed-aa35-8c130219286a",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-6.webp",
+      "caption": "Pârâu între pereți de calcar",
+      "alt": "Pârâu între pereți de calcar",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "36a29c34-334d-55b5-a3c6-7dee32ddbf7f",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-7.webp",
+      "caption": "Pe bicicletă pe lângă o gospodărie din munți",
+      "alt": "Pe bicicletă pe lângă o gospodărie din munți",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    }
+  ],
+  "tipId": "9cb4268c-53eb-553e-b795-10079ea37497",
+  "draftTip": {
+    "headline": "Manometrul bate degetul mare",
+    "content": "Eu îmi notez acasă presiunea din fiecare roată. Pe pietriș, dacă vreau să schimb ceva, scot manometrul. Cu degetul mare, toate cauciucurile par tari.",
+    "category": "preparation",
+    "universe": "velo"
+  },
+  "unavailable": [
+    "Acces local confirmat și versiune GPX eligibilă",
+    "Urcare cumulată verificată",
+    "Aprobarea sfatului Nea Gică"
+  ]
+}

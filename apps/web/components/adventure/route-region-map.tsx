@@ -77,12 +77,12 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     {markers.map(({ point, href, id, title }, index) => {
       if (!point) return null;
       const [x, y] = project(point);
-      return <a key={id} href={href} aria-label={`Vezi pe hartă ${title}`}>
+      return <a key={id} data-pin={title} href={href} aria-label={`Vezi pe hartă ${title}`}>
         <title>{title}</title>
         <g transform={`translate(${x},${y}) scale(${labelScale})`}>
           <path d="M0 0Q-8-6-8-12a8 8 0 0 1 16 0Q8-6 0 0Z" fill="#ad161e" stroke="#fff" strokeWidth="1.9"/>
           <circle cy="-12" r="2.4" fill="#fff"/>
-          {(index === 0 || (region.showContext && markers.length === 2)) && <text x={startOnRight ? -12 : 13} textAnchor={startOnRight ? "end" : "start"} y="-9" fill="white" fontSize={startOnRight ? 12 : 15} fontWeight="750" {...halo}>{title}</text>}
+          {(index === 0 || (region.showContext && (markers.length === 2 || !!planningSegments?.length))) && <text x={startOnRight ? -12 : 13} textAnchor={startOnRight ? "end" : "start"} y="-9" fill="white" fontSize={startOnRight ? 12 : 15} fontWeight="750" {...halo}>{title}</text>}
         </g>
       </a>;
     })}
