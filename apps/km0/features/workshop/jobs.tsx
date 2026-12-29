@@ -1,5 +1,8 @@
+import { QueueMetrics, WorkQueue } from "../../components/work-queue";
+import "./service-register.css";
+import "./service-ledger.css";
 import Link from "next/link";
-import { ClipboardList,Eye,Pencil,Plus } from "lucide-react";
+import { CircleCheck, ClipboardList, Clock3, Eye, KeyRound, Pencil, Plus, Wrench } from "lucide-react";
 import type { ReactNode } from "react";
 import type { components } from "../../../../packages/contracts/api";
 import { ActionLink,IconAction } from "../../components/actions";
@@ -10,7 +13,7 @@ import { SearchInput } from "../../components/search-input";
 import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
-import { Drop,Summary } from "../showroom/directory";
+import { Drop } from "../showroom/directory";
 import { keys,link,universeLabels } from "../showroom/model";
 import { Locations,WorkshopPanel,WorkshopStatus,WorkshopTabs } from "./controls";
 import { appointments,calendar,intake,type WorkContext } from "./model";
@@ -35,15 +38,22 @@ export async function Jobs({api,principal,query,id}:WorkContext&{id?:string}) {
     appointmentId?api.get("/v1/staff/workshop/planning/{id}",{params:{id:appointmentId}}):Promise.resolve(undefined),
   ]);
   const path=areas.jobs,state={tab,locationId,technicianId,stage,universe,q},s=page.summary;
-  return <div className="taxonomy showroom-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace service-register service-ledger ledger-jobs operation-stack">
     <nav className="breadcrumbs"><Link href="/operatiuni">KM0</Link> / Service și workshop / Ordine de lucru</nav>
-    <PageHeader title="Ordine de lucru" description="Gestionează intervențiile, manopera, controlul calității și predarea vehiculelor."
-      icon={<ClipboardList size={24}/>} actions={write?<><ActionLink href={calendar}>Vezi calendarul</ActionLink>
-        <ActionLink primary href={appointments}><Plus size={16}/> Ordin de lucru nou</ActionLink></>:undefined}/>
-    <Summary items={[["Deschise",s.open],["În lucru",s.working],["În așteptare",s.waiting],["Pregătite de predare",s.handover],["Finalizate",s.completed]]}/>
+    <WorkQueue title="Ordine de lucru" description="Gestionează intervențiile, manopera, controlul calității și predarea vehiculelor."
+      icon={ClipboardList} actions={write?<div className="showroom-actions"><ActionLink href={calendar}>Vezi calendarul</ActionLink>
+        <ActionLink primary href={appointments}><Plus size={16}/> Ordin de lucru nou</ActionLink></div>:undefined}>
+    <QueueMetrics label="Indicatori · Ordine de lucru" items={[
+      { icon:ClipboardList, label:"Deschise", value:s.open, tone:"blue" },
+      { icon:Wrench, label:"În lucru", value:s.working, tone:"purple" },
+      { icon:Clock3, label:"În așteptare", value:s.waiting, tone:"orange" },
+      { icon:KeyRound, label:"Pregătite de predare", value:s.handover, tone:"green", href:link(path,{stage:"handover"}), active:stage==="handover"&&!tab&&!q&&!locationId&&!technicianId&&!universe },
+      { icon:CircleCheck, label:"Finalizate și predate", value:s.completed, tone:"green" }
+    ]}/>
+    <p className="taxonomy-soft">Totaluri pentru toate atelierele. Ordinele deschise includ diagnoza, iar cele în lucru includ controlul calității.</p>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{locationId}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar path={path} label="Filtre ordine de lucru" resetHref={link(path,{tab,limit:String(page.limit)})}
+      <RegistryFilterBar total={tab==="flux"?undefined:page.total} path={path} label="Filtre ordine de lucru" resetHref={link(path,{tab,limit:String(page.limit)})}
         context={<>
         <input type="hidden" name="tab" value={tab}/>
         <input type="hidden" name="limit" value={page.limit}/>
@@ -56,7 +66,7 @@ export async function Jobs({api,principal,query,id}:WorkContext&{id?:string}) {
       </RegistryFilterBar>
       {tab==="flux"?<div className="workshop-kanban">
         {(["open","diagnosis","awaiting_approval","awaiting_parts","in_progress","quality","handover"] as const).map(key=>(
-          <section className="table-card" key={key}><h2>{jobStates[key]}</h2>
+          <section className="table-card" key={key}><h2>{jobStates[key]} <span>{page.items.filter(item=>item.stage===key).length}</span></h2>
             {page.items.filter(item=>item.stage===key).map(item=><Link className="workshop-job-card" href={path+"/"+item.id} key={item.id}>
               <strong>{item.reference} · {item.manufacturer} {item.model}</strong><span>{item.technician??"Nealocat"} · {item.location}</span>
               {item.expectedOn&&<span>Termen {item.expectedOn}</span>}</Link>)}
@@ -69,9 +79,10 @@ export async function Jobs({api,principal,query,id}:WorkContext&{id?:string}) {
           item.arrivedAt?dateTime(item.arrivedAt):"—",item.expectedOn??"—",<WorkshopStatus key="status" state={item.stage} label={jobStates[item.stage]}/>,
           <div key="actions" className="showroom-actions"><IconAction href={path+"/"+item.id} label="Vezi ordinul"><Eye size={16}/></IconAction>
             {write&&<IconAction href={path+"/"+item.id+"?tab=diagnoza"} label="Editează ordinul"><Pencil size={16}/></IconAction>}</div>,
-        ]}))} emptyTitle="Niciun ordin de lucru" emptyHint="Alege o programare confirmată ca să deschizi un ordin."/>
+        ]}))} emptyTitle="Niciun ordin de lucru" emptyHint={q||locationId||technicianId||stage||universe||tab?"Schimbă selecția sau resetează filtrele.":"Alege o programare confirmată ca să deschizi un ordin."}/>
         <Pagination resize base={path} state={state} page={page}/></>}
     </section>
+    </WorkQueue>
     {appointment&&(appointment.orderId?<TaxonomyDrawer title="Ordin de lucru existent" returnTo={path}>
       <ActionLink href={path+"/"+appointment.orderId}>Deschide ordinul asociat</ActionLink>
     </TaxonomyDrawer>:["confirmed","in_progress"].includes(appointment.status)?<TaxonomyDrawer title="Ordin de lucru nou" returnTo={path} editable>

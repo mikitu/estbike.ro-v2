@@ -24,8 +24,8 @@ export function WorkshopTabs({base,tabs,selected,state={}}:{base:string;tabs:rea
     href={key=>link(base,{...state,tab:key})}/>;
 }
 export function WorkshopStatus({state,label}:{state:string;label:string}) {
-  return <span className="status" data-status={["completed","closed","confirmed","ready","arrived"].includes(state)?"completed":
-    ["cancelled","rejected","no_show"].includes(state)?"cancelled":state==="in_progress"?"in_progress":"draft"}>{label}</span>;
+  return <span className="status" data-status={["completed","closed","confirmed","ready","arrived","accepted","delivered","handover"].includes(state)?"completed":
+    ["cancelled","rejected","no_show","withdrawn"].includes(state)?"cancelled":["in_progress","issued","awaiting_approval","awaiting_parts","quality"].includes(state)?"in_progress":"draft"}>{label}</span>;
 }
 export function Locations({options,value}:{options:Options["locations"];value?:string|null}) {
   return <SelectField name="locationId" label="Locație atelier" options={options.map(item=>item.id)} value={value??undefined}

@@ -1,5 +1,8 @@
+import { QueueMetrics, WorkQueue } from "../../components/work-queue";
+import "./service-register.css";
+import "./service-ledger.css";
 import Link from "next/link";
-import { ClipboardList,Eye,Pencil,Plus } from "lucide-react";
+import { CircleCheck, ClipboardList, Clock3, Eye, FilePenLine, FileText, FileWarning, Pencil, Plus, Wallet } from "lucide-react";
 import type {ReactNode} from "react";
 import type {components} from "../../../../packages/contracts/api";
 import { ActionLink,IconAction } from "../../components/actions";
@@ -27,25 +30,31 @@ export async function Quotations({api,principal,query,id}:WorkContext&{id?:strin
   if (key) return QuoteDetail({api,principal,query,id:key,write});
   const tab=tabs.find(([key])=>key===query.tab)?.[0]??"",path=areas.quotations,
     orderId=reference(query.orderId),locationId=reference(query.locationId),q=query.q?.slice(0,120),
-    currency=(["RON","EUR"] as const).find(key=>key===query.currency),status=keys(quoteStates).find(key=>key===tab||key===query.status);
+    currency=(["RON","EUR"] as const).find(key=>key===query.currency),status=keys(quoteStates).find(key=>key===query.status)??keys(quoteStates).find(key=>key===tab);
   const [page,options,order]=await Promise.all([
     api.get("/v1/staff/workshop/quotations",{query:{...pageQuery(query.offset,query.limit),q,orderId,locationId,currency,status,attention:tab==="atentie"?"yes":undefined}}),
     api.get("/v1/staff/workshop/planning/options",{query:{}}),
     write&&orderId&&query.nou==="1"?api.get("/v1/staff/workshop/jobs/{id}",{params:{id:orderId}}):undefined,
   ]);
   const s=page.summary,state={tab,q,orderId,locationId,currency,status};
-  return <div className="taxonomy showroom-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace service-register service-ledger ledger-quotations operation-stack">
     <nav className="breadcrumbs"><Link href="/operatiuni">KM0</Link> / Service și workshop / Devize</nav>
-    <PageHeader title="Devize" description="Gestionează devizele de service, manopera, piesele, reviziile și aprobările clienților."
-      icon={<ClipboardList size={24}/>} actions={write?<ActionLink primary href={orderId?link(path,{...state,nou:"1"}):areas.jobs}>
-        <Plus size={17}/> Deviz nou</ActionLink>:undefined}/>
-    <Summary items={[["În ciornă",s.draft],["În așteptare aprobare",s.pending],["Acceptate",s.accepted],["Necesită revizuire",s.attention],
-      ["Valoare devize acceptate",s.acceptedValue.map(item=>money(item.amountMinor,item.currency)).join(" · ")||"—"]]}/>
-    <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{orderId,locationId}}/>
+    <WorkQueue title="Devize" description="Gestionează devizele de service, manopera, piesele, reviziile și aprobările clienților."
+      icon={FileText} actions={write?<ActionLink primary href={orderId?link(path,{...state,nou:"1"}):areas.jobs}>
+        <Plus size={17}/> Deviz nou</ActionLink>:undefined}>
+    <QueueMetrics label="Indicatori · Devize" items={[
+      { icon:FilePenLine, label:"În ciornă", value:s.draft, tone:"blue", href:link(path,{orderId,locationId,currency,tab:"draft"}), active:status==="draft"&&!q&&tab!=="atentie" },
+      { icon:Clock3, label:"În așteptare aprobare", value:s.pending, tone:"orange" },
+      { icon:CircleCheck, label:"Acceptate", value:s.accepted, tone:"green", href:link(path,{orderId,locationId,currency,tab:"accepted"}), active:status==="accepted"&&!q&&tab!=="atentie" },
+      { icon:FileWarning, label:"Necesită revizuire", value:s.attention, tone:"red", href:link(path,{orderId,locationId,currency,tab:"atentie"}), active:tab==="atentie"&&!q&&!status },
+      { icon:Wallet, label:"Valoare devize acceptate", value:s.acceptedValue.map(item=>money(item.amountMinor,item.currency)).join(" · ")||"—", tone:"purple" }
+    ]}/>
+    <p className="taxonomy-soft">Totalurile țin cont de atelier, ordin și monedă. Devizele de revizuit pot apărea și în alte categorii.</p>
+    <WorkshopTabs base={path} tabs={tabs} selected={tab==="atentie"||tab==="istoric"?tab:status==="draft"||status==="issued"||status==="accepted"?status:""} state={{orderId,locationId,currency}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar path={path} label="Filtre devize" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
+      <RegistryFilterBar total={page.total} path={path} label="Filtre devize" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
         context={<>
-        <input type="hidden" name="tab" value={tab}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
+        <input type="hidden" name="tab" value={tab==="atentie"||tab==="istoric"?tab:""}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
         <input type="hidden" name="limit" value={page.limit}/>
         </>}
         search={<SearchInput name="q" label="Caută devize" defaultValue={q} maxLength={120} placeholder="Caută deviz, ordin, client sau vehicul…"/>}>
@@ -61,9 +70,10 @@ export async function Quotations({api,principal,query,id}:WorkContext&{id?:strin
           money(item.grossMinor,item.currency),item.validUntil??"—",<WorkshopStatus key="state" state={item.status} label={quoteStates[item.status]}/>,
           <div key="actions" className="showroom-actions"><IconAction href={path+"/"+item.id} label="Vezi devizul"><Eye size={16}/></IconAction>
             {write&&item.status==="draft"&&<IconAction href={path+"/"+item.id+"?tab=pozitii"} label="Editează devizul"><Pencil size={16}/></IconAction>}</div>,
-        ]}))} emptyTitle="Niciun deviz" emptyHint="Pornește dintr-un ordin de lucru activ."/>
+        ]}))} emptyTitle="Niciun deviz" emptyHint={q||currency||status||locationId||tab?"Schimbă selecția sau resetează filtrele.":"Pornește dintr-un ordin de lucru activ."}/>
       <Pagination resize base={path} state={state} page={page}/>
     </section>
+    </WorkQueue>
     {order&&<TaxonomyDrawer title="Deviz nou" returnTo={link(path,state)} editable>
       <p>{order.reference} · {order.client} · {order.manufacturer} {order.model}</p>
       <OperationForm action="quoteCreate" title="Salvează ciorna devizului">

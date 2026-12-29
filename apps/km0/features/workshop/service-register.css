@@ -266,7 +266,7 @@
   .service-register .km0-filter-toolbar.technical-team-filters > .km0-search {
     grid-column: auto;
   }
-  .service-register .km0-filter-toolbar:has(input[name="from"]) {
+  .service-register .km0-filter-toolbar:not(.registry-filter-bar):has(input[name="from"]) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .service-register
