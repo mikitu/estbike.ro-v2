@@ -51,8 +51,8 @@ const loops = new Map<string, {
     slug: "descopera-mtb-ul-in-bucovina", line: bucovina, pins: [0, 48, 78], meters: 5592, start: "Valea Humorului",
     stages: ["Valea Humorului – La Toacă", "La Toacă – virajul spre est", "Virajul spre est – Valea Humorului"],
     relief: {
-      bounds: { west: 25.721, south: 47.431, east: 26.028, north: 47.611 },
-      image: "/assets/adventure/maps/bucovina-relief.webp", maxScale: 480, minimumSpanKm: 2.3, demOnly: true, showContext: true,
+      bounds: { west: 25.816, south: 47.546, east: 25.912, north: 47.590 },
+      image: "/assets/adventure/maps/toaca-relief.webp", maxScale: 480, minimumSpanKm: 2.3, demOnly: true, showContext: true,
       directionIndices: [14, 31, 60, 89, 104],
     },
     note: "Circuit în sens orar. Urci spre La Toacă și cobori pe la nord până în valea Humorului. Acces neconfirmat.",

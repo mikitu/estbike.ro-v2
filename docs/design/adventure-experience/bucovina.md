@@ -17,3 +17,9 @@ Suma distanțelor Haversine cu R = 6 371 km pentru 231 poziții este 5 591,53 m 
 Intervalul calculat de circa 74–108 minute a fost rotunjit la 75–110 minute în mișcare, cu 90 minute în fișă. Rezervă de trei ore cu pauze și exerciții. [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), dala N47 E025, indică aproximativ 515 m la start și 833 m la ramificația de lângă vârf. Modelul include vegetația. Urcarea susținută și coborârea abruptă justifică nivelul solicitant. Fără diferență de nivel cumulată publicată.
 
 Pe drumurile selectate nu apar bariere pe noduri, interdicții pentru biciclete sau sensuri unice contrare. Accesul și continuitatea în teren sunt de confirmat prin EST-160. Doar suprapunere orientativă, fără GPX sau navigație. Cele opt imagini sunt ilustrații generate, fără valoare de verificare a traseului. Sfatul rămâne propunere până la aprobare.
+
+## Hartă pentru circuitul scurt
+
+Fundalul local folosește [date OSM](https://api.openstreetmap.org/api/0.6/map.json?bbox=25.812,47.544,25.916,47.592) din 29 decembrie 2026 și [Copernicus GLO-30](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E025_00_DEM/Copernicus_DSM_COG_10_N47_00_E025_00_DEM.tif). Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. Curbele de nivel la 20 m sunt interpolate din modelul de suprafață. Drumurile, apele, construcțiile și vegetația sunt desenate din OSM. Regenerare cu numpy, rasterio și Pillow prin `python3 tools/cartography/build-toaca.py local.json dem.tif`.
+
+Pagina și sfatul au fost aprobate după corectarea hărții. Importul folosește `node scripts/adventure-discovery/import-experience.cjs --bucovina --approved --dry-run` din apps/api înainte de aplicare.

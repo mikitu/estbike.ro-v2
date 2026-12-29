@@ -39,6 +39,7 @@ const seasonLabels: Record<string, string> = {
 // Relations arrive alphabetically from the public API. Preserve the approved
 // three-card selection when another experience adds a reciprocal relation.
 const recommendationOrder: Record<string, string[]> = {
+  "descopera-mtb-ul-in-bucovina": ["o-zi-de-gravel-in-apuseni", "tura-cu-cortul-retezat", "bikepacking-prin-transilvania"],
   "tura-cu-cortul-retezat": ["bikepacking-prin-transilvania", "descopera-mtb-ul-in-bucovina", "weekend-pe-bicicleta-in-dobrogea"],
   "bikepacking-prin-transilvania": ["tura-cu-cortul-retezat", "o-zi-de-gravel-in-apuseni", "weekend-pe-bicicleta-in-dobrogea"],
   "o-zi-de-gravel-in-apuseni": ["bikepacking-prin-transilvania", "tura-cu-cortul-retezat"],
