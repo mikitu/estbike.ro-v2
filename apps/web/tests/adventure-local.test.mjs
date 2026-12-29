@@ -90,6 +90,7 @@ test("Saschiz gravel keeps its village stops and kit without navigation", {skip:
 });
 
 for (const [slug, relief, landmark] of [
+  ["ocolul-lacului-colibita", "colibita-relief.webp", "Barajul Colibița"],
   ["maramures-drumuri-si-sate", "breb-relief.webp", "Hoteni"],
   ["transalpina-pe-doua-roti", "transalpina-relief.webp", "Rânca"],
   ["printre-padurile-bucovinei", "bucovina-relief.webp", "Voroneț"],
@@ -108,6 +109,14 @@ for (const [slug, relief, landmark] of [
     }
   });
 }
+
+test("Colibița has a closed planning loop with no repeated interior nodes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const line = JSON.parse(await readFile(new URL("../components/adventure/colibita-planning-line.json", import.meta.url), "utf8"));
+  assert.deepEqual(line[0], line.at(-1));
+  assert.equal(new Set(line.map(point => point.join(","))).size, line.length - 1);
+  assert.ok(line.every(([lon, lat]) => lon > 24.87 && lon < 24.98 && lat > 47.13 && lat < 47.19));
+});
 
 test("Saxon villages links to the gravel pressure guide and the VELO parts category", { skip: !base }, async () => {
   const route = await get("/adventure-hub/trasee/prin-satele-sasesti-ale-transilvaniei");

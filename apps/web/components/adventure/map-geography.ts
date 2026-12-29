@@ -15,6 +15,7 @@ export type MapPlace = {
 export interface ReliefRegion {
   bounds: GeoBounds;
   image: string;
+  maxScale?: number;
   // Local preview manifests use this shape.
   places?: { title: string; point: [number, number]; terrain?: boolean; kind?: PlaceKind }[];
 }
@@ -27,6 +28,16 @@ export const nationalRelief: ReliefRegion = {
 };
 
 export const regionalReliefs: ReliefRegion[] = [
+  {
+    bounds: { west: 24.66, south: 47.005, east: 25.18, north: 47.31 },
+    image: "/assets/adventure/maps/colibita-relief.webp",
+    maxScale: 80,
+    places: [
+      { title: "Lacul Colibița", point: [24.894, 47.173], kind: "water" },
+      { title: "Colibița", point: [24.9155, 47.179] },
+      { title: "Mița", point: [24.9416, 47.1658] },
+    ],
+  },
   { bounds: { west: 24.42, south: 45.02, east: 26.05, north: 46.04 }, image: "/assets/adventure/maps/carpati-relief.webp" },
   { bounds: { west: 22.22, south: 45.92, east: 23.73, north: 47.02 }, image: "/assets/adventure/maps/apuseni-relief.webp" },
   {

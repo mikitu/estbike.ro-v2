@@ -77,7 +77,9 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   }, []);
   const planningSegments = planning ? planning.segments ?? [planning.coordinates] : [];
   const hasPlanningLine = planningSegments.length > 0;
-  const coordinates = [...markers.map(positionOf), ...lines.flat(), ...(planning?.coordinates ?? [])];
+  // Fit the planned circuit itself, even when the linked town lies outside it.
+  const fitMarkers = hasPlanningLine ? markers.filter(marker => marker.pointIndex) : markers;
+  const coordinates = [...fitMarkers.map(positionOf), ...lines.flat(), ...planningSegments.flat()];
   const { west, south, east, north } = nationalRelief.bounds;
   const latKm = 111.32;
   const lonKm = latKm * Math.cos((south + north) / 2 * radians);
@@ -96,14 +98,14 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
     : Math.min(width / layerWidth, height / layerHeight);
   const target = focus ? project(focus) : points.length ? [(x0 + x1) / 2, (y0 + y1) / 2] : project(romania);
   const regions = [...regionalReliefs, ...(planning?.relief ? [planning.relief] : [])];
-  const hasLocalRelief = regions.some(({ bounds }) => {
+  const localRelief = regions.find(({ bounds }) => {
     const [x, y] = project([bounds.west, bounds.north]);
     const [right, bottom] = project([bounds.east, bounds.south]);
     return target[0] >= x && target[0] <= right && target[1] >= y && target[1] <= bottom;
   });
-  const maxScale = hasLocalRelief ? regionalMaxScale : nationalMaxScale;
+  const maxScale = localRelief ? (localRelief.maxScale ?? regionalMaxScale) : nationalMaxScale;
   const baseScale = regionalFocus ? Math.max(fit, Math.min(width, height) / 94) : fit;
-  const scale = Math.min(maxScale, baseScale * zoom);
+  const scale = Math.min(maxScale, Math.min(baseScale, maxScale) * zoom);
   const minZoom = Math.min(1, Math.min(width / layerWidth, height / layerHeight) / baseScale);
   const left = clamp(width / 2 - target[0] * scale + pan[0], Math.min(0, width - layerWidth * scale), Math.max(0, width - layerWidth * scale));
   const top = clamp(height / 2 - target[1] * scale + pan[1], Math.min(0, height - layerHeight * scale), Math.max(0, height - layerHeight * scale));
