@@ -93,7 +93,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const points = [...coordinates, ...area].map(project);
   const [x0, y0, x1, y1] = points.reduce(([x0, y0, x1, y1], [x, y]) =>
     [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)], [Infinity, Infinity, -Infinity, -Infinity]);
-  const minimum = hasPlanningLine ? (planning?.relief?.maxScale && context?.kind !== "experience" ? 4 : 10) : contextual ? context?.kind === "destination" ? 34 : 50 : 180;
+  const minimum = planning?.relief?.minimumSpanKm ?? (hasPlanningLine ? (planning?.relief?.maxScale && context?.kind !== "experience" ? 4 : 10) : contextual ? context?.kind === "destination" ? 34 : 50 : 180);
   // Leave room for the legend, pins and attribution on tall, narrow itineraries.
   const fitHeight = planning?.pointsOnly ? Math.max(1, height - 164) : height * .83;
   const fit = points.length
@@ -262,7 +262,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   if (baseLayer === "terrain") {
     sources.push("copernicus90");
     if (visibleRegions.length) sources.push("copernicus");
-    if (visibleRegions.some(region => !region.image.endsWith("/albac-relief.webp") && (regionalReliefs.includes(region) || region.showContext))) sources.push("worldCover");
+    if (visibleRegions.some(region => !region.demOnly && (regionalReliefs.includes(region) || region.showContext))) sources.push("worldCover");
   }
   if (labels.some(label => label.openStreetMap) || (showMarkers && markers.some(marker => marker.openStreetMap))
     || (showTrack && hasPlanningLine)) sources.push("openStreetMap");

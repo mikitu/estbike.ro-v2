@@ -102,6 +102,6 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
 
 export function RouteMapAttribution({ markers, tracks, planningSegments, planningRelief }: { markers: MapMarker[]; tracks: boolean; planningSegments?: number[][][]; planningRelief?: ReliefRegion }) {
   const region = findReliefRegion(markers, planningSegments ?? (tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : []), planningRelief);
-  return <MapAttribution className="rf-map-attribution" layers={region ? ((region === planningRelief && !region.showContext) || region.image.endsWith("/albac-relief.webp") ? ["copernicus", "openStreetMap"] : ["copernicus", "worldCover", "openStreetMap"])
+  return <MapAttribution className="rf-map-attribution" layers={region ? ((region === planningRelief && !region.showContext) || region.demOnly ? ["copernicus", "openStreetMap"] : ["copernicus", "worldCover", "openStreetMap"])
     : planningSegments ? ["naturalEarth", "copernicus90", "openStreetMap"] : ["naturalEarth", "copernicus90"]}/>;
 }
