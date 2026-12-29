@@ -26,6 +26,7 @@ import { PhotoGallery } from "../editorial/controls";
 import { RideShare } from "./ride-controls";
 import { RouteBookmark, RouteMapZoom } from "./route-feature-controls";
 import { CollectionMap, type MapMarker } from "./collection";
+import { experiencePlanning } from "./experience-planning";
 import { RouteMapAttribution } from "./route-region-map";
 import { minutes, kilometers, routeTypes } from "./route-detail";
 import "./experience-feature.css";
@@ -170,6 +171,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
         point: r.geometry.coordinates[0][0],
         route: { geometry: r.geometry },
       });
+  const plan = experiencePlanning(item);
   const days = d.itinerary ?? [];
   const info = [...blocks("practical"), ...blocks("safety")];
   const intro = [...blocks("introduction"), ...blocks("expectations")];
@@ -273,9 +275,9 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
                             <summary>Detalii și opriri</summary>
                             {day.evidence && <a href={day.evidence} target="_blank" rel="noopener noreferrer">Sursa măsurătorii ↗</a>}
                             {day.evidence?.startsWith("https://www.openstreetmap.org/") && <a href="https://www.openstreetmap.org/copyright"> © OpenStreetMap contributors · ODbL</a>}
-                            {day.stages?.some(
+                            {(plan?.circuit || day.stages?.some(
                               (s) => s.routeId && markers.some((m) => m.route && m.id === s.routeId),
-                            ) && <Link href={map + "&zi=" + (i + 1)}>Vezi etapa pe hartă ↗</Link>}
+                            )) && <Link href={map + "&zi=" + (i + 1)}>Vezi etapa pe hartă ↗</Link>}
                             {day.stages?.map((s, j) => (
                               <p key={j}>
                                 {[s.title, s.activity, s.transport, s.description].filter(Boolean).join(" · ")}
@@ -303,13 +305,14 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
               </div>
             )}
             {!!markers.length && (
-              <div className="rf-map xp-map" data-experience={item.slug}>
+              <div className="rf-map xp-map" data-experience={item.slug} data-circuit={plan?.circuit}>
                 <RouteMapZoom>
                   <div className="rf-map-image">
-                    <CollectionMap variant="route" rows={markers} tracks label={item.title} />
+                    <CollectionMap variant="route" rows={markers} tracks planningSegments={plan?.segments} planningRelief={plan?.relief} label={item.title} />
                   </div>
                 </RouteMapZoom>
-                <RouteMapAttribution markers={markers} tracks />
+                {plan && <span className="xp-plan" title={plan.note}>Itinerar orientativ</span>}
+                <RouteMapAttribution markers={markers} tracks planningSegments={plan?.segments} planningRelief={plan?.relief} />
                 <Link href={map}>
                   <MapPin />
                   Deschide în hartă

@@ -17,6 +17,7 @@ import { DestinationMapFilters } from "../../components/adventure/destination-in
 import { MapFilters } from "../../components/adventure/map-filters";
 import { MapExplorerHero, MapExplorerRoutes, MapExplorerSearch } from "../../components/adventure/map-explorer";
 import { MapWorkspace } from "../../components/adventure/map-workspace";
+import { experiencePlanning } from "../../components/adventure/experience-planning";
 import { getVeloPlanningLine, getVeloPlanningRelief } from "../../components/adventure/velo-planning-lines";
 import "../../components/adventure/map-workspace.css";
 
@@ -120,9 +121,10 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const lines = geometry?.coordinates ?? experienceRoutes?.flatMap(route=>route.geometry?.coordinates??[]) ?? destinationRoutes?.flatMap(route => route.geometry?.coordinates ?? []) ?? overview?.lines ?? [];
   const candidate = record?.kind === "route" && record.editorialConcept && record.universes.includes("velo")
     ? getVeloPlanningLine(record.slug) : undefined;
+  const experiencePlan = record && !lines.length ? experiencePlanning(record, day) : undefined;
   const planning = candidate && record ? {
     coordinates: candidate.coordinates, segments: candidate.segments, relief: getVeloPlanningRelief(record.slug),
-  } : undefined;
+  } : experiencePlan;
   const profile = geometry && record ? record.elevationProfile : null;
   const linked = record?.linkedDestinations?.find(place => place.position);
   const regionValue = record?.details.region;
@@ -134,7 +136,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const initial = selectedPoint?.id ?? destinationRecord?.id
     ?? (explorerSelection ? points.find(point => point.slug && `${point.kind}:${point.slug}` === explorerSelection)?.id : undefined);
   const context: MapContext | undefined = record ? {
-    title: record.title, summary: record.summary, href: detailHref(record.kind, record.slug), kind,
+    title: record.title, summary: experiencePlan?.note ?? record.summary, href: detailHref(record.kind, record.slug), kind,
     region: region ?? undefined, discipline: recordDiscipline,
     image: record.hero ? { src:mediaHref(record.hero), alt:record.hero.alt ?? "" } : undefined,
     metrics: [], gpx:undefined,

@@ -575,7 +575,7 @@
   grid-column: 1/-1;
   display: grid;
   grid-template-columns: 32% 1fr;
-  max-width: 52em;
+  max-width: 33em;
   align-items: center;
 }
 .xp-card:only-child img {
@@ -629,7 +629,70 @@
 
 /* The single-column map must keep its approved height even if route styles load last. */
 @media (700px < width <= 900px) {
-  .xp-map[data-experience="bikepacking-prin-transilvania"] {
-    min-height: max(19em, 36vw);
+  .xp-map:has(.xp-plan) {
+    min-height: 60vw;
+  }
+}
+.xp-plan {
+  position: absolute;
+  top: .7em;
+  left: .7em;
+  background: #050a0dec;
+  border-radius: .4em;
+  padding: .35em .65em;
+  font-size: 12px;
+  color: white;
+}
+.xp-plan::before {
+  content: "";
+  display: inline-block;
+  width: 2em;
+  margin-right: .45em;
+  vertical-align: middle;
+  border-top: 3px dashed #ff6269;
+}
+@media (max-width: 700px) {
+  .xp .xp-map:has(.xp-plan) {
+    min-height: max(310px, 80vw);
+  }
+
+  .xp-plan {
+    top: auto;
+    bottom: 51px;
+    padding-inline: .3em;
+  }
+}
+@media (max-width: 365px) {
+  .xp-plan {
+    font-size: 10px;
+  }
+  .xp .xp-map:has(.xp-plan) > a {
+    padding-inline: .45em;
+  }
+  .xp-map[data-experience="tura-cu-cortul-retezat"] svg a:last-of-type text {
+    text-anchor: end;
+    transform: translateX(-26px);
+  }
+}
+
+.xp-map[data-circuit] svg a:first-of-type text {
+  text-anchor: end;
+  transform: translateX(-26px);
+  font-size: 13px;
+}
+.xp-map[data-circuit] [data-place="Sânpetru"] text {
+  text-anchor: end;
+  transform: translate(-10px,-11px);
+}
+.xp-map[data-circuit] [data-place="Valea Dâljii"] text {
+  text-anchor: end;
+  transform: translate(-11px, 19px);
+  font-size: 10.5px;
+}
+@media (max-width: 365px) {
+  .xp-map[data-circuit] svg a:last-of-type text {
+    text-anchor: start;
+    transform: translateY(22px);
+    font-size: 13px;
   }
 }
