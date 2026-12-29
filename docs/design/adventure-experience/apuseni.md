@@ -1,6 +1,6 @@
 # O zi de gravel în Apuseni · EST-156
 
-[Manifest de lucru](../../../apps/api/scripts/adventure-discovery/apuseni-experience-v1.json) pentru fișa 02a42559-b532-5fce-867a-1f2308960f28, revizia 1. Se încarcă local prin ESTBIKE_EXPERIENCE_PREVIEW_MANIFEST. Cele opt cadre sunt ilustrații originale EST BIKE realizate cu OpenAI ImageGen. Prima imagine este coperta paginii de detaliu. Cardul din colecție își păstrează coperta. Sfatul despre manometru se aprobă separat înainte de asociere publică.
+[Manifest aprobat](../../../apps/api/scripts/adventure-discovery/apuseni-experience-v1.json) pentru fișa 02a42559-b532-5fce-867a-1f2308960f28, revizia inițială 1. Importatorul folosește opțiunile `--apuseni --approved`. Verifică pagina după import fără ESTBIKE_EXPERIENCE_PREVIEW_MANIFEST. Cele opt cadre sunt ilustrații originale EST BIKE realizate cu OpenAI ImageGen. Prima imagine este coperta paginii de detaliu. Cardul din colecție își păstrează coperta. Sfatul „Manometrul bate degetul mare” a fost aprobat împreună cu pagina.
 
 ## Circuitul celor două văi
 
@@ -14,7 +14,7 @@ Start și sosire la bifurcația DC 132 cu DJ 750 din Gârda de Sus, nodul 261562
 
 Estimarea însumată este de 2 h 45 min – 4 h 12 min în mișcare. Rotunjim la sfert de oră și folosim 3 h 30 min ca reper. Bugetul de 5 ore include pauze. Fără cifră de urcare cumulată, modelul de suprafață are variații mari în chei.
 
-[Parcul Natural Apuseni](https://parcapuseni.ro/turism/access) descrie accesul pe cele două văi. Pentru legătura forestieră, [drumul Vulturul](https://www.openstreetmap.org/way/502670815) are suprafață denivelată și [barieră](https://www.openstreetmap.org/node/3463457256) după circa 40 m. Marcajul bicycle=yes la barieră nu confirmă accesul pe întregul sector. Nicio recomandare de ocolire. Verificarea regimului de acces și a practicabilității pentru gravel este deschisă în [EST-157](https://estbike.atlassian.net/browse/EST-157). Până la confirmare păstrăm propunerea locală, fără GPX sau navigație.
+[Parcul Natural Apuseni](https://parcapuseni.ro/turism/access) descrie accesul pe cele două văi. Pentru legătura forestieră, [drumul Vulturul](https://www.openstreetmap.org/way/502670815) are suprafață denivelată și [barieră](https://www.openstreetmap.org/node/3463457256) după circa 40 m. Marcajul bicycle=yes la barieră nu confirmă accesul pe întregul sector. Nicio recomandare de ocolire. Verificarea regimului de acces și a practicabilității pentru gravel este deschisă în [EST-157](https://estbike.atlassian.net/browse/EST-157). Până la confirmare păstrăm propunerea editorială orientativă, fără GPX sau navigație.
 
 ## Geometrie
 

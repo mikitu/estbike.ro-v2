@@ -37,9 +37,10 @@ const seasonLabels: Record<string, string> = {
   primavara: "Primăvară", vara: "Vară", toamna: "Toamnă", iarna: "Iarnă",
 };
 // Relations arrive alphabetically from the public API. Preserve the approved
-// lead card when present, without adding or hiding any records.
-const leadRecommendation: Record<string, string> = {
-  "bikepacking-prin-transilvania": "tura-cu-cortul-retezat",
+// order of related cards, without adding or hiding any records.
+const recommendationOrder: Record<string, string[]> = {
+  "bikepacking-prin-transilvania": ["tura-cu-cortul-retezat"],
+  "o-zi-de-gravel-in-apuseni": ["bikepacking-prin-transilvania", "tura-cu-cortul-retezat"],
 };
 function duration(n?: number) {
   return !n ? undefined : n === 1440 ? "1 zi" : n % 1440 === 0 ? n / 1440 + " zile" : minutes(n);
@@ -133,9 +134,10 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
     ),
   ]);
   const related = records.flatMap((r) => (r.data && !r.data.isDemo ? [r.data] : []));
-  const lead = leadRecommendation[item.slug];
+  const order = recommendationOrder[item.slug] ?? [];
+  const rank = (slug: string) => order.includes(slug) ? order.indexOf(slug) : order.length;
   const similar = related.filter((r) => r.kind === "experience")
-    .sort((a, b) => Number(b.slug === lead) - Number(a.slug === lead));
+    .sort((a, b) => rank(a.slug) - rank(b.slug));
   const places = related.filter((r) => r.kind !== "experience");
   const tip =
     tips.values().next().value ??
