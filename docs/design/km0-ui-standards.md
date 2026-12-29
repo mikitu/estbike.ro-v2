@@ -50,3 +50,13 @@ Folosește `DataTable`, `Pagination` și `IconAction`. Componenta și interacți
 | Căutarea folosește debounce, iar selectoarele păstrează filtrul în URL. | Interfața solicită aplicarea după fiecare schimbare automată. |
 | Paginatorul folosește footerul comun cu 12 px pe ambele laturi verticale. | Butoanele sunt lipite de tabel sau de marginea cardului. |
 | În fișa modelului, configurația indică echiparea, culoarea și anul. | Tabelul repetă producătorul și modelul în fiecare rând. |
+
+## Dashboarduri
+
+[Referința KM0 Adventure Hub](km0-dashboard/reference.png) stabilește ierarhia, contrastul, densitatea și proporțiile la 2116 × 743. Antetul contextual, filtrul, cardurile cu valori și acces la registrul filtrat, panourile independente și rândurile acționabile sunt reutilizabile. Panorama moto, universurile, cele opt valori și cele cinci cozi aparțin acestui modul. În alte module alege doar activitățile relevante, în ordinea urgenței. Folosește portocaliu pentru acțiuni, verde pentru verificare, albastru pentru informații, violet pentru programare, chihlimbar pentru termene apropiate, roșu pentru depășiri și gri pentru context neutru. Nu deduce succesul din culoare.
+
+Pe ecrane înguste redistribuie cardurile și panourile. Folosește date autorizate, o singură destinație per rând și fotografii canonice. Confirmă în Chromium compoziția integrală și comportamentul cu date reale înainte de aprobarea proprietarului.
+
+## Fișe de entitate
+
+[Studio Experiențe](km0/experiente/README.md) stabilește compoziția pentru editare. Folosește ierarhia din [Picasso](../../.agents/skills/picasso-visual/SKILL.md), antet contextual și navigare prin adrese stabile. Păstrează separat salvarea conținutului și schimbarea stării editoriale. Pe mobil lasă taburile să deruleze în interiorul barei și prezintă fiecare înregistrare cu etichetele coloanelor. Compară toate secțiunile cu referința și verifică stările fără date, accesul limitat și datele reale înainte de acceptare.

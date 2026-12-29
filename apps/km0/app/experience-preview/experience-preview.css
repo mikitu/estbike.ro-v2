@@ -1,0 +1,15 @@
+@import "tailwindcss/preflight.css";
+
+/* Isolated WEB typography and palette for the authenticated document. */
+:root {
+  --ink:#101214;
+  --graphite:#191c1f;
+  --primary:#c21d23;
+  --primary-text:var(--primary);
+  --paper:#f5f5f5;
+  --muted:#b9bbbc;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Roboto Condensed",Arial,sans-serif;
+  --u:clamp(1px,.09765625vw,1.875px);
+}
+body { margin:0; color:var(--paper); background:var(--ink); font-family:var(--body); line-height:1.35; }

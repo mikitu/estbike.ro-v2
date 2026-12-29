@@ -54,3 +54,11 @@ Directorul refolosește structura listă–detaliu și sertarul comun din taxono
 ## Managerul catalogului de produse
 
 Catalogul folosește componentele comune în șase spații de lucru. `DataTable` acceptă anteturi semantice personalizate pentru selecție, iar coloana de identitate rămâne antetul rândului. Paginatorul folosește totalul filtrat din API. Preferințele sunt versionate pe cont, iar selecția se limitează la pagina curentă. [Documentația Managerului de catalog](product-catalogue-manager.md)
+
+## Dashboarduri operaționale
+
+`components/dashboard.tsx` compune PageHeader, MetricGroup, OperationalPanel, OperationalRow și DashboardLoading. Folosește DashboardThumbnail pentru fotografii cu fallback, FilterToolbar pentru context și ApiFailure la eroare. [Standard](../design/km0-ui-standards.md#dashboarduri).
+
+### Fișe de entitate · EST-169
+
+EditorTabs folosește linkuri, aria-current și navigare cu săgeți, Home și End. EditorCard grupează o decizie. DevicePreview încadrează o rută staff cu rendererul WEB. MutationForm gestionează starea nesalvată și anularea. DataTable furnizează etichete pentru rândurile mobile. Reutilizează CataloguePicker, Repeatable și Pagination. Păstrează transformarea datelor de domeniu în funcții separate precum experienceContent. [Exemple pentru fiecare tab](../design/km0/experiente/README.md).

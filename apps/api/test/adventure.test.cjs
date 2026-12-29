@@ -252,6 +252,11 @@ test('Adventure Hub HTTP workflow in the local KM0 database', {skip:!process.env
   const experienceBody=seed('experience',{organiserId:organiser,links:[{id:destination,role:'destination'}],details:{mode:'interest'}});
   const experience=await record(experienceBody);
   assert.equal((await get(experience)).nextSession,null);
+  const previewPath=staffPath+'/experiences/'+experience+'/preview';
+  await call('GET',previewPath,401,undefined,null);
+  assert.equal((await call('GET',previewPath,200)).slug,experienceBody.slug);
+  await call('GET',staffPath+'/experiences/'+destination+'/preview',404);
+  await call('GET',publicPath+'/content/experience/'+experienceBody.slug,404,undefined,null);
   await publish(experience,'review');
   await publish(experience,'published');
   const submit=async (extra,token,status,key=randomUUID())=>call('POST',publicPath+'/enquiries',status,{

@@ -89,3 +89,27 @@ Păstrează [compoziția aprobată și standardul cartografic](../../../docs/des
 Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
 
 Folosește capturile canonice preview-*.webp pentru proporții. Păstrează fotografia principală, cronologia și panoul de echipament. Alege alte cadre pentru primele patru miniaturi când sunt disponibile. Verifică fiecare decupaj pe mobil, proporția cardului unic și proveniența imaginilor.
+
+## KM0 Dashboard & Operational Workspace Design Standard
+
+Pentru KM0 aplică [standardul operațional](../../../docs/design/km0-ui-standards.md#dashboarduri) și compară cu [macheta Adventure Hub](../../../docs/design/km0-dashboard/reference.png). Înainte de cod identifică starea curentă, urgențele, activitatea următoare, lucrările deschise și destinația fiecărei acțiuni. Păstrează shellul, fundalul deschis, meniul grafit, portocaliul, tipografia, spațierea și razele KM0. Separă identitatea WEB.
+
+Compune antet, filtre, indicatori, priorități și activitate relevantă. Refolosește componentele din [bibliotecă](../../../docs/km0/component-library.md). Afișează valori reale, etichete, pictograme semantice și acces direct la aceeași selecție. Evită butoanele imbricate, graficele și tendințele inventate. În rânduri arată identitatea, contextul, starea și pasul următor. Folosește fotografia doar pentru orientare sau recunoaștere. Adaptează coloanele fără scalare, text minuscul, goluri excesive ori înălțimi impuse.
+
+Separă zero, lipsă, încărcare, indisponibilitate, eroare și acces restricționat. Compară capturi Chromium reale cu referința, corectează și repetă înainte de predare. Testele tehnice nu acordă acceptarea vizuală. Proprietarul decide.
+
+## KM0 Entity Detail & Editing Workspace Standard
+
+Aplică tuturor fișelor de administrare [standardul KM0](../../../docs/design/km0-ui-standards.md) și [referința celor 11 taburi](../../../docs/design/km0/experiente/README.md). Compară cu [macheta](../../../docs/design/km0/experiente/reference.png). Pentru dashboard păstrează referința separată de mai sus.
+
+1. Ordonează traseul de navigare, identitatea entității, starea și metadatele, acțiunile permise, taburile, editorul, informațiile de sprijin și salvarea. Păstrează titlul vizibil și aceeași geometrie la trecerea între secțiuni. Folosește URL-uri directe, focus vizibil și tabul activ accesibil pe ecrane înguste.
+2. Grupează câmpurile după decizie. Alege grile fluide de una până la trei coloane, numere compacte cu unități, titluri late și spațiu pentru texte lungi. Interzice coloana îngustă izolată pe desktop. Marchează cerințele, explică dependențele, validează lângă câmp și păstrează intrările la eroare. Protejează modificările nesalvate, oferă anulare și feedback la salvare, previne dublarea și verifică revizia.
+3. Folosește blocuri și rânduri repetabile cu adăugare, editare, ordine și eliminare explicită pentru etape, programe, cronologii și conținut. Interzice JSON și liste delimitate ca interfață obișnuită. Caută entități canonice, arată identitatea și rolul, evită duplicatele. Dezasocierea păstrează entitatea.
+4. Reutilizează galeria vizuală pentru experiențe, destinații, trasee, articole și produse. Arată miniaturi, rol, copertă, ordine, încărcare, metadate, sursă, credit, licență, drepturi și caracter ilustrativ. Protejează resursele comune și separă detașarea de ștergere.
+5. Previzualizarea KM0 trebuie să folosească rendererul și contractul WEB reale. Autorizează ciornele pe server. Izolează stilurile publice, dezactivează tranzacțiile și verifică desktop, tabletă, telefon și reîncărcare.
+6. Leagă fiecare blocaj de secțiunea de rezolvare. Folosește validările API, drepturile media, dovezile aplicabile și permisiunile. Fără procente fabricate. Cere tranziții editoriale explicite și afișează istoricul disponibil.
+7. Distinge încărcarea, colecția goală, zero, valoarea opțională absentă, eroarea, accesul limitat și imaginea indisponibilă. Oferă următorul pas permis. Pentru acceptare verifică fiecare tab cu Uzi și prezintă proprietarului capturile reale.
+
+### KM0 · Separarea acțiunilor și a secțiunilor
+
+Grupează acțiunile într-o bară flex cu trecere pe rând nou și 12 px între butoane pe ambele axe. Lasă cel puțin 16 px între ultimul câmp, inclusiv textarea, și bară. În formularele compacte separă bara printr-o linie fină și spațiu interior. Păstrează distanțele la redimensionare și când apare mesajul de stare. Evidențiază secțiunile principale și grupurile de asocieri prin antet cu fundal discret, accent lateral KM0 și titlu contrastant. Rezervă acest tratament pentru titluri, păstrează etichetele câmpurilor simple.

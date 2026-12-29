@@ -105,7 +105,7 @@ export function DataTable({ columns, rows, emptyTitle, emptyHint, emptyCell, lab
     <tbody>{!rows.length && <tr><td colSpan={columns.length}>{emptyCell}</td></tr>}{rows.map(({ key, cells }) => <tr key={key}>{cells.map((value, index) => {
       const column = columns[index];
       const align = typeof column === "object" ? column.align : undefined;
-      return index === rowHeaderColumn ? <th scope="row" key={index} data-align={align}>{value}</th> : <td key={index} data-align={align}>{value}</td>;
+      return index === rowHeaderColumn ? <th scope="row" key={index} data-column={typeof column==="string"?column:undefined} data-align={align}>{value}</th> : <td key={index} data-column={typeof column==="string"?column:undefined} data-align={align}>{value}</td>;
     })}</tr>)}</tbody>
   </table></div>;
 }

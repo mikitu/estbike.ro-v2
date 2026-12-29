@@ -5,7 +5,7 @@ import type { z } from 'zod';
 import { Database } from '../../core/database';
 import { adventureWebDemoEnabled, demoContentEnabled, developmentDemoContentEnabled, localDemoDatabaseEnabled } from '../../core/config';
 import { commercialWrite } from '../audit/commercial-write';
-import { publicHero, publicPosition, checkRevision, lockContent, paged } from './content.repository';
+import { upcomingSession, publicHero, publicPosition, checkRevision, lockContent, paged } from './content.repository';
 import { eventContentSource, eventIntakeEligible, eventOrganiserEligible } from './public-events';
 import { destinationConsent } from './contracts';
 import type * as contract from './contracts';
@@ -64,7 +64,7 @@ export class AdventureOperations {
     });
   }
 
-  sessions(filters: z.infer<typeof contract.publicSessionQuery>, publicOnly = false) {
+  sessions(filters: z.infer<typeof contract.publicSessionQuery> & { upcoming?: 'true' }, publicOnly = false) {
     const source = publicOnly ? 'adventure_web_content($1)' : 'adventure_content';
     const projection = publicOnly ? `c.slug,c.is_demo AS "isDemo",${publicPosition('$1')} AS position,${publicHero} AS hero,
       greatest(s.capacity-cap.confirmed,0) AS available,
@@ -88,6 +88,7 @@ export class AdventureOperations {
       AND ($3::uuid IS NULL OR coalesce(s.organiser_id,c.organiser_id)=$3) AND ($4::uuid IS NULL OR s.location_id=$4)
       AND ($5::uuid IS NULL OR s.experience_id=$5) AND ($6::text IS NULL OR s.status=$6)
       AND ($7::timestamptz IS NULL OR s.ends_at>$7) AND ($8::timestamptz IS NULL OR s.starts_at<$8)
+      ${!publicOnly && filters.upcoming ? `AND ${upcomingSession}` : ''}
       ${publicOnly ? `AND (NOT $9 OR (c.is_demo AND s.demo_event))
         AND ((c.is_demo AND $1) OR (s.starts_at>now() AND s.status IN ('scheduled','open')
         AND (s.organiser_id IS NULL OR (o.verified AND o.relationship='active' AND NOT o.is_demo))))` : 'AND NOT $9'}`,
@@ -275,9 +276,11 @@ export class AdventureOperations {
       AND ($4::text IS NULL OR p.status=$4) AND ($5::uuid IS NULL OR e.session_id=$5)
       AND ($6::text IS NULL OR strpos(lower(concat_ws(' ',e.name,e.email,e.id,e.session_id,c.title)),lower($6))>0)
       AND ($7::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=$7))
+      ${filters.pending ? "AND e.status<>'closed'" : ''}
+      AND ($10::uuid IS NULL OR (c.id=$10 AND c.kind='experience'))
       AND ($8::uuid IS NULL OR (c.id=$8 AND c.kind='destination' AND e.consent_reference=$9))`,
     [demoContentEnabled(),filters.status ?? null,filters.kind ?? null,filters.participation ?? null,
-      filters.sessionId ?? null,filters.q ?? null,filters.universe ?? null,filters.destinationId ?? null,destinationConsent],filters,'"createdAt" DESC');
+      filters.sessionId ?? null,filters.q ?? null,filters.universe ?? null,filters.destinationId ?? null,destinationConsent,filters.experienceId ?? null],filters,'"createdAt" DESC');
   }
 
   async subscribeToDestination(slug: string, input: DestinationSubscription) {

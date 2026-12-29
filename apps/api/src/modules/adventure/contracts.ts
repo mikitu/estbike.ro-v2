@@ -146,6 +146,7 @@ export const sessionInput = z.strictObject({
   expectedRevision: revision.optional(),
 });
 export const sessionQuery = pageQuery.extend({
+  upcoming: z.literal('true').optional(),
   universe: universe.optional(), organiserId: canonicalId.optional(), locationId: canonicalId.optional(),
   experienceId: canonicalId.optional(), status: sessionStatus.optional(), from: when.optional(), until: when.optional(),
 });
@@ -182,12 +183,17 @@ export const recordMediaInput = mediaInput.safeExtend({ licenseUrl:https.optiona
 export const mediaUpdate = z.strictObject({ rights: z.enum(['pending','cleared','restricted']), caption: short.optional(),
   alt: short.optional(), credit: short.optional(), position: z.number().int().min(0).max(1000).optional(),
   makeHero:z.boolean().optional() });
-export const recordMediaUpdate = mediaUpdate.extend({ detached:z.boolean().optional(), licenseUrl:https.nullable().optional() });
+export const recordMediaUpdate = mediaUpdate.extend({ provenance:short.optional(), illustrative:z.boolean().optional(), detached:z.boolean().optional(), licenseUrl:https.nullable().optional() });
 export const withdrawVerification = z.strictObject({ reason: long });
 export const recommendationInput = z.strictObject({
   role: z.enum(['required','recommended','optional','vehicle','service']),
   target: z.enum(['product','variant','category','vehicle','configuration']), id: canonicalId, notes: long.optional(),
 });
+export const recommendationChange = z.union([
+  recommendationInput.pick({role:true,notes:true}),
+  z.strictObject({remove:z.literal(true)}),
+]);
+export const disciplineChoices = common.disciplines.unwrap().element.extend({demoOnly:z.boolean()}).array();
 export const enquiryInput = z.strictObject({
   kind: z.enum(['interest','information','participation']), contentId: canonicalId.optional(), sessionId: canonicalId.optional(),
   name: short, email: z.email().max(254).transform(email => email.toLowerCase()),
@@ -197,6 +203,7 @@ export const enquiryInput = z.strictObject({
 }).refine(value => value.kind !== 'participation' || (value.contentId && value.sessionId && value.participantCount), 'Select a session and specify the number of participants')
   .refine(value => !value.sessionId || value.contentId, 'Select the experience for this session');
 export const enquiryQuery = pageQuery.extend({
+  pending: z.literal('true').optional(), experienceId:canonicalId.optional(),
   universe: universe.optional(),
   q: short.optional(), status: enquiryStatus.optional(), kind: z.enum(['interest','information','participation']).optional(),
   participation: z.enum(['confirmed','cancelled']).optional(), sessionId:canonicalId.optional(), destinationId:canonicalId.optional(),
@@ -239,9 +246,20 @@ export const receipt = recordId.extend({ status: z.literal('received') });
 export const results = <T extends z.ZodType>(item: T) => z.object({
   items: z.array(item), total: z.number().int(), limit: z.number().int(), offset: z.number().int(), hasMore: z.boolean(),
 });
-export const reviewQuery = contentQuery.extend({ kind: kind.optional(), issue: short.optional() });
+export const reviewQuery = contentQuery.extend({ kind: kind.optional(), issue: short.optional(),
+  queue: z.enum(['attention','verification','expiry','incomplete']).optional() });
 export const reviewRow = z.object({ id: z.uuid(), kind, title: z.string(), publication, issues: z.array(z.string()) });
+const dashboardItem = reviewRow.pick({id:true,kind:true,title:true,publication:true,issues:true});
 export const dashboardRow = z.object({
+  attentionCount: z.number(), attention: dashboardItem.array(),
+  preparation: dashboardItem.extend({hero:contentRow.shape.hero}).array(),
+  upcoming: sessionRow.pick({id:true,title:true,status:true}).extend({
+    startsAt:z.iso.datetime({offset:true}), hero:contentRow.shape.hero, universes:z.array(universe),
+  }).array(),
+  recent: enquiryRow.pick({id:true,name:true,kind:true,title:true,status:true}).extend({
+    createdAt:z.iso.datetime({offset:true}),
+  }).array().nullable(),
+  expiry: z.array(z.object({id:z.uuid(),title:z.string(),expiresAt:z.iso.datetime({offset:true}),expired:z.boolean()})),
   destinations: z.number(), routes: z.number(), experiences: z.number(), sessions: z.number(),
   enquiries: z.number().nullable(), routesToVerify: z.number(), expiring: z.number(), experiencesIncomplete: z.number(),
 });
@@ -285,7 +303,7 @@ export const staffContentDetail = contentRow.extend({
     description: z.string(), source_reference: z.string() })),
   recommendations: z.array(recommendationRow),
   dailyTipIds:z.array(canonicalId).optional(),
-  availableTips:z.array(z.object({id:canonicalId,headline:short})).optional(),
+  availableTips:z.array(z.object({id:canonicalId,headline:short,content:z.string()})).optional(),
   guides: z.array(z.object({ id: canonicalId, slug, title: z.string() })),
   history: z.array(z.object({ action: z.string(), actor: z.string(), at: z.iso.datetime() })),
 });
@@ -376,4 +394,4 @@ export const browseQuery = publicQuery.extend({
   includeConcepts: z.literal('true').optional(),
 });
 
-export const publicSessionQuery = sessionQuery.extend({ events: z.enum(['true']).optional() });
+export const publicSessionQuery = sessionQuery.omit({upcoming:true}).extend({ events: z.enum(['true']).optional() });

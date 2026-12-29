@@ -1,3 +1,4 @@
+import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
 import { Itinerary } from "./itinerary";
 import type { ReactNode } from "react";
 import { AdventureTrack } from "./track";
@@ -279,45 +280,68 @@ function Access({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> 
 }
 
 export function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path"|"canManage"|"canPublish"> & {record:AdventureRecord}) {
-  return <><div className="summary-card"><SectionHeader title="Materiale asociate"/>
-    {record.media.length?record.media.map(item=><div key={item.id}><p><a href={adventureAsset(item.reference,item.id)}>
-      {item.caption??item.alt??item.provenance}</a> · {({cleared:"Drepturi confirmate",pending:"Drepturi în evaluare",restricted:"Utilizare restricționată"} as Record<string,string>)[item.rights]}
-      {item.role==="hero"?" · Imagine principală":""}{item.illustrative?" · Ilustrație":""}{item.detached?" · Ascuns în WEB":""}</p>
-      {canPublish&&<details><summary>Editează drepturile și metadatele</summary>
-        <MutationForm action={mutate.bind(null,"media-edit",path,record.id)} title="Salvează materialul" heading={false}>
-          <input type="hidden" name="asset" value={item.id}/>
-          {grid(<><SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value={item.rights}
-            labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>
-          <Field name="caption" label="Legendă" value={item.caption??undefined} optional/><Field name="alt" label="Text alternativ" value={item.alt??undefined} optional/>
-          <Field name="credit" label="Credit" value={item.credit??undefined} optional/>
-          <Field name="licenseUrl" label="Licență (adresă HTTPS)" value={item.licenseUrl??undefined} type="url" optional/>
-          {record.kind==="destination"&&<Field name="position" label="Ordine" value={item.position?.toString()} type="number" optional/>}
-          {item.role==="gallery"&&!item.detached&&check("makeHero","Folosește ca imagine principală")}</>)}
-        </MutationForm></details>}
-      {record.kind==="destination"&&canPublish&&["hero","gallery","video"].includes(item.role)&&
-        <MutationForm action={mutate.bind(null,"media-visibility",path,record.id)} heading={false}
-          title={item.detached?"Reactivează materialul":"Ascunde materialul"}
-          confirmation={item.detached?"Reactivezi acest material în destinație?":"Ascunzi acest material din destinație?"}>
-          <input type="hidden" name="asset" value={item.id}/>{!item.detached&&<input type="hidden" name="detach" value="1"/>}
-        </MutationForm>}
-      </div>):<p>Adaugă o imagine, o referință video sau o dovadă documentară.</p>}</div>
-    {canManage&&<MutationForm action={mutate.bind(null,"media",path,record.id)} title="Asociază materialul" heading={false}>
-      {grid(<><SelectField name="role" label="Rol" options={["hero","gallery","video","evidence"]} labels={{hero:"Imagine principală",gallery:"Galerie",video:"Video",evidence:"Dovadă"}}/>
+  const studio=record.kind==="experience";
+  const cancelHref=studio?path+"/"+record.id+"?tab=media":undefined;
+  const upload=canManage&&<MutationForm cancelHref={cancelHref} action={mutate.bind(null,"media",path,record.id)} title="Asociază materialul" heading={false}>      {grid(<><SelectField name="role" label="Rol" options={["hero","gallery","video","evidence"]} labels={{hero:"Imagine principală",gallery:"Galerie",video:"Video",evidence:"Dovadă"}}/>
         <Field name="reference" label="Referință HTTPS" optional/><label>Fișier local<input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf"/></label>
         <Field name="caption" label="Legendă" optional/><Field name="alt" label="Text alternativ" optional/><Field name="credit" label="Credit" optional/>
         <Field name="licenseUrl" label="Licență (adresă HTTPS)" type="url" optional/>
         <Field name="provenance" label="Proveniență"/><Field name="position" label="Ordine" type="number" optional/>
         <SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value="pending"
           labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>{check("illustrative","Imagine ilustrativă")}</>)}
-    </MutationForm>}</>;
+    </MutationForm>;
+  return <>{studio&&canManage&&<details className="editor-card"><summary>Adaugă material</summary>
+    <p>Fișier JPEG, PNG sau WebP de maximum 67 KB ori adresă HTTPS. PDF doar pentru dovezi. Pentru descriere, echipament și zile alege o imagine din galerie în Itinerar.</p>{upload}</details>}
+    <div className={studio?"editor-gallery":"summary-card"}><SectionHeader title="Materiale asociate"/>
+    {record.media.length?record.media.map(item=><div className={studio?"editor-card":undefined} key={item.id}>
+      {studio&&<>{["hero","gallery"].includes(item.role)&&<DashboardThumbnail src={adventureAsset(item.reference,item.id)}/>}
+        <strong>{{hero:"Copertă",gallery:"Galerie",video:"Video",evidence:"Dovadă"}[item.role]??item.role} · Ordine {item.position??"—"}</strong></>}
+      <p><a href={adventureAsset(item.reference,item.id)}>
+      {item.caption??item.alt??item.provenance}</a> · {({cleared:"Drepturi confirmate",pending:"Drepturi în evaluare",restricted:"Utilizare restricționată"} as Record<string,string>)[item.rights]}
+      {item.role==="hero"?" · Imagine principală":""}{item.illustrative?" · Ilustrație":""}{item.detached?" · Ascuns în WEB":""}</p>
+      {canPublish&&<details><summary>Editează drepturile și metadatele</summary>
+        <MutationForm cancelHref={cancelHref} action={mutate.bind(null,"media-edit",path,record.id)} title="Salvează materialul" heading={false}>
+          <input type="hidden" name="asset" value={item.id}/>
+          {grid(<><SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value={item.rights}
+            labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>
+          <Field name="caption" label="Legendă" value={item.caption??undefined} optional/><Field name="alt" label="Text alternativ" value={item.alt??undefined} optional/>
+          <Field name="credit" label="Credit" value={item.credit??undefined} optional/>
+          <Field name="licenseUrl" label="Licență (adresă HTTPS)" value={item.licenseUrl??undefined} type="url" optional/>
+          {studio&&<><Field name="provenance" label="Proveniență" value={item.provenance}/>{item.role!=="evidence"&&<>
+            <input type="hidden" name="editIllustration" value="1"/>{check("illustrative","Imagine ilustrativă",item.illustrative)}</>}</>}
+          {(studio||record.kind==="destination")&&<Field name="position" label="Ordine" value={item.position?.toString()} type="number" optional/>}
+          {item.role==="gallery"&&!item.detached&&check("makeHero","Folosește ca imagine principală")}</>)}
+        </MutationForm></details>}
+      {(studio||record.kind==="destination")&&canPublish&&["hero","gallery","video"].includes(item.role)&&
+        <MutationForm action={mutate.bind(null,"media-visibility",path,record.id)} heading={false}
+          title={item.detached?"Reactivează materialul":"Ascunde materialul"}
+          confirmation={item.detached?"Reactivezi acest material în fișă?":"Ascunzi acest material din fișă?"}>
+          <input type="hidden" name="asset" value={item.id}/>{!item.detached&&<input type="hidden" name="detach" value="1"/>}
+        </MutationForm>}
+      </div>):<p>Adaugă o imagine, o referință video sau o dovadă documentară.</p>}</div>
+    {!studio&&upload}</>;
 }
 
 export function Recommendations({record,path,canManage}: Pick<EditorProps,"path"|"canManage"> & {record:AdventureRecord}) {
   const roles={required:"Obligatoriu",recommended:"Recomandat",optional:"Opțional",vehicle:"Vehicul",service:"Pregătire în service"};
+  const studio=record.kind==="experience";
+  const cancelHref=studio?path+"/"+record.id+"?tab=recomandari":undefined;
   return <><div className="summary-card"><SectionHeader title="Recomandări editoriale"/>
-    {record.recommendations.map(item=><p key={item.id}>{item.title} · {roles[item.role as keyof typeof roles]}{item.notes?" · "+item.notes:""}</p>)}
+    {record.recommendations.map(item=>studio?<article className="editor-recommend" key={item.id}>
+      <DashboardThumbnail src={item.demoProduct?.image?"/assets/"+item.demoProduct.image:undefined}/>
+      <div><strong>{item.title} {item.variant??item.configuration}</strong><p>{roles[item.role as keyof typeof roles]} · {item.notes}</p></div>
+      {canManage&&<details><summary>Editează</summary>
+        <MutationForm action={mutate.bind(null,"recommendation",path,record.id)} cancelHref={cancelHref} title="Salvează" heading={false}>
+          <input type="hidden" name="recommendation" value={item.id}/>
+          <SelectField name="role" label="Rol" options={Object.keys(roles)} value={item.role} labels={roles}/>
+          <TextField name="notes" label="Context editorial" max={12000} value={item.notes??undefined} optional/>
+        </MutationForm>
+        <MutationForm action={mutate.bind(null,"recommendation",path,record.id)} title="Elimină asocierea" confirmation="Elimini numai recomandarea din această fișă?" heading={false}>
+          <input type="hidden" name="recommendation" value={item.id}/><input type="hidden" name="remove" value="1"/>
+        </MutationForm></details>}
+    </article>:<p key={item.id}>{item.title} · {roles[item.role as keyof typeof roles]}{item.notes?" · "+item.notes:""}</p>)}
     {!record.recommendations.length&&<p>Adaugă o referință din catalog.</p>}</div>
-    {canManage&&<MutationForm action={mutate.bind(null,"recommendation",path,record.id)} title="Adaugă recomandarea" heading={false}>
+    {canManage&&<MutationForm cancelHref={cancelHref} action={mutate.bind(null,"recommendation",path,record.id)} title="Adaugă recomandarea" heading={false}>
       {grid(<><SelectField name="role" label="Rol" options={["required","recommended","optional","vehicle","service"]} labels={roles}/>
         <RecommendationTarget/><TextField name="notes" label="Context editorial" optional/></>)}
     </MutationForm>}</>;
