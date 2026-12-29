@@ -6,6 +6,11 @@ type KitActivity = { [U in keyof typeof activities]: `${U}/${typeof activities[U
 
 const photos: Partial<Record<KitActivity, KitPhoto>> = {
   "velo/mtb": { src: "/assets/adventure/velo/mtb-kit-illustration.webp", alt: "", width: 1000, height: 667 },
+  "velo/gravel": {
+    src: "/assets/adventure/velo/gravel-kit-illustration.webp",
+    alt: "Cască, geantă de cadru, bidon, cameră de rezervă, leviere și pompă pentru gravel",
+    width: 1200, height: 400, fit: "contain",
+  },
   "velo/road": {
     src: "/assets/adventure/velo/road-kit-illustration.webp",
     alt: "Cască de șosea, strat antivânt, bidon, trusă pentru pană și lumină de bicicletă",
