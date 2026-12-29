@@ -60,3 +60,7 @@ Pe ecrane înguste redistribuie cardurile și panourile. Folosește date autoriz
 ## Fișe de entitate
 
 [Studio Experiențe](km0/experiente/README.md) stabilește compoziția pentru editare. Folosește ierarhia din [Picasso](../../.agents/skills/picasso-visual/SKILL.md), antet contextual și navigare prin adrese stabile. Păstrează separat salvarea conținutului și schimbarea stării editoriale. Pe mobil lasă taburile să deruleze în interiorul barei și prezintă fiecare înregistrare cu etichetele coloanelor. Compară toate secțiunile cu referința și verifică stările fără date, accesul limitat și datele reale înainte de acceptare.
+
+## Registre operaționale
+
+[Verificare și publicare](km0/verificare-publicare/README.md) este referința pentru registre cu probleme de remediat. Aplică standardul Picasso pentru cozi operaționale și verificările Uzi. Indicatorii de grup și totalul selecției au roluri distincte. Păstrează starea editorială separată de constatări și fiecare remediere accesibilă din rând.

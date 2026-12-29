@@ -1,3 +1,6 @@
+import { Register, Badge, Identity, editorialStates, partnerStates, requestStates } from "./register";
+import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
+import { Verification } from "./verification";
 import { ExperienceCalendar } from "./experience-calendar";
 import { ExperienceStudio } from "./experience-studio";
 import { Suspense } from "react";
@@ -5,14 +8,14 @@ import { DashboardLoading } from "../../components/dashboard";
 import { AdventureDashboard } from "./dashboard";
 import { DailyTipsWorkspace } from "../daily-tips/workspace";
 import { EditorialWorkspace } from "../editorial/workspace";
-import { CalendarDays, ChevronRight, Compass, Image as ImageIcon } from "lucide-react";
+import { CalendarDays, ChevronRight, Compass } from "lucide-react";
 import type { ReactNode } from "react";
 import type { operations } from "../../../../packages/contracts/api";
 import { ApiError } from "../../../../packages/api-client";
 import { ActionLink, IconAction } from "../../components/actions";
 import { CataloguePicker } from "../../components/catalogue-picker";
 import { FilterToolbar } from "../../components/filter-toolbar";
-import { DataTable, Feedback, PageHeader, Pagination, SectionHeader, ValueList } from "../../components/management";
+import { Feedback, PageHeader, SectionHeader, ValueList } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
 import { Field, SelectField, TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -40,16 +43,6 @@ const open = (path:string,label:string) => <IconAction href={path} label={label}
 const state = (value:string|null) => value ? (statusLabels as Record<string,string>)[value]??value : "—";
 const isDestinationNotification = (consent?:string|null) => consent?.startsWith("adventure-destination-notification-");
 
-function Registry({path,query,page,columns,rows,emptyHint}:{
-  path:string;query:Query;page:{limit:number;offset:number;hasMore:boolean;total:number;items:readonly unknown[]};
-  columns:string[]; rows:{key:string;cells:ReactNode[]}[]; emptyHint?:string;
-}) {
-  return <div className="table-card adventure-registry">
-    <DataTable columns={columns} rows={rows} emptyTitle="Nicio înregistrare" emptyHint={emptyHint}/>
-    <Pagination base={path} state={query} page={page} resize/>
-  </div>;
-}
-
 export async function AdventureWorkspace(props:Props) {
   if (props.section === "adventure-articole") return EditorialWorkspace(props);
   if (props.section === "adventure-sfaturi") return DailyTipsWorkspace(props);
@@ -75,30 +68,30 @@ export async function AdventureWorkspace(props:Props) {
       const filters:Params<"listAdventureRecords">={...pageQuery(query),q:word(query.q),universe:universe(query),publication:publication(query),
         sort:query.sort==="title"?"title":query.sort==="featured"?"featured":"updated"};
       const page=await api.get("/v1/staff/adventure/content/{kind}",{params:{kind},query:filters});
-      const columns=kind==="destination"?["Destinație","Regiune","Universuri","Trasee","Experiențe"]:
-        kind==="route"?["Traseu","Universuri","Activitate","Distanță","Dificultate","Acces","Verificare"]:
-          ["Experiență","Universuri","Tip","Organizator","Stare operațională","Următoarea sesiune","Tarifare","Participare"];
-      body=<><FilterToolbar path={path} label="Filtre Adventure Hub" automatic resetHref={path} className="adventure-filters">
-        <SearchInput name="q" label="Caută în registru" defaultValue={query.q} placeholder="Caută după denumire"/>
+      const columns=kind==="destination"?["Destinație","Universuri","Trasee","Experiențe"]:
+        kind==="route"?["Traseu","Universuri","Distanță","Dificultate","Acces","Verificare"]:
+          ["Experiență","Universuri","Organizator","Stare operațională","Următoarea sesiune","Participare și tarifare"];
+      return <Register section={section as keyof typeof records} path={path} query={query} page={page}
+        choices={editorialStates} count={publication=>api.get("/v1/staff/adventure/content/{kind}",{params:{kind},query:{...filters,publication,limit:1,offset:0}})}
+        actions={canManage&&<ActionLink primary href={path+"/nou"}>Adaugă fișă</ActionLink>}
+        filters={<>
+        <div>Denumire<SearchInput name="q" label="Caută în registru" defaultValue={query.q} placeholder="Caută după denumire"/></div>
         {universeFilter(query)}{filterSelect("publication","Publicare",publicationLabels,query.publication)}
         {filterSelect("sort","Sortare",{updated:"Ultima modificare",title:"Denumire",featured:"Recomandate"},query.sort??"updated")}
-      </FilterToolbar><Registry path={path} query={query} page={page} columns={[...columns,"Publicare","Actualizat","Acțiuni"]}
-        emptyHint="Nu există rezultate pentru filtrele selectate. Poți modifica filtrele sau adăuga o fișă."
+        </>} columns={[...columns,"Publicare","Actualizat","Acțiuni"]}
         rows={page.items.map(item=>{
           const universes=item.universes.map(id=>universeLabels[id]).join(", ");
           const d=item.details;
-          const values=kind==="destination"?[String(d.region??"—"),universes,item.routeCount,item.experienceCount]:
-            kind==="route"?[universes,String(d.activity??"—"),typeof d.distanceMeters==="number"?d.distanceMeters/1000+" km":"—",
-              String(d.difficulty??"—"),state(item.access),state(item.verification)]:
-              [universes,String(d.type??"—"),item.organiser??"—",state(typeof d.operationalStatus==="string"?d.operationalStatus:null),RomanianDate(item.nextSession),
-                state(typeof d.pricing==="string"?d.pricing:null),state(typeof d.mode==="string"?d.mode:null)];
-          return {key:item.id,cells:[<span key="title" className="adventure-record-title">{item.hero?
-            <span className="adventure-thumbnail" role={item.hero.alt?"img":undefined} aria-label={item.hero.alt??undefined}
-              style={{backgroundImage:`url(${JSON.stringify(adventureAsset(item.hero.reference,item.hero.id))})`}}/>:
-            <span className="adventure-thumbnail" aria-hidden="true"><ImageIcon size={18}/></span>}
-            {item.title}</span>,...values,publicationLabels[item.publication],RomanianDate(item.updatedAt),open(path+"/"+item.id,"Deschide "+item.title)]};
-        })}/></>;
-      actions=canManage&&<ActionLink primary href={path+"/nou"}>Adaugă fișă</ActionLink>;
+          const detail=kind==="destination"?d.region:kind==="route"?d.activity:d.type;
+          const values=kind==="destination"?[item.routeCount,item.experienceCount]:
+            kind==="route"?[typeof d.distanceMeters==="number"?d.distanceMeters/1000+" km":"—",
+              String(d.difficulty??"—"),<Badge key="access" value={item.access}>{state(item.access)}</Badge>,<Badge key="check" value={item.verification}>{state(item.verification)}</Badge>]:
+              [item.organiser??"—",<Badge key="op" value={String(d.operationalStatus??"")}>{state(typeof d.operationalStatus==="string"?d.operationalStatus:null)}</Badge>,RomanianDate(item.nextSession),
+                <span key="mode">{state(typeof d.mode==="string"?d.mode:null)}<small>{state(typeof d.pricing==="string"?d.pricing:null)}</small></span>];
+          return {key:item.id,cells:[<Identity key="title" name={item.title} detail={String(detail??"")}
+            media={<DashboardThumbnail src={item.hero?adventureAsset(item.hero.reference,item.hero.id):undefined}/>}/>,universes||"—",...values,
+            <Badge key="status" value={item.publication}>{publicationLabels[item.publication]}</Badge>,RomanianDate(item.updatedAt),open(path+"/"+item.id,"Deschide "+item.title)]};
+        })}/>;
     }
   } else if (section==="adventure-calendar") {
     body=await Calendar(props,canManage);
@@ -110,29 +103,26 @@ export async function AdventureWorkspace(props:Props) {
       body=<OrganiserEditor record={record} path={path} canManage={canManage} canPublish={canPublish}/>;
       actions=<ActionLink href={path}>Înapoi la registru</ActionLink>;
     } else {
-      const page=await api.get("/v1/staff/adventure/organisers",{query:pageQuery(query)});
-      body=<Registry path={path} query={query} page={page} columns={["Organizator","Tip","Verificare","Relație","Acțiuni"]}
-        rows={page.items.map(item=>({key:item.id,cells:[item.name,({estbike:"EST BIKE",guide:"Ghid",club:"Club",provider:"Furnizor"} as Record<string,string>)[item.kind],
-          item.verified?"Verificat":"În evaluare",state(item.relationship),open(path+"/"+item.id,"Deschide "+item.name)]}))}/>;
-      actions=canManage&&<ActionLink primary href={path+"/nou"}>Adaugă organizator</ActionLink>;
+      const relationship=(["prospective","active","inactive"] as const).find(v=>v===query.relationship);
+      const verified=partnerStates.find(([v])=>v===query.verified)?.[0];
+      const q=word(query.q);
+      const page=await api.get("/v1/staff/adventure/organisers",{query:{...pageQuery(query),q,relationship,verified}});
+      return <Register section={section} path={path} query={query} page={page} field="verified" choices={partnerStates}
+        count={value=>api.get("/v1/staff/adventure/organisers",{query:{q,relationship,verified:value,limit:1}})}
+        actions={canManage&&<ActionLink primary href={path+"/nou"}>Adaugă organizator</ActionLink>}
+        filters={<><div>Organizator<SearchInput name="q" label="Organizator" defaultValue={q} placeholder="Caută după nume"/></div>
+          {filterSelect("verified","Verificare",{true:"Verificat",false:"În evaluare"},verified)}
+          {filterSelect("relationship","Relație",{prospective:"În discuție",active:"Activă",inactive:"Inactivă"},relationship)}</>}
+        columns={["Organizator","Tip","Verificare","Relație","Acțiuni"]}
+        rows={page.items.map(item=>({key:item.id,cells:[<Identity key="name" name={item.name}/>,({estbike:"EST BIKE",guide:"Ghid",club:"Club",provider:"Furnizor"} as Record<string,string>)[item.kind],
+          <Badge key="check" value={item.verified?"verified":"review"}>{item.verified?"Verificat":"În evaluare"}</Badge>,<Badge key="relation" value={item.relationship}>{state(item.relationship)}</Badge>,open(path+"/"+item.id,"Deschide "+item.name)]}))}/>;
     }
   } else if (section==="adventure-solicitari") {
     body=await Enquiries(props);
+    if(!id)return body;
     actions=id&&<ActionLink href={query.destinationId?`${path}?destinationId=${encodeURIComponent(query.destinationId)}`:path}>Înapoi la solicitări</ActionLink>;
   } else if (section==="adventure-verificare") {
-    const queues={attention:"Necesită atenție",verification:"Trasee de verificat",expiry:"Dovezi care expiră",incomplete:"Experiențe cu date lipsă"};
-    const queue=Object.keys(queues).find(key=>key===query.queue) as keyof typeof queues|undefined;
-    const entity=["destination","route","experience"].find(value=>query.kind===value) as Params<"listAdventureReview">["kind"];
-    const page=await api.get("/v1/staff/adventure/review",{query:{...pageQuery(query),universe:universe(query),publication:publication(query),q:word(query.q),issue:word(query.issue),kind:entity,queue}});
-    body=<><FilterToolbar path={path} label="Filtre de verificare" automatic resetHref={path} className="adventure-filters">
-      <SearchInput name="q" label="Denumire" defaultValue={query.q} placeholder="Caută după denumire"/>
-      {universeFilter(query)}{filterSelect("queue","Grup",queues,queue)}{filterSelect("kind","Tip",{destination:"Destinație",route:"Traseu",experience:"Experiență"},query.kind)}
-      {filterSelect("publication","Stare editorială",publicationLabels,query.publication)}
-      <SearchInput name="issue" label="Problemă" defaultValue={query.issue} placeholder="Caută o problemă"/>
-    </FilterToolbar><Registry path={path} query={query} page={page} columns={["Fișă","Stare","Acțiuni necesare","Deschide"]}
-      rows={page.items.map(item=>({key:item.id,cells:[item.title,publicationLabels[item.publication],
-        item.issues.length?<ul>{item.issues.map(issue=><li key={issue}>{issue}</li>)}</ul>:"Pregătit pentru evaluarea editorială",
-        open(pathForRecord(item.kind,item.id)+"?tab=publicare","Verifică "+item.title)]}))}/></>;
+    return <Verification api={api} path={path} query={query} paging={pageQuery({...query,limit:query.limit??"10"})}/>;
   } else {
     if (query.tab==="descoperire") {
       body=await DiscoverySettings(props,canPublish);
@@ -248,27 +238,32 @@ async function Enquiries({api,path,id,query,principal}:Props) {
   const kind=destinationId?undefined:["interest","information","participation"].find(value=>value===query.kind) as Params<"listAdventureEnquiries">["kind"];
   const participation=!destinationId&&(query.participation==="confirmed"||query.participation==="cancelled")?query.participation:undefined;
   const scope=destinationId?`?destinationId=${encodeURIComponent(destinationId)}`:"";
-  const page=await api.get("/v1/staff/adventure/enquiries",{query:{...pageQuery(query),q:word(query.q),status,kind,participation,
+  const filters:Params<"listAdventureEnquiries">={...pageQuery(query),q:word(query.q),status,kind,participation,
     experienceId:word(query.experienceId),universe:universe(query),pending:query.pending==="true"?"true":undefined,
-    sessionId:destinationId?undefined:word(query.sessionId),destinationId}});
-  return <>{destinationId&&<SectionHeader title="Înscrieri pentru destinație" actions={
+    sessionId:destinationId?undefined:word(query.sessionId),destinationId};
+  const page=await api.get("/v1/staff/adventure/enquiries",{query:filters});
+  return <Register section="adventure-solicitari" page={page} query={query} path={path} reset={path+scope}
+    field="status" choices={requestStates} count={value=>api.get("/v1/staff/adventure/enquiries",{query:{...filters,status:value,limit:1,offset:0}})}
+    actions={destinationId&&
     <ActionLink href={pathForRecord("destination",destinationId)+"?tab=notificari"}>Fișa destinației</ActionLink>
-  }/>}<FilterToolbar path={path} label="Filtre solicitări" automatic resetHref={path+scope} className="adventure-filters">
+  } filters={<>
     {query.experienceId&&<input type="hidden" name="experienceId" value={query.experienceId}/>}
     {query.sessionId&&<input type="hidden" name="sessionId" value={query.sessionId}/>}
     {destinationId&&<input type="hidden" name="destinationId" value={destinationId}/>}
-    <SearchInput name="q" label="Caută solicitări" defaultValue={query.q} placeholder="Nume, referință, experiență sau sesiune"/>
+    <div>Căutare<SearchInput name="q" label="Caută solicitări" defaultValue={query.q} placeholder="Nume, referință, experiență sau sesiune"/></div>
     {!destinationId&&universeFilter(query)}
     {filterSelect("pending","Flux",{true:"În lucru"},query.pending)}
     {filterSelect("status","Stare solicitare",{new:"Noi",review:"În evaluare",waiting:"Așteaptă clientul",closed:"Închise"},query.status)}
     {!destinationId&&filterSelect("kind","Tip",{interest:"Interes",information:"Detalii",participation:"Participare"},query.kind)}
     {!destinationId&&filterSelect("participation","Participare",{confirmed:"Confirmată",cancelled:"Anulată"},query.participation)}
-  </FilterToolbar><Registry path={path} query={query} page={page} columns={destinationId?
+  </>} columns={destinationId?
     ["Nume","E-mail","Destinație","Informare acceptată","Stare","Primită","Acțiuni"]:
     ["Client","Tip","Experiență sau destinație","Stare","Participare","Primită","Acțiuni"]}
     rows={page.items.map(item=>{
-      const cells=destinationId?[item.name,item.email,item.title??"—",item.consentReference??"—",state(item.status)]:
-        [item.name,isDestinationNotification(item.consentReference)?"Notificări destinație":state(item.kind),item.title??"—",state(item.status),state(item.participation)];
+      const name=<Identity key="name" name={item.name}/>;
+      const badge=<Badge key="status" value={item.status}>{state(item.status)}</Badge>;
+      const cells=destinationId?[name,item.email,item.title??"—",item.consentReference??"—",badge]:
+        [name,isDestinationNotification(item.consentReference)?"Notificări destinație":state(item.kind),item.title??"—",badge,<Badge key="participation" value={item.participation}>{state(item.participation)}</Badge>];
       return {key:item.id,cells:[...cells,RomanianDate(item.createdAt),open(path+"/"+item.id+scope,"Deschide solicitarea")]};
-    })}/></>;
+    })}/>;
 }

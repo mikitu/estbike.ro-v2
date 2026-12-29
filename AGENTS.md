@@ -33,7 +33,7 @@
 
 ## KM0 UI/UX Governance
 
-- Pentru dashboarduri, fișe de entitate, formulare, taburi, galerii, asocieri, previzualizări și publicare KM0 deschide explicit [Picasso](.agents/skills/picasso-visual/SKILL.md) și [Uzi](.agents/skills/uzi-quality-control/SKILL.md). Aplică secțiunile KM0 și referințele lor înainte de implementare și la verificarea în Chromium.
+- Pentru dashboarduri, registre operaționale, cozi de verificare, fișe de entitate, formulare, taburi, galerii, asocieri, previzualizări și publicare KM0 deschide explicit [Picasso](.agents/skills/picasso-visual/SKILL.md) și [Uzi](.agents/skills/uzi-quality-control/SKILL.md). Aplică secțiunile KM0 și referințele lor înainte de implementare și la verificarea în Chromium.
 
 - Aplică [KM0 UI Standards v1.0](docs/design/km0-ui-standards.md) în toate modulele KM0. Footerul paginatorului dintr-un card de tabel folosește 12 px padding sus și jos și 16 px lateral, inclusiv pe o singură pagină. Folosește stilul comun pentru footer.
 

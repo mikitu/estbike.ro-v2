@@ -2,8 +2,8 @@ import { BookOpen, ChevronRight } from "lucide-react";
 import { dailyTipCategoryLabels, type DailyTipAction, type DailyTipFields } from "../../../../packages/api-client/daily-tips";
 import type { operations } from "../../../../packages/contracts/api";
 import { ActionLink, IconAction } from "../../components/actions";
-import { FilterToolbar } from "../../components/filter-toolbar";
-import { DataTable, Feedback, PageHeader, Pagination, ValueList } from "../../components/management";
+import { Register, Identity, Badge, tipStates } from "../adventure/register";
+import { Feedback, PageHeader, ValueList } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
 import { Field, SelectField, TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
@@ -140,28 +140,23 @@ export async function DailyTipsWorkspace({ api, principal, path, id, query }: Pr
   }
 
   const result = await api.get("/v1/staff/adventure/daily-tips", { query: { limit, offset, publication, q } });
-  return (
-    <>
-      <PageHeader title="Sfaturi Nea Gică" description="Registrul sfaturilor zilnice" icon={<BookOpen />}
-        actions={canManage && <ActionLink href={path + "/nou" + suffix} primary>Creează un sfat</ActionLink>} />
-      <FilterToolbar path={path} label="Filtre sfaturi" resetHref={path} automatic>
-        <SearchInput name="q" label="Caută sfaturi" defaultValue={q} placeholder="Titlu" />
-        <label>Stare<select name="publication" defaultValue={publication ?? ""}>
-          <option value="">Toate stările</option>
-          {Object.entries(states).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select></label>
-      </FilterToolbar>
-      <div className="table-card">
-        <DataTable columns={["Titlu", "Univers", "Categorie", "Publicare", "Programat pentru", "Versiune de lucru", "Actualizat", "Acțiuni"]}
-          emptyTitle="Niciun sfat" emptyHint={q || publication ? "Schimbă filtrele pentru a vedea alte rezultate." : "Registrul sfaturilor este gol."}
-          rows={result.items.map(tip => ({ key: tip.id, cells: [
-            tip.headline, universeLabels[tip.universe], dailyTipCategoryLabels[tip.category], states[tip.publication],
-            tip.scheduledFor ? scheduledDateFormat.format(new Date(tip.scheduledFor)) : "—",
-            tip.workingState ? states[tip.workingState] : "—", dateFormat.format(new Date(tip.updatedAt)),
-            <IconAction key="open" href={path + "/" + tip.id + suffix} label={"Deschide " + tip.headline}><ChevronRight size={17} /></IconAction>,
-          ] }))} />
-        <Pagination base={path} state={{ q, publication }} page={result} resize />
-      </div>
-    </>
-  );
+  return <Register section="adventure-sfaturi" path={path} page={result} query={query} choices={tipStates}
+    count={value=>api.get("/v1/staff/adventure/daily-tips",{query:{publication:value,q,limit:1,offset:0}})}
+    actions={canManage && <ActionLink href={path + "/nou" + suffix} primary>Creează un sfat</ActionLink>}
+    filters={<>
+      <div>Titlu<SearchInput name="q" label="Caută sfaturi" maxLength={100} defaultValue={q} placeholder="Caută după titlu"/></div>
+      <label>Stare<select name="publication" defaultValue={publication ?? ""}>
+        <option value="">Toate stările</option>
+        {Object.entries(states).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select></label>
+    </>}
+    columns={["Titlu","Univers","Publicare","Programat pentru","Versiune de lucru","Actualizat","Acțiuni"]}
+    emptyHint={q || publication ? "Schimbă filtrele pentru a vedea alte rezultate." : "Registrul sfaturilor este gol."}
+    rows={result.items.map(tip => ({ key: tip.id, cells: [
+      <Identity key="title" name={tip.headline} detail={dailyTipCategoryLabels[tip.category]}/>, universeLabels[tip.universe],
+      <Badge key="status" value={tip.publication}>{states[tip.publication]}</Badge>,
+      tip.scheduledFor ? scheduledDateFormat.format(new Date(tip.scheduledFor)) : "—",
+      tip.workingState ? states[tip.workingState] : "—", dateFormat.format(new Date(tip.updatedAt)),
+      <IconAction key="open" href={path + "/" + tip.id + suffix} label={"Deschide " + tip.headline}><ChevronRight size={17} /></IconAction>,
+    ] }))}/>;
 }

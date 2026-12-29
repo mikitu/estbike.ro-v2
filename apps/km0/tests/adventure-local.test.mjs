@@ -40,3 +40,35 @@ test("Experience calendar renders complete Monday-first ranges and a paginated a
     } else assert.match(html,/class="cal-event"/);
   }
 });
+
+test("Verification queue preserves filters, links to editors and handles empty results", {skip:!base||!cookieFile}, async () => {
+  const cookie=(await readFile(cookieFile,"utf8")).trim();
+  async function registry(query) {
+    const url=new URL("/operatiuni/adventure-verificare?"+query,base);
+    const response=await fetch(url,{headers:{cookie:"km0_local_session="+cookie}});
+    assert.equal(response.status,200);
+    return response.text();
+  }
+  const html=await registry("queue=attention&limit=10");
+  assert.match(html,/Publicate cu probleme/);
+  assert.match(html,/class="queue-action"/);
+  assert.match(html,/\?tab=(gpx|acces|media|asocieri)/);
+  assert.ok((html.match(/class="queue-row"/g)??[]).length<=10);
+  const empty=await registry("queue=all&issue=absent-"+Date.now());
+  assert.match(empty,/Nicio fișă pentru filtrele alese/);
+  assert.doesNotMatch(empty,/class="queue-row"/);
+});
+
+test("Adventure registers expose actionable totals and accessible row headers", {skip:!base||!cookieFile}, async () => {
+  const cookie=(await readFile(cookieFile,"utf8")).trim();
+  for(const section of ["articole","sfaturi","destinatii","trasee","experiente","solicitari","organizatori"]) {
+    const url=new URL("/operatiuni/adventure-"+section+"?limit=10",base);
+    const response=await fetch(url,{headers:{cookie:"km0_local_session="+cookie}});
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.match(html,/class="queue-stats"/,section);
+    assert.match(html,/class="queue-top"/,section);
+    assert.match(html,/scope="row"/,section);
+    assert.match(html,/aria-label="Rezultate pe pagină"/,section);
+  }
+});

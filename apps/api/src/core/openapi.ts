@@ -343,7 +343,7 @@ export const openapi = {
         [adventurePath('universe',showroom.universe)],publishAdventure),
       responses:{200:response(schema(discovery.discoveryConfiguration.pick({universe:true})),'Saved'),400:error,401:error,403:error,404:error,409:error} },
     },
-    '/v1/staff/adventure/review': { get:adventureGet('listAdventureReview',adventure.results(adventure.reviewRow),adventureParams(adventure.reviewQuery),readAdventure) },
+    '/v1/staff/adventure/review': { get:adventureGet('listAdventureReview',adventure.reviewPage,adventureParams(adventure.reviewQuery),readAdventure) },
     '/v1/staff/adventure/organisers': { get:adventureGet('listAdventureOrganisers',adventure.results(adventure.organiserRow),adventureParams(adventure.organiserQuery),readAdventure),post:adventureWrite('createAdventureOrganiser','post',adventure.organiserInput,[],manageAdventure) },
     '/v1/staff/adventure/organisers/{id}': { get:adventureGet('getAdventureOrganiser',adventure.organiserDetail,recordPath,readAdventure),patch:adventureWrite('updateAdventureOrganiser','patch',adventure.organiserInput,recordPath,publishAdventure) },
     '/v1/staff/adventure/sessions': { get:adventureGet('listAdventureSessions',adventure.results(adventure.sessionRow),adventureParams(adventure.sessionQuery),readAdventure),post:adventureWrite('createAdventureSession','post',adventure.sessionInput,[],manageAdventure) },

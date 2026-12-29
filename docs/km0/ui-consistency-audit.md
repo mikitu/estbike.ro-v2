@@ -40,3 +40,5 @@ Selectorul de categorii folosește căutarea existentă și legătură directă.
 EST-168 · Dashboard Adventure Hub. Filtru și opt indicatori sincronizați, cinci panouri, verificare Chromium 390–2116 px. Primele două sesiuni locale nu au copertă. Aprobarea vizuală este în așteptare.
 
 EST-169 · [Fișa de experiență](../design/km0/experiente/README.md) folosește antet comun, 11 secțiuni, galerie, navigare internă și previzualizare WEB. Verificarea responsive include lățimi de 390, 768, 1024, 1280, 1440 și 1920 px. Acceptarea vizuală de către proprietar rămâne deschisă.
+
+EST-171 și EST-172 · [Verificare și publicare](../design/km0/verificare-publicare/README.md), articole, sfaturi, destinații, trasee, experiențe, solicitări și organizatori. Verificări Chromium la 320, 390, 768, 1024, 1280, 1440 și 1660 px. Filtre pliabile și rânduri cu etichete pe telefon. Indicatorii păstrează universul și pornesc de la prima pagină.

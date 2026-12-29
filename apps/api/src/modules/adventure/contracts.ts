@@ -131,7 +131,10 @@ export const contentQuery = pageQuery.extend({
 });
 export const publicQuery = contentQuery.omit({ publication: true });
 export const publicDetailQuery = z.strictObject({ includeConcepts: z.literal('true').optional() });
-export const organiserQuery = pageQuery.extend({ q: short.optional() });
+export const organiserQuery = pageQuery.extend({
+  q: short.optional(), verified: z.enum(['true','false']).optional(),
+  relationship: z.enum(['prospective','active','inactive']).optional(),
+});
 export const organiserInput = z.strictObject({
   name: short, kind: z.enum(['estbike','guide','club','provider']), partnerId: canonicalId.optional(),
   verified: z.boolean().default(false), relationship: z.enum(['prospective','active','inactive']).default('prospective'),
@@ -247,8 +250,16 @@ export const results = <T extends z.ZodType>(item: T) => z.object({
   items: z.array(item), total: z.number().int(), limit: z.number().int(), offset: z.number().int(), hasMore: z.boolean(),
 });
 export const reviewQuery = contentQuery.extend({ kind: kind.optional(), issue: short.optional(),
-  queue: z.enum(['attention','verification','expiry','incomplete']).optional() });
-export const reviewRow = z.object({ id: z.uuid(), kind, title: z.string(), publication, issues: z.array(z.string()) });
+  queue: z.enum(['attention','verification','expiry','incomplete','published','access','organisers','media']).optional() });
+export const reviewCode = z.enum(['universe', 'cover', 'destination', 'activity', 'gpxActivity', 'gpxMissing', 'gpxApproval', 'conflict', 'access', 'organiser', 'eligibility', 'safety', 'cancellation', 'active', 'contact', 'rights', 'expired', 'expiry']);
+export const reviewRow = z.object({
+  id:z.uuid(),kind,title:z.string(),publication,issues:z.array(z.string()),
+  problems:z.array(z.object({code:reviewCode,title:z.string(),message:z.string()})),
+  universes:z.array(universe),hero:contentRow.shape.hero,
+});
+export const reviewPage = results(reviewRow).extend({
+  counts:z.object({attention:z.int(),published:z.int(),verification:z.int(),incomplete:z.int(),expiry:z.int()}),
+});
 const dashboardItem = reviewRow.pick({id:true,kind:true,title:true,publication:true,issues:true});
 export const dashboardRow = z.object({
   attentionCount: z.number(), attention: dashboardItem.array(),

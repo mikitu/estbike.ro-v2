@@ -113,3 +113,13 @@ Aplică tuturor fișelor de administrare [standardul KM0](../../../docs/design/k
 ### KM0 · Separarea acțiunilor și a secțiunilor
 
 Grupează acțiunile într-o bară flex cu trecere pe rând nou și 12 px între butoane pe ambele axe. Lasă cel puțin 16 px între ultimul câmp, inclusiv textarea, și bară. În formularele compacte separă bara printr-o linie fină și spațiu interior. Păstrează distanțele la redimensionare și când apare mesajul de stare. Evidențiază secțiunile principale și grupurile de asocieri prin antet cu fundal discret, accent lateral KM0 și titlu contrastant. Rezervă acest tratament pentru titluri, păstrează etichetele câmpurilor simple.
+
+## KM0 Operational Work Queue & Verification Registry Standard
+
+Alege compoziția după sarcină. [Dashboardul](../../../docs/design/km0-dashboard/reference.png) arată prioritățile mai multor fluxuri. [Fișa de editare](../../../docs/design/km0/experiente/README.md) organizează modificările unei singure entități. [Registrul operațional](../../../docs/design/km0/verificare-publicare/README.md) permite trierea multor fișe și rezolvarea fiecărei probleme în editorul canonic. Compară cu [macheta aprobată](../../../docs/design/km0/verificare-publicare/reference.png).
+
+- Antet compact cu pictogramă, titlu și scop. Fără banner fotografic. Cardurile KPI folosesc totaluri API pentru întregul domeniu selectat, filtre accesibile și selecție vizibilă. Explică domeniul și suprapunerea grupurilor. Păstrează zero distinct de lipsa accesului.
+- Grupează pe orizontală căutările, selectoarele cu etichete și resetarea. Arată totalul filtrat și scurtături numai pentru categorii susținute de API. Păstrează selecția în URL și aplică filtrele înainte de paginare.
+- Fiecare rând arată miniatura eligibilă sau substitutul canonic, denumirea, tipul, universul și starea editorială. Separă publicarea de rezultatul verificărilor. Afișează titlul problemei, explicația și rezumatul celorlalte probleme, cu detalii expandabile. Fără severități presupuse.
+- Leagă „Rezolvă” de secțiunea potrivită codului de problemă. Oferă acces la fiecare remediere, fără publicare automată, acțiuni în masă fictive sau editor duplicat. Menține focusul vizibil, contrastul, separatoarele subtile și distanțele între acțiuni.
+- Folosește paginatorul KM0 cu interval, total, dimensiunea paginii și starea filtrelor. Pe tabletă rearanjează filtrele și indicatorii. Pe telefon grupează datele fiecărei fișe cu etichete și acțiunea la îndemână. Distinge încărcarea, registrul rezolvat, căutarea fără rezultate, datele opționale lipsă, eroarea și accesul restricționat.
