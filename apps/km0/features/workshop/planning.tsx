@@ -1,15 +1,18 @@
+import { WorkQueue, QueueMetrics } from "../../components/work-queue";
+import { CalendarCheck, Clock3, UserRoundMinus, ListChecks } from "lucide-react";
+import "./service-register.css";
 import Link from "next/link";
 import { CalendarDays,ChevronLeft,ChevronRight,Eye,Pencil,Plus } from "lucide-react";
 import type { CSSProperties } from "react";
 import { ActionLink,IconAction } from "../../components/actions";
 import { FilterToolbar } from "../../components/filter-toolbar";
-import { DataTable,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
+import { DataTable,Feedback,Pagination,ValueList } from "../../components/management";
 import { Field,SelectField,TextField } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
 import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
-import { Drop,Summary } from "../showroom/directory";
+import { Drop } from "../showroom/directory";
 import { keys,link,universeLabels } from "../showroom/model";
 import { IntakeFields,Locations,OptionalPeople,TimeFields,WorkshopForm,WorkshopPanel,WorkshopStatus,WorkshopTabs } from "./controls";
 import { appointmentStates,appointments,calendar,calendarRange,categoryNames,dateKey,hour,intake,monthMove,move,resourceTypes,
@@ -57,15 +60,20 @@ export async function WorkshopPlanning({api,principal,query,id,variant}:{id?:str
   const mainDescription=variant==="calendar"?"Planifică programările, disponibilitatea echipei tehnice și capacitatea atelierului.":
     "Gestionează programările, confirmările, recepția vehiculelor și alocarea resurselor.";
   const drawerReturn=variant==="appointments"&&item?path:stateUrl({});
-  return <div className="taxonomy showroom-workspace workshop-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace workshop-workspace service-register operation-stack">
     <nav className="breadcrumbs" aria-label="Fir de navigare"><Link href="/operatiuni">KM0</Link> / Service și workshop / {mainTitle}</nav>
-    <PageHeader title={mainTitle} description={mainDescription} icon={<CalendarDays size={23}/>} actions={<>
+    <WorkQueue title={mainTitle} description={mainDescription} icon={CalendarDays} actions={<div className="showroom-actions">
       <ActionLink href={variant==="calendar"?intake:calendar}><CalendarDays size={16}/>{variant==="calendar"?"Vezi solicitările":"Vezi calendarul"}</ActionLink>
       {canCreate&&<ActionLink primary href={stateUrl({nou:"1"})}><Plus size={18}/>{variant==="calendar"?"Programare service":"Programare nouă"}</ActionLink>}
-    </>}/>
+    </div>}>
     {query.salvat==="1"&&<p className="notice" role="status">Modificarea a fost salvată.</p>}
-    {page&&<><Summary items={[["Astăzi",page.summary.today],["Confirmate în interval",page.summary.confirmed],
-      ["În așteptare",page.summary.pending],["Nealocate",page.summary.unassigned],["Total în interval",page.summary.total]]}/>
+    {page&&<><QueueMetrics label="Indicatori service" items={[
+      {icon:CalendarDays,label:"Astăzi",value:page.summary.today,tone:"blue",href:link(appointments,{from,to,locationId,tab:"azi"}),active:tab==="azi"},
+      {icon:CalendarCheck,label:"Confirmate în interval",value:page.summary.confirmed,tone:"green",href:link(appointments,{from,to,locationId,status:"confirmed"}),active:status==="confirmed"},
+      {icon:Clock3,label:"În așteptare",value:page.summary.pending,tone:"orange",href:link(appointments,{from,to,locationId,status:"awaiting_confirmation"}),active:status==="awaiting_confirmation"},
+      {icon:UserRoundMinus,label:"Nealocate",value:page.summary.unassigned,tone:"red",href:link(appointments,{from,to,locationId,tab:"nealocate"}),active:tab==="nealocate"},
+      {icon:ListChecks,label:"Total în interval",value:page.summary.total,tone:"purple",href:link(appointments,{from,to,locationId,}),active:false}
+    ]}/>
       <p className="taxonomy-soft">Perioada afișată · {shortDay.format(new Date(from))} – {shortDay.format(new Date(to))} · Ora României</p></>}
     <div className="workshop-navigation">
       <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{locationId,day,view:variant==="calendar"?view:undefined}}/>
@@ -117,6 +125,7 @@ export async function WorkshopPlanning({api,principal,query,id,variant}:{id?:str
         </>)}
       {visual&&page?.hasMore&&<p className="notice">Calendarul afișează primele 100 de programări. <Link href={stateUrl({tab:"agenda"})}>Deschide agenda paginată</Link>.</p>}
     </section>
+    </WorkQueue>
     {query.nou==="1"&&canCreate&&<TaxonomyDrawer title="Programare service" returnTo={stateUrl({})} editable>
       <WorkshopForm operation="create" parent={variant} state={state} title="Înregistrează solicitarea">
         <IntakeFields options={options} day={newDay} location={locationId}/>
@@ -147,7 +156,7 @@ function VisualCalendar({rows,from,to,day,month,href,write}:{rows:PlanningRow[];
           const dayRows=rows.filter(row=>row.day===date),timed=dayRows.filter(row=>row.begin!==null&&row.end!==null);
           const groups=lanes(timed);
           return <section key={date} className="workshop-day" aria-label={weekDay.format(new Date(date))} data-today={date===today()||undefined}
-            data-outside={month&&date.slice(0,7)!==day.slice(0,7)||undefined}>
+            data-selected={date===day||undefined} data-outside={month&&date.slice(0,7)!==day.slice(0,7)||undefined}>
             <div className="workshop-day-head"><strong>{weekDay.format(new Date(date))}</strong>
               {write&&<IconAction label={"Solicitare nouă, "+weekDay.format(new Date(date))} href={href({nou:"1",newDay:date})}><Plus size={15}/></IconAction>}
             </div>

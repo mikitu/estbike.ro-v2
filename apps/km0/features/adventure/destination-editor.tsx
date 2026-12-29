@@ -1,10 +1,11 @@
+import { EditorTabs, EditorCard } from "../../components/entity-editor";
 import type { ReactNode } from "react";
 import { ActionLink } from "../../components/actions";
 import { Feedback, SectionHeader, ValueList } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
 import { Field, TextField } from "../../components/operations";
 import { mutate } from "./actions";
-import { publicationLabels, universeLabels, type AdventureRecord } from "./config";
+import { universeLabels, type AdventureRecord } from "./config";
 import { verificationLabels, type DestinationDetails } from "./destination-contract";
 import {
   DestinationActivities, DestinationFeatureMedia, DestinationGeography, DestinationLinks, DestinationPreparation, DestinationStory, DestinationVerification,
@@ -18,27 +19,32 @@ const tabs = {
 } as const;
 
 function DestinationBase({record,details,canManage}:{record?:AdventureRecord;details:DestinationDetails;canManage:boolean}) {
-  return <div className="adventure-destination-groups">
+  return <div className="place-overview">
+    <EditorCard title="Identitatea destinației">
     <div className="adventure-fields">
       <Field name="title" label="Denumire" value={record?.title} max={200}/>
       <Field name="slug" label="Adresă URL" value={record?.slug} max={200}/>
       <Field name="subtitle" label="Subtitlu" value={typeof record?.details.subtitle==="string"?record.details.subtitle:undefined} max={200} optional/>
-      <Field name="recommendedSeason" label="Sezon recomandat pentru vizită" value={details.recommendedSeason} max={200} optional/>
-      <label className="adventure-check"><input type="checkbox" name="featured" defaultChecked={record?.featured}/>Conținut recomandat</label>
     </div>
     <TextField name="summary" label="Descriere scurtă" value={record?.summary} max={12000}/>
+    </EditorCard>
+    <EditorCard title="Încadrare">
+      <Field name="recommendedSeason" label="Sezon recomandat pentru vizită" value={details.recommendedSeason} max={200} optional/>
+      <label className="adventure-check"><input type="checkbox" name="featured" defaultChecked={record?.featured}/>Conținut recomandat</label>
+
     <fieldset className="adventure-choices"><legend>Universuri</legend>
       {Object.entries(universeLabels).map(([id,label])=><label key={id} className="adventure-check">
         <input type="checkbox" name="universe" value={id} defaultChecked={record?.universes.includes(id as AdventureRecord["universes"][number])}/>{label}
       </label>)}
     </fieldset>
+    </EditorCard>
     <DestinationActivities details={details} disciplines={record?.disciplines??[]} editable={canManage}/>
   </div>;
 }
 
 function DestinationRelations({record,canManage}:{record:AdventureRecord;canManage:boolean}) {
   const linked=(kind:"route"|"experience")=>record.linkedFrom.filter(link=>link.role==="destination"&&link.kind===kind&&!link.isDemo);
-  return <div className="adventure-destination-groups">
+  return <div className="place-relations">
     <DestinationLinks name="routeId" title="Trasee asociate" add="Adaugă un traseu" kind="adventureCanonicalRoute" items={linked("route")} max={100} editable={canManage}/>
     <DestinationLinks name="experienceId" title="Experiențe asociate" add="Adaugă o experiență" kind="adventureCanonicalExperience" items={linked("experience")} max={100} editable={canManage}/>
     <DestinationLinks name="collectionId" title="Colecții Adventure 365" add="Adaugă o colecție" kind="adventureCollection" items={record.collections??[]} max={20} editable={canManage}/>
@@ -53,7 +59,7 @@ export function DestinationEditor({record,path,tab,canManage,canPublish,canReadE
 }) {
   const details=(record?.details??{}) as DestinationDetails;
   const general=<DestinationBase record={record} details={details} canManage={canManage}/>;
-  if (!record) return canManage ? <MutationForm action={mutate.bind(null,"record",path,undefined)} title="Creează fișa" heading={false} cancelHref={path}>
+  if (!record) return canManage ? <MutationForm className="editor-form" action={mutate.bind(null,"record",path,undefined)} title="Creează fișa" heading={false} cancelHref={path}>
     <input type="hidden" name="kind" value="destination"/><input type="hidden" name="destinationTab" value="general"/>{general}
   </MutationForm> : <Feedback title="Acces restricționat">Ai nevoie de dreptul de administrare pentru a crea o destinație.</Feedback>;
 
@@ -75,23 +81,21 @@ export function DestinationEditor({record,path,tab,canManage,canPublish,canReadE
     </div>,
   };
   const fields=groups[selected];
-  return <div className="adventure-stack">
-    <SectionHeader title={record.title} description={publicationLabels[record.publication]+(record.isDemo?" · Date demonstrative":"")}/>
-    <nav className="adventure-tabs" aria-label="Secțiunile destinației">
-      {Object.entries(tabs).map(([id,label])=><a key={id} className="km0-action" aria-current={selected===id?"page":undefined} href={`${detailPath}?tab=${id}`}>{label}</a>)}
-    </nav>
+  return <div className="editor-stack" data-tab={selected}>
+    <EditorTabs tabs={tabs} base={path+"/"+record.id} active={selected}/>
     {selected==="media"&&<Media record={record} path={path} canManage={canManage} canPublish={canPublish}/>}
     {selected==="notificari"&&canReadEnquiries&&<section className="summary-card">
       <SectionHeader title="Înscrieri pentru destinație" actions={
         <ActionLink href={`/operatiuni/adventure-solicitari?destinationId=${record.id}`}>Vezi înscrierile</ActionLink>
       }/>
     </section>}
-    {fields&&(canManage?<MutationForm action={mutate.bind(null,"record",path,record.id)} title="Salvează modificările"
-      heading={selected==="media"?"Prezentare media":false} cancelHref={path}>
+    {fields&&(canManage?<MutationForm className="editor-form" action={mutate.bind(null,"record",path,record.id)} title="Salvează modificările"
+      heading={false} cancelHref={path}>
       <input type="hidden" name="kind" value="destination"/>
       <input type="hidden" name="destinationTab" value={selected}/>
       <input type="hidden" name="revision" value={record.revision}/>
-      <div key={record.revision} className="adventure-destination-fields">{fields}</div>
+      <div key={record.revision} className="adventure-destination-fields">{selected==="general"||selected==="asocieri"?fields:
+        <EditorCard title={selected==="media"?"Prezentare media":tabs[selected]}>{fields}</EditorCard>}</div>
     </MutationForm>:<div className="summary-card"><fieldset disabled>{fields}</fieldset></div>)}
     {selected==="recomandari"&&<Recommendations record={record} path={path} canManage={canManage}/>}
     {selected==="previzualizare"&&<DestinationPreview record={record} path={detailPath} viewport={viewport}/>}

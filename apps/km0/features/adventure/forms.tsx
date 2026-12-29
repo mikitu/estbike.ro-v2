@@ -1,3 +1,4 @@
+import { EditorTabs, EditorCard } from "../../components/entity-editor";
 import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
 import { Itinerary } from "./itinerary";
 import type { ReactNode } from "react";
@@ -68,17 +69,20 @@ export function RecordEditor({record,kind,path,canManage,canPublish,organisers,t
   ];
   if (!record && !canManage) return <Feedback title="Acces restricționat">Ai nevoie de dreptul de administrare pentru a crea o fișă.</Feedback>;
   const groups: Record<string,ReactNode> = {
-    general:grid(<>
+    general:<div className="place-overview"><EditorCard title="Identitatea traseului">
+      <div className="adventure-fields">
       <Field name="title" label="Denumire" value={record?.title}/><Field name="slug" label="Adresă URL" value={record?.slug}/>
-      {input(data,"subtitle","Subtitlu")}{check("featured","Conținut recomandat",record?.featured)}
-      {kind!=="destination"&&!record?.isDemo&&check("editorialConcept",kind==="route"?"Propunere de itinerariu":"Idee de experiență",record?.editorialConcept)}
+      {input(data,"subtitle","Subtitlu")}</div>
       <TextField name="summary" label="Descriere scurtă" value={record?.summary} max={12000}/>
+      </EditorCard><EditorCard title="Încadrare și discipline"><div className="place-checks">{check("featured","Conținut recomandat",record?.featured)}
+      {kind!=="destination"&&!record?.isDemo&&check("editorialConcept",kind==="route"?"Propunere de itinerariu":"Idee de experiență",record?.editorialConcept)}
+      </div>
       <fieldset className="adventure-choices"><legend>Universuri</legend>{Object.entries(universeLabels).map(([id,label])=>
         <label key={id} className="adventure-check"><input type="checkbox" name="universe" value={id}
           defaultChecked={record?.universes.includes(id as AdventureWrite["universes"][number])}/>{label}</label>)}</fieldset>
       <TextField name="disciplines" label="Discipline (univers / disciplină, câte una pe rând)" optional
         value={record?.disciplines.map(item=>item.universe+" / "+item.discipline).join("\n")}/>
-    </>),
+    </EditorCard></div>,
     editorial:grid(<>{Object.entries({introduction:"Introducere",highlights:"Repere",expectations:"Ce vei face",practical:"Informații practice",
       safety:"Informații de siguranță",equipment:"Echipament recomandat",faq:"Întrebări frecvente",related:"Conținut asociat"}).map(([name,label])=>
       <TextField key={name} name={name==="safety"?"blockSafety":name} label={label} value={blocks[name]} optional max={12000}/>)}</>),
@@ -151,18 +155,16 @@ export function RecordEditor({record,kind,path,canManage,canPublish,organisers,t
       {record?.linkedFrom.map(link=><p key={link.id}><ActionLink href={pathForRecord(link.kind,link.id)}>{link.title}</ActionLink></p>)}</>,
     publicare:grid(<>{input({seoTitle:record?.seoTitle},"seoTitle","Titlu SEO")}{input({seoDescription:record?.seoDescription},"seoDescription","Descriere SEO")}</>),
   };
-  if (!record) return <MutationForm action={mutate.bind(null,"record",path,undefined)} title="Creează fișa" heading={false} cancelHref={path}>
+  if (!record) return <MutationForm className="editor-form" action={mutate.bind(null,"record",path,undefined)} title="Creează fișa" heading={false} cancelHref={path}>
     <input type="hidden" name="kind" value={kind}/>{groups.general}
   </MutationForm>;
   const selected = tabs.some(([id])=>id===tab)?tab:"general";
-  return <div className="adventure-stack">
-    <SectionHeader title={record.title} description={publicationLabels[record.publication]+(record.isDemo?" · Date demonstrative":"")}/>
-    <nav className="adventure-tabs" aria-label="Secțiunile fișei">{tabs.map(([id,label])=><a className="km0-action" aria-current={selected===id?"page":undefined}
-      key={id} href={path+"/"+record.id+"?tab="+id}>{label}</a>)}</nav>
-    {groups[selected] && canManage && <MutationForm action={mutate.bind(null,"record",path,record.id)} title="Salvează modificările" heading={false} cancelHref={path}>
+  return <div className="editor-stack" data-tab={selected}>
+    <EditorTabs tabs={Object.fromEntries(tabs)} base={path+"/"+record.id} active={selected}/>
+    {groups[selected] && canManage && <MutationForm className="editor-form" action={mutate.bind(null,"record",path,record.id)} title="Salvează modificările" heading={false} cancelHref={path}>
       <input type="hidden" name="kind" value={kind}/>{revision(record.revision)}
       {Object.entries(groups).filter(([name])=>tabs.some(([id])=>id===name)).map(([name,fields])=>
-        <div key={name} hidden={name!==selected}><fieldset disabled={!canManage}>{fields}</fieldset></div>)}
+        <div key={name} hidden={name!==selected}><fieldset disabled={!canManage}>{name==="general"?fields:<EditorCard title={Object.fromEntries(tabs)[name]}>{fields}</EditorCard>}</fieldset></div>)}
     </MutationForm>}
     {groups[selected] && !canManage && <div className="summary-card"><fieldset disabled>{groups[selected]}</fieldset></div>}
     {selected==="gpx"&&<Gpx record={record} path={path} canManage={canManage} canPublish={canPublish}/>}
@@ -281,7 +283,7 @@ function Access({record,path,canPublish}: Pick<EditorProps,"path"|"canPublish"> 
 
 export function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path"|"canManage"|"canPublish"> & {record:AdventureRecord}) {
   const studio=record.kind==="experience";
-  const cancelHref=studio?path+"/"+record.id+"?tab=media":undefined;
+  const cancelHref=path+"/"+record.id+"?tab=media";
   const upload=canManage&&<MutationForm cancelHref={cancelHref} action={mutate.bind(null,"media",path,record.id)} title="Asociază materialul" heading={false}>      {grid(<><SelectField name="role" label="Rol" options={["hero","gallery","video","evidence"]} labels={{hero:"Imagine principală",gallery:"Galerie",video:"Video",evidence:"Dovadă"}}/>
         <Field name="reference" label="Referință HTTPS" optional/><label>Fișier local<input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf"/></label>
         <Field name="caption" label="Legendă" optional/><Field name="alt" label="Text alternativ" optional/><Field name="credit" label="Credit" optional/>
@@ -290,10 +292,11 @@ export function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path
         <SelectField name="rights" label="Drepturi de utilizare" options={["pending","cleared","restricted"]} value="pending"
           labels={{pending:"În evaluare",cleared:"Confirmate",restricted:"Restricționate"}}/>{check("illustrative","Imagine ilustrativă")}</>)}
     </MutationForm>;
-  return <>{studio&&canManage&&<details className="editor-card"><summary>Adaugă material</summary>
-    <p>Fișier JPEG, PNG sau WebP de maximum 67 KB ori adresă HTTPS. PDF doar pentru dovezi. Pentru descriere, echipament și zile alege o imagine din galerie în Itinerar.</p>{upload}</details>}
-    <div className={studio?"editor-gallery":"summary-card"}><SectionHeader title="Materiale asociate"/>
-    {record.media.length?record.media.map(item=><div className={studio?"editor-card":undefined} key={item.id}>
+  return <>{canManage&&<details className="editor-card"><summary>Adaugă material</summary>
+    <p>Fișier JPEG, PNG sau WebP de maximum 67 KB ori adresă HTTPS. PDF doar pentru dovezi.{studio&&" Pentru descriere, echipament și zile alege o imagine din galerie în Itinerar."}</p>{upload}</details>}
+    <div className="editor-gallery"><SectionHeader title="Materiale asociate"/>
+    {record.media.length?record.media.map(item=><div className="editor-card" key={item.id}>
+      {!studio&&["hero","gallery"].includes(item.role)&&<DashboardThumbnail src={adventureAsset(item.reference,item.id)}/>}
       {studio&&<>{["hero","gallery"].includes(item.role)&&<DashboardThumbnail src={adventureAsset(item.reference,item.id)}/>}
         <strong>{{hero:"Copertă",gallery:"Galerie",video:"Video",evidence:"Dovadă"}[item.role]??item.role} · Ordine {item.position??"—"}</strong></>}
       <p><a href={adventureAsset(item.reference,item.id)}>
@@ -319,13 +322,13 @@ export function Media({record,path,canManage,canPublish}: Pick<EditorProps,"path
           <input type="hidden" name="asset" value={item.id}/>{!item.detached&&<input type="hidden" name="detach" value="1"/>}
         </MutationForm>}
       </div>):<p>Adaugă o imagine, o referință video sau o dovadă documentară.</p>}</div>
-    {!studio&&upload}</>;
+    </>;
 }
 
 export function Recommendations({record,path,canManage}: Pick<EditorProps,"path"|"canManage"> & {record:AdventureRecord}) {
   const roles={required:"Obligatoriu",recommended:"Recomandat",optional:"Opțional",vehicle:"Vehicul",service:"Pregătire în service"};
   const studio=record.kind==="experience";
-  const cancelHref=studio?path+"/"+record.id+"?tab=recomandari":undefined;
+  const cancelHref=path+"/"+record.id+"?tab=recomandari";
   return <><div className="summary-card"><SectionHeader title="Recomandări editoriale"/>
     {record.recommendations.map(item=>studio?<article className="editor-recommend" key={item.id}>
       <DashboardThumbnail src={item.demoProduct?.image?"/assets/"+item.demoProduct.image:undefined}/>
