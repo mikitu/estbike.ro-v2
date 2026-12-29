@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowRight, Bike, ChevronDown, Flag, Focus, Layers, MapPin, Maximize2, Minus, Motorbike, Mountain, Plus, Route, SlidersHorizontal, Snowflake, Truck, Waves, X } from "lucide-react";
 import type { GeoBounds, MapContext, MapEntry, MapKind } from "../../lib/adventure-map-types";
+import { PlanningArrows } from "./planning-arrows";
 import { MapAttribution } from "./map-attribution";
 import { mapPaths, mapPlaces, nationalOverviewImage, nationalRelief, regionalReliefs, type ReliefRegion } from "./map-geography";
 import type { VeloPlanningLine } from "./velo-planning-lines";
@@ -297,12 +298,13 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
             points={line.map(point => screen(point).join(",")).join(" ")}/>)}
           {showTrack && planningSegments.map((segment,index) => <polyline key={index} className="am-planning-track"
             points={segment.map(point => screen(point).join(",")).join(" ")}/>)}
+          {showTrack && <PlanningArrows line={planningSegments[0]} indices={planning?.relief?.directionIndices} project={screen}/>}
         </svg>
         {labels.map(({ title, kind, x, y }) =>
           <span key={title} className="am-place" data-kind={kind} style={{ left: x, top: y }}>{title}</span>)}
         {showMarkers && pinGroups.map(({ x, y, entries }) => {
           const marker = entries[0];
-          const MarkerIcon = iconFor(marker);
+          const MarkerIcon = planning?.relief?.directionIndices && marker.pointIndex === 1 ? Flag : iconFor(marker);
           const grouped = entries.length > 1;
           const label = grouped ? `${entries.length} repere${selected?.id === marker.id ? " · " + marker.title : ""}` : marker.title;
           return <button type="button" key={marker.id} className="am-pin" data-cluster={grouped}
@@ -400,7 +402,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
           <div className="am-landmarks">
             <h3>{heading}</h3>
             {!!listedMarkers.length ? <ul>{listedMarkers.map(marker => {
-              const MarkerIcon = iconFor(marker);
+              const MarkerIcon = planning?.relief?.directionIndices && marker.pointIndex === 1 ? Flag : iconFor(marker);
               return <li key={marker.id} id={`am-result-${marker.id}`}>
                 <button type="button" aria-pressed={selected?.id === marker.id} onClick={() => select(marker, true)}>
                   <span className="am-row-icon">

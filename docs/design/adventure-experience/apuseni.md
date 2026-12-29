@@ -2,20 +2,24 @@
 
 [Manifest de lucru](../../../apps/api/scripts/adventure-discovery/apuseni-experience-v1.json) pentru fișa 02a42559-b532-5fce-867a-1f2308960f28, revizia 1. Se încarcă local prin ESTBIKE_EXPERIENCE_PREVIEW_MANIFEST. Cele opt cadre sunt ilustrații originale EST BIKE realizate cu OpenAI ImageGen. Prima imagine este coperta paginii de detaliu. Cardul din colecție își păstrează coperta. Sfatul despre manometru se aprobă separat înainte de asociere publică.
 
-## Alegerea parcursului
+## Circuitul celor două văi
 
-[Administrația Parcului Natural Apuseni](https://parcapuseni.ro/turism/access) descrie drumul pietruit dinspre Gârda de Sus către Casa de Piatră. [Accesul la Călineasa](https://apuseni.info/poiana-calineasa-raiul-verde-ascuns-in-apuseni-este-ca-un-sat-cu-peste-100-de-mutaturi-locuit-doar-vara/) urcă prin Cheile Ordâncușei. Pentru coborârea din Ghețari se folosește [drumul DC 260](https://muntii-nostri.ro/trail/sat-garda-de-sus-pestera-ghetarul-scarisoara/). Evităm scurtăturile pe potecă și legătura forestieră directă dintre poiană și Casa de Piatră. Albac rămâne destinație asociată în regiune. Nu este o oprire pe acest parcurs.
+Start și sosire la bifurcația DC 132 cu DJ 750 din Gârda de Sus, nodul 261562989. Sens orar pentru a parcurge sectorul forestier abrupt la urcare. Bucla evită ramurile dus–întors spre Casa de Piatră și Poiana Călineasa. Albac rămâne destinație asociată în regiune.
 
-Date © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. [Extrasul](https://api.openstreetmap.org/api/0.6/map.json?bbox=22.775,46.445,22.890,46.571) din 29 decembrie 2026. Distanță haversine cu raza de 6 371 000 m pe 2 272 de poziții consecutive, incluzând întoarcerile. Urmărește nodurile 260559549, 6338732129, 12105912204, 261564151, 4311346970 și din nou 260559549, pe drumuri conectate, fără scurtături pe poteci sau drumuri de exploatare. Total 55 280,6 m. Circa 12 km de suprafață compactată, restul în principal asfalt și dale. Pentru afișare deduplicăm muchiile comune, apoi simplificăm la 7 m. Cele trei linii păstrează ordinea de parcurgere a porțiunilor distincte.
-
-| Etapă | km | Ipoteză de ritm pe uscat |
+| Sector | km | Ipoteză pe uscat |
 | --- | ---: | --- |
-| Gârda de Sus – Călineasa | 16,292 | 7–9 km/h, urcare lungă |
-| Călineasa – Ghețari, prin Ocoale | 10,415 | 11–16 km/h, drum mixt de culme |
-| Ghețari – Casa de Piatră | 15,984 | 9–13 km/h, coborâre urmată de urcare pe vale |
-| Casa de Piatră – Gârda de Sus | 12,589 | 12–17 km/h, revenire în vale |
+| Gârda de Sus – intrarea pe DF Vulturul, nod 2887135282 | 10,371 | 10–14 km/h pe vale |
+| DF Vulturul – drumul spre Călineasa, nod 659224479 | 5,210 | 3–4,5 km/h, inclusiv mers pe jos în pantă |
+| Drumul de culme – Cheile Ordâncușei – Gârda de Sus | 12,798 | 9–15 km/h, coborâre pe drum îngust |
 
-Suma timpilor de mers este de circa 4 h 26 min – 6 h 08 min. Rotunjim la zece minute, cu reper editorial 5 h 30 min. Bugetul zilei include opriri. Nivel solicitant din cauza distanței și urcării. Sensibilitatea estimării ascensiunii la netezirea modelului de suprafață Copernicus GLO-30 nu permite o cotă cumulată suficient de sigură. Nu publicăm valoarea din machetă. Confirmarea accesului actual și a restricțiilor sezoniere rămâne deschisă. Suprapunerea orientativă nu activează navigație sau export GPX.
+Estimarea însumată este de 2 h 45 min – 4 h 12 min în mișcare. Rotunjim la sfert de oră și folosim 3 h 30 min ca reper. Bugetul de 5 ore include pauze. Fără cifră de urcare cumulată, modelul de suprafață are variații mari în chei.
 
-## Identificatori OSM și versiuni, în ordinea primei traversări
-24026368/8, 488177078/2, 304683896/7, 24026398/26, 488177079/4, 304773094/5, 304773095/8, 304788132/9, 304782422/5, 304782426/7, 304782424/5, 304782425/15, 463283455/2, 463283454/3, 463283456/3, 102716544/16, 698025008/3, 463283453/4, 304788131/15, 699593334/5, 24145302/18, 372456528/8, 372456546/7, 372456544/6, 304788133/10, 714867692/3, 439916716/5, 1101057438/1, 437336796/8, 304577359/11, 304577357/5, 339129533/6, 24145224/19, 339139360/10, 372445168/9, 372445167/4, 372446055/9, 372446053/4, 285019488/20, 285019450/5, 987861016/1, 339161575/21, 339161572/3, 339161574/17, 339161573/4, 304640103/25, 304640112/5, 371941163/17, 371941164/18, 102716121/6, 339129526/18, 658108395/3, 372456549/7, 304769654/5, 304769653/6
+[Parcul Natural Apuseni](https://parcapuseni.ro/turism/access) descrie accesul pe cele două văi. Pentru legătura forestieră, [drumul Vulturul](https://www.openstreetmap.org/way/502670815) are suprafață denivelată și [barieră](https://www.openstreetmap.org/node/3463457256) după circa 40 m. Marcajul bicycle=yes la barieră nu confirmă accesul pe întregul sector. Nicio recomandare de ocolire. Verificarea regimului de acces și a practicabilității pentru gravel este deschisă în [EST-157](https://estbike.atlassian.net/browse/EST-157). Până la confirmare păstrăm propunerea locală, fără GPX sau navigație.
+
+## Geometrie
+
+Date © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) sub ODbL. [Extras sud](https://api.openstreetmap.org/api/0.6/map.json?bbox=22.775,46.445,22.890,46.571) și [extras nord](https://api.openstreetmap.org/api/0.6/map.json?bbox=22.715,46.509,22.859,46.638). Lungime haversine la raza de 6 371 000 m pe 1 086 de poziții, 28 378,59 m. Numai nodul de plecare se repetă. Simplificare la 5 m separat pe cele trei sectoare. Linia grafică are 357 de poziții și cinci săgeți orientate pe tangentele locale. Nu se calculează distanțe din desen.
+
+Identificatori OSM și versiuni în ordinea parcurgerii
+
+304769653/6, 304769654/5, 372456549/7, 658108395/3, 339129526/18, 714867692/3, 439916716/5, 1101057438/1, 437336796/8, 304577359/11, 304577357/5, 339129533/6, 24145224/19, 339139360/10, 372445168/9, 372445167/4, 372446055/9, 372446053/4, 285019488/20, 285019450/5, 987861016/1, 339161575/21, 339161572/3, 339161574/17, 339161573/4, 304640103/25, 502670815/4, 1009336833/1, 339160410/20, 389645917/6, 371936152/9, 304690787/4, 102713527/16, 304690791/9, 698025009/1, 102716544/16, 463283456/3, 463283454/3, 463283455/2, 304782425/15, 304782424/5, 304782426/7, 304782422/5, 304788132/9, 304773095/8, 304773094/5, 488177079/4, 24026398/26

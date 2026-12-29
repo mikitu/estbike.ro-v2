@@ -151,3 +151,14 @@ for (const [slug, count] of [["tura-cu-cortul-retezat", 1], ["bikepacking-prin-t
     assert.doesNotMatch(map, /<polyline class="am-track"|href="[^"]*\.gpx/i);
   });
 }
+
+test("Apuseni is one clockwise loop with no repeated interior nodes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const segments = JSON.parse(await readFile(new URL("../components/adventure/apuseni-gravel-planning-line.json", import.meta.url), "utf8"));
+  assert.equal(segments.length, 1);
+  const [line] = segments;
+  assert.deepEqual(line.at(-1), line[0]);
+  assert.equal(new Set(line.map(point => point.join(","))).size, line.length - 1);
+  const area = line.slice(1).reduce((sum, [x, y], i) => sum + line[i][0] * y - x * line[i][1], 0);
+  assert.ok(area < 0);
+});

@@ -731,7 +731,19 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="Casa de Piatră"] text {
+.xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="DF Vulturul"] text {
   text-anchor: end;
   transform: translateX(-26px);
+}
+@media (max-width: 400px) {
+  .xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="Pe culme"] text {
+    text-anchor: end;
+    transform: translateX(-26px);
+  }
+}
+@media (min-width: 701px) {
+  .xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="Gârda de Sus"] text {
+    text-anchor: end;
+    transform: translate(-26px, 12px);
+  }
 }

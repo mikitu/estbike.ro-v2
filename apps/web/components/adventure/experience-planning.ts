@@ -38,21 +38,22 @@ export function experiencePlanning(item: PublicAdventureRecord, selectedDay?: nu
   if (item.id === "02a42559-b532-5fce-867a-1f2308960f28" && item.slug === "o-zi-de-gravel-in-apuseni" &&
       item.kind === "experience" && item.editorialConcept && !item.isDemo && item.universes.includes("velo") &&
       Array.isArray(item.details.points) && item.details.points.length === 3 &&
-      [apuseni[0][0], apuseni[0].at(-1), apuseni[1].at(-1)].every((pair, index) => {
+      [apuseni[0][0], apuseni[0][128], apuseni[0][199]].every((pair, index) => {
         const point = (item.details.points as { position?: { latitude: number; longitude: number } }[])[index]?.position;
         return pair && point && Math.abs(point.latitude - pair[1]) < 1e-6 && Math.abs(point.longitude - pair[0]) < 1e-6;
       }) &&
-      Array.isArray(days) && days.length === 1 && days[0].distanceMeters === 55281 &&
+      Array.isArray(days) && days.length === 1 && days[0].distanceMeters === 28379 &&
       days[0].start === "Gârda de Sus" && days[0].finish === days[0].start &&
-      days[0].stages?.length === 4 && ["Gârda de Sus – Călineasa", "Călineasa – Ghețari",
-        "Ghețari – Casa de Piatră", "Casa de Piatră – Gârda de Sus"].every((title, i) =>
+      days[0].stages?.length === 3 && ["Gârda de Sus – DF Vulturul", "DF Vulturul – drumul spre Călineasa",
+        "Drumul spre Călineasa – Gârda de Sus"].every((title, i) =>
           days[0].stages[i].title === title && !days[0].stages[i].routeId)) {
     const relief: ReliefRegion = {
       bounds: { west: 22.595, south: 46.343, east: 23.075, north: 46.625 },
       image: "/assets/adventure/maps/albac-relief.webp", maxScale: 52, showContext: true,
+      directionIndices: [39, 88, 166, 249, 308],
     };
     return { coordinates: apuseni[0], segments: apuseni, relief, pointsOnly: true,
-      note: "Urci prin Cheile Ordâncușei, apoi cobori prin Ghețari și Munună. La Călineasa și Casa de Piatră revii pe aceleași ramuri. Confirmă accesul local." };
+      note: "Circuit în sens orar din Gârda de Sus. Urci pe Valea Vulturului și cobori prin Cheile Ordâncușei. Acces neconfirmat la bariera de pe drumul forestier." };
   }
   if (!plan || item.slug !== plan.slug || item.kind !== "experience" || !item.editorialConcept ||
       item.isDemo || !item.universes.includes("velo") || item.linkedRouteIds?.length ||

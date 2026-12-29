@@ -19,7 +19,7 @@
       }
     ],
     "editorialConcept": true,
-    "summary": "Din Gârda de Sus până în Poiana Călineasa, apoi pe pietriș spre Casa de Piatră.",
+    "summary": "Un circuit din Gârda de Sus. Urci pe Valea Vulturului și cobori prin Cheile Ordâncușei, până la locul de plecare.",
     "expectedRevision": 1,
     "links": [
       {
@@ -59,96 +59,91 @@
         "vara",
         "toamna"
       ],
-      "durationMinutes": 480,
+      "durationMinutes": 300,
       "operationalStatus": "planning",
       "activity": "Gravel",
       "difficulty": "Solicitant",
-      "assessmentSource": "Estimare editorială pentru 55,3 km cu urcare lungă și suprafețe mixte.",
+      "assessmentSource": "Buclă de 28,4 km cu sector forestier abrupt, posibil de parcurs pe jos. Acces neconfirmat.",
       "audience": "Individual / Grup",
       "featuredMediaId": "b1c99601-b861-5f5d-88fb-6828c941de0f",
       "kitMediaId": "32e03b48-278b-5065-a451-3378017686dc",
       "itinerary": [
         {
-          "title": "Poiana Călineasa și Casa de Piatră",
+          "title": "Circuitul celor două văi",
           "start": "Gârda de Sus",
           "finish": "Gârda de Sus",
           "mediaId": "0533cf18-8bd8-50a8-bb0d-70afc2a25057",
-          "description": "Urci prin Cheile Ordâncușei până la poiană. Revii prin Ocoale și Ghețari, apoi urmezi valea spre Casa de Piatră. De aici te întorci pe lângă apă.",
+          "description": "Pleci pe valea Gârdei Seci. Înainte de Casa de Piatră urci pe drumul forestier Vulturul. Sus, întorci spre sud și cobori prin Cheile Ordâncușei.",
           "stages": [
             {
-              "title": "Gârda de Sus – Călineasa",
-              "description": "16,3 km. Urci pe DJ 750 prin Cheile Ordâncușei, apoi urmezi drumul spre poiană.",
+              "title": "Gârda de Sus – DF Vulturul",
+              "description": "10,4 km. De la bifurcație urmezi DC 132 și apoi valea Gârdei Seci. Virezi spre drumul forestier înainte de Casa de Piatră.",
               "activity": "Gravel"
             },
             {
-              "title": "Călineasa – Ghețari",
-              "description": "10,4 km. Revii la ramificație și treci prin Ocoale.",
+              "title": "DF Vulturul – drumul spre Călineasa",
+              "description": "5,2 km pe drumuri forestiere. Bariera este la aproximativ 40 m de intrare. Dacă trecerea nu este permisă, revino pe vale. Pe porțiunile abrupte poate fi nevoie să împingi bicicleta.",
               "activity": "Gravel"
             },
             {
-              "title": "Ghețari – Casa de Piatră",
-              "description": "16 km. Cobori pe DC 260 prin Munună. La Gârda Seacă urmezi valea în amonte.",
-              "activity": "Gravel"
-            },
-            {
-              "title": "Casa de Piatră – Gârda de Sus",
-              "description": "12,6 km. Întorci la intrarea în sat și ții valea până la Gârda de Sus.",
+              "title": "Drumul spre Călineasa – Gârda de Sus",
+              "description": "12,8 km. La întâlnirea cu asfaltul mergi spre sud, apoi cobori pe DJ 750 prin Cheile Ordâncușei până la bifurcația de la plecare.",
               "activity": "Gravel"
             }
           ],
-          "distanceMeters": 55281,
-          "durationMinutes": 330,
-          "evidence": "https://www.openstreetmap.org/#map=12/46.5079/22.8100",
-          "preparation": "Pe uscat, socotește între 4 h 30 min și 6 h 10 min de pedalat, în funcție de ritmul pe urcare și pe pietriș. Adaugă pauzele. Dacă se face târziu, după coborârea prin Munună revino direct în Gârda de Sus. Verifică local accesul înainte de plecare."
+          "distanceMeters": 28379,
+          "durationMinutes": 210,
+          "evidence": "https://www.openstreetmap.org/way/502670815",
+          "preparation": "Pe uscat, estimează între 2 h 45 min și 4 h 15 min în mișcare. Adaugă pauzele. Verifică accesul și starea drumului forestier înainte de plecare. Nu ocoli bariera."
         }
       ],
       "points": [
         {
           "name": "Gârda de Sus",
           "position": {
-            "latitude": 46.4557047,
-            "longitude": 22.8284653
+            "latitude": 46.4609259,
+            "longitude": 22.8269236
           },
-          "description": "Plecare și sosire în sat."
+          "description": "Plecare și sosire la bifurcația dintre DC 132 și DJ 750."
         },
         {
-          "name": "Călineasa",
+          "name": "DF Vulturul",
           "position": {
-            "latitude": 46.560168,
-            "longitude": 22.8142921
+            "latitude": 46.5254688,
+            "longitude": 22.7911227
           },
-          "description": "Revii pe același drum până la ramificația spre Ocoale."
+          "description": "Joncțiunea cu drumul forestier. Barieră după aproximativ 40 m. Verifică accesul înainte de plecare."
         },
         {
-          "name": "Casa de Piatră",
+          "name": "Pe culme",
           "position": {
-            "latitude": 46.5345926,
-            "longitude": 22.7810799
+            "latitude": 46.5470018,
+            "longitude": 22.8316357
           },
-          "description": "Întoarcere la intrarea în sat, pe drumul de pe vale."
+          "description": "La întâlnirea cu drumul spre Călineasa, continuă spre sud, către Cheile Ordâncușei."
         }
       ],
       "discoveryRank": 190,
-      "schedule": "Gârda de Sus – Călineasa – Ocoale – Ghețari – Munună – Casa de Piatră – Gârda de Sus",
+      "schedule": "Gârda de Sus – Gârda Seacă – Valea Vulturului – drumul spre Călineasa – Cheile Ordâncușei – Gârda de Sus",
       "verification": {
-        "notes": "Măsurare pe 2272 de noduri OSM, cu sectoarele comune incluse la întoarcere. Vezi docs/design/adventure-experience/apuseni.md. Accesul actual necesită confirmare."
+        "notes": "Circuit orientativ, 28 378,59 m pe 1086 de poziții OSM. Barieră la nodul 3463457256, acces de confirmat prin EST-157. Vezi docs/design/adventure-experience/apuseni.md."
       }
     },
     "blocks": [
       {
         "type": "introduction",
         "heading": "Despre experiență",
-        "text": "În Cheile Ordâncușei auzi apa înainte să vezi pârâul. Sus, la Călineasa, pădurea se deschide și ai loc să întinzi o hartă pe iarbă. Uită-te după Gârda Seacă. Pe valea ei te așteaptă partea de tură pentru care ai venit cu bicicleta de gravel."
+        "text": "La bifurcația din Gârda de Sus lași Cheile Ordâncușei pentru întoarcere. O iei pe lângă apă, spre Gârda Seacă. Pietrișul vine treptat, iar pe Valea Vulturului începe urcarea grea. Când ajungi din nou pe asfalt, ai în față coborârea printre pereții de calcar."
       },
       {
         "type": "highlights",
         "heading": "Repere",
-        "text": "Urcarea printre pereții de calcar ai Ordâncușei\nPauză în Poiana Călineasa\nCoborâre prin Ghețari și Munună\nAproximativ 12 km de drum compactat, dus și întors"
+        "text": "Plecare și sosire la aceeași bifurcație\nDrum de piatră pe valea Gârdei Seci\nUrcare abruptă pe Valea Vulturului\nCoborâre prin Cheile Ordâncușei"
       },
       {
         "type": "practical",
         "heading": "Acces și informații utile",
-        "text": "Pleci din Gârda de Sus, la intersecția cu DJ 750.\nUmple bidoanele în sat și ia mâncare pentru toată ziua.\nConfirmă accesul spre Călineasa și Casa de Piatră.\nVerifică vremea pe culme și ora apusului."
+        "text": "Start la bifurcația DC 132 cu DJ 750, în Gârda de Sus.\nIa apă și provizii din sat.\nAcces neconfirmat pe DF Vulturul. Verifică bariera înainte de tură.\nPe pantele abrupte poți avea de împins bicicleta."
       },
       {
         "type": "equipment",
