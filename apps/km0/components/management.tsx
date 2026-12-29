@@ -123,5 +123,5 @@ export function Pagination({ base, state, page, compact, resize, keys }: {
 }
 
 export function ValueList({ fields }: { fields: readonly (readonly [string, ReactNode])[] }) {
-  return <dl className="value-list">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}</dl>;
+  return <dl className="value-list">{fields.map(([label, value], index) => <div key={label + ":" + index}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}</dl>;
 }

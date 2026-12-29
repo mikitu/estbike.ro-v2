@@ -249,7 +249,10 @@
 }
 @container queue (min-width:1100px) {
   .service-register .work-queue .registry-filter-grid:not(.registry-filter-advanced) {
-    grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(145px, 1fr)) auto;
+    grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(145px, 1fr)) 300px;
+  }
+  .service-register .registry-filter-actions {
+    flex-wrap: nowrap;
   }
   .service-register
     .work-queue
@@ -285,12 +288,4 @@
 }
 .service-register .work-queue .registry-filter-grid:not([hidden]) > label {
   grid-column: auto;
-}
-@container queue (min-width:1100px) {
-  .service-register .work-queue .registry-filter-grid:not(.registry-filter-advanced) {
-    grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(145px, 1fr)) 300px;
-  }
-  .service-register .registry-filter-actions {
-    flex-wrap: nowrap;
-  }
 }
