@@ -8,6 +8,7 @@ import cicloturCoordinates from "./ciclotur-planning-line.json";
 import bucovinaCoordinates from "./bucovina-planning-line.json";
 import sinaiaCoordinates from "./sinaia-planning-line.json";
 import babadagCoordinates from "./babadag-planning-line.json";
+import brasovCoordinates from "./brasov-planning-line.json";
 import brebCoordinates from "./breb-planning-line.json";
 import transalpinaCoordinates from "./transalpina-planning-line.json";
 import type { ReliefRegion } from "./map-geography";
@@ -38,6 +39,16 @@ function findPreviewEntry<T>(slug: string, file: string): T | undefined {
 
 // Approved planning overlays only. Navigation, GPX and profiles stay with the API.
 const regionalPlans = new Map<string, { line: VeloPlanningLine; relief: ReliefRegion }>([
+  ["prin-padurile-si-dealurile-brasovului", {
+    line: {
+      coordinates: brasovCoordinates, mapKind: "out_and_back",
+      stops: [{ name: "Pietrele lui Solomon", coordinates: [brasovCoordinates[0][0], brasovCoordinates[0][1]] }],
+    },
+    relief: {
+      bounds: { west: 25.467, south: 45.558, east: 25.673, north: 45.676 },
+      image: "/assets/adventure/maps/brasov-relief.webp", maxScale: 130,
+    },
+  }],
   ["maramures-drumuri-si-sate", {
     line: { coordinates: brebCoordinates, mapKind: "loop" },
     relief: { bounds: { west: 23.48, south: 47.554, east: 24.256, north: 47.986 }, image: "/assets/adventure/maps/breb-relief.webp" },

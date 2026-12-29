@@ -92,13 +92,13 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const points = [...coordinates, ...area].map(project);
   const [x0, y0, x1, y1] = points.reduce(([x0, y0, x1, y1], [x, y]) =>
     [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)], [Infinity, Infinity, -Infinity, -Infinity]);
-  const minimum = hasPlanningLine ? 10 : contextual ? context?.kind === "destination" ? 34 : 50 : 180;
+  const minimum = hasPlanningLine ? (planning?.relief?.maxScale ? 4 : 10) : contextual ? context?.kind === "destination" ? 34 : 50 : 180;
   const fit = points.length
     ? Math.min(width * .83 / Math.max(minimum, x1 - x0), height * .83 / Math.max(minimum, y1 - y0))
     : Math.min(width / layerWidth, height / layerHeight);
   const target = focus ? project(focus) : points.length ? [(x0 + x1) / 2, (y0 + y1) / 2] : project(romania);
   const regions = [...regionalReliefs, ...(planning?.relief ? [planning.relief] : [])];
-  const localRelief = regions.find(({ bounds }) => {
+  const localRelief = (planning?.relief ? [planning.relief, ...regionalReliefs] : regionalReliefs).find(({ bounds }) => {
     const [x, y] = project([bounds.west, bounds.north]);
     const [right, bottom] = project([bounds.east, bounds.south]);
     return target[0] >= x && target[0] <= right && target[1] >= y && target[1] <= bottom;

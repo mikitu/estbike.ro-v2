@@ -91,6 +91,7 @@ test("Saschiz gravel keeps its village stops and kit without navigation", {skip:
 
 for (const [slug, relief, landmark] of [
   ["ocolul-lacului-colibita", "colibita-relief.webp", "Barajul Colibița"],
+  ["prin-padurile-si-dealurile-brasovului", "brasov-relief.webp", "Pietrele lui Solomon"],
   ["maramures-drumuri-si-sate", "breb-relief.webp", "Hoteni"],
   ["transalpina-pe-doua-roti", "transalpina-relief.webp", "Rânca"],
   ["printre-padurile-bucovinei", "bucovina-relief.webp", "Voroneț"],
