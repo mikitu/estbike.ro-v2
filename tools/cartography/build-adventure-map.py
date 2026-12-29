@@ -23,6 +23,7 @@ ASSETS = ROOT / 'apps/web/public/assets/adventure/maps'
 CACHE = Path(os.environ.get('ADVENTURE_MAP_CACHE', tempfile.gettempdir() + '/estbike-dem'))
 REGIONS = [
     ('romania-relief', (19, 42, 31, 49), (3600, 3000), 90),
+    ('hateg-relief', (22.788, 45.438, 22.97, 45.56), (960, 920), 30),
     ('colibita-relief', (24.66, 47.005, 25.18, 47.31), (2400, 2080), 30),
     ('carpati-relief', (24.42, 45.02, 26.05, 46.04), (2200, 1980), 30),
     ('apuseni-relief', (22.22, 45.92, 23.73, 47.02), (2100, 2020), 30),

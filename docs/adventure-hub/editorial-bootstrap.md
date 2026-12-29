@@ -14,4 +14,9 @@ Codex descoperă instrucțiunile în ierarhia directorului de lucru. Un dosar ex
 - Pentru conținutul canonic Adventure Hub, deschide `.agents/skills/gpsu-adventure-builder/SKILL.md` și [ghidul de autorare](adventure-authoring.md) din același checkout. Pentru destinații, deschide și `.agents/skills/gpsu-destination-builder/SKILL.md`. Citește instrucțiunile specialiștilor pe care le indică GPS-u’, inclusiv Lucas pentru VELO.
 - Păstrează controlul de predare din repo. Dacă repo-ul indicat lipsește, confirmă checkoutul sursă înainte de redactare.
 
-Verifică [descoperirea și rutarea](editorial-regression.md#descoperire) separat. Din dosarul extern, lista nativă poate fi goală, iar citirile explicite din checkout dovedesc că intrarea a funcționat. Dosarul extern păstrează doar instrucțiunea de pornire. Din rădăcina repo-ului, lista nativă trebuie să arate cele 12 roluri din [redacție](editorial-crew.md#cine-lucrează-la-articol) și cele trei [skilluri Adventure Hub și sfaturi](editorial-inventory.md#skilluri-native-independente).
+Verifică [descoperirea și rutarea](editorial-regression.md#descoperire) separat. Din dosarul extern, lista nativă poate fi goală, iar citirile explicite din checkout dovedesc că intrarea a funcționat. Dosarul extern păstrează doar instrucțiunea de pornire. Din rădăcina repo-ului, lista nativă trebuie să arate cele 12 roluri din [redacție](editorial-crew.md#cine-lucrează-la-articol) și cele patru [skilluri Adventure Hub și sfaturi](editorial-inventory.md#skilluri-native-independente).
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.

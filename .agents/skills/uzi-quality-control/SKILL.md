@@ -86,3 +86,10 @@ Folosește [randarea aprobată](../../../docs/design/adventure-destination/READM
 ## Adventure Map — Canonical Cartographic Standard
 
 Verifică [standardul Adventure Map](../../../docs/design/adventure-map/README.md) în Chromium, cu capturi naționale, regionale, de munte, din Deltă, de destinație, de traseu și mobile. Probează zoom, deplasare, resetare, ecran complet, straturi, filtre, grupuri, selecție în ambele sensuri, istoric, legături directe, acțiunea canonică, lipsa overflow-ului și atribuirea. Pentru Delta Dunării Bike și Piatra Craiului MTB, confirmă eligibilitatea în răspunsul API și verifică absența geometriei, profilului și GPX-ului găzduit când versiunea nu este eligibilă.
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
+
+Compară aceleași șase lățimi înainte și după import, fără manifest la a doua citire. Verifică revizia, UUID-urile, idempotența, ordinea în KM0, contractul public, drepturile, tastatura, clipboardul, kitul și destinațiile legăturilor. Raportează diferențele și limitele măsurătorilor.

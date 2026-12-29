@@ -26,7 +26,7 @@ function hasBookmark(key: string) {
   }
 }
 
-export function RouteBookmark({ id, className, title }: { id:string; className?:string; title?:string }) {
+export function RouteBookmark({ id, className, title, experience }: { experience?:boolean; id:string; className?:string; title?:string }) {
   const key = bookmarkPrefix + id;
   const saved = useSyncExternalStore(subscribeBookmarks, () => hasBookmark(key), () => false);
   const [message, setMessage] = useState("");
@@ -35,10 +35,10 @@ export function RouteBookmark({ id, className, title }: { id:string; className?:
     try {
       if (hasBookmark(key)) {
         localStorage.removeItem(key);
-        setMessage("Traseu eliminat din salvările acestui browser.");
+        setMessage(experience?"Experiență eliminată.":"Traseu eliminat din salvările acestui browser.");
       } else {
         localStorage.setItem(key, "1");
-        setMessage("Traseu salvat în acest browser.");
+        setMessage(experience?"Experiență salvată în acest browser.":"Traseu salvat în acest browser.");
       }
       window.dispatchEvent(new Event(bookmarkChange));
     } catch {

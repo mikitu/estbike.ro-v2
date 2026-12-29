@@ -17515,6 +17515,7 @@ export interface operations {
                     kind: "experience";
                     /** Format: uuid */
                     organiserId?: string;
+                    dailyTipIds?: string[];
                     supportingOrganisers?: string[];
                     details: {
                         seasons?: string[];
@@ -17523,6 +17524,54 @@ export interface operations {
                             min: number;
                             max: number;
                         };
+                        nights?: number;
+                        audience?: string;
+                        activity?: string;
+                        difficulty?: string;
+                        technicalDifficulty?: string;
+                        assessmentSource?: string;
+                        /** Format: uuid */
+                        featuredMediaId?: string;
+                        /** Format: uuid */
+                        kitMediaId?: string;
+                        points?: {
+                            name: string;
+                            position?: {
+                                latitude: number;
+                                longitude: number;
+                            };
+                            description?: string;
+                        }[];
+                        verification?: {
+                            notes: string;
+                            /** Format: date */
+                            verifiedOn?: string;
+                        };
+                        itinerary?: {
+                            title: string;
+                            description: string;
+                            start?: string;
+                            finish?: string;
+                            /** Format: uuid */
+                            mediaId?: string;
+                            distanceMeters?: number;
+                            elevationGainMeters?: number;
+                            durationMinutes?: number;
+                            accommodation?: string;
+                            preparation?: string;
+                            /** Format: uri */
+                            evidence?: string;
+                            stages?: {
+                                title: string;
+                                activity?: string;
+                                transport?: string;
+                                description?: string;
+                                /** Format: uuid */
+                                routeId?: string;
+                                /** Format: uuid */
+                                destinationId?: string;
+                            }[];
+                        }[];
                         type?: string;
                         participationLevel?: string;
                         minimumAge?: number;
@@ -17816,6 +17865,12 @@ export interface operations {
                                 priceMinor: number | null;
                                 currency: string | null;
                             } | null;
+                        }[];
+                        dailyTipIds?: string[];
+                        availableTips?: {
+                            /** Format: uuid */
+                            id: string;
+                            headline: string;
                         }[];
                         guides: {
                             /** Format: uuid */
@@ -18120,6 +18175,7 @@ export interface operations {
                     kind: "experience";
                     /** Format: uuid */
                     organiserId?: string;
+                    dailyTipIds?: string[];
                     supportingOrganisers?: string[];
                     details: {
                         seasons?: string[];
@@ -18128,6 +18184,54 @@ export interface operations {
                             min: number;
                             max: number;
                         };
+                        nights?: number;
+                        audience?: string;
+                        activity?: string;
+                        difficulty?: string;
+                        technicalDifficulty?: string;
+                        assessmentSource?: string;
+                        /** Format: uuid */
+                        featuredMediaId?: string;
+                        /** Format: uuid */
+                        kitMediaId?: string;
+                        points?: {
+                            name: string;
+                            position?: {
+                                latitude: number;
+                                longitude: number;
+                            };
+                            description?: string;
+                        }[];
+                        verification?: {
+                            notes: string;
+                            /** Format: date */
+                            verifiedOn?: string;
+                        };
+                        itinerary?: {
+                            title: string;
+                            description: string;
+                            start?: string;
+                            finish?: string;
+                            /** Format: uuid */
+                            mediaId?: string;
+                            distanceMeters?: number;
+                            elevationGainMeters?: number;
+                            durationMinutes?: number;
+                            accommodation?: string;
+                            preparation?: string;
+                            /** Format: uri */
+                            evidence?: string;
+                            stages?: {
+                                title: string;
+                                activity?: string;
+                                transport?: string;
+                                description?: string;
+                                /** Format: uuid */
+                                routeId?: string;
+                                /** Format: uuid */
+                                destinationId?: string;
+                            }[];
+                        }[];
                         type?: string;
                         participationLevel?: string;
                         minimumAge?: number;
@@ -18458,6 +18562,7 @@ export interface operations {
                             } | null;
                         }[];
                         dailyTipIds: string[];
+                        linkedRouteIds?: string[];
                         linkedDestinations: {
                             /** Format: uuid */
                             id: string;
@@ -22092,6 +22197,7 @@ export interface operations {
                             } | null;
                         }[];
                         dailyTipIds: string[];
+                        linkedRouteIds?: string[];
                         linkedDestinations: {
                             /** Format: uuid */
                             id: string;
@@ -22582,6 +22688,7 @@ export interface operations {
                             } | null;
                         }[];
                         dailyTipIds: string[];
+                        linkedRouteIds?: string[];
                         linkedDestinations: {
                             /** Format: uuid */
                             id: string;

@@ -1,3 +1,4 @@
+import { ExperienceFeature } from "./experience-feature";
 import { RouteBookmark } from "./route-feature-controls";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -300,6 +301,10 @@ export async function AdventureDetail({item}:{item:PublicAdventureRecord}) {
   }
   const operational=item.kind==="experience"&&!item.editorialConcept;
   const sessionResult=operational?await adventureRead(client=>client.sessions({experienceId:item.id,limit:100})):undefined;
+  if(item.kind==="experience"&&!item.isDemo) return <ExperienceFeature item={item}>
+    {operational&&item.organiser&&<div className="ah"><ExperienceDetail item={item} sessions={sessionResult?.data?.items??[]} unavailable={sessionResult?.unavailable}/></div>}
+    {item.recommendations.length>0&&<Recommendations item={item}/>}
+  </ExperienceFeature>;
   const points=Array.isArray(item.details.points)?item.details.points.filter((row):row is {name:string;description?:string}=>
     !!row&&typeof row==="object"&&typeof row.name==="string"):[];
   const velo=item.universes.includes("velo")&&(item.kind==="route"||item.kind==="experience");

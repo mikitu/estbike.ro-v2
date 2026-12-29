@@ -6,7 +6,7 @@ export const kitSeasons = [...adventureSeasons.map(({ slug, title }) => [slug, t
 export const kitExperience = [["incepator", "Începător"], ["intermediar", "Intermediar"], ["avansat", "Avansat"]] as const;
 export const activities = {
   moto: [["adventure", "Adventure Touring"], ["touring", "Touring"], ["street", "Street"], ["sport", "Sport"], ["off-road", "Off-road"], ["urban", "Urban"]],
-  velo: [["mtb", "MTB"], ["road", "Road"], ["gravel", "Gravel"], ["e-bike", "E-Bike"], ["touring", "Touring"], ["urban", "Urban"], ["recreational", "Recreational"]],
+  velo: [["mtb", "MTB"], ["road", "Road"], ["gravel", "Gravel"], ["e-bike", "E-Bike"], ["bikepacking", "Bikepacking"], ["touring", "Touring"], ["urban", "Urban"], ["recreational", "Recreational"]],
   "atv-ssv": [["recreational", "Recreațional"], ["touring", "Touring"], ["utility", "Utility"], ["sport", "Sport"], ["off-road", "Off-road"]],
   snow: [["trail", "Trail"], ["mountain", "Mountain"], ["utility", "Utility"], ["expeditie", "Expediție"]],
   marine: [["jet-ski", "Jet Ski"], ["boating", "Recreational Boating"], ["wakeboard", "Wakeboard"], ["watersports", "Watersports"], ["sup", "SUP"]],
@@ -51,7 +51,7 @@ export const kitRules = {
   } satisfies Record<KitSeason, string[]>,
   preferred: ["airoh-commander-2", "shoei-hornet-adv", "revit-sand-4-h2o", "moto-touring-trousers", "sidi-adventure-2", "castelli-endurance-jersey",
     "shimano-xc7", "klim-dakar-pro", "airoh-aviator-3-snow", "klim-ripsa-jacket", "fxr-x-cross-boa", "seadoo-motion-vest", "mares-flexa-54"],
-  optionalActivity: { mtb: ["goggles"], road: ["light"], gravel: ["backpack"], touring: ["backpack", "light", "maintenance"], "e-bike": ["light"], utility: ["winch"], wakeboard: ["gloves"], sup: ["drybag"] } as Record<string, string[]>,
+  optionalActivity: { bikepacking: ["backpack", "light", "maintenance"], mtb: ["goggles"], road: ["light"], gravel: ["backpack"], touring: ["backpack", "light", "maintenance"], "e-bike": ["light"], utility: ["winch"], wakeboard: ["gloves"], sup: ["drybag"] } as Record<string, string[]>,
   optionalSeason: { iarna: ["heat"], toamna: ["light"], primavara: [], vara: [], "tot-anul": [] } as Record<KitSeason, readonly string[]>,
 };
 export function kitHref(params: { univers?: UniverseId; activitate?: string; sezon?: string; vehicleId?: string; vehicleDefinitionId?: string; vehicleVariantId?: string; productId?: string; variantId?: string; sursa?: string; articol?: string; categorie?: string; scop?: "trusa-pana"; montaj?: "camera"|"tubeless" } = {}) {

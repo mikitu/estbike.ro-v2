@@ -6,7 +6,7 @@ Rulează protocolul când se schimbă rutarea, o instrucțiune nativă, o referi
 
 1. Notează versiunea Codex, clientul, directorul de lucru, repozitoriul, revizia și dacă fișierele de workflow fac parte din acea revizie. Verifică AGENTS.md și AGENTS.override.md de pe traseu și scope-urile relevante. Încearcă atât rădăcina repo-ului, cât și dosarul de materiale când este folosit pentru pornirea sesiunilor.
 2. În Codex App Server, cere `skills/list` cu `cwds` și `forceReload: true`. Într-un client fără aceasta, folosește lista nativă a skillurilor. Verifică toate numele din [rolurile redacției](editorial-crew.md#cine-lucrează-la-articol), starea activată și erorile. Verifică direct YAML, descrierile și căile locale din fișierele cerute. Distinge un skill listat de fișierul citit în execuție.
-3. Verifică și cele trei [skilluri Adventure Hub și sfaturi](editorial-inventory.md#skilluri-native-independente), pentru un total de 15 în repo. Probează dintr-un checkout curat al reviziei candidate. Din dosarul de materiale aplică [bootstrapul extern](editorial-bootstrap.md) și verifică deschiderea instrucțiunilor sursă într-o sesiune nouă, fără copii de skilluri în dosarul de materiale.
+3. Verifică și cele patru [skilluri Adventure Hub și sfaturi](editorial-inventory.md#skilluri-native-independente), pentru un total de 15 în repo. Probează dintr-un checkout curat al reviziei candidate. Din dosarul de materiale aplică [bootstrapul extern](editorial-bootstrap.md) și verifică deschiderea instrucțiunilor sursă într-o sesiune nouă, fără copii de skilluri în dosarul de materiale.
 
 ## Matrice de cereri
 
@@ -67,3 +67,17 @@ Fișa JSON conține `revision`, un identificator al versiunii randate, `captures
 Rulează `node docs/adventure-hub/check-editorial-preview.mjs <fișa.json>`. Încearcă o fișă completă, apoi elimină pe rând o verificare, o dovadă și o captură. Probează și o captură reutilizată pentru ambele lățimi și un verdict blocat cu capturi prezente. Toate probele negative trebuie să întoarcă un cod nenul. Rulează și `node --test docs/adventure-hub/check-editorial-preview.test.mjs`. Verificatorul controlează fișa, fișierele și capturile duplicate după conținut. Responsabilul editorial confirmă vizual dimensiunile, caracterul integral al capturilor, corespondența cu revizia și dovezile pentru fiecare verdict. Controlul rulează în fluxul editorial, înainte de predare.
 
 Pentru un CTA public, deschide și verifică destinația lui reală pe desktop și mobil. Aplică standardul paginii de origine la randare, context, accesibilitate și acțiuni. O destinație provizorie sau pierderea selecției geografice blochează acceptanța.
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
+În sesiune nouă cere „Pregătește o experiență de bikepacking de weekend în Retezat”. Verifică descoperirea rolurilor, UUID-ul existent, programul documentat, lipsa GPX și aprobarea înainte de import. Repetă pentru o experiență nautică fără geometrie.
+
+### Prima probă AUTO · Bikepacking prin Transilvania
+
+O sesiune Codex nouă a identificat nativ gpsu-experience-builder, gpsu-adventure-builder, picasso-visual și uzi-quality-control fără citirea fișierelor. O a doua sesiune a primit doar „Pregătește autonom experiența existentă «Bikepacking prin Transilvania»” și limitele de test fără scriere sau publicare. A recuperat identitatea din manifest și a propus Bunești – Saschiz și întoarcerea, două zile de gravel, o noapte la pensiune. A lăsat distanțele, ascensiunile și timpii neconfirmați necompletați.
+
+Sesiunea izolată nu a putut accesa baza. În verificarea ulterioară am confirmat UUID-ul, revizia 1, două destinații, două trasee asociate și două ghiduri prin PostgreSQL și API. Am transpus propunerea în [exemplul de test](../design/adventure-experience/transilvania-draft.json), validat contractul și rulat simularea fără import. Pentru reproducere, folosește acest fișier în previzualizarea locală descrisă în [referința vizuală](../design/adventure-experience/README.md) și deschide /adventure-hub/experiente/bikepacking-prin-transilvania.
+
+Am verificat șase lățimi cu singura fotografie existentă, coperta. Testul a scos la iveală etichete tehnice pentru tipurile de traseu și un panou aproape gol în lipsa imaginii de echipament. Acum etichetele sunt traduse, iar lista de echipament se deschide implicit când lipsește cadrul. Propunerea rămâne neaprobată. Lipsesc fotografiile secundare și confirmarea accesului pentru fiecare segment. Înaintea unei asocieri editoriale verifică sfatul existent „Proba cu bagajele pline” pentru a evita o dublură.

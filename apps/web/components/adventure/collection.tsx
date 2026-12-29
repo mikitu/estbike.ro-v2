@@ -51,7 +51,7 @@ export function CollectionMap({rows,tracks=false,details=false,relief,label="Rep
     <RegionalPreview markers={markers} relief={relief} tracks={tracks} label={label} routeDetail={false}/>
     {relief && <MapAttribution layers={usesCopernicus ? ["naturalEarth", "copernicus90"] : ["naturalEarth"]} className="collection-preview-attribution"/>}
   </>;
-  if(variant==="route")return <RegionalPreview markers={markers} relief={relief} tracks={tracks}
+  if(variant==="route")return <RegionalPreview markers={markers} relief={relief??nationalRelief.image} tracks={tracks}
     label={label} planningSegments={planningSegments} routeDetail/>;
   if(!markers.length)return null;
   const lines=tracks?markers.flatMap(r=>r.route?.geometry.coordinates??[]):[];
@@ -111,7 +111,7 @@ function RegionalPreview({markers,relief,tracks,label,routeDetail,planningSegmen
   markers:MapMarker[];relief?:string;tracks:boolean;label:string;routeDetail:boolean;planningSegments?:number[][][];planningRelief?:ReliefRegion;
 }){
   const marker = markers[0];
-  const lines=tracks?marker?.route?.geometry.coordinates??[]:[];
+  const lines=tracks?(routeDetail?markers.flatMap(entry=>entry.route?.geometry.coordinates??[]):marker?.route?.geometry.coordinates??[]):[];
   const point=marker?.point ?? [25,45.5];
   const visibleMarkers = routeDetail ? markers : markers.slice(0, 1);
   const extentLines=planningSegments ?? lines;

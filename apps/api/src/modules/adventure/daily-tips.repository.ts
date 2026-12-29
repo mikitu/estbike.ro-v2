@@ -81,8 +81,7 @@ export class DailyTips {
     return tip;
   }
 
-  create(actor: string, input: Fields) {
-    const id = randomUUID();
+  create(actor: string, input: Fields, id: string = randomUUID()) {
     return commercialWrite(this.db, actor, 'adventure.daily-tip.create', id, async db => {
       await db.query(`INSERT INTO adventure_daily_tips (id,headline,content,universe,category,created_by,updated_by)
         VALUES ($1,$2,$3,$4,$5,$6,$6)`, [id, input.headline, input.content, input.universe, input.category, actor]);

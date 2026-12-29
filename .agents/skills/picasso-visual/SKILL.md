@@ -82,3 +82,10 @@ Compară refinările cu [randarea canonică Zărnești](../../../docs/design/adv
 ## Adventure Map — Canonical Cartographic Standard
 
 Păstrează [compoziția aprobată și standardul cartografic](../../../docs/design/adventure-map/README.md) în toate cele trei moduri. Folosește relief verde închis, măsliniu și gri neutru, ape albastre, drumuri discrete și etichete ierarhizate. Culorile apar în sursa geografică. Păstrează accentele roșii pentru selecție, grupuri cu numărul real și acțiunea canonică. Pe desktop verifică Explorerul cu hero panoramic, filtre în stânga și fișă în hartă. În modurile contextuale verifică fișa din dreapta. Pe mobil verifică harta, lizibilitatea atribuirii și panoul pliabil. Folosește capturile versionate la comparație.
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
+
+Folosește capturile canonice preview-*.webp pentru proporții. Păstrează fotografia principală, cronologia și panoul de echipament. Alege alte cadre pentru primele patru miniaturi când sunt disponibile. Verifică fiecare decupaj pe mobil, proporția cardului unic și proveniența imaginilor.

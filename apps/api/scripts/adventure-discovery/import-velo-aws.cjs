@@ -109,4 +109,4 @@ async function putAsset(storage, version, id, bytes) {
   return { bucket, key, mime: assetMime };
 }
 
-module.exports = { awsTarget, verifyDatabase, putAsset, ImportTargetError };
+module.exports = { awsTarget, verifyDatabase, putAsset, verifyExistingObject, ImportTargetError };

@@ -287,3 +287,8 @@ Do not independently redesign approved interfaces.
 Check shared equipment comparisons, per-product evidence and all five geographical collections against the [comparison and destination report](docs/adventure-hub/water-choices-acceptance.md).
 
 Keep buying guides, vehicle reviews and geographical collections in the shared versioned block registry. Validate new presentation settings in KM0 and WEB, including preview and mobile. Check the five vehicle universes against the [acceptance matrix](docs/adventure-hub/snow-marine-acceptance.md). Keep technical data scoped to the verified trim, year, market and units. Seasonal discovery never grants activity access. Category illustrations and kit preferences cannot establish product compatibility or public stock.
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
