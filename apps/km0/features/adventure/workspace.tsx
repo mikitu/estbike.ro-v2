@@ -1,3 +1,4 @@
+import { ExperienceCalendar } from "./experience-calendar";
 import { ExperienceStudio } from "./experience-studio";
 import { Suspense } from "react";
 import { DashboardLoading } from "../../components/dashboard";
@@ -101,7 +102,8 @@ export async function AdventureWorkspace(props:Props) {
     }
   } else if (section==="adventure-calendar") {
     body=await Calendar(props,canManage);
-    actions=id?<ActionLink href={path}>Înapoi la calendar</ActionLink>:canManage&&<ActionLink primary href={path+"/nou"}>Adaugă sesiune</ActionLink>;
+    if(!id)return body;
+    actions=<ActionLink href={path}>Înapoi la calendar</ActionLink>;
   } else if (section==="adventure-organizatori") {
     if (id) {
       const record=id==="nou"?undefined:await api.get("/v1/staff/adventure/organisers/{id}",{params:{id}});
@@ -181,30 +183,7 @@ async function DiscoverySettings({api,path,query}:Props, canPublish:boolean) {
   </>;
 }
 
-const dayKey = (date: Date) => new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bucharest",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
-const atDay = (day: string) => new Date(day+"T12:00:00Z");
-function shift(date:Date,days:number) {
-  const copy=new Date(date);
-  copy.setUTCDate(copy.getUTCDate()+days);
-  return copy;
-}
-function calendarBoundary(date:Date) {
-  const day=date.toISOString().slice(0,10);
-  const sample=new Date(day+"T00:00:00Z");
-  const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Bucharest",hour:"2-digit",hourCycle:"h23"}).format(sample));
-  return new Date(sample.valueOf()-hour*3600000).toISOString();
-}
-
 async function Calendar({api,path,id,query,principal}:Props,canManage:boolean) {
-  const view=query.view==="month"?"month":query.view==="week"?"week":"agenda";
-  const today=dayKey(new Date());
-  const selected=/^\d{4}-\d{2}-\d{2}$/.test(query.date??"")&&Number.isFinite(atDay(query.date!).valueOf())?query.date!:today;
-  const focus=atDay(selected);
-  const monthStart=atDay(selected.slice(0,7)+"-01");
-  const weekStart=shift(focus,-((focus.getUTCDay()+6)%7));
-  const start=view==="month"?shift(monthStart,-((monthStart.getUTCDay()+6)%7)):view==="week"?weekStart:focus;
-  const days=view==="month"?42:7;
-  const end=shift(start,days);
   const [organisers,locationPage]=await Promise.all([
     api.get("/v1/staff/adventure/organisers",{query:{limit:100}}),
     principal.permissions.includes("locations.read")?api.get("/v1/staff/locations",{}):undefined,
@@ -224,13 +203,11 @@ async function Calendar({api,path,id,query,principal}:Props,canManage:boolean) {
     </section>}<SessionEditor path={path} record={session} canManage={canManage} experience={experience?.kind==="experience"?{id:experience.id,name:experience.title}:undefined} locations={locations}/></>;
   }
   const status=["scheduled","open","cancelled","completed","postponed"].find(value=>value===query.status) as Params<"listAdventureSessions">["status"];
-  const page=await api.get("/v1/staff/adventure/sessions",{query:{...pageQuery(query),universe:universe(query),organiserId:word(query.organiserId),
-    locationId:word(query.locationId),experienceId:word(query.experienceId),status,
-    upcoming:query.upcoming==="true"?"true":undefined,from:calendarBoundary(start),until:view==="agenda"?undefined:calendarBoundary(end)}});
-  const link=(input:Record<string,string|undefined>)=>path+"?"+new URLSearchParams(Object.entries<string|undefined>({...query,...input,offset:undefined})
-    .filter((pair):pair is [string,string]=>!!pair[1]));
-  const nextMonth=(delta:number)=>new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth()+delta,1,12)).toISOString().slice(0,10);
-  return <><FilterToolbar path={path} label="Filtre calendar" automatic resetHref={path} className="adventure-filters">
+  return <ExperienceCalendar api={api} path={path} manage={canManage} query={query} paging={pageQuery(query)}
+    filters={{universe:universe(query),organiserId:word(query.organiserId),locationId:word(query.locationId),
+      experienceId:word(query.experienceId),status,upcoming:query.upcoming==="true"?"true":undefined}}
+    toolbar={(view,selected)=>
+    <FilterToolbar key={JSON.stringify(query)} path={path} label="Filtre calendar" automatic resetHref={path+"?view="+view+"&date="+selected} className="cal-filters">
     <input type="hidden" name="view" value={view}/><input type="hidden" name="date" value={selected}/>
     {query.experienceId&&<input type="hidden" name="experienceId" value={query.experienceId}/>}
     {!query.experienceId&&universeFilter(query)}
@@ -238,21 +215,7 @@ async function Calendar({api,path,id,query,principal}:Props,canManage:boolean) {
     <Options name="organiserId" label="Organizator" items={organisers.items} value={query.organiserId}/>
     {locations.length>0&&<Options name="locationId" label="Locație" items={locations} value={query.locationId}/>}
     {filterSelect("status","Stare",Object.fromEntries(["scheduled","open","cancelled","completed","postponed"].map(value=>[value,state(value)])),query.status)}
-  </FilterToolbar><div className="adventure-actions">
-    {(["month","week","agenda"] as const).map(value=><ActionLink key={value} primary={view===value} href={link({view:value})}>
-      {{month:"Lună",week:"Săptămână",agenda:"Agendă"}[value]}</ActionLink>)}
-    {view!=="agenda"&&<><ActionLink href={link({date:view==="month"?nextMonth(-1):dayKey(shift(focus,-7))})}>Anterior</ActionLink>
-      <strong>{new Intl.DateTimeFormat("ro-RO",{month:"long",year:"numeric",timeZone:"Europe/Bucharest"}).format(focus)}</strong>
-      <ActionLink href={link({date:view==="month"?nextMonth(1):dayKey(shift(focus,7))})}>Următor</ActionLink></>}
-  </div>
-  {view==="agenda"?<Registry page={page} path={path} query={query} columns={["Experiență","Început","Organizator","Locație","Locuri","Stare","Acțiuni"]}
-    rows={page.items.map(item=>({key:item.id,cells:[item.title,RomanianDate(item.startsAt),item.organiser??"—",item.location??"—",
-      item.confirmed+" / "+item.capacity,state(item.status),open(path+"/"+item.id,"Deschide sesiunea")]}))}/>:
-    <div className="table-card"><div className="adventure-calendar">{Array.from({length:days},(_,index)=>{
-      const date=shift(start,index),key=dayKey(date);
-      return <section key={key}><h3>{new Intl.DateTimeFormat("ro-RO",{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/Bucharest"}).format(date)}</h3>
-        {page.items.filter(item=>dayKey(new Date(item.startsAt))===key).map(item=><p key={item.id}><ActionLink href={path+"/"+item.id}>{item.title}</ActionLink></p>)}</section>;
-    })}</div><Pagination page={page} base={path} state={query} resize/></div>}</>;
+  </FilterToolbar>}/>;
 }
 
 async function Enquiries({api,path,id,query,principal}:Props) {
