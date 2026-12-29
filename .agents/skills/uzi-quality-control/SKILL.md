@@ -93,3 +93,15 @@ Verifică [standardul Adventure Map](../../../docs/design/adventure-map/README.m
 Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
 
 Compară aceleași șase lățimi înainte și după import, fără manifest la a doua citire. Verifică revizia, UUID-urile, idempotența, ordinea în KM0, contractul public, drepturile, tastatura, clipboardul, kitul și destinațiile legăturilor. Raportează diferențele și limitele măsurătorilor.
+
+## Acceptare KM0
+
+Aplică [standardul KM0](../../../docs/design/km0-ui-standards.md#dashboarduri). Compară în Chromium referința la rezoluția originală și capturile la 1920, 1440, 1280, 1024, 768 și 390 px. Verifică decupajele, contrastul, densitatea, tastatura, filtrele și fiecare destinație. Compară totalurile cu registrele pentru fiecare univers. Probează lipsa datelor, zero, erori și permisiuni. Corectează diferențele și prezintă capturi noi. Separă rezultatele automate de verdictul vizual al proprietarului.
+
+## KM0 · Acceptarea fișelor de entitate
+
+Deschide standardul de editare din [Picasso](../picasso-visual/SKILL.md) și [matricea celor 11 taburi](../../../docs/design/km0/experiente/README.md). Pentru fiecare tab inspectează în Chromium antetul, starea, densitatea, lățimile în funcție de conținut, tabul activ, ordinea de focus și acțiunile. Verifică desktop, tabletă și mobil fără depășirea paginii. Arhivează fiecare tab pe desktop și cel puțin identitatea, conținutul, itinerarul, galeria, previzualizarea și publicarea pe mobil.
+
+Pe date locale izolate verifică valori reale la reîncărcare, ordonare, selecții canonice, duplicate, revizie concurentă, validare, anulare, navigare cu modificări nesalvate și protecția celorlalte taburi. Verifică miniaturi, metadate, drepturi și protecția resurselor comune. Compară ciorna cu rendererul WEB la trei dimensiuni. Verifică permisiunile, blocajele reale, tranzițiile și auditul. Marchează separat ce nu s-a putut testa. Buildul și testele API nu acordă acceptare vizuală. Cere verdictul proprietarului după comparația tuturor capturilor.
+
+În Chromium măsoară distanțele dintre ultimul câmp și bara de acțiuni (minimum 16 px) și dintre butoane (12 px orizontal sau vertical). Verifică explicit Recomandări cu listă goală și editare deschisă, Asocieri cu liste de lungimi diferite, bara fixată, mesaje de stare și trecerea pe rând nou la 390 px. Confirmă că antetele secțiunilor se disting de etichetele câmpurilor.

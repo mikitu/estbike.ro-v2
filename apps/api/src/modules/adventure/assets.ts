@@ -169,13 +169,14 @@ export class AdventureAssets {
       const record = await lockAssetOwner(db,content,article);
       const owner = article ? 'article_id' : 'content_id';
       if (input.detached !== undefined) {
-        if (record?.kind !== 'destination' || input.makeHero)
-          throw new BadRequestException('Actualizează separat coperta și vizibilitatea din galeria destinației.');
+        if (!record || !['destination','experience'].includes(record.kind) || input.makeHero)
+          throw new BadRequestException('Actualizează separat coperta și vizibilitatea din galerie.');
         const selected = await db.query(`SELECT 1 FROM adventure_media WHERE content_id=$1 AND id=$2 AND role IN ('hero','gallery','video')`,[content,id]);
         if (!selected.rowCount) throw new NotFoundException();
         if (input.detached) {
           const inUse = await db.query(`SELECT 1 FROM adventure_content c WHERE c.id=$1 AND (
-            c.details->>'featuredMediaId'=$2 OR c.details->>'videoMediaId'=$2
+            c.details->>'kitMediaId'=$2 OR c.details->'itinerary' @> jsonb_build_array(jsonb_build_object('mediaId',$2::text))
+            OR c.details->>'featuredMediaId'=$2 OR c.details->>'videoMediaId'=$2
             OR c.details->'points' @> jsonb_build_array(jsonb_build_object('mediaId',$2::text))
             OR c.details->'highlights' @> jsonb_build_array(jsonb_build_object('mediaId',$2::text))
             OR EXISTS (SELECT 1 FROM adventure_discovery_pages p WHERE p.hero_media_id=$2::uuid)
@@ -186,6 +187,11 @@ export class AdventureAssets {
           if (inUse.rowCount) throw new ConflictException('Înlocuiește sau elimină referințele către acest material înainte de ascundere.');
         }
       }
+      if (record?.kind==='experience' && input.makeHero) {
+        const used=await db.query(`SELECT 1 FROM adventure_content WHERE id=$1 AND (details->>'featuredMediaId'=$2
+          OR details->>'kitMediaId'=$2 OR details->'itinerary' @> jsonb_build_array(jsonb_build_object('mediaId',$2::text)))`,[content,id]);
+        if (used.rowCount) throw new ConflictException('Înlocuiește imaginea din itinerar înainte să o alegi drept copertă.');
+      }
       if (input.makeHero) {
         if (article || input.rights!=='cleared') throw new BadRequestException('Alege o imagine autorizată pentru copertă.');
         const candidate = await db.query(`SELECT 1 FROM adventure_media m
@@ -195,13 +201,13 @@ export class AdventureAssets {
         if (!candidate.rowCount) throw new BadRequestException('Alege o imagine din galeria fișei.');
         await db.query(`UPDATE adventure_media SET role='gallery' WHERE content_id=$1 AND id<>$2 AND role='hero' AND detached_at IS NULL`,[content,id]);
       }
-      const result = await db.query(`UPDATE adventure_media SET rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position),
+      const result = await db.query(`UPDATE adventure_media SET provenance=coalesce($12,provenance),illustrative=CASE WHEN role='evidence' THEN illustrative ELSE coalesce($13,illustrative) END,rights=$3,caption=$4,alt=$5,credit=$6,position=coalesce($7,position),
         role=CASE WHEN $8 THEN 'hero' ELSE role END,
         license_url=CASE WHEN $9 THEN $10 ELSE license_url END,
         detached_at=CASE WHEN $11::boolean THEN coalesce(detached_at,now()) WHEN NOT $11 THEN NULL ELSE detached_at END
         WHERE ${owner}=$1 AND id=$2 AND role<>'gpx'`,
       [content,id,input.rights,input.caption ?? null,input.alt ?? null,input.credit ?? null,input.position ?? null,input.makeHero ?? false,
-        input.licenseUrl !== undefined,input.licenseUrl ?? null,input.detached ?? null]);
+        input.licenseUrl !== undefined,input.licenseUrl ?? null,input.detached ?? null,input.provenance ?? null,input.illustrative ?? null]);
       if (!result.rowCount) throw new NotFoundException();
       return { id };
     });

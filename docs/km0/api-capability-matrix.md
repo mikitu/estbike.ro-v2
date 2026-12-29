@@ -304,3 +304,7 @@ Toate rutele de mai jos sunt sub `/v1/staff`. Citirile urmează permisiunile de 
 ### EST-92 · Echipamente, Snow și Marine
 
 Studio v1 acceptă equipment-cards, profiles, preparation compact și acțiuni contextuale în discovery. Căutarea autorizată după UUID-ul categoriei întoarce categoryAttributes din specificațiile catalogului. API validează asocierea. Sunt disponibile activitatea Snowmobile și câmpuri nautice ale configurației. [Teste și limite](../adventure-hub/snow-marine-acceptance.md).
+
+EST-168 · GET /v1/staff/adventure/dashboard furnizează sumar și liste limitate în aceeași citire. Filtrele queue, upcoming și pending aliniază registrele. Solicitările necesită adventure.enquiries. Clasificarea is_demo nu separă independent testele QA. Nu filtra după titlu.
+
+EST-169 · GET /v1/staff/adventure/experiences/{id}/preview și GET /v1/staff/adventure/disciplines necesită adventure.read. Filtrul experienceId leagă solicitările de fișă. Editarea recomandărilor, metadatele media și detașarea folosesc operații staff auditate. Salvarea fișei păstrează controlul reviziei. Previzualizarea versiunii salvate nu schimbă starea publică.

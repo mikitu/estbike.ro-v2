@@ -7,6 +7,7 @@ import type { operations } from "../../../../packages/contracts/api";
 import type { MutationResult } from "../../lib/mutation";
 import { requireSession } from "../../lib/session";
 import type { AdventureWrite } from "./config";
+import { experienceContent } from "./experience-write";
 import { destinationContent } from "./destination-write";
 
 type Body<K extends keyof operations> = operations[K] extends {requestBody:{content:{"application/json":infer T}}} ? T : never;
@@ -116,8 +117,8 @@ export async function mutate(operation: Operation, path: string, id: string | un
       case "record": {
         const previous = id ? await api.get("/v1/staff/adventure/records/{id}",{params}) : undefined;
         const body = read("kind")==="destination" && form.has("destinationTab")
-          ? destinationContent(form,previous) : content(form,previous?.details);
-        if (previous && body.kind==="experience") {
+          ? destinationContent(form,previous) : form.has("experienceTab")?experienceContent(form,previous):content(form,previous?.details);
+        if (previous && body.kind==="experience" && !form.has("experienceTab")) {
           // Preserve repeated blocks, custom headings and order when saving another tab.
           const changed = new Map(body.blocks?.map(block=>[block.type,block]));
           const last = new Map(previous.blocks.map((block,index)=>[block.type,index]));
@@ -191,14 +192,14 @@ export async function mutate(operation: Operation, path: string, id: string | un
       case "media-edit":
         await api.patch("/v1/staff/adventure/records/{id}/media/{asset}",{params:{...params,asset:read("asset")},body:{
           rights:read("rights") as Body<"updateAdventureMedia">["rights"],caption:optional("caption"),
-          alt:optional("alt"),credit:optional("credit"),makeHero:form.has("makeHero"),position:number("position"),
+          alt:optional("alt"),credit:optional("credit"),makeHero:form.has("makeHero"),provenance:optional("provenance"),illustrative:form.has("editIllustration")?form.has("illustrative"):undefined,position:number("position"),
           licenseUrl:form.has("licenseUrl")?optional("licenseUrl")??null:undefined,
         }});
         break;
       case "media-visibility": {
         const record=await api.get("/v1/staff/adventure/records/{id}",{params});
         const item=record.media.find(media=>media.id===read("asset"));
-        if (record.kind!=="destination"||!item) return {message:"Materialul nu este disponibil în această destinație."};
+        if (!["destination","experience"].includes(record.kind)||!item) return {message:"Materialul nu este disponibil în această destinație."};
         await api.patch("/v1/staff/adventure/records/{id}/media/{asset}",{params:{...params,asset:item.id},body:{
           rights:item.rights as Body<"updateAdventureMedia">["rights"],caption:item.caption??undefined,alt:item.alt??undefined,
           credit:item.credit??undefined,detached:form.has("detach"),
@@ -206,6 +207,13 @@ export async function mutate(operation: Operation, path: string, id: string | un
         break;
       }
       case "recommendation":
+        if (read("recommendation")) {
+          await api.patch("/v1/staff/adventure/records/{id}/recommendations/{recommendation}",{
+            params:{...params,recommendation:read("recommendation")},
+            body:form.has("remove")?{remove:true}:{role:read("role") as Body<"addAdventureRecommendation">["role"],notes:optional("notes")},
+          });
+          break;
+        }
         await api.post("/v1/staff/adventure/records/{id}/recommendations",{params,body:{
           role:read("role") as Body<"addAdventureRecommendation">["role"],target:read("target") as Body<"addAdventureRecommendation">["target"],
           id:read("targetId"),notes:optional("notes"),

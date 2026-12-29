@@ -36,3 +36,7 @@ Selectoarele comune afișează numele, regiunea și verificarea traseului. Colec
 ### EST-92 · Carduri de echipament
 
 Selectorul de categorii folosește căutarea existentă și legătură directă. Caracteristicile se filtrează după categorie, cu căutare și paginare. În Chromium am verificat reordonarea, salvarea unei ciorne Moto, reîncărcarea, previzualizarea și arhivarea. [Raport](../adventure-hub/snow-marine-acceptance.md).
+
+EST-168 · Dashboard Adventure Hub. Filtru și opt indicatori sincronizați, cinci panouri, verificare Chromium 390–2116 px. Primele două sesiuni locale nu au copertă. Aprobarea vizuală este în așteptare.
+
+EST-169 · [Fișa de experiență](../design/km0/experiente/README.md) folosește antet comun, 11 secțiuni, galerie, navigare internă și previzualizare WEB. Verificarea responsive include lățimi de 390, 768, 1024, 1280, 1440 și 1920 px. Acceptarea vizuală de către proprietar rămâne deschisă.

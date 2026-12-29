@@ -67,6 +67,18 @@ class AdventureStaffController {
     return this.content.collections(validate(contract.collectionQuery,query));
   }
 
+  @Get('experiences/:id/preview')
+  experiencePreview(@Req() { staff }: SessionRequest, @Param('id') raw:string) {
+    requirePermission(staff,'adventure.read');
+    return this.content.experiencePreview(id(raw));
+  }
+
+  @Get('disciplines')
+  disciplines(@Req() { staff }: SessionRequest) {
+    requirePermission(staff,'adventure.read');
+    return this.content.disciplines();
+  }
+
   @Get('destinations/:id/preview')
   @Header('Cache-Control','private, no-store')
   destinationPreview(@Req() { staff }: SessionRequest, @Param('id') raw: string) {
@@ -102,6 +114,13 @@ class AdventureStaffController {
   updateMedia(@Req() { staff }: SessionRequest, @Param('id') raw: string, @Param('asset') asset: string, @Body() body: unknown) {
     requirePermission(staff,'adventure.publish');
     return this.assets.updateMedia(staff.id,id(raw),id(asset),validate(contract.recordMediaUpdate,body));
+  }
+
+  @Patch('records/:id/recommendations/:recommendation')
+  changeRecommendation(@Req() { staff }: SessionRequest, @Param('id') raw:string,
+    @Param('recommendation') recommendation:string,@Body() body:unknown) {
+    requirePermission(staff,'adventure.manage');
+    return this.content.changeRecommendation(staff.id,id(raw),id(recommendation),validate(contract.recommendationChange,body));
   }
 
   @Post('records/:id/recommendations')

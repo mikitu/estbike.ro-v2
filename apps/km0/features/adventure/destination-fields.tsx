@@ -9,7 +9,7 @@ import { universeLabels, type AdventureRecord } from "./config";
 import { highlightLabels, preparationLabels, storyBlockLabels, verificationLabels, type DestinationDetails, type DestinationMedia } from "./destination-contract";
 type Reference = { id:string; title:string };
 
-function Repeatable<T>({prefix,title,add,items,max,editable,children}:{
+export function Repeatable<T>({prefix,title,add,items,max,editable,children}:{
   prefix:string; title:string; add:string; items:readonly T[]; max:number; editable:boolean;
   children:(item:T|undefined, name:string)=>ReactNode;
 }) {
