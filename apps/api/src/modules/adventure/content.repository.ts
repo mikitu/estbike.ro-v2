@@ -218,6 +218,12 @@ export class AdventureContent {
           FROM adventure_disciplines d WHERE d.content_id=c.id), '[]') AS disciplines,
         coalesce((SELECT jsonb_agg(jsonb_build_object('id',a.id,'slug',a.slug,'title',r.document->>'title') ORDER BY g.position)
           FROM adventure_content_guides g ${publishedGuideJoin} WHERE g.content_id=c.id AND ($3 OR NOT a.is_demo)), '[]') AS guides,
+        ARRAY(SELECT tip_id FROM adventure_content_tips WHERE content_id=c.id ORDER BY position) AS "dailyTipIds",
+        coalesce((SELECT jsonb_agg(jsonb_build_object('id',t.id,'headline',p.headline) ORDER BY p.headline)
+          FROM adventure_daily_tips t JOIN adventure_daily_tip_publications p ON p.tip_id=t.id AND p.version=t.published_version
+          WHERE c.kind='experience' AND t.withdrawn_at IS NULL
+          AND coalesce(t.scheduled_for::timestamp AT TIME ZONE 'Europe/Bucharest',t.first_published_at)<=statement_timestamp()
+          AND EXISTS(SELECT 1 FROM adventure_universes u WHERE u.content_id=c.id AND u.universe=p.universe)), '[]') AS "availableTips",
         ARRAY(SELECT organiser_id FROM adventure_supporting_organisers WHERE experience_id=c.id) AS "supportingOrganisers",
         coalesce((SELECT jsonb_agg(jsonb_build_object('id',m.id,'role',m.role,'rights',m.rights,'reference',m.reference,
           'caption',m.caption,'alt',m.alt,'credit',m.credit,'illustrative',m.illustrative,'provenance',m.provenance,
@@ -296,6 +302,8 @@ export class AdventureContent {
         WHERE rel.content_id=c.id AND t.published_version IS NOT NULL AND t.withdrawn_at IS NULL
         AND coalesce(t.scheduled_for::timestamp AT TIME ZONE 'Europe/Bucharest',t.first_published_at)<=statement_timestamp()
         ORDER BY rel.position) AS "dailyTipIds",
+      ARRAY(SELECT l.target_id FROM adventure_links l JOIN adventure_web_content($3) r ON r.id=l.target_id
+        WHERE l.source_id=c.id AND c.kind='experience' AND l.role='route' AND NOT r.is_demo) AS "linkedRouteIds",
       coalesce((SELECT jsonb_agg(jsonb_build_object('id',d.id,'slug',d.slug,'title',d.title,'region',d.details->>'region',
         'position',d.details->'position','points',coalesce(d.details->'points','[]'::jsonb)) ORDER BY d.slug)
         FROM adventure_links l JOIN adventure_web_content($3) d ON d.id=l.target_id
@@ -348,8 +356,8 @@ export class AdventureContent {
       const editorialConcept = input.editorialConcept ?? previous?.editorial_concept ?? false;
       if (editorialConcept && (input.kind === 'destination' || previous?.is_demo))
         throw new BadRequestException('Clasificarea editorială este disponibilă pentru trasee și experiențe canonice.');
-      if (editorialConcept && input.kind === 'experience' && (input.details.mode !== 'information' || input.details.operationalStatus !== 'planning'))
-        throw new BadRequestException('O idee de experiență se publică în modul informativ, în starea de planificare.');
+      if (editorialConcept && input.kind === 'experience' && (input.details.mode !== 'information' || input.details.operationalStatus !== 'planning' || input.details.pricing !== 'unannounced' || input.details.indicativePrice || input.details.maximumParticipants || input.details.minimumParticipants))
+        throw new BadRequestException('Păstrează propunerea în starea de planificare, fără preț sau locuri, în modul informativ.');
       if (organiser) {
         const exists = await db.query('SELECT 1 FROM adventure_organisers WHERE id=$1 AND (NOT is_demo OR $2)',[organiser,previous?.is_demo ?? false]);
         if (!exists.rowCount) throw new BadRequestException('Alege un organizator disponibil pentru această experiență.');
@@ -391,6 +399,29 @@ export class AdventureContent {
             AND ($4='related' OR c.kind=$4) ON CONFLICT DO NOTHING`,
         [id,input.kind,link.id,link.role,previous?.is_demo ?? false]);
         if (!rowCount) throw new BadRequestException('Verifică elementele asociate.');
+      }
+      if (input.kind === 'experience') {
+        const d=input.details;
+        if ((d.difficulty || d.technicalDifficulty) && !d.assessmentSource)
+          throw new BadRequestException('Completează baza evaluării.');
+        const media = [...new Set([d.featuredMediaId,d.kitMediaId,...(d.itinerary??[]).map(day=>day.mediaId)].filter(Boolean))];
+        if (media.length && (await db.query("SELECT id FROM adventure_media WHERE content_id=$1 AND id=ANY($2::uuid[]) AND role='gallery' AND rights='cleared' AND detached_at IS NULL",[id,media])).rowCount!==media.length)
+          throw new BadRequestException('Alege imagini aprobate din galeria fișei.');
+        for (const day of d.itinerary??[]) for (const stage of day.stages??[]) {
+          if ((stage.routeId && !input.links.some(link=>link.role==='route' && link.id===stage.routeId)) ||
+              (stage.destinationId && !input.links.some(link=>link.role==='destination' && link.id===stage.destinationId)))
+            throw new BadRequestException('Asociază mai întâi traseele și destinațiile etapelor.');
+        }
+        if(input.dailyTipIds){
+          await db.query('DELETE FROM adventure_content_tips WHERE content_id=$1',[id]);
+          const tips = await db.query(`INSERT INTO adventure_content_tips(content_id,tip_id,position)
+            SELECT $1,t.id,array_position($2::uuid[],t.id)-1 FROM adventure_daily_tips t
+            JOIN adventure_daily_tip_publications p ON p.tip_id=t.id AND p.version=t.published_version
+            WHERE t.id=ANY($2::uuid[]) AND t.withdrawn_at IS NULL
+            AND coalesce(t.scheduled_for::timestamp AT TIME ZONE 'Europe/Bucharest',t.first_published_at)<=statement_timestamp()
+            AND p.universe=ANY($3::text[])`,[id,input.dailyTipIds,input.universes]);
+          if(tips.rowCount!==input.dailyTipIds.length) throw new BadRequestException('Verifică sfaturile asociate.');
+        }
       }
       if (input.guideIds) {
         await db.query('DELETE FROM adventure_content_guides WHERE content_id=$1', [id]);

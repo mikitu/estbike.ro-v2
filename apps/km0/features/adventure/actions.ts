@@ -79,7 +79,14 @@ function content(form: FormData, previous: Record<string,unknown> = {}): Adventu
   } };
   const amount = number("price");
   return { ...common,kind,organiserId:optional("organiserId"),supportingOrganisers:form.getAll("supportingOrganiser").filter((value):value is string=>typeof value==="string"&&!!value),
-    details:{ ...jsonDefaults,...discovery,type:optional("experienceType"),participationLevel:optional("participationLevel"),
+    dailyTipIds:form.has("itinerary")?selectedIds(form,"dailyTip"):undefined,
+    details:{ ...jsonDefaults,...discovery,
+      ...(form.has("itinerary")?{
+        itinerary:JSON.parse(read("itinerary")),nights:number("nights"),audience:optional("audience"),activity:optional("activity"),
+        difficulty:optional("difficulty"),technicalDifficulty:optional("technicalDifficulty"),assessmentSource:optional("assessmentSource"),
+        points:points(read("points")),featuredMediaId:optional("featuredMediaId"),kitMediaId:optional("kitMediaId"),
+        verification:optional("notes")?{notes:read("notes"),verifiedOn:optional("verifiedOn")}:undefined,
+      }:{}),type:optional("experienceType"),participationLevel:optional("participationLevel"),
       minimumAge:number("minimumAge"),durationMinutes:number("durationMinutes"),minimumParticipants:number("minimumParticipants"),
       maximumParticipants:number("maximumParticipants"),eligibility:optional("eligibility"),safety:optional("safety"),
       cancellation:optional("cancellation"),schedule:optional("schedule"),meetingInstructions:optional("meetingInstructions"),
@@ -110,6 +117,17 @@ export async function mutate(operation: Operation, path: string, id: string | un
         const previous = id ? await api.get("/v1/staff/adventure/records/{id}",{params}) : undefined;
         const body = read("kind")==="destination" && form.has("destinationTab")
           ? destinationContent(form,previous) : content(form,previous?.details);
+        if (previous && body.kind==="experience") {
+          // Preserve repeated blocks, custom headings and order when saving another tab.
+          const changed = new Map(body.blocks?.map(block=>[block.type,block]));
+          const last = new Map(previous.blocks.map((block,index)=>[block.type,index]));
+          body.blocks = previous.blocks.flatMap((block,index)=>{
+            if(last.get(block.type)!==index)return [block];
+            const replacement=changed.get(block.type);
+            changed.delete(block.type);
+            return replacement?[{...block,text:replacement.text}]:[];
+          }).concat([...changed.values()]);
+        }
         if (id) await api.patch("/v1/staff/adventure/records/{id}",{params,body});
         else created = (await api.post("/v1/staff/adventure/records",{body})).id;
         break;

@@ -95,9 +95,24 @@ export const contentInput = z.discriminatedUnion('kind', [
     start: position.optional(), end: position.optional(),
   }) }),
   z.strictObject({ ...common, kind: z.literal('experience'), organiserId: canonicalId.optional(),
+    dailyTipIds:z.array(canonicalId).max(10).optional(),
     supportingOrganisers: z.array(canonicalId).max(40).default([]),
     details: z.strictObject({
       ...discoveryDetails,
+      nights:z.int().min(0).max(365).optional(), audience:short.optional(), activity:short.optional(),
+      difficulty:short.optional(), technicalDifficulty:short.optional(), assessmentSource:long.optional(),
+      featuredMediaId:canonicalId.optional(), kitMediaId:canonicalId.optional(),
+      points:points.optional(), verification:z.strictObject({notes:long,verifiedOn:z.iso.date().optional()}).optional(),
+      itinerary:z.array(z.strictObject({
+        title:short, description:long, start:short.optional(), finish:short.optional(), mediaId:canonicalId.optional(),
+        distanceMeters:positive.optional(), elevationGainMeters:z.int().nonnegative().optional(), durationMinutes:positive.optional(),
+        accommodation:short.optional(), preparation:long.optional(), evidence: https.optional(),
+        stages:z.array(z.strictObject({
+          title:short, activity:short.optional(), transport:short.optional(), description:long.optional(),
+          routeId:canonicalId.optional(), destinationId:canonicalId.optional(),
+        })).max(50).optional(),
+      }).refine(day => !!day.evidence || [day.distanceMeters,day.elevationGainMeters,day.durationMinutes].every(v=>v===undefined),
+        'Documentează valorile etapei.')).max(90).optional(),
       type: short.optional(), participationLevel: short.optional(), minimumAge: z.number().int().min(0).max(120).optional(),
       durationMinutes: positive.optional(), minimumParticipants: positive.optional(), maximumParticipants: positive.optional(),
       equipmentIncluded: z.boolean().optional(), vehicleIncluded: z.boolean().optional(), guideIncluded: z.boolean().optional(),
@@ -269,6 +284,8 @@ export const staffContentDetail = contentRow.extend({
   restrictions: z.array(z.object({ id: z.uuid(), route_version_id: z.uuid(), kind: z.string(),
     description: z.string(), source_reference: z.string() })),
   recommendations: z.array(recommendationRow),
+  dailyTipIds:z.array(canonicalId).optional(),
+  availableTips:z.array(z.object({id:canonicalId,headline:short})).optional(),
   guides: z.array(z.object({ id: canonicalId, slug, title: z.string() })),
   history: z.array(z.object({ action: z.string(), actor: z.string(), at: z.iso.datetime() })),
 });
@@ -300,6 +317,7 @@ export const publicContentDetailBase = publicContentRow.extend({
   disciplines: common.disciplines.unwrap(),
   guides: z.array(discoveryGuide),
   dailyTipIds: z.array(canonicalId),
+  linkedRouteIds:z.array(canonicalId).optional(),
   linkedDestinations: z.array(z.object({ id: canonicalId, slug, title: z.string(), region: z.string().nullable(),
     position: position.nullable(), points })),
 });

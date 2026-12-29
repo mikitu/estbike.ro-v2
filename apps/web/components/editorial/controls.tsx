@@ -97,7 +97,7 @@ export function GalleryStrip({label,children,products=false}:{label:string;child
   </div>;
 }
 
-export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;caption:string}[];variant?:"route"}) {
+export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;caption:string}[];variant?:"route"|"experience"|"feature"}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [index,setIndex]=useState(0);
   const active=photos[index];
@@ -108,12 +108,12 @@ export function PhotoGallery({photos, variant}:{photos:{src:string;alt:string;ca
   }
   function step(n:number) {setIndex(i=>(i+n+photos.length)%photos.length);}
   return <div className={variant==="route"?"ed-photo-gallery rf-photo-gallery":"ed-photo-gallery"}>
-    <div>{photos.slice(0,4).map((photo,i)=><button key={i} type="button" onClick={()=>open(i)} aria-label={"Mărește fotografia "+(i+1)+" · "+photo.alt}>
+    <div>{photos.slice(0,variant==="feature"?1:4).map((photo,i)=><button key={i} type="button" onClick={()=>open(i)} aria-label={"Mărește fotografia "+(i+1)+" · "+photo.alt}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Shared with the staff preview. */}
       <img src={photo.src} alt={photo.alt} loading="lazy"/>
     </button>)}</div>
     {variant==="route"?<button className="rf-gallery-next" type="button" aria-label="Vezi galeria completă" onClick={()=>open(0)}><ChevronRight aria-hidden="true"/></button>:
-      <button type="button" onClick={()=>open(0)}>Vezi galeria completă ↗</button>}
+      variant==="feature"?null:<button type="button" onClick={()=>open(0)}>{variant==="experience"?"Vezi toată galeria ("+photos.length+") →":"Vezi galeria completă ↗"}</button>}
     <dialog aria-label="Galerie foto" ref={dialog} onKeyDown={e=>{
       if (e.key==="ArrowLeft") step(-1);
       if (e.key==="ArrowRight") step(1);

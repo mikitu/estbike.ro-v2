@@ -66,6 +66,7 @@ Inventarul nativ cuprinde cele 12 [roluri ale redacției](editorial-crew.md#cine
 | --- | --- | --- |
 | [Nea Gică · `nea-gica-daily-tips`](../../.agents/skills/nea-gica-daily-tips/SKILL.md) | Sfatul zilei și răspunsuri scurte de atelier | [Daily Tips](daily-tips-authoring.md) |
 | [GPS-u’ · `gpsu-adventure-builder`](../../.agents/skills/gpsu-adventure-builder/SKILL.md) | Director de aventură și expediții, responsabil de conținutul canonic Adventure Hub | [Autorare Adventure Hub](adventure-authoring.md) |
+| [GPS-u’ Experience Builder · `gpsu-experience-builder`](../../.agents/skills/gpsu-experience-builder/SKILL.md) | Experiențe canonice | [Referință](../design/adventure-experience/README.md) |
 | [GPS-u’ Destination Builder · `gpsu-destination-builder`](../../.agents/skills/gpsu-destination-builder/SKILL.md) | Companion pentru destinații canonice | [Referință destinație](../design/adventure-destination/README.md) · [Exemplu versionat](zarnesti-destination-import.md) |
 
 [Acceptanța GPS-u’](gpsu-acceptance.md) documentează descoperirea nativă și verificarea primei colecții VELO.

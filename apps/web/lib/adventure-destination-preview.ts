@@ -15,7 +15,7 @@ type PreviewManifest = {
 
 const local = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-async function localPreviewFile<T>(path: string | undefined): Promise<T | undefined> {
+export async function localPreviewFile<T>(path: string | undefined): Promise<T | undefined> {
   const apiHost = URL.parse(process.env.ESTBIKE_API_BASE_URL ?? "")?.hostname;
   if (!path || !apiHost || !local.has(apiHost) || process.env.NODE_ENV !== "development") return;
   const requestHost = URL.parse("http://" + (await headers()).get("host"))?.hostname;

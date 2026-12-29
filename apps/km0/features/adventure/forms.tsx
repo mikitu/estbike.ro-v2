@@ -1,3 +1,4 @@
+import { Itinerary } from "./itinerary";
 import type { ReactNode } from "react";
 import { AdventureTrack } from "./track";
 import { CataloguePicker } from "../../components/catalogue-picker";
@@ -60,7 +61,7 @@ export function RecordEditor({record,kind,path,canManage,canPublish,organisers,t
     ["general","Prezentare generală"],["editorial","Conținut editorial"],
     ...(kind==="destination"?[["localizare","Localizare și puncte de interes"]]:[]),
     ...(kind==="route"?[["traseu","Caracteristici traseu"],["gpx","Hartă și GPX"],["acces","Acces, restricții și dovezi"]]:[]),
-    ...(kind==="experience"?[["conditii","Condiții de participare"],["sesiuni","Sesiuni și solicitări"]]:[]),
+    ...(kind==="experience"?[["itinerar","Itinerar"],["conditii","Condiții de participare"],["sesiuni","Sesiuni și solicitări"]]:[]),
     ["asocieri","Asocieri"],["media","Galerie media"],["recomandari","Recomandări"],["previzualizare","Previzualizare"],
     ["publicare","SEO și publicare"],["istoric","Istoric și audit"],
   ];
@@ -104,6 +105,19 @@ export function RecordEditor({record,kind,path,canManage,canPublish,organisers,t
         value={Array.isArray(data.stages)?data.stages.map(stage=>stage.title+" | "+stage.description).join("\n"):undefined}/>
       <TextField name="points" label="Puncte de interes (denumire | descriere | latitudine | longitudine, câte unul pe rând)" optional
         value={pointLines(data.points)}/></>),
+    itinerar:record&&kind==="experience"&&<>
+      {grid(<>{input(data,"nights","Nopți","number")}{input(data,"audience","Public")}
+        {input(data,"activity","Activitate")}{input(data,"difficulty","Dificultate fizică")}
+        {input(data,"technicalDifficulty","Dificultate tehnică")}{textarea(data,"assessmentSource","Baza evaluării")}
+        {textarea({notes:(data.verification as {notes?:string})?.notes},"notes","Dovezi și restricții")}
+        {input({verifiedOn:(data.verification as {verifiedOn?:string})?.verifiedOn},"verifiedOn","Data verificării","date")}
+        <TextField name="points" label="Repere (denumire | descriere | latitudine | longitudine)" optional value={pointLines(data.points)}/>
+      </>)}
+      <h3>Sfaturi Nea Gică</h3>
+      {(record.availableTips??[]).map(t=><label key={t.id} className="adventure-check"><input name="dailyTip" type="checkbox" value={t.id} defaultChecked={record.dailyTipIds?.includes(t.id)}/>{t.headline}</label>)}
+      {!record.availableTips?.length&&<p>Nu există sfaturi publicate în universurile selectate.</p>}
+      <Itinerary record={record} key={record.revision}/>
+    </>,
     conditii:grid(<>{input({experienceType:data.type},"experienceType","Tip experiență")}{input(data,"participationLevel","Nivel de participare")}
       {input(data,"minimumAge","Vârstă minimă","number")}{input(data,"durationMinutes","Durată (min)","number")}
       {rangeFields(data.planningDurationMinutes,"planningDuration","Estimare durată (min)")}
@@ -175,6 +189,9 @@ function RecordPreview({record}:{record:AdventureRecord}) {
       aria-label={record.hero.alt??undefined} style={{height:"clamp(140px, 25vw, 300px)",width:"100%",
         backgroundImage:`url(${JSON.stringify(adventureAsset(record.hero.reference,record.hero.id))})`}}/>}
     <p>{record.summary}</p>
+    {record.kind==="experience"&&Array.isArray(record.details.itinerary)&&record.details.itinerary.map((day,i)=>
+      <section key={i}><h3>Ziua {i+1} · {day.title}</h3><p>{day.description}</p>
+        <p>{day.stages?.map((stage:{title:string})=>stage.title).join(" → ")}</p><p>{day.accommodation}</p></section>)}
     {record.blocks.map((block,index)=><section key={index}><h3>{block.heading}</h3>
       <p style={{whiteSpace:"pre-wrap"}}>{block.text}</p></section>)}
   </article>;

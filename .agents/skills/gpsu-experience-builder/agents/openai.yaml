@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPS-u' — Experience Builder"
+  short_description: "Experiențe EST BIKE cu itinerar pe zile și hartă"
+  default_prompt: "Folosește $gpsu-experience-builder pentru a pregăti o experiență Adventure Hub."

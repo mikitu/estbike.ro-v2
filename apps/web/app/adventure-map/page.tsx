@@ -1,3 +1,4 @@
+import { loadExperience } from "../../lib/adventure-experience-preview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MapPin } from "lucide-react";
@@ -62,7 +63,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const key = destination ?? route ?? experience;
   const kind = destination ? "destination" : route ? "route" : "experience";
   const requested = destination ? await loadDestination(destination)
-    : key ? await adventureRead(client => client.detail(kind, key)) : undefined;
+    : kind==="experience"&&key ? await loadExperience(key) : key ? await adventureRead(client => client.detail(kind, key)) : undefined;
   const record = requested?.data?.isDemo ? undefined : requested?.data;
   const requestedUniverse = editorialQuery(query).universe;
   const universe = requestedUniverse && record?.universes.includes(requestedUniverse)
@@ -104,7 +105,19 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const geometry = record?.kind === "route" && !record.editorialConcept ? record.geometry : null;
   const destinationRecord = record?.kind === "destination" ? record as DestinationRecord : undefined;
   const destinationRoutes = destinationRecord?.destinationLinks?.routes.filter(route => !route.editorialConcept && !route.isDemo);
-  const lines = geometry?.coordinates ?? destinationRoutes?.flatMap(route => route.geometry?.coordinates ?? []) ?? overview?.lines ?? [];
+  const day = Number(queryText(query.zi));
+  const itinerary = record?.details.itinerary;
+  const stages = Array.isArray(itinerary) && Number.isInteger(day) ? itinerary[day-1]?.stages : undefined;
+  const dayRoutes = Array.isArray(stages) ? new Set(stages.map(stage=>stage.routeId)) : undefined;
+  const experienceRoutes = record?.kind === "experience" ? (await Promise.all(record.related
+    .filter(link => link.kind==="route").map(link=>adventureRead(client=>client.detail("route",link.slug)))))
+    .flatMap(({data})=>data && !data.isDemo && !data.editorialConcept && record.linkedRouteIds?.includes(data.id)
+      && (!dayRoutes || dayRoutes.has(data.id)) ? [data] : []) : undefined;
+  for (const route of experienceRoutes??[]) {
+    const first = route.geometry?.coordinates[0]?.[0];
+    if(first) points.push({id:route.id,kind:"route",title:route.title,position:{longitude:first[0],latitude:first[1]},href:detailHref("route",route.slug)});
+  }
+  const lines = geometry?.coordinates ?? experienceRoutes?.flatMap(route=>route.geometry?.coordinates??[]) ?? destinationRoutes?.flatMap(route => route.geometry?.coordinates ?? []) ?? overview?.lines ?? [];
   const candidate = record?.kind === "route" && record.editorialConcept && record.universes.includes("velo")
     ? getVeloPlanningLine(record.slug) : undefined;
   const planning = candidate && record ? {
@@ -115,7 +128,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const regionValue = record?.details.region;
   const region = linked?.region ?? (typeof regionValue === "string" ? regionValue : undefined);
   const stage = queryText(query.reper);
-  const selectedPoint = stage ? points.find(point => point.pointSlug === stage
+  const selectedPoint = stage ? points.find(point => point.id === stage || point.pointSlug === stage
     || (/^[1-9]\d{0,2}$/.test(stage) && point.pointIndex === Number(stage))) : undefined;
   const explorerSelection = !key ? queryText(query.selectie) : undefined;
   const initial = selectedPoint?.id ?? destinationRecord?.id
@@ -125,7 +138,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
     region: region ?? undefined, discipline: recordDiscipline,
     image: record.hero ? { src:mediaHref(record.hero), alt:record.hero.alt ?? "" } : undefined,
     metrics: [], gpx:undefined,
-    opportunities: destinationRecord ? [
+    opportunities: experienceRoutes?.length ? experienceRoutes.map(route=>({title:route.title,href:detailHref("route",route.slug),kind:"route" as const})) : destinationRecord ? [
       ...(destinationRecord.destinationLinks?.routes ?? []).map(route => ({ title: route.title, href: detailHref("route", route.slug), kind: "route" as const })),
       ...(destinationRecord.destinationLinks?.experiences ?? []).map(experience => ({ title: experience.title, href: detailHref("experience", experience.slug), kind: "experience" as const })),
     ] : undefined,

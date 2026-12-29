@@ -45,7 +45,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     (north - latitude) / (north - south) * height,
   ];
   const focus = planningSegments?.length ? planningSegments.flat()
-    : !lines.length && markers.length > 1 ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
+    : !region.showContext && !lines.length && markers.length > 1 ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
   const frame = focus.length ? fitPlanningMap(focus.map(project), width, height) : [0, 0, width, height];
   // Keep the start label clear of the zoom controls on short routes.
   const startOnRight = Boolean(planningSegments?.length && region.maxScale && markers[0]?.point &&
@@ -78,7 +78,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
         <g transform={`translate(${x},${y}) scale(${labelScale})`}>
           <path d="M0 0Q-8-6-8-12a8 8 0 0 1 16 0Q8-6 0 0Z" fill="#ad161e" stroke="#fff" strokeWidth="1.9"/>
           <circle cy="-12" r="2.4" fill="#fff"/>
-          {index === 0 && <text x={startOnRight ? -12 : 13} textAnchor={startOnRight ? "end" : "start"} y="-9" fill="white" fontSize={startOnRight ? 12 : 15} fontWeight="750" {...halo}>{title}</text>}
+          {(index === 0 || (region.showContext && markers.length === 2)) && <text x={startOnRight ? -12 : 13} textAnchor={startOnRight ? "end" : "start"} y="-9" fill="white" fontSize={startOnRight ? 12 : 15} fontWeight="750" {...halo}>{title}</text>}
         </g>
       </a>;
     })}

@@ -71,3 +71,8 @@ La rafinarea unei destinații aprobate, folosește [randarea canonică](../../..
 ## Adventure Map — Canonical Cartographic Standard
 
 Aplică [standardul canonic](../../../docs/design/adventure-map/README.md#adventure-map--canonical-cartographic-standard) în Explorer, destinații și trasee. Rezolvă entitățile după tip și slug canonic și menține selecția separată de legătura către fișă. Documentează în sursa editorială fiecare reper local și corelează-l cu poziția publică. Redă relieful și apele de fundal separat de datele traseului. Afișează geometria, profilul și GPX-ul găzduit numai pentru versiunea eligibilă. Pentru Delta Dunării Bike, trasează coridorul documentat doar într-o previzualizare izolată până la confirmarea accesului și aprobarea versiunii. În registrul public rămân reperele eligibile. Păstrează restricțiile Piatra Craiului MTB inclusiv în previzualizările locale.
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.

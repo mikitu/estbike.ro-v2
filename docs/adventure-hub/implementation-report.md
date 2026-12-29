@@ -40,3 +40,7 @@ KM0 uses the Adventure Hub configuration for the featured experience and guide s
 The local API suite reported 83 passing tests and three optional skips. Chromium verified the KM0 discovery configuration, route editing at desktop and mobile widths, and the persistence of a separate test draft.
 
 The [VELO acceptance report](velo-discovery-acceptance.md) records the reference comparison, the five Chromium widths and the AWS rollout. The [AWS import procedure](velo-discovery-import.md#rulare-în-aws) describes the dedicated task and repeatable import.
+
+## EST-141 · Experience Builder
+
+[Decizie](../decisions/0052-adventure-experience-detail.md) · [Referință, limite și rezultate](../design/adventure-experience/README.md). Fișa aprobată și sfatul asociat sunt publicate local și în AWS. Geometria rămâne condiționată de acces și verificarea versiunii.

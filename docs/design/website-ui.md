@@ -22,3 +22,10 @@ Pentru un index fotografic folosește navigare compactă de univers, căutare ș
 ## Adventure Map — Canonical Cartographic Standard
 
 Pentru hărțile WEB, folosește compoziția, paleta verde–măsliniu–gri, ierarhia geografică, marcajele și comenzile din [standardul canonic Adventure Map](adventure-map/README.md#adventure-map--canonical-cartographic-standard). Straturile folosesc cartografie documentată și atribuire vizibilă. Acțiunea principală din fișa selectată deschide entitatea canonică. Explorerul integrează hero-ul panoramic, filtrele din stânga și fișa plutitoare. Pe mobil, harta precedă panoul pliabil. Fișele contextuale desktop păstrează coloana din dreapta.
+
+
+## Experiențe Adventure Hub
+
+Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
+
+Referința canonică este [Retezat, revizia 3](adventure-experience/README.md). Păstrează ordinea secțiunilor, cronologia, echipamentul și sfatul din registru. Cardul unic are lățime limitată și fotografie laterală. Galeria prioritizează cadrele încă neafișate. Harta folosește numai geometrie eligibilă.

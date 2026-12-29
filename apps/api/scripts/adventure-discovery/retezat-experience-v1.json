@@ -1,0 +1,276 @@
+{
+  "input": {
+    "kind": "experience",
+    "title": "Tură cu cortul — Retezat",
+    "slug": "tura-cu-cortul-retezat",
+    "universes": [
+      "velo"
+    ],
+    "disciplines": [
+      {
+        "universe": "velo",
+        "discipline": "MTB"
+      }
+    ],
+    "details": {
+      "mode": "information",
+      "type": "Tură cu cortul",
+      "pricing": "unannounced",
+      "seasons": [
+        "vara",
+        "toamna"
+      ],
+      "durationMinutes": 2880,
+      "operationalStatus": "planning",
+      "discoveryRank": 50,
+      "schedule": "Ziua 1 · Râu de Mori – Ostrovel – Unciuc – Sânpetru – acces Dino Camping, Sibișel. Ziua 2 · Retur pe același drum.",
+      "nights": 1,
+      "activity": "Bikepacking",
+      "audience": "Individual / Grup",
+      "participationLevel": "Prima tură cu bagaje",
+      "featuredMediaId": "48695d24-35dd-46ff-9616-3744b1271286",
+      "kitMediaId": "6ed80d48-d478-4490-81f7-90eb98179a39",
+      "points": [
+        {
+          "name": "Sibișel",
+          "position": {
+            "latitude": 45.5276237,
+            "longitude": 22.9055176
+          },
+          "description": "Intersecția de pe DJ 686E cu drumul de acces spre Dinosaur World. Confirmă intrarea în camping cu administratorul."
+        }
+      ],
+      "verification": {
+        "notes": "DJ 686 și DJ 686E. Măsurătoare pe 338 de noduri OpenStreetMap, de la 322626490 până la 6263828744, 11 520 m pe sens. Accesul curent nu este certificat. Vezi dosarul EST-141."
+      },
+      "itinerary": [
+        {
+          "title": "Din Râu de Mori la Sibișel",
+          "start": "Râu de Mori",
+          "finish": "Sibișel",
+          "mediaId": "90468acb-ae2a-4930-8b42-5984f8ce6265",
+          "description": "Din Râu de Mori urmezi DJ 686 prin Ostrovel și Unciuc. La Sânpetru intri pe DJ 686E spre Sibișel. Caută pe stânga accesul spre Dinosaur World și lasă-ți timp să ridici cortul pe lumină.",
+          "accommodation": "Dino Camping, cu confirmare",
+          "stages": [
+            {
+              "title": "Râu de Mori – Sânpetru",
+              "activity": "MTB",
+              "destinationId": "9d6db348-998a-5fc3-85b3-232ec38c75f2",
+              "description": "Verifică programul Casei Dinozaurilor Pitici dacă vrei să te oprești la Sânpetru."
+            },
+            {
+              "title": "Sânpetru – Sibișel",
+              "activity": "MTB"
+            }
+          ],
+          "distanceMeters": 11520,
+          "durationMinutes": 60,
+          "evidence": "https://www.openstreetmap.org/node/6263828744",
+          "preparation": "Am măsurat drumul până la ramificația de pe DJ 686E. La 12 km/h cu bagaje, pedalezi cam o oră pe sens. Adaugă timpul pentru opriri și pentru intrarea în camping."
+        },
+        {
+          "title": "Înapoi prin Sânpetru",
+          "start": "Sibișel",
+          "finish": "Râu de Mori",
+          "mediaId": "db0daf6f-2235-447d-8b2e-5d0fac2ff676",
+          "description": "Dacă mai e rouă pe cort, pune întâi sacul de dormit la adăpost și strânge folia udă separat. Revii pe DJ 686E la Sânpetru, apoi pe DJ 686 prin Unciuc și Ostrovel.",
+          "stages": [
+            {
+              "title": "Sibișel – Sânpetru",
+              "activity": "MTB"
+            },
+            {
+              "title": "Sânpetru – Râu de Mori",
+              "activity": "MTB",
+              "destinationId": "9d6db348-998a-5fc3-85b3-232ec38c75f2"
+            }
+          ],
+          "distanceMeters": 11520,
+          "durationMinutes": 60,
+          "evidence": "https://www.openstreetmap.org/node/6263828744",
+          "preparation": "Am măsurat drumul până la ramificația de pe DJ 686E. La 12 km/h cu bagaje, pedalezi cam o oră pe sens. Adaugă timpul pentru opriri și pentru intrarea în camping."
+        }
+      ]
+    },
+    "expectedRevision": 1,
+    "editorialConcept": true,
+    "links": [
+      {
+        "id": "9d6db348-998a-5fc3-85b3-232ec38c75f2",
+        "role": "destination"
+      },
+      {
+        "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+        "role": "related"
+      },
+      {
+        "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+        "role": "related"
+      },
+      {
+        "id": "f7ab7609-d9bb-50b0-89db-688ce4f5e258",
+        "role": "related"
+      }
+    ],
+    "guideIds": [
+      "cf1fd703-3fbb-4453-9596-90902c56e581",
+      "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+    ],
+    "summary": "Două zile cu MTB-ul prin satele de la poalele Retezatului. Pleci din Râu de Mori, dormi la cort în Sibișel și te întorci pe același drum.",
+    "blocks": [
+      {
+        "type": "introduction",
+        "heading": "Despre experiență",
+        "text": "De obicei, la capătul turei pui bicicleta pe mașină. De data asta, dai jos cortul de pe bicicletă. Între Râu de Mori și Sibișel ai vreme să descoperi satele din Țara Hațegului și să vezi cum se simte MTB-ul cu tot bagajul pentru o noapte. La întoarcere, ai deja o listă scurtă cu lucrurile pe care le vei lăsa acasă."
+      },
+      {
+        "type": "highlights",
+        "heading": "Repere",
+        "text": "Satele de la poalele Retezatului\nCasa Dinozaurilor Pitici din Sânpetru\nO noapte la cort în Sibișel\nPrima tură cu bagaje, în ritmul tău"
+      },
+      {
+        "type": "practical",
+        "heading": "Acces și informații utile",
+        "text": "Pleci din Râu de Mori, pe DJ 686.\nConfirmă locul de cort și apa potabilă la Dino Camping, în Sibișel.\nVerifică restricțiile rutiere înainte de plecare.\nÎmparți șoseaua cu mașinile."
+      },
+      {
+        "type": "equipment",
+        "heading": "Ce iei cu tine",
+        "text": "Probează MTB-ul cu gențile pline. Ia cort, izopren, sac de dormit, apă, mâncare, pelerină, lumini și trusă de pană. Descarcă harta offline și verifică bateria telefonului."
+      }
+    ]
+  },
+  "version": 1,
+  "target": {
+    "id": "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea",
+    "slug": "tura-cu-cortul-retezat",
+    "baselineRevision": 1
+  },
+  "unavailable": [
+    "Versiune GPX eligibilă, dovadă de acces actuală și urcare cumulată",
+    "Disponibilitate și acces în incinta campingului"
+  ],
+  "media": [
+    {
+      "id": "48695d24-35dd-46ff-9616-3744b1271286",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bikepacking-0.webp",
+      "caption": "Pajiște și pârâu la poalele muntelui",
+      "alt": "Pajiște și pârâu la poalele muntelui",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "90468acb-ae2a-4930-8b42-5984f8ce6265",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bikepacking-1.webp",
+      "caption": "Ciclist cu bagaje pe ulița unui sat",
+      "alt": "Ciclist cu bagaje pe ulița unui sat",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "db0daf6f-2235-447d-8b2e-5d0fac2ff676",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bikepacking-2.webp",
+      "caption": "Cort în livadă la apus",
+      "alt": "Cort în livadă la apus",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "6ed80d48-d478-4490-81f7-90eb98179a39",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bikepacking-3.webp",
+      "caption": "MTB echipat pentru o noapte la cort",
+      "alt": "MTB echipat pentru o noapte la cort",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "990078ae-38de-416a-8e71-9b860db217a3",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/camp-gallery-0.webp",
+      "caption": "Doi cicliști pe un drum de la poalele muntelui",
+      "alt": "Doi cicliști pe un drum de la poalele muntelui",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "dcd14453-a2b4-4484-9f79-99850864f181",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/camp-gallery-1.webp",
+      "caption": "Cafeaua de dimineață lângă cort",
+      "alt": "Cafeaua de dimineață lângă cort",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "4f2d1e31-52fc-4b6c-9332-e2c46a300f33",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/camp-gallery-2.webp",
+      "caption": "Case și căpițe printre livezi",
+      "alt": "Case și căpițe printre livezi",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "d394cad2-3afd-4bd9-bb13-9e850092cccd",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/camp-gallery-3.webp",
+      "caption": "Pârâu de munte la umbra pădurii",
+      "alt": "Pârâu de munte la umbra pădurii",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    }
+  ],
+  "draftTip": {
+    "headline": "Proba cu bagajele pline",
+    "content": "Fă o tură pe lângă casă cu tot bagajul. Dacă atingi gențile cu călcâiele sau simți că se leagănă în viraje, oprește-te și reglează prinderile. Mai dă o tură înainte să pleci.",
+    "category": "preparation",
+    "universe": "velo"
+  },
+  "relations": [
+    {
+      "id": "9d6db348-998a-5fc3-85b3-232ec38c75f2",
+      "role": "destination",
+      "slug": "rau-de-mori",
+      "kind": "destination"
+    },
+    {
+      "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+      "role": "related",
+      "slug": "bikepacking-prin-transilvania",
+      "kind": "experience"
+    },
+    {
+      "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+      "role": "related",
+      "slug": "descopera-mtb-ul-in-bucovina",
+      "kind": "experience"
+    },
+    {
+      "id": "f7ab7609-d9bb-50b0-89db-688ce4f5e258",
+      "role": "related",
+      "slug": "weekend-pe-bicicleta-in-dobrogea",
+      "kind": "experience"
+    }
+  ],
+  "tipId": "31a5b4f1-478b-49a4-8d6c-6a6d46ff7897"
+}

@@ -10,7 +10,7 @@ import { AdventureTrack } from "./track";
 const number = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 1 });
 export const kilometers = (value: number) => number.format(value / 1000) + " km";
 export const minutes = (value: number) => value < 60 ? value + " min" : Math.floor(value / 60) + " h" + (value % 60 ? " " + value % 60 + " min" : "");
-const routeTypes: Record<string, string> = { loop: "Circuit", point_to_point: "Punct la punct", out_and_back: "Dus–întors" };
+export const routeTypes: Record<string, string> = { loop: "Circuit", point_to_point: "Punct la punct", out_and_back: "Dus–întors" };
 const disciplines: Record<string, string> = { mtb: "MTB", road: "Road", gravel: "Gravel", touring: "Touring" };
 const levels: Record<string, string> = {
   easy: "Ușoară", moderate: "Medie", intermediate: "Medie", medium: "Medie", difficult: "Dificilă", hard: "Dificilă", expert: "Expert",

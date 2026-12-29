@@ -13,6 +13,7 @@ export type MapPlace = {
 };
 
 export interface ReliefRegion {
+  showContext?: boolean;
   bounds: GeoBounds;
   image: string;
   maxScale?: number;
@@ -51,6 +52,7 @@ export const regionalReliefs: ReliefRegion[] = [
 ];
 
 const detailReliefs: ReliefRegion[] = [
+  { bounds: { west: 22.788, south: 45.438, east: 22.97, north: 45.56 }, showContext:true, image: "/assets/adventure/maps/hateg-relief.webp" },
   {
     bounds: { west: 25.135, south: 45.406, east: 25.475, north: 45.584 },
     image: "/assets/adventure/maps/piatra-craiului-relief.webp",
