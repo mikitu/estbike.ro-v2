@@ -63,9 +63,15 @@ test("Saschiz gravel keeps its village stops and kit without navigation", {skip:
   const response = await get("/adventure-hub/trasee/" + slug);
   assert.equal(response.status, 200);
   const html = await response.text();
+  const map = await get("/adventure-map?traseu=" + slug);
+  assert.equal(map.status, 200);
+  for (const page of [html, await map.text()]) {
+    assert.match(page, /Traseu orientativ/);
+    assert.match(page, /tarnave-relief\.webp/);
+    assert.doesNotMatch(page, /Descarcă GPX|GPX oficial|href="[^"]*\.gpx"/i);
+  }
   for (const village of ["Saschiz", "Cloașterf", "Criț"]) assert.ok(html.includes(village));
   for (const stop of [1, 2, 3]) assert.ok(html.includes(`traseu=${slug}&amp;reper=${stop}#harta`));
   assert.match(html, /activitate=gravel&amp;sursa=adventure_hub/);
   assert.match(html, /gravel-kit-illustration\.webp/);
-  assert.doesNotMatch(html, /Descarcă GPX|GPX oficial|href="[^"]*\.gpx"/i);
 });

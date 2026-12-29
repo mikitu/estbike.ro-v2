@@ -2,7 +2,7 @@
 
 EST-143 · 29 decembrie 2026 · VELO, Gravel · `o-zi-pe-dealurile-tarnavelor`
 
-Fișa canonică păstrează destinația Saschiz, coperta ilustrativă, relațiile și istoricul. Traseul propus pornește la vest de vad, trece prin Cloașterf și revine din Criț pe același drum. Varianta de 15 km se întoarce din Cloașterf. Linia de studiu rămâne în previzualizare. Accesul pe potecă necesită confirmare locală. În public apar reperele, fără navigație, profil sau GPX.
+Fișa canonică păstrează destinația Saschiz, coperta ilustrativă, relațiile și istoricul. Traseul propus pornește la vest de vad, trece prin Cloașterf și revine din Criț pe același drum. Varianta de 15 km se întoarce din Cloașterf. Linia orientativă aprobată este un strat grafic pentru fișă și Adventure Map. Se desenează o singură dată pe sectorul comun, cu simplificare la 3 m și păstrarea opririlor. Accesul pe potecă necesită confirmare locală. În public apar linia orientativă și reperele, fără navigație, profil sau GPX.
 
 ## Estimări
 
@@ -16,3 +16,7 @@ Fișiere WebP convertite și redimensionate sub licențele originale. Galeria ș
 
 - [Saschiz](https://commons.wikimedia.org/wiki/File:RO_MS_Saschiz_1.jpg) · Nicu Farcaș · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - [Cloașterf](https://commons.wikimedia.org/wiki/File:RO_MS_Biserica_evanghelica_din_Cloasterf_%282%29.jpg) și [Criț](https://commons.wikimedia.org/wiki/File:RO_BV_Crit_%286%29.jpg) · Țetcu Mircea Rareș · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+## Relief
+
+[Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
