@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import colibitaCoordinates from "./colibita-planning-line.json";
 import tarnaveCoordinates from "./tarnave-planning-line.json";
 import clisuraCoordinates from "./clisura-planning-line.json";
 import ciucasCoordinates from "./ciucas-planning-line.json";
@@ -60,6 +61,11 @@ const publicCicloturLine: VeloPlanningLine = {
 };
 
 export function getVeloPlanningLine(slug: string): VeloPlanningLine | undefined {
+  if (slug === "ocolul-lacului-colibita") return {
+    coordinates: colibitaCoordinates,
+    mapKind: "loop",
+    stops: [{ name: "Barajul Colibița", coordinates: [24.876772, 47.164119] }],
+  };
   if (slug === "o-zi-pe-dealurile-tarnavelor") {
     return { coordinates: tarnaveCoordinates, mapKind: "out_and_back" };
   }

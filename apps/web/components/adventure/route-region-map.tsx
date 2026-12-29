@@ -27,9 +27,9 @@ function fitPlanningMap(points: number[][], width: number, height: number) {
   const south = Math.max(...ys);
   // Keep the line in the common visible area of landscape and portrait map cards.
   const frameWidth = Math.min(width, Math.max(80, (east - west) * 1.30, (south - north) * 2.40));
-  const frameHeight = Math.min(height, Math.max(68, (south - north) * 1.38, (east - west) * 1.08));
+  const frameHeight = Math.min(height, Math.max(68, (south - north) * 1.55, (east - west) * 1.08));
   const frameX = Math.max(0, Math.min(width - frameWidth, (west + east - frameWidth) / 2));
-  const frameY = Math.max(0, Math.min(height - frameHeight, (north + south - frameHeight) / 2));
+  const frameY = Math.max(0, Math.min(height - frameHeight, (north + south - frameHeight) / 2 + frameHeight * .05));
   return [frameX, frameY, frameWidth, frameHeight];
 }
 

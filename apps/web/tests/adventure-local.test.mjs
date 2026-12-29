@@ -90,6 +90,7 @@ test("Saschiz gravel keeps its village stops and kit without navigation", {skip:
 });
 
 for (const [slug, relief, landmark] of [
+  ["ocolul-lacului-colibita", "colibita-relief.webp", "Barajul Colibița"],
   ["printre-padurile-bucovinei", "bucovina-relief.webp", "Voroneț"],
   ["valea-prahovei-pe-doua-roti", "sinaia-relief.webp", "Bulevardul Carol I"],
   ["colinele-dobrogei", "babadag-relief.webp", "Slava Cercheză"],
@@ -106,3 +107,11 @@ for (const [slug, relief, landmark] of [
     }
   });
 }
+
+test("Colibița has a closed planning loop with no repeated interior nodes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const line = JSON.parse(await readFile(new URL("../components/adventure/colibita-planning-line.json", import.meta.url), "utf8"));
+  assert.deepEqual(line[0], line.at(-1));
+  assert.equal(new Set(line.map(point => point.join(","))).size, line.length - 1);
+  assert.ok(line.every(([lon, lat]) => lon > 24.87 && lon < 24.98 && lat > 47.13 && lat < 47.19));
+});
