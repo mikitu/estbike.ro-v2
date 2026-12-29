@@ -32,6 +32,14 @@ import "./experience-feature.css";
 
 type Write = operations["createAdventureRecord"]["requestBody"]["content"]["application/json"];
 type Details = Extract<Write, { kind: "experience" }>["details"];
+const seasonLabels: Record<string, string> = {
+  primavara: "Primăvară", vara: "Vară", toamna: "Toamnă", iarna: "Iarnă",
+};
+// Relations arrive alphabetically from the public API. Preserve the approved
+// lead card when present, without adding or hiding any records.
+const leadRecommendation: Record<string, string> = {
+  "bikepacking-prin-transilvania": "tura-cu-cortul-retezat",
+};
 function duration(n?: number) {
   return !n ? undefined : n === 1440 ? "1 zi" : n % 1440 === 0 ? n / 1440 + " zile" : minutes(n);
 }
@@ -110,7 +118,7 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
     { label: "Potrivit pentru", value: d.audience, Icon: Users },
     {
       label: "Perioadă recomandată",
-      value: d.seasons?.map((s) => (s === "vara" ? "Vară" : s === "toamna" ? "Toamnă" : s)).join(" – "),
+      value: d.seasons?.map((s) => seasonLabels[s] ?? s).join(" – "),
       Icon: Leaf,
     },
   ].filter((x) => x.value);
@@ -123,7 +131,9 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
     ),
   ]);
   const related = records.flatMap((r) => (r.data && !r.data.isDemo ? [r.data] : []));
-  const similar = related.filter((r) => r.kind === "experience");
+  const lead = leadRecommendation[item.slug];
+  const similar = related.filter((r) => r.kind === "experience")
+    .sort((a, b) => Number(b.slug === lead) - Number(a.slug === lead));
   const places = related.filter((r) => r.kind !== "experience");
   const tip =
     tips.values().next().value ??
@@ -171,7 +181,8 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
         {hero && (
           <div
             className={item.hero?.illustrative ? "xp-scene xp-illustration" : "xp-scene"}
-            style={{ backgroundImage: "url(" + JSON.stringify(hero) + ")" }}
+            style={{ backgroundImage: "url(" + JSON.stringify(hero) + ")",
+              backgroundPositionY: item.hero?.id === "b31c7171-3042-5129-8c74-7414564cac59" ? "20%" : undefined }}
           />
         )}
         <div className="xp-wrap">

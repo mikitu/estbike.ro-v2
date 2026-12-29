@@ -5,7 +5,7 @@ import { localPreviewFile } from "./adventure-destination-preview";
 type Proposal = {
   version: number;
   target: { id: string; slug: string };
-  input: Pick<PublicAdventureRecord, "title" | "summary" | "blocks" | "details" | "editorialConcept">;
+  input: Pick<PublicAdventureRecord, "title" | "summary" | "blocks" | "details" | "editorialConcept"> & { dailyTipIds?: string[] };
   relations: ({ role: string } & Pick<PublicAdventureRecord, "kind" | "id" | "slug">)[];
   media: (PublicAdventureRecord["media"][number] & { rights: string })[];
   draftTip?: { content: string; universe: string };
@@ -57,6 +57,7 @@ export async function loadExperience(
       blocks,
       details: publicDetails,
       related,
+      dailyTipIds: draft.input.dailyTipIds ?? record.dailyTipIds,
       linkedRouteIds: draft.relations.filter((r) => r.role === "route").map((r) => r.id),
       media: [...record.media, ...photos],
       previewTip:

@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "target": {
+    "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+    "slug": "bikepacking-prin-transilvania",
+    "baselineRevision": 1
+  },
+  "input": {
+    "kind": "experience",
+    "slug": "bikepacking-prin-transilvania",
+    "title": "Bikepacking prin Transilvania",
+    "summary": "Două zile cu bicicleta gravel prin satele săsești. Pleci din Bunești cu bagaje ușoare, dormi în Saschiz și revii printre coline.",
+    "universes": [
+      "velo"
+    ],
+    "disciplines": [
+      {
+        "universe": "velo",
+        "discipline": "Gravel"
+      }
+    ],
+    "editorialConcept": true,
+    "expectedRevision": 1,
+    "links": [
+      {
+        "id": "d8f5471a-81cc-5eb1-8f3f-86043c36d52e",
+        "role": "destination"
+      },
+      {
+        "id": "dbc5848f-8449-5e56-881e-f11fd365d55f",
+        "role": "route"
+      },
+      {
+        "id": "e4a8aafa-a3b3-56f1-885a-508edf2a1018",
+        "role": "route"
+      },
+      {
+        "id": "5d6f7606-cd36-56d0-8760-6d8a27145bcd",
+        "role": "destination"
+      },
+      {
+        "id": "02a42559-b532-5fce-867a-1f2308960f28",
+        "role": "related"
+      },
+      {
+        "id": "f7ab7609-d9bb-50b0-89db-688ce4f5e258",
+        "role": "related"
+      }
+    ],
+    "guideIds": [
+      "849507d4-4839-4afb-82f9-c4e96afbd6b7",
+      "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+    ],
+    "details": {
+      "mode": "information",
+      "type": "Bikepacking",
+      "pricing": "unannounced",
+      "seasons": [
+        "primavara",
+        "vara",
+        "toamna"
+      ],
+      "durationMinutes": 2880,
+      "operationalStatus": "planning",
+      "discoveryRank": 180,
+      "activity": "Bikepacking",
+      "nights": 1,
+      "audience": "Individual / Grup",
+      "participationLevel": "Prima tură cu bagaje",
+      "itinerary": [
+        {
+          "title": "Din Bunești la Saschiz",
+          "start": "Bunești",
+          "finish": "Saschiz",
+          "description": "În Bunești prinzi gențile și faci o tură pe uliță. La Criț verifică din nou chingile. Mai ai o oprire la Cloașterf înainte de seara în Saschiz.",
+          "accommodation": "O noapte la pensiune în Saschiz, cu rezervare pe cont propriu.",
+          "stages": [
+            {
+              "title": "Bunești – Criț",
+              "activity": "Gravel",
+              "description": "Circa 5,1 km. Întreabă în sat despre starea vadului și trecerea cu bicicleta.",
+              "destinationId": "d8f5471a-81cc-5eb1-8f3f-86043c36d52e"
+            },
+            {
+              "title": "Criț – Cloașterf",
+              "description": "Circa 4,2 km. Pe poteca udă, amână traversarea."
+            },
+            {
+              "title": "Cloașterf – Saschiz",
+              "description": "Circa 7,5 km. Lasă timp pentru o plimbare pe lângă biserica fortificată.",
+              "destinationId": "5d6f7606-cd36-56d0-8760-6d8a27145bcd"
+            }
+          ],
+          "mediaId": "6d9c6a79-3364-5361-8d8c-f04c74b920c7",
+          "distanceMeters": 16800,
+          "durationMinutes": 120,
+          "evidence": "https://www.openstreetmap.org/#map=12/46.1500/25.0100",
+          "preparation": "Estimarea adună cele trei segmente măsurate pe hartă. Pe uscat, cu bagaje, socotește între o oră și jumătate și două ore și jumătate de pedalat. Adaugă opririle și legăturile din sate. Confirmă accesul pe potecă înainte de plecare."
+        },
+        {
+          "title": "Înapoi prin Cloașterf",
+          "start": "Saschiz",
+          "finish": "Bunești",
+          "description": "După micul dejun, lasă loc în geantă pentru o gustare. Revii prin Cloașterf și Criț. Din șa, dealul pe care l-ai coborât ieri arată puțin altfel.",
+          "stages": [
+            {
+              "title": "Saschiz – Cloașterf",
+              "activity": "Gravel",
+              "description": "Circa 7,5 km. Verifică prognoza înainte să pleci."
+            },
+            {
+              "title": "Cloașterf – Criț",
+              "description": "Circa 4,2 km. Confirmă că poteca se poate parcurge cu bagaje."
+            },
+            {
+              "title": "Criț – Bunești",
+              "description": "Circa 5,1 km. Dacă vadul nu se poate trece, oprește-te și folosește transportul stabilit dinainte.",
+              "destinationId": "d8f5471a-81cc-5eb1-8f3f-86043c36d52e"
+            }
+          ],
+          "preparation": "Estimarea adună cele trei segmente măsurate pe hartă. Pe uscat, cu bagaje, socotește între o oră și jumătate și două ore și jumătate de pedalat. Adaugă opririle și legăturile din sate. Confirmă accesul pe potecă înainte de plecare.",
+          "mediaId": "2151fd72-ed44-55c9-96db-f4bbaf71d60f",
+          "distanceMeters": 16800,
+          "durationMinutes": 120,
+          "evidence": "https://www.openstreetmap.org/#map=12/46.1500/25.0100"
+        }
+      ],
+      "featuredMediaId": "a2ba19d7-f220-58a0-ad0a-3276ec61795e",
+      "kitMediaId": "e936176e-b633-5306-b6ed-210452cd30d0",
+      "schedule": "Ziua 1 · Bunești – Criț – Cloașterf – Saschiz. Ziua 2 · Retur prin Cloașterf și Criț.",
+      "verification": {
+        "notes": "Segmente BRouter pe date OpenStreetMap. Vezi docs/adventure-hub/sate-sasesti-gravel.md și saschiz-gravel.md. 5,143 + 4,196 + 7,466 km pe sens. Legăturile locale și accesul pe potecă trebuie verificate. Durata orientativă este calculată pe uscat."
+      }
+    },
+    "blocks": [
+      {
+        "type": "introduction",
+        "heading": "Despre experiență",
+        "text": "În prima dimineață, mai scoți un tricou din geantă. Apoi îl pui la loc. Până la Criț ai uitat de el și te uiți după porțile colorate de pe uliță. Seara, în curtea pensiunii din Saschiz, ai timp să întinzi mănușile la uscat și să afli ce se pune pe masă la micul dejun."
+      },
+      {
+        "type": "highlights",
+        "heading": "Repere",
+        "text": "Ulițele săsești din Bunești și Criț\nO pauză între livezile din Cloașterf\nBiserica fortificată din Saschiz\nO noapte la pensiune, cu bicicleta la adăpost"
+      },
+      {
+        "type": "practical",
+        "heading": "Acces și informații utile",
+        "text": "Pleci din Bunești, județul Brașov.\nÎntreabă gazda din Saschiz unde poți lăsa bicicleta.\nVerifică vadul și accesul pe potecă.\nPregătește o variantă de întoarcere dacă plouă."
+      },
+      {
+        "text": "Pune lucrurile grele în geanta de cadru. Lasă la îndemână pelerina, pompa și trusa de pană. Ia apă, o gustare, lumini și un schimb uscat. Descarcă harta înainte de plecare.",
+        "type": "equipment",
+        "heading": "Echipamentul potrivit"
+      }
+    ],
+    "dailyTipIds": [
+      "31a5b4f1-478b-49a4-8d6c-6a6d46ff7897"
+    ]
+  },
+  "relations": [
+    {
+      "kind": "destination",
+      "slug": "bunesti-brasov",
+      "role": "destination",
+      "id": "d8f5471a-81cc-5eb1-8f3f-86043c36d52e"
+    },
+    {
+      "kind": "route",
+      "slug": "o-zi-pe-dealurile-tarnavelor",
+      "role": "route",
+      "id": "dbc5848f-8449-5e56-881e-f11fd365d55f"
+    },
+    {
+      "kind": "route",
+      "slug": "prin-satele-sasesti-ale-transilvaniei",
+      "role": "route",
+      "id": "e4a8aafa-a3b3-56f1-885a-508edf2a1018"
+    },
+    {
+      "kind": "destination",
+      "slug": "saschiz",
+      "role": "destination",
+      "id": "5d6f7606-cd36-56d0-8760-6d8a27145bcd"
+    },
+    {
+      "kind": "experience",
+      "id": "02a42559-b532-5fce-867a-1f2308960f28",
+      "role": "related",
+      "slug": "o-zi-de-gravel-in-apuseni"
+    },
+    {
+      "kind": "experience",
+      "id": "f7ab7609-d9bb-50b0-89db-688ce4f5e258",
+      "role": "related",
+      "slug": "weekend-pe-bicicleta-in-dobrogea"
+    }
+  ],
+  "media": [
+    {
+      "id": "a2ba19d7-f220-58a0-ad0a-3276ec61795e",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-0.webp",
+      "caption": "Sat săsesc văzut de pe deal, în lumina serii",
+      "alt": "Sat săsesc văzut de pe deal, în lumina serii",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "6d9c6a79-3364-5361-8d8c-f04c74b920c7",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-1.webp",
+      "caption": "Cu bicicleta încărcată pe ulița satului",
+      "alt": "Cu bicicleta încărcată pe ulița satului",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "2151fd72-ed44-55c9-96db-f4bbaf71d60f",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-2.webp",
+      "caption": "Drum de pietriș printre fânețe",
+      "alt": "Drum de pietriș printre fânețe",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "e936176e-b633-5306-b6ed-210452cd30d0",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-3.webp",
+      "caption": "Genți de ghidon, cadru și șa pe bicicleta gravel",
+      "alt": "Genți de ghidon, cadru și șa pe bicicleta gravel",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "6186add3-fe27-5ae0-9740-6ca9693e1d1e",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-4.webp",
+      "caption": "La umbră, pe drumul prin pădure",
+      "alt": "La umbră, pe drumul prin pădure",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "c917888b-fe2f-5c57-a875-e296ee25e344",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-5.webp",
+      "caption": "Biserică fortificată văzută din livadă",
+      "alt": "Biserică fortificată văzută din livadă",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "0bbca265-3842-5da4-94d8-b532ef14d4bc",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-6.webp",
+      "caption": "Mic dejun în curte înainte de plecare",
+      "alt": "Mic dejun în curte înainte de plecare",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "c2983996-3d20-5db3-ac42-d1f887bcb130",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/coline-7.webp",
+      "caption": "Ultimele raze de soare peste căpițele de fân",
+      "alt": "Ultimele raze de soare peste căpițele de fân",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    }
+  ],
+  "unavailable": [
+    "Confirmarea accesului, a vadului și a legăturilor locale",
+    "GPX și profil altimetric eligibile"
+  ]
+}

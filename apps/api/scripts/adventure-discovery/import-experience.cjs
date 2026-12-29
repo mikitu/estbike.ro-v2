@@ -189,7 +189,23 @@ async function inspect(db, m, apply = false, approved = false, storage) {
     subtitle: current.details.subtitle,
   };
   let createTip = false;
-  if (approved) {
+  if (approved && !m.draftTip) {
+    const ids = input.dailyTipIds ?? [];
+    const eligible = await rows(
+      `SELECT t.id FROM adventure_daily_tips t
+       JOIN adventure_daily_tip_publications p ON p.tip_id=t.id AND p.version=t.published_version
+       WHERE t.id=ANY($1::uuid[]) AND p.universe=ANY($2::text[]) AND t.withdrawn_at IS NULL
+       AND coalesce(t.scheduled_for::timestamp AT TIME ZONE 'Europe/Bucharest',t.first_published_at)<=statement_timestamp()`,
+      [ids, input.universes],
+    );
+    if (
+      current.publication !== "published" ||
+      !ids.length ||
+      eligible.length !== ids.length ||
+      before.dailyTipIds.some((id) => !ids.includes(id))
+    )
+      throw Error("Fișa sau sfaturile publicate nu corespund aprobării.");
+  } else if (approved) {
     if (current.publication !== "published" || !m.tipId || !m.draftTip)
       throw Error("Identitate neaprobată");
     const tips = await rows(
@@ -295,16 +311,27 @@ async function inspect(db, m, apply = false, approved = false, storage) {
   };
 }
 async function main(args) {
+  const transilvania = args.includes("--transilvania");
   const approved = args.includes("--approved"),
     remote = args.includes("--aws");
   const [mode = "--dry-run", path, ...rest] = args.filter(
-    (a) => !["--approved", "--aws"].includes(a),
+    (a) => !["--approved", "--aws", "--transilvania"].includes(a),
   );
-  if ((approved && path) || (remote && !approved))
+  if (((approved || transilvania) && path) || (remote && !approved))
     throw Error("Aprobarea se aplică exclusiv manifestului inclus.");
   if (!["--validate", "--dry-run", "--apply"].includes(mode) || rest.length)
     throw Error("Mod invalid.");
-  const manifest = await validate(path);
+  const manifest = await validate(
+    transilvania ? join(__dirname, "transilvania-experience-v1.json") : path,
+  );
+  if (
+    transilvania &&
+    (manifest.target.id !== "6b389d3e-2213-5499-8803-c76a57d231b5" ||
+      manifest.draftTip)
+  )
+    throw Error(
+      "Manifestul Transilvania trebuie să folosească fișa existentă și sfaturi publicate.",
+    );
   if (mode === "--validate") return { mode, version: manifest.version };
   if (!remote) assertLocalDatabase();
   const aws = remote ? await awsTarget(process.env, mode === "--apply") : null;

@@ -1,10 +1,14 @@
 import type { MapMarker } from "./collection";
 import { MapAttribution } from "./map-attribution";
 
-import { reliefForPoints, type ReliefRegion } from "./map-geography";
+import { colineRelief, reliefForPoints, type ReliefRegion } from "./map-geography";
 
 export function findReliefRegion(markers: MapMarker[], lines: number[][][], planningRelief?: ReliefRegion) {
-  return reliefForPoints([...markers.flatMap(marker => marker.point ? [marker.point] : []), ...lines.flat()], planningRelief);
+  // Keep the two village labels clear of the controls, including on wide tablet maps.
+  const villages = markers.length === 2 && !lines.length &&
+    ["d8f5471a-81cc-5eb1-8f3f-86043c36d52e", "5d6f7606-cd36-56d0-8760-6d8a27145bcd"]
+      .every(id => markers.some(marker => marker.id === id));
+  return reliefForPoints([...markers.flatMap(marker => marker.point ? [marker.point] : []), ...lines.flat()], planningRelief ?? (villages ? colineRelief : undefined));
 }
 
 export function PlanningMapLines({ segments, project }: { segments?: number[][][]; project: (point: number[]) => number[] }) {
