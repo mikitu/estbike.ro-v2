@@ -5,7 +5,7 @@ import "./work-queue.css";
 
 type Metric = {
   icon: LucideIcon;
-  value: number;
+  value: number | string;
   label: string;
   tone: "orange" | "red" | "green" | "blue" | "purple";
   href: string;

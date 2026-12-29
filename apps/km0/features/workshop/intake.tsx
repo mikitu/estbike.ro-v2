@@ -1,3 +1,6 @@
+import { WorkQueue, QueueMetrics } from "../../components/work-queue";
+import { Inbox, ClipboardCheck, Clock3, CalendarPlus, CalendarCheck } from "lucide-react";
+import "./service-register.css";
 import Link from "next/link";
 import { CalendarDays,Eye,MessageSquare,Pencil,Plus } from "lucide-react";
 import { ActionLink,IconAction } from "../../components/actions";
@@ -9,7 +12,7 @@ import { SearchInput } from "../../components/search-input";
 import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
-import { Drop,Summary } from "../showroom/directory";
+import { Drop } from "../showroom/directory";
 import { keys,link,universeLabels } from "../showroom/model";
 import { IntakeFields,WorkshopForm,WorkshopPanel,WorkshopStatus,WorkshopTabs } from "./controls";
 import { appointments,calendar,dateKey,intake,intakeStates,priority,serviceName,sources,today,type WorkContext } from "./model";
@@ -31,11 +34,17 @@ export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:st
     api.get("/v1/staff/workshop/planning/options",{query:{locationId}}),
   ]);
   const s=page.summary,reset=link(intake,{tab,limit:String(page.limit)});
-  return <div className="taxonomy showroom-workspace workshop-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace workshop-workspace service-register operation-stack">
     <nav className="breadcrumbs" aria-label="Fir de navigare"><Link href="/operatiuni">KM0</Link> / Service și workshop / Solicitări service</nav>
-    <PageHeader title="Solicitări service" description="Gestionează cererile de intervenție, evaluarea inițială și programarea clienților."
-      icon={<MessageSquare size={24}/>} actions={canCreate?<ActionLink primary href={link(intake,{...filters,tab,nou:"1"})}><Plus size={17}/> Solicitare nouă</ActionLink>:undefined}/>
-    <Summary items={[["Solicitări noi",s.new],["În evaluare",s.assessment],["În așteptare client",s.waiting],["Pregătite pentru programare",s.ready],["Programate",s.scheduled]]}/>
+    <WorkQueue title="Solicitări service" description="Gestionează cererile de intervenție, evaluarea inițială și programarea clienților."
+      icon={MessageSquare} actions={canCreate?<ActionLink primary href={link(intake,{...filters,tab,nou:"1"})}><Plus size={17}/> Solicitare nouă</ActionLink>:undefined}>
+    <QueueMetrics label="Indicatori service" items={[
+      {icon:Inbox,label:"Solicitări noi",value:s.new,tone:"blue",href:link(intake,{locationId,tab:"new"}),active:tab==="new"},
+      {icon:ClipboardCheck,label:"În evaluare",value:s.assessment,tone:"purple",href:link(intake,{locationId,tab:"assessment"}),active:tab==="assessment"},
+      {icon:Clock3,label:"În așteptare client",value:s.waiting,tone:"orange",href:link(intake,{locationId,tab:"waiting_customer"}),active:tab==="waiting_customer"},
+      {icon:CalendarPlus,label:"Pregătite pentru programare",value:s.ready,tone:"red",href:link(intake,{locationId,tab:"ready"}),active:tab==="ready"},
+      {icon:CalendarCheck,label:"Programate",value:s.scheduled,tone:"green",href:link(intake,{locationId,tab:"scheduled"}),active:tab==="scheduled"}
+    ]}/>
     <WorkshopTabs base={intake} tabs={tabs} selected={tab} state={{locationId}}/>
     <section className="table-card showroom-table-card">
       <RegistryFilterBar path={intake} label="Filtre solicitări service" resetHref={reset}
@@ -72,6 +81,7 @@ export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:st
         ]}))} emptyTitle="Nicio solicitare" emptyHint="Schimbă filtrele sau înregistrează o solicitare primită în atelier."/>
       <Pagination resize base={intake} page={page} state={{...filters,tab}}/>
     </section>
+    </WorkQueue>
     {canCreate&&(query.nou==="1"||id==="nou")&&<TaxonomyDrawer title="Solicitare nouă" returnTo={link(intake,{...filters,tab})} editable>
       <WorkshopForm operation="intake" parent="intake" title="Salvează solicitarea"><IntakeFields options={options} day={today()} location={locationId} manual/></WorkshopForm>
     </TaxonomyDrawer>}

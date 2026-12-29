@@ -1,0 +1,291 @@
+.service-register .queue-head > :last-child {
+  margin-left: auto;
+}
+.service-register .queue-head > b {
+  flex: none;
+}
+.service-register .queue-head .showroom-actions {
+  gap: 10px;
+  flex-shrink: 0;
+}
+.service-register .queue-head .km0-action,
+.service-register .workshop-navigation [aria-current].km0-action {
+  border-radius: 8px;
+}
+.service-register .queue-head .km0-action.action-button,
+.service-register .workshop-navigation [aria-current].km0-action {
+  color: #fff;
+  background: #be4800;
+  border-color: #be4800;
+}
+.service-register .work-queue > .taxonomy-soft {
+  margin: 0;
+  color: #505863;
+  font-size: 13px;
+}
+.service-register .work-queue > .showroom-table-card {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #14203109;
+  min-width: 0;
+}
+.service-register .km0-filter-toolbar {
+  padding: 16px;
+  border-bottom: 1px solid #dcdfe4;
+}
+.service-register .km0-filter-toolbar:not(.registry-filter-bar),
+.service-register .technical-team-more-controls,
+.service-register .registry-filter-grid:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.service-register .km0-filter-toolbar :is(label, select, input, .registry-filter-search) {
+  min-width: 0;
+  max-width: 100%;
+}
+.service-register .km0-filter-toolbar label:has(input[type="date"]) {
+  display: grid;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.service-register .km0-filter-toolbar input[type="date"] {
+  font: inherit;
+  font-weight: 500;
+  background: white;
+  border: 1px solid #b9bec5;
+  border-radius: 6px;
+  padding: 0 10px;
+  width: 100%;
+  height: 40px;
+}
+.service-register .km0-filter-toolbar :is(select, .km0-action, .km0-search) {
+  height: 40px;
+  min-height: 40px;
+  font-weight: 500;
+}
+.service-register .km0-filter-toolbar select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.service-register .km0-filter-toolbar > :is(.km0-search, .technical-team-more[open]),
+.service-register .registry-filter-grid > :is(.registry-filter-search, .registry-filter-actions) {
+  grid-column: span 2;
+}
+.service-register .technical-team-more[open] {
+  grid-column: 1/-1;
+}
+.service-register .registry-filter-grid > .registry-filter-search {
+  grid-column: 1/-1;
+}
+.service-register .workshop-initials {
+  background: #e8efff;
+  color: #244c97;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.service-register .data-table :is(th, td) {
+  padding: 12px 10px;
+  overflow-wrap: anywhere;
+}
+.service-register .data-table thead th,
+.service-register .workshop-day-head {
+  background: #f3f5f8;
+  color: #414a57;
+}
+.service-register .data-table tbody tr:hover {
+  background: #fff9f3;
+}
+.service-register .showroom-identity-link:not(.workshop-member-link) {
+  white-space: nowrap;
+}
+.service-register .data-table .showroom-actions {
+  flex-wrap: nowrap;
+}
+.service-register .message {
+  text-align: center;
+  padding: 36px 16px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.service-register .message:before {
+  content: "";
+  width: 36px;
+  height: 3px;
+  background: #f67512;
+  border-radius: 3px;
+  margin-bottom: 6px;
+}
+.service-register .workshop-day[data-selected] .workshop-day-head {
+  background: #fff0de;
+  color: #933800;
+}
+.service-register .workshop-day[data-today] strong:before {
+  content: "";
+  display: inline-block;
+  background: #d95700;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  margin-right: 5px;
+}
+.member-profile .showroom-panel,
+.member-profile > dl {
+  padding: 16px;
+  border: 1px solid #dadee5;
+  border-radius: 10px;
+  margin: 0;
+}
+.member-profile > dl {
+  background: #f6f8fb;
+}
+.member-profile .showroom-panel h2 {
+  border-left: 3px solid #ee6700;
+  padding-left: 10px;
+  font-size: 17px;
+}
+.member-profile summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.member-profile .member-add > summary {
+  color: #a33f00;
+  border-top: 1px solid #e1e4ea;
+  margin-top: 10px;
+}
+.member-profile .member-add > summary:hover {
+  text-decoration: underline;
+}
+@container queue (max-width:1050px) {
+  .service-register .queue-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .service-register .queue-head > div:first-of-type {
+    min-width: 0;
+  }
+  .service-register .queue-head > :last-child {
+    grid-column: 1/-1;
+    justify-self: start;
+    margin-left: 0;
+  }
+  .service-register .showroom-table-card > .table-scroll table {
+    min-width: 0;
+    width: 100%;
+  }
+  .service-register .showroom-table-card > .table-scroll thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .service-register .showroom-table-card > .table-scroll :is(table, tbody) {
+    display: block;
+  }
+  .service-register .showroom-table-card > .table-scroll tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr));
+    gap: 10px;
+    padding: 16px;
+    border-bottom: 1px solid #dcdfe4;
+  }
+  .service-register .showroom-table-card > .table-scroll [data-column] {
+    display: grid;
+    border: 0;
+    gap: 5px;
+    padding: 0;
+    justify-items: start;
+    min-width: 0;
+  }
+  .service-register .showroom-table-card > .table-scroll [data-column]:before {
+    content: attr(data-column);
+    font-size: 12px;
+    font-weight: 600;
+    color: #535e70;
+  }
+}
+@container queue (max-width:550px) {
+  .service-register .km0-filter-toolbar:not(.registry-filter-bar),
+  .service-register .registry-filter-grid:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .service-register .work-queue .km0-filter-toolbar > .km0-search,
+  .service-register .registry-filter-grid > .registry-filter-actions {
+    grid-column: 1;
+  }
+  .service-register .showroom-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .service-register .workshop-navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .service-register .workshop-grid:not([data-timed]):not([data-month]) {
+    grid-template-columns: 1fr;
+  }
+  .service-register .workshop-grid:not([data-timed]):not([data-month]) .workshop-day {
+    min-height: 0;
+  }
+}
+.service-register .work-queue {
+  margin-block-start: 0;
+  padding-top: 20px;
+}
+.service-register .work-queue .registry-filter-grid > .km0-field {
+  grid-column: auto;
+}
+.service-register .work-queue .registry-filter-grid > .registry-filter-actions {
+  grid-column: span 2;
+}
+@container queue (min-width:1100px) {
+  .service-register .work-queue .registry-filter-grid:not(.registry-filter-advanced) {
+    grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(145px, 1fr)) 300px;
+  }
+  .service-register .registry-filter-actions {
+    flex-wrap: nowrap;
+  }
+  .service-register
+    .work-queue
+    .registry-filter-grid:not(.registry-filter-advanced)
+    > :is(.registry-filter-search, .registry-filter-actions) {
+    grid-column: auto;
+  }
+  .service-register .km0-filter-toolbar.technical-team-filters:has(.technical-team-more:not([open])) {
+    grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(135px, 1fr)) auto auto;
+  }
+  .service-register .km0-filter-toolbar.technical-team-filters > .km0-search {
+    grid-column: auto;
+  }
+  .service-register .km0-filter-toolbar:has(input[name="from"]) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .service-register
+    .km0-filter-toolbar:has(input[type="date"][name="day"]):not(.technical-team-filters):has(.km0-search) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@container queue (max-width:550px) {
+  .service-register .work-queue .registry-filter-grid > .registry-filter-actions {
+    grid-column: 1/-1;
+    flex-wrap: wrap;
+  }
+  .service-register .work-queue .km0-filter-toolbar > .km0-search {
+    grid-column: 1/-1;
+  }
+}
+.service-register .km0-filter-toolbar.registry-filter-bar {
+  grid-template-columns: minmax(0, 1fr);
+}
+.service-register .work-queue .registry-filter-grid:not([hidden]) > label {
+  grid-column: auto;
+}

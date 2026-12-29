@@ -1,3 +1,4 @@
+import { PlaceEditor } from "./place-editor";
 import { Register, Badge, Identity, editorialStates, partnerStates, requestStates } from "./register";
 import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
 import { Verification } from "./verification";
@@ -63,7 +64,7 @@ export async function AdventureWorkspace(props:Props) {
         canManage={canManage} canPublish={canPublish} canReadEnquiries={principal.permissions.includes("adventure.enquiries")}/>:
         <RecordEditor record={record} kind={kind} path={path} tab={query.tab??"general"} canManage={canManage} canPublish={canPublish}
           organisers={organisers?.items??[]}/>;
-      actions=<ActionLink href={path}>Înapoi la registru</ActionLink>;
+      return <PlaceEditor record={record} kind={kind} path={path} tab={query.tab}>{body}</PlaceEditor>;
     } else {
       const filters:Params<"listAdventureRecords">={...pageQuery(query),q:word(query.q),universe:universe(query),publication:publication(query),
         sort:query.sort==="title"?"title":query.sort==="featured"?"featured":"updated"};

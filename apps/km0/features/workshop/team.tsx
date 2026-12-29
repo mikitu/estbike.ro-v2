@@ -1,17 +1,20 @@
+import { WorkQueue, QueueMetrics } from "../../components/work-queue";
+import { UserCheck, Clock3, Wrench, Timer } from "lucide-react";
+import "./service-register.css";
 import Link from "next/link";
 import { CalendarDays,ClipboardList,Eye,Pencil,Plus,UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import type { components } from "../../../../packages/contracts/api";
 import { ActionLink,IconAction } from "../../components/actions";
 import { FilterToolbar } from "../../components/filter-toolbar";
-import { DataTable,Feedback,PageHeader,Pagination,ValueList } from "../../components/management";
+import { DataTable,Feedback,Pagination,ValueList } from "../../components/management";
 import { MutationForm } from "../../components/mutation-form";
 import { Field } from "../../components/operations";
 import { SearchInput } from "../../components/search-input";
 import { hasAllPermissions } from "../../lib/access";
 import { dateTime,pageQuery,reference } from "../../lib/presentation";
 import { TaxonomyDrawer } from "../catalogue-taxonomy/drawer";
-import { Drop,Summary } from "../showroom/directory";
+import { Drop } from "../showroom/directory";
 import { keys,link,universeLabels } from "../showroom/model";
 import { Locations,OptionalPeople,TimeFields,WorkshopForm,WorkshopPanel,WorkshopStatus,WorkshopTabs } from "./controls";
 import { appointments,calendar,categoryNames,dateKey,hour,resourceTypes,today,weekDay,weekStart,type Options,type WorkContext } from "./model";
@@ -65,18 +68,22 @@ export async function TechnicalTeam({api,principal,query}:WorkContext) {
   const href=(add:State)=>link(path,{...state,...add});
   const [location,memberName]=[options.locations.find(item=>item.id===locationId)?.name,member?.name];
   const brandOptions=brands?.items.map(item=>({id:item.id,name:item.name}))??[];
-  return <div className="taxonomy showroom-workspace workshop-workspace technical-team-workspace operation-stack">
+  return <div className="taxonomy showroom-workspace workshop-workspace service-register technical-team-workspace operation-stack">
     <nav className="breadcrumbs" aria-label="Fir de navigare"><Link href="/operatiuni">KM0</Link> / Service și workshop / Echipă tehnică</nav>
-    <PageHeader title="Echipă tehnică" description="Gestionează echipa atelierului, competențele, disponibilitatea și resursele pentru intervențiile service."
-      icon={<UsersRound size={23}/>} actions={<>
+    <WorkQueue title="Echipă tehnică" description="Gestionează echipa atelierului, competențele, disponibilitatea și resursele pentru intervențiile service."
+      icon={UsersRound} actions={<div className="showroom-actions">
         <ActionLink href={href({tab:"disponibilitate"})}><CalendarDays size={16}/>Disponibilitate</ActionLink>
         <ActionLink href={link(calendar,{locationId,day})}>Vezi calendarul</ActionLink>
         {write&&<ActionLink primary href={href({nou:"1"})}><Plus size={17}/>Adaugă membru</ActionLink>}
-      </>}/>
+      </div>}>
     {query.salvat==="1"&&<p className="notice" role="status">Modificarea a fost salvată.</p>}
-    <Summary items={[["Membri în echipă",page.summary.members],["Tehnicieni activi",page.summary.active],
-      ["Cu timp disponibil în ziua aleasă",page.summary.available],["Intervenții în curs",page.summary.orders],
-      ["Capacitate orară configurată",duration(page.summary.minutes)]]}/>
+    <QueueMetrics label="Indicatori service" items={[
+      {icon:UsersRound,label:"Membri în echipă",value:page.summary.members,tone:"blue",href:link(path,{day,locationId,}),active:false},
+      {icon:UserCheck,label:"Tehnicieni activi",value:page.summary.active,tone:"green",href:link(path,{day,locationId,active:"active"}),active:!tab&&active==="active"},
+      {icon:Clock3,label:"Disponibili în ziua aleasă",value:page.summary.available,tone:"orange",href:link(path,{day,locationId,availability:"available"}),active:!tab&&available==="available"},
+      {icon:Wrench,label:"Intervenții în curs",value:page.summary.orders,tone:"red",href:link(path,{day,locationId,tab:"incarcare"}),active:tab==="incarcare"},
+      {icon:Timer,label:"Capacitate configurată",value:duration(page.summary.minutes),tone:"purple",href:link(path,{day,locationId,tab:"disponibilitate"}),active:tab==="disponibilitate"}
+    ]}/>
     <p className="taxonomy-soft">{location??"Toate atelierele"} · {weekDay.format(new Date(page.summary.from))} – {weekDay.format(new Date(page.summary.to))} · Ora României</p>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{day,locationId}}/>
     <section className="table-card showroom-table-card">
@@ -126,6 +133,7 @@ export async function TechnicalTeam({api,principal,query}:WorkContext) {
       {tab==="incarcare"&&(load&&week&&locationId?<OperationalLoad load={load} week={week} locationId={locationId}/>:
         <Feedback title="Alege atelierul">Selectează o locație pentru alocări, programări și manoperă.</Feedback>)}
     </section>
+    </WorkQueue>
     {write&&query.nou==="1"&&<TaxonomyDrawer title="Adaugă membru" returnTo={href({})} editable>
       <ProfileForm options={options} state={state}/>
     </TaxonomyDrawer>}
@@ -205,7 +213,7 @@ function Competencies({members,options,brands,write,state,locationId}:{members:M
 }
 function MemberDetail({item,options,brands,write,edit,editHref,state}:{item:Member;options:TeamOptions;brands:TeamOptions["staff"];
   write:boolean;edit:boolean;editHref:string;state:State}) {
-  return <div className="operation-stack">
+  return <div className="operation-stack member-profile">
     <ValueList fields={[["Rol",item.role??"—"],["Atelier",item.location],["Stare",item.active?"Activ":"Inactiv"],
       ["Universuri",item.universes.map(value=>universeLabels[value]).join(", ")||"—"]]}/>
     {write&&!edit&&<ActionLink href={editHref}><Pencil size={16}/>Editează profilul</ActionLink>}
@@ -214,13 +222,13 @@ function MemberDetail({item,options,brands,write,edit,editHref,state}:{item:Memb
       <DataTable columns={["Competență","Verificare","Operator"]} rows={item.competencies.map(skill=>({key:skill.id,cells:[
         skill.name,skill.verifiedAt?dateTime(skill.verifiedAt):"De verificat",skill.verifiedBy??"—",
       ]}))} emptyTitle="Nu există competențe asociate"/>
-    </WorkshopPanel>
-    {write&&<TeamForm type="assign" id={item.staffId} title="Salvează competența membrului" state={state}>
+    {write&&<details className="member-add"><summary>Gestionează competențele</summary><TeamForm type="assign" id={item.staffId} title="Salvează competența membrului" state={state}>
       <Drop name="competencyId" label="Competență" title="Alege competența" options={choices(options.competencies)}/>
       <label>Verificare<select name="state"><option value="recorded">Înregistrată</option><option value="verified">Verificată</option>
         <option value="inactive">Dezasociază</option></select></label>
       <Field name="note" label="Observații" max={500} optional/>
-    </TeamForm>}
+    </TeamForm></details>}
+    </WorkshopPanel>
     <WorkshopPanel title="Certificări">
       {item.certifications.map(cert=><details key={cert.id}>
         <summary>{cert.title} · {certificates[cert.status]}</summary>
@@ -230,8 +238,8 @@ function MemberDetail({item,options,brands,write,edit,editHref,state}:{item:Memb
           <CertificationUpload id={cert.id}/><CertificationForm item={item} brands={brands} state={state} cert={cert}/></>}
       </details>)}
       {!item.certifications.length&&<p>Nu există certificări asociate.</p>}
+    {write&&<details className="member-add"><summary>Adaugă certificare</summary><CertificationForm item={item} brands={brands} state={state}/></details>}
     </WorkshopPanel>
-    {write&&<CertificationForm item={item} brands={brands} state={state}/>}
   </div>;
 }
 function CertificationForm({item,brands,state,cert}:{item:Member;brands:TeamOptions["staff"];state:State;cert?:Cert}) {

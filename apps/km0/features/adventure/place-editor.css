@@ -1,0 +1,112 @@
+.place-editor .editor-head img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.place-editor .editor-meta strong[data-publication="published"] {
+  color: #216242;
+  background: #e1f5ea;
+}
+.place-editor .editor-form > fieldset > div:not([hidden]) > fieldset,
+.place-editor .editor-form > fieldset,
+.place-editor .editor-form > fieldset > div:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+.place-overview,
+.place-relations,
+.place-overview > .adventure-destination-groups {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.place-overview > .adventure-destination-groups {
+  grid-column: 1/-1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+.place-editor .operation-form .adventure-choices,
+.place-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+}
+.place-editor legend {
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.place-editor .operation-form label.adventure-check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+  accent-color: #c94c00;
+}
+.place-editor .operation-form label.adventure-check:has(:checked) {
+  color: #963b00;
+  background: #fff5ea;
+  border-color: #ef9f61;
+}
+.place-editor .operation-form :is(label, fieldset, input, textarea, select, .adventure-fields) {
+  min-width: 0;
+  max-width: 100%;
+}
+.place-editor .operation-form :is(input, textarea, select) {
+  font-family: inherit;
+  font-weight: 450;
+}
+.place-editor :is(.place-overview, .place-relations) .adventure-destination-list {
+  background: white;
+  padding: 16px;
+  box-shadow: var(--editor-shadow);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.place-editor .adventure-destination-list h3 {
+  border-left: 3px solid var(--editor-accent);
+  padding-left: 10px;
+  margin: 0;
+}
+.place-editor .place-overview .adventure-destination-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+}
+.place-editor .adventure-destination-list > .km0-action {
+  justify-self: start;
+}
+@container editor (max-width:790px) {
+  .place-overview,
+  .place-relations {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container editor (max-width:390px) {
+  .place-editor .place-overview .adventure-destination-entry {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+.place-editor .place-overview > .editor-card:first-child .adventure-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.place-editor .place-overview > .editor-card:first-child label {
+  width: 100%;
+}
