@@ -64,7 +64,11 @@ export function getVeloPlanningLine(slug: string): VeloPlanningLine | undefined 
     return { coordinates: tarnaveCoordinates, mapKind: "out_and_back" };
   }
   if (slug === "clisura-dunarii") {
-    return { coordinates: clisuraCoordinates, mapKind: "out_and_back" };
+    return {
+      coordinates: clisuraCoordinates,
+      mapKind: "out_and_back",
+      stops: [{ name: "Start", coordinates: [clisuraCoordinates[0][0], clisuraCoordinates[0][1]] }],
+    };
   }
   if (slug === "pe-sub-crestele-ciucasului") return publicCiucasLine;
   if (slug === "cicloturul-apusenilor") return publicCicloturLine;
