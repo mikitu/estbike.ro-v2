@@ -43,6 +43,10 @@ Pentru **Pe sub crestele Ciucașului**, linia orientativă aprobată leagă ieș
 
 Relieful Ciucaș folosește dalele N45 E025 și N45 E026 din [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
 
+Pentru **Clisura Dunării**, linia orientativă aprobată urmează DN57 de la Orșova prin Eșelnița și golful Mraconia până la Dubova. [BRouter](https://brouter.de/) a calculat 21.215 m pe sens din datele [© OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright). Afișăm un singur sens, cu întoarcere pe același drum. Restricțiile de pe DN57 cer verificare înainte de plecare. Fișa rămâne un concept fără navigație, profil sau GPX.
+
+Relieful și reprezentarea orientativă a Dunării folosesc dala N44 E022 din [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Copernicus DEM © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
+
 ## Media și previzualizare
 
 Stabilește pentru fiecare fișă cadrul de copertă, încadrarea pentru card și imaginile de detaliu care ajută cititorul să înțeleagă locul sau activitatea. Înregistrează alt text, proveniența, drepturile și caracterul ilustrativ în biblioteca media Adventure. Folosește imagini documentare pentru repere, condiții sau acces atunci când cadrul susține o afirmație factuală. Imaginile generate pot ilustra experiența și rămân în afara dovezilor de verificare.
