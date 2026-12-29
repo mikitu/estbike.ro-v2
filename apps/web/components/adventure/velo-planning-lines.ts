@@ -7,6 +7,8 @@ import cicloturCoordinates from "./ciclotur-planning-line.json";
 import bucovinaCoordinates from "./bucovina-planning-line.json";
 import sinaiaCoordinates from "./sinaia-planning-line.json";
 import babadagCoordinates from "./babadag-planning-line.json";
+import brebCoordinates from "./breb-planning-line.json";
+import transalpinaCoordinates from "./transalpina-planning-line.json";
 import type { ReliefRegion } from "./map-geography";
 
 type Point = [number, number];
@@ -35,6 +37,14 @@ function findPreviewEntry<T>(slug: string, file: string): T | undefined {
 
 // Approved planning overlays only. Navigation, GPX and profiles stay with the API.
 const regionalPlans = new Map<string, { line: VeloPlanningLine; relief: ReliefRegion }>([
+  ["maramures-drumuri-si-sate", {
+    line: { coordinates: brebCoordinates, mapKind: "loop" },
+    relief: { bounds: { west: 23.48, south: 47.554, east: 24.256, north: 47.986 }, image: "/assets/adventure/maps/breb-relief.webp" },
+  }],
+  ["transalpina-pe-doua-roti", {
+    line: { coordinates: transalpinaCoordinates, mapKind: "out_and_back" },
+    relief: { bounds: { west: 23.315, south: 45.019, east: 24.056, north: 45.451 }, image: "/assets/adventure/maps/transalpina-relief.webp" },
+  }],
   ["printre-padurile-bucovinei", {
     line: { coordinates: bucovinaCoordinates, mapKind: "out_and_back" },
     relief: { bounds: { west: 25.721, south: 47.431, east: 26.028, north: 47.611 }, image: "/assets/adventure/maps/bucovina-relief.webp" },
