@@ -14,6 +14,8 @@ export type MapPlace = {
 
 export interface ReliefRegion {
   showContext?: boolean;
+  minimumSpanKm?: number;
+  demOnly?: boolean;
   directionIndices?: number[];
   bounds: GeoBounds;
   image: string;
@@ -77,7 +79,7 @@ const detailReliefs: ReliefRegion[] = [
   },
   {
     bounds: { west: 22.595, south: 46.343, east: 23.075, north: 46.625 },
-    image: "/assets/adventure/maps/albac-relief.webp",
+    image: "/assets/adventure/maps/albac-relief.webp", demOnly: true,
     places: [
       { title: "Pasul Vârtop", point: [22.661824, 46.518762], terrain: true },
       { title: "Arieșeni", point: [22.754381, 46.476776] },

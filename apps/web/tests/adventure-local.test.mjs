@@ -152,9 +152,9 @@ for (const [slug, count] of [["tura-cu-cortul-retezat", 1], ["bikepacking-prin-t
   });
 }
 
-test("Apuseni is one clockwise loop with no repeated interior nodes", async () => {
+for (const circuit of ["apuseni-gravel", "bucovina-mtb"]) test(`${circuit} is one clockwise loop with no repeated interior nodes`, async () => {
   const { readFile } = await import("node:fs/promises");
-  const segments = JSON.parse(await readFile(new URL("../components/adventure/apuseni-gravel-planning-line.json", import.meta.url), "utf8"));
+  const segments = JSON.parse(await readFile(new URL(`../components/adventure/${circuit}-planning-line.json`, import.meta.url), "utf8"));
   assert.equal(segments.length, 1);
   const [line] = segments;
   assert.deepEqual(line.at(-1), line[0]);

@@ -39,8 +39,9 @@ const seasonLabels: Record<string, string> = {
 // Relations arrive alphabetically from the public API. Preserve the approved
 // three-card selection when another experience adds a reciprocal relation.
 const recommendationOrder: Record<string, string[]> = {
+  "descopera-mtb-ul-in-bucovina": ["o-zi-de-gravel-in-apuseni", "tura-cu-cortul-retezat", "bikepacking-prin-transilvania"],
   "tura-cu-cortul-retezat": ["bikepacking-prin-transilvania", "descopera-mtb-ul-in-bucovina", "weekend-pe-bicicleta-in-dobrogea"],
-  "bikepacking-prin-transilvania": ["tura-cu-cortul-retezat"],
+  "bikepacking-prin-transilvania": ["tura-cu-cortul-retezat", "o-zi-de-gravel-in-apuseni", "weekend-pe-bicicleta-in-dobrogea"],
   "o-zi-de-gravel-in-apuseni": ["bikepacking-prin-transilvania", "tura-cu-cortul-retezat"],
 };
 function duration(n?: number) {
@@ -69,7 +70,9 @@ export async function ExperienceFeature({ item, children }: { item: RecordItem; 
   const u = item.universes[0];
   const discipline = item.disciplines?.find((entry) => entry.universe === u)?.discipline;
   const kit = (u && resolveRouteKit(u, d.activity ?? "")) || (u && resolveRouteKit(u, discipline ?? ""));
-  const cover = item.media.find(m => m.id === "478a8164-c419-574b-855f-95cdf749c693") ?? item.hero;
+  const coverId = item.slug === "descopera-mtb-ul-in-bucovina"
+    ? "f6bb13b0-d87a-58dd-876f-01323b5726b2" : "478a8164-c419-574b-855f-95cdf749c693";
+  const cover = item.media.find(m => m.id === coverId) ?? item.hero;
   const hero = cover && mediaHref(cover);
   const photos = item.media
     .filter(

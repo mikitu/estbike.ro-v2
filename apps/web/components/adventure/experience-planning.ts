@@ -1,5 +1,6 @@
 import type { PublicAdventureRecord } from "../../../../packages/api-client/adventure";
 import { colineRelief, type ReliefRegion } from "./map-geography";
+import bucovina from "./bucovina-mtb-planning-line.json";
 import apuseni from "./apuseni-gravel-planning-line.json";
 import retezat from "./retezat-cort-planning-line.json";
 import ohaba from "./ohaba-planning-line.json";
@@ -32,28 +33,49 @@ const plans = new Map<string, {
 const junction = retezat.findIndex(([x,y]) => x === ohaba.at(-1)?.[0] && y === ohaba.at(-1)?.[1]);
 const returnStops = ["Sibișel", "Ohaba-Sibișel", "Valea Dâljii", "Râu de Mori"];
 
+const loops = new Map<string, {
+  slug: string; line: number[][][]; pins: number[]; meters: number; start: string;
+  stages: string[]; relief: ReliefRegion; note: string;
+}>([
+  ["02a42559-b532-5fce-867a-1f2308960f28", {
+    slug: "o-zi-de-gravel-in-apuseni", line: apuseni, pins: [0, 128, 199], meters: 28379, start: "Gârda de Sus",
+    stages: ["Gârda de Sus – DF Vulturul", "DF Vulturul – drumul spre Călineasa", "Drumul spre Călineasa – Gârda de Sus"],
+    relief: {
+      bounds: { west: 22.595, south: 46.343, east: 23.075, north: 46.625 },
+      image: "/assets/adventure/maps/albac-relief.webp", maxScale: 52, demOnly: true, showContext: true,
+      directionIndices: [39, 88, 166, 249, 308],
+    },
+    note: "Circuit în sens orar din Gârda de Sus. Urci pe Valea Vulturului și cobori prin Cheile Ordâncușei. Acces neconfirmat la bariera de pe drumul forestier.",
+  }],
+  ["b5b6b351-2a1c-5dc9-8f81-9622cc178766", {
+    slug: "descopera-mtb-ul-in-bucovina", line: bucovina, pins: [0, 48, 78], meters: 5592, start: "Valea Humorului",
+    stages: ["Valea Humorului – La Toacă", "La Toacă – virajul spre est", "Virajul spre est – Valea Humorului"],
+    relief: {
+      bounds: { west: 25.816, south: 47.546, east: 25.912, north: 47.590 },
+      image: "/assets/adventure/maps/toaca-relief.webp", maxScale: 480, minimumSpanKm: 2.3, demOnly: true, showContext: true,
+      directionIndices: [14, 31, 60, 89, 104],
+    },
+    note: "Circuit în sens orar. Urci spre La Toacă și cobori pe la nord până în valea Humorului. Acces neconfirmat.",
+  }],
+]);
+
 export function experiencePlanning(item: PublicAdventureRecord, selectedDay?: number) {
   const plan = plans.get(item.id);
   const days = item.details.itinerary;
-  if (item.id === "02a42559-b532-5fce-867a-1f2308960f28" && item.slug === "o-zi-de-gravel-in-apuseni" &&
-      item.kind === "experience" && item.editorialConcept && !item.isDemo && item.universes.includes("velo") &&
-      Array.isArray(item.details.points) && item.details.points.length === 3 &&
-      [apuseni[0][0], apuseni[0][128], apuseni[0][199]].every((pair, index) => {
+  const loop = loops.get(item.id);
+  if (loop && item.slug === loop.slug && item.kind === "experience" && item.editorialConcept &&
+      !item.isDemo && item.universes.includes("velo") &&
+      Array.isArray(item.details.points) && item.details.points.length === loop.pins.length &&
+      loop.pins.every((pin, index) => {
+        const pair = loop.line[0][pin];
         const point = (item.details.points as { position?: { latitude: number; longitude: number } }[])[index]?.position;
         return pair && point && Math.abs(point.latitude - pair[1]) < 1e-6 && Math.abs(point.longitude - pair[0]) < 1e-6;
       }) &&
-      Array.isArray(days) && days.length === 1 && days[0].distanceMeters === 28379 &&
-      days[0].start === "Gârda de Sus" && days[0].finish === days[0].start &&
-      days[0].stages?.length === 3 && ["Gârda de Sus – DF Vulturul", "DF Vulturul – drumul spre Călineasa",
-        "Drumul spre Călineasa – Gârda de Sus"].every((title, i) =>
-          days[0].stages[i].title === title && !days[0].stages[i].routeId)) {
-    const relief: ReliefRegion = {
-      bounds: { west: 22.595, south: 46.343, east: 23.075, north: 46.625 },
-      image: "/assets/adventure/maps/albac-relief.webp", maxScale: 52, showContext: true,
-      directionIndices: [39, 88, 166, 249, 308],
-    };
-    return { coordinates: apuseni[0], segments: apuseni, relief, pointsOnly: true,
-      note: "Circuit în sens orar din Gârda de Sus. Urci pe Valea Vulturului și cobori prin Cheile Ordâncușei. Acces neconfirmat la bariera de pe drumul forestier." };
+      Array.isArray(days) && days.length === 1 && days[0].distanceMeters === loop.meters &&
+      days[0].start === loop.start && days[0].finish === loop.start &&
+      days[0].stages?.length === loop.stages.length && loop.stages.every((title, i) =>
+        days[0].stages[i].title === title && !days[0].stages[i].routeId)) {
+    return { coordinates: loop.line[0], segments: loop.line, relief: loop.relief, pointsOnly: true, note: loop.note };
   }
   if (!plan || item.slug !== plan.slug || item.kind !== "experience" || !item.editorialConcept ||
       item.isDemo || !item.universes.includes("velo") || item.linkedRouteIds?.length ||

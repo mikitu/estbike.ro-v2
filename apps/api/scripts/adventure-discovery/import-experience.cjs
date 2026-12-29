@@ -311,20 +311,22 @@ async function inspect(db, m, apply = false, approved = false, storage) {
   };
 }
 async function main(args) {
+  const bucovina = args.includes("--bucovina");
   const apuseni = args.includes("--apuseni");
   const ohaba = args.includes("--ohaba");
   const transilvania = args.includes("--transilvania");
   const approved = args.includes("--approved"),
     remote = args.includes("--aws");
   const [mode = "--dry-run", path, ...rest] = args.filter(
-    (a) => !["--approved", "--aws", "--transilvania", "--ohaba", "--apuseni"].includes(a),
+    (a) => !["--approved", "--aws", "--transilvania", "--ohaba", "--apuseni", "--bucovina"].includes(a),
   );
-  const selected = [ohaba, transilvania, apuseni].filter(Boolean).length;
+  const selected = [ohaba, transilvania, apuseni, bucovina].filter(Boolean).length;
   if (selected > 1 || ((approved || selected) && path) || (remote && !approved))
     throw Error("Aprobarea se aplică exclusiv manifestului inclus.");
   if (!["--validate", "--dry-run", "--apply"].includes(mode) || rest.length)
     throw Error("Mod invalid.");
   const manifest = await validate(
+    bucovina ? join(__dirname, "bucovina-experience-v1.json") :
     apuseni ? join(__dirname, "apuseni-experience-v1.json") :
     ohaba ? join(__dirname, "retezat-experience-ohaba.json") :
     transilvania ? join(__dirname, "transilvania-experience-v1.json") : path,
@@ -339,6 +341,9 @@ async function main(args) {
     );
   if (ohaba && (manifest.target.id !== "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea" || manifest.draftTip))
     throw Error("Returul prin Ohaba necesită fișa Retezat și sfatul publicat.");
+  if (bucovina && (manifest.target.id !== "b5b6b351-2a1c-5dc9-8f81-9622cc178766" ||
+      manifest.tipId !== "cab2b9f0-50f7-5726-b251-89240dc0ee64" || !manifest.draftTip))
+    throw Error("Identitatea experienței Bucovina sau a sfatului aprobat diferă.");
   if (apuseni && (manifest.target.id !== "02a42559-b532-5fce-867a-1f2308960f28" ||
       manifest.tipId !== "9cb4268c-53eb-553e-b795-10079ea37497" || !manifest.draftTip))
     throw Error("Identitatea experienței Apuseni sau a sfatului aprobat diferă.");

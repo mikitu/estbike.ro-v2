@@ -10,7 +10,7 @@ export function PlanningArrows({ line, indices, project, scale = 1 }: {
       const [x, y] = project(line[index]);
       const [ax, ay] = project(line[index - 1]);
       const [bx, by] = project(line[index + 1]);
-      const angle = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+      const angle = (Math.atan2(by - ay, bx - ax) * 180 / Math.PI).toFixed(4);
       return <path key={index} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
         d="M-6 -6 L8 0 L-6 6 L-3 0Z" fill="#fff" stroke="#a30818" strokeLinejoin="round" strokeWidth="2"/>;
     })}

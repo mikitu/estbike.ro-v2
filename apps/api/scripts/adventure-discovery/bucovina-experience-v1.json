@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "target": {
+    "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+    "slug": "descopera-mtb-ul-in-bucovina",
+    "baselineRevision": 1
+  },
+  "input": {
+    "title": "Descoperă MTB-ul în Bucovina",
+    "kind": "experience",
+    "slug": "descopera-mtb-ul-in-bucovina",
+    "universes": [
+      "velo"
+    ],
+    "disciplines": [
+      {
+        "universe": "velo",
+        "discipline": "MTB"
+      }
+    ],
+    "editorialConcept": true,
+    "summary": "O dimineață pe Dealul La Toacă. Urci în ritmul tău și exersezi frânarea pe coborârea spre valea Humorului.",
+    "expectedRevision": 1,
+    "links": [
+      {
+        "id": "cd5c4471-35ff-5893-8630-f47c98427d29",
+        "role": "destination"
+      },
+      {
+        "id": "87a952ca-658e-5e39-8a84-740c4c8cd9de",
+        "role": "route"
+      },
+      {
+        "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+        "role": "related"
+      }
+    ],
+    "guideIds": [
+      "a680045d-0d51-4a47-9d26-afb6ab7c7fa0",
+      "be1f51a8-57a4-44c8-a87d-5cf94b3458cb"
+    ],
+    "details": {
+      "mode": "information",
+      "type": "Tură de tehnică",
+      "pricing": "unannounced",
+      "seasons": [
+        "primavara",
+        "vara",
+        "toamna"
+      ],
+      "durationMinutes": 180,
+      "operationalStatus": "planning",
+      "activity": "MTB",
+      "difficulty": "Solicitant",
+      "assessmentSource": "Pante pronunțate pe ambele laturi ale dealului, estimate din modelul Copernicus GLO-30.",
+      "audience": "Grup",
+      "featuredMediaId": "31deb29e-0b06-5205-883d-2e60d02da657",
+      "kitMediaId": "6acee5cb-bae4-5a9c-ac22-add0acd47ae2",
+      "itinerary": [
+        {
+          "title": "Circuitul de pe Dealul La Toacă",
+          "start": "Valea Humorului",
+          "finish": "Valea Humorului",
+          "mediaId": "ebeb1304-99b4-523a-999c-788c2f717ea7",
+          "description": "Urci din vale până la ramificația de lângă vârf. Continui pe partea de nord a dealului și închizi bucla pe pietriș, la aceeași bifurcație de unde ai plecat.",
+          "stages": [
+            {
+              "title": "Valea Humorului – La Toacă",
+              "description": "2,20 km. Pleci spre vest, apoi urci spre sud. Pe rampele unde pierzi aderența, mergi pe lângă bicicletă.",
+              "activity": "MTB"
+            },
+            {
+              "title": "La Toacă – virajul spre est",
+              "description": "1,67 km. Continui spre nord-vest și cobori spre bifurcație. Cercetează pe jos porțiunile abrupte.",
+              "activity": "MTB"
+            },
+            {
+              "title": "Virajul spre est – Valea Humorului",
+              "description": "1,73 km. Ții dreapta spre vale. La capătul drumului de pietriș virezi din nou la dreapta și revii la start.",
+              "activity": "MTB"
+            }
+          ],
+          "distanceMeters": 5592,
+          "durationMinutes": 90,
+          "evidence": "https://www.openstreetmap.org/node/7644470588",
+          "preparation": "Rezervă 75–110 minute de mers, inclusiv pe lângă bicicletă, plus pauze. Ai nevoie de experiență pe coborâri abrupte. Confirmă accesul înainte de plecare."
+        }
+      ],
+      "points": [
+        {
+          "name": "Start",
+          "position": {
+            "latitude": 47.569133,
+            "longitude": 25.874778
+          },
+          "description": "Plecare și sosire la bifurcația din valea Humorului."
+        },
+        {
+          "name": "La Toacă",
+          "position": {
+            "latitude": 47.563545,
+            "longitude": 25.857927
+          },
+          "description": "Oprește la ramificația de lângă vârf."
+        },
+        {
+          "name": "Viraj est",
+          "position": {
+            "latitude": 47.575685,
+            "longitude": 25.86106
+          },
+          "description": "Schimbă direcția spre est, înapoi spre vale."
+        }
+      ],
+      "discoveryRank": 200,
+      "schedule": "Valea Humorului – La Toacă – virajul spre est – Valea Humorului",
+      "verification": {
+        "notes": "Circuit orientativ, 5591,53 m pe 231 de poziții OSM. Acces de confirmat prin EST-160. Vezi docs/design/adventure-experience/bucovina.md."
+      }
+    },
+    "blocks": [
+      {
+        "type": "introduction",
+        "heading": "Despre experiență",
+        "text": "La Toacă vezi Valea Moldovei peste vârfurile brazilor. Până acolo ai doar doi kilometri și ceva, dar s-ar putea să petreci o bună parte din ei pe lângă bicicletă. Ia un prieten cu tine. La prima pauză, uitați-vă înapoi și vedeți pe unde a ales fiecare să urce."
+      },
+      {
+        "type": "highlights",
+        "heading": "Repere",
+        "text": "Urcare scurtă și abruptă din valea Humorului\nPauză pe Dealul La Toacă, deasupra văii\nAlegerea liniei pe drumuri de deal\nÎntoarcere pe alt drum, cu final pe pietriș"
+      },
+      {
+        "type": "practical",
+        "heading": "Acces și informații utile",
+        "text": "Pleci de la bifurcația marcată pe hartă, în valea Humorului.\nIa apă și o gustare din Gura Humorului.\nAcces neconfirmat. Verifică local înainte de tură.\nDupă ploaie, amână tura până se usucă pământul."
+      },
+      {
+        "type": "equipment",
+        "heading": "Ce iei cu tine",
+        "text": "Ia casca, mănușile, o cameră de rezervă și pompa. Verifică frânele înainte de plecare."
+      }
+    ]
+  },
+  "relations": [
+    {
+      "id": "cd5c4471-35ff-5893-8630-f47c98427d29",
+      "slug": "gura-humorului",
+      "kind": "destination",
+      "role": "destination"
+    },
+    {
+      "id": "87a952ca-658e-5e39-8a84-740c4c8cd9de",
+      "slug": "printre-padurile-bucovinei",
+      "kind": "route",
+      "role": "route"
+    },
+    {
+      "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+      "slug": "bikepacking-prin-transilvania",
+      "kind": "experience",
+      "role": "related"
+    }
+  ],
+  "media": [
+    {
+      "id": "f6bb13b0-d87a-58dd-876f-01323b5726b2",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-0.webp",
+      "caption": "Ciclist pe MTB pe un drum de pădure",
+      "alt": "Ciclist pe MTB pe un drum de pădure",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "31deb29e-0b06-5205-883d-2e60d02da657",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-1.webp",
+      "caption": "Vale cu prundiș între dealurile împădurite",
+      "alt": "Vale cu prundiș între dealurile împădurite",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "ebeb1304-99b4-523a-999c-788c2f717ea7",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-2.webp",
+      "caption": "Roată de MTB pe pietriș",
+      "alt": "Roată de MTB pe pietriș",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "6acee5cb-bae4-5a9c-ac22-add0acd47ae2",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-3.webp",
+      "caption": "MTB și cască lângă un gard din lemn",
+      "alt": "MTB și cască lângă un gard din lemn",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "4bd33b3f-5821-5b70-bf26-2c7559950d72",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-4.webp",
+      "caption": "Doi cicliști pe drumul dintre fânețe",
+      "alt": "Doi cicliști pe drumul dintre fânețe",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "70eef340-dab7-5843-a880-1f463d0f50b2",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-5.webp",
+      "caption": "Deget pe maneta de frână",
+      "alt": "Deget pe maneta de frână",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "e24ed322-aa77-5359-b8d8-7080f445572d",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-6.webp",
+      "caption": "Case din lemn la marginea pădurii",
+      "alt": "Case din lemn la marginea pădurii",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "ce472f09-6a3e-577b-94fb-cf416a73a203",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/bucovina-mtb-7.webp",
+      "caption": "Urme de roți pe drumul de pământ",
+      "alt": "Urme de roți pe drumul de pământ",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    }
+  ],
+  "tipId": "cab2b9f0-50f7-5726-b251-89240dc0ee64",
+  "draftTip": {
+    "headline": "Proba de frânare din vale",
+    "content": "Știi unde încerc eu frânele pentru coborârea de la Toacă? Jos, înainte să urc. Aleg un petic drept de pietriș, fără trafic, și frânez ușor cu ambele frâne. Dacă o manetă ajunge la ghidon, azi am treabă în atelier.",
+    "category": "preparation",
+    "universe": "velo"
+  },
+  "unavailable": [
+    "Acces local confirmat și versiune GPX eligibilă",
+    "Urcare cumulată verificată"
+  ]
+}
