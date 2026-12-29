@@ -308,3 +308,5 @@ Studio v1 acceptă equipment-cards, profiles, preparation compact și acțiuni c
 EST-168 · GET /v1/staff/adventure/dashboard furnizează sumar și liste limitate în aceeași citire. Filtrele queue, upcoming și pending aliniază registrele. Solicitările necesită adventure.enquiries. Clasificarea is_demo nu separă independent testele QA. Nu filtra după titlu.
 
 EST-169 · GET /v1/staff/adventure/experiences/{id}/preview și GET /v1/staff/adventure/disciplines necesită adventure.read. Filtrul experienceId leagă solicitările de fișă. Editarea recomandărilor, metadatele media și detașarea folosesc operații staff auditate. Salvarea fișei păstrează controlul reviziei. Previzualizarea versiunii salvate nu schimbă starea publică.
+
+EST-171 și EST-172 · GET /v1/staff/adventure/review returnează counts pentru universul selectat și problems cu cod, titlu și mesaj. Păstrează issues pentru clienții anteriori. GET /v1/staff/adventure/organisers acceptă q, verified și relationship. Cele șapte registre folosesc totalurile listelor filtrate, cu cereri suplimentare de câte un rezultat pentru stările alternative. Permisiunile existente rămân obligatorii.

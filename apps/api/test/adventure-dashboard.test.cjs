@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { AdventureModule } = require('../dist/modules/adventure/adventure.module');
-const { dashboardRow } = require('../dist/modules/adventure/contracts');
+const { dashboardRow, reviewPage, reviewQuery } = require('../dist/modules/adventure/contracts');
 
 const Controller = Reflect.getMetadata('controllers', AdventureModule).find(type => type.prototype.dashboard);
 const session = (...permissions) => ({ staff: { permissions } });
@@ -38,6 +38,12 @@ test('dashboard queues, grants and register totals agree in every universe', {
   await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
   const content = new AdventureContent({pool:db});
   const operations = new AdventureOperations({pool:db});
+  const partners=await operations.organisers({limit:100,offset:0});
+  for (const verified of ['true','false']) {
+    const active=await operations.organisers({limit:100,offset:0,verified,relationship:'active'});
+    assert.ok(active.items.every(item=>String(item.verified)===verified && item.relationship==='active'));
+    if(!partners.hasMore) assert.equal(active.total,partners.items.filter(item=>String(item.verified)===verified && item.relationship==='active').length);
+  }
   for(const universe of [undefined,'moto','velo','atv-ssv','snow','marine']) {
     const filters={universe,limit:5,offset:0};
     const result=dashboardRow.parse(await content.dashboard(universe,true));
@@ -52,6 +58,18 @@ test('dashboard queues, grants and register totals agree in every universe', {
       assert.equal(result[key],(await content.review({...filters,queue})).total);
     }
     const sessions=await operations.sessions({...filters,upcoming:'true'});
+    const review=reviewPage.parse(await content.review({...filters,queue:'attention'}));
+    assert.equal(review.counts.attention,review.total);
+    assert.equal(review.counts.published,(await content.review({...filters,queue:'attention',publication:'published'})).total);
+    for(const [queue,total] of Object.entries(review.counts)){
+      const filtered=await content.review({...filters,queue});
+      assert.equal(filtered.total,total);
+      assert.deepEqual(filtered.counts,review.counts);
+    }
+    for(const item of review.items){
+      assert.deepEqual(item.problems.map(problem=>problem.message),item.issues);
+      if(universe) assert.ok(item.universes.includes(universe));
+    }
     assert.equal(result.sessions,sessions.total);
     assert.deepEqual(result.upcoming.map(i=>i.id),sessions.items.map(i=>i.id));
     assert.equal(result.enquiries,(await operations.enquiries({...filters,pending:'true'})).total);
@@ -59,5 +77,14 @@ test('dashboard queues, grants and register totals agree in every universe', {
     assert.ok(result.attention.every(i=>i.issues.length>0));
     assert.ok(result.preparation.every(i=>['review','draft'].includes(i.publication)));
     assert.ok(result.recent.every(i=>!('email' in i)));
+  }
+});
+
+test('verification registry enforces read access and validates issue groups',()=>{
+  const controller=new Controller({review:query=>query});
+  assert.throws(()=>controller.review(session(),{}),{status:403});
+  assert.equal(reviewQuery.safeParse({queue:'invalid'}).success,false);
+  for(const queue of ['organisers','access','media','published']){
+    assert.equal(controller.review(session('adventure.read'),{queue}).queue,queue);
   }
 });

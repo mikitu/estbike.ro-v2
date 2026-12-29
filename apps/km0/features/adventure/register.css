@@ -1,0 +1,268 @@
+.work-queue .queue-head > .km0-action {
+  margin-left: auto;
+  flex: none;
+  background: var(--orange);
+  color: white;
+  border-color: var(--orange);
+}
+.work-queue .queue-head > .km0-action:hover {
+  background: #a14100;
+}
+.hub-register {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.hub-register[data-section="adventure-organizatori"] .queue-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hub-register .queue-filter.km0-filter-toolbar {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+}
+.hub-register .queue-filter > div {
+  grid-column: auto;
+}
+.hub-register[data-section="adventure-articole"] .queue-filter.km0-filter-toolbar {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.hub-register[data-section="adventure-articole"] .queue-filter > * {
+  grid-column: span 2;
+}
+.hub-register[data-section="adventure-articole"] .queue-filter > div {
+  grid-column: span 3;
+}
+.hub-register .table-scroll {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.hub-register .data-table thead {
+  background: #f5f6f8;
+  color: #444b56;
+  border-top: 1px solid var(--stroke);
+}
+.hub-register .data-table :is(th, td) {
+  padding: 12px 10px;
+  border-color: #e5e7ec;
+  overflow-wrap: anywhere;
+}
+.hub-register .data-table th:first-child {
+  padding-left: 20px;
+  width: 29%;
+}
+.hub-register .data-table :is(th, td):last-child {
+  width: 72px;
+  text-align: center;
+  padding-right: 20px;
+}
+.hub-register .data-table small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 450;
+  font-size: 13px;
+  color: #586170;
+}
+.hub-register .data-table tbody tr:is(:hover, :focus-within) {
+  background: #fff9f4;
+  box-shadow: inset 3px 0 #f98218;
+}
+.hub-register .km0-icon-action {
+  color: #b34600;
+  background: #fff9f3;
+  border-color: #f6c49b;
+}
+.hub-register .km0-icon-action:is(:hover, :focus-visible) {
+  background: #c85000;
+  color: white;
+}
+.hub-register .queue-id {
+  padding: 0;
+}
+.hub-initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: #aa4100;
+  background: #fff0e2;
+  border-radius: 10px;
+}
+.hub-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 620;
+  font-size: 13px;
+  border-radius: 16px;
+  padding: 5px 9px;
+  color: #515965;
+  background: #eff1f5;
+}
+.hub-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.hub-badge:is(
+    [data-status="verified"],
+    [data-status="published"],
+    [data-status="confirmed"],
+    [data-status="active"],
+    [data-status="permitted"]
+  ) {
+  color: #186345;
+  background: #e7f6ed;
+}
+.hub-badge:is(
+    [data-status="review"],
+    [data-status="waiting"],
+    [data-status="pending"],
+    [data-status="planning"],
+    [data-status="featured"],
+    [data-status="restricted"]
+  ) {
+  color: #954005;
+  background: #fff0db;
+}
+.hub-badge:is([data-status="new"], [data-status="scheduled"]) {
+  color: #185fa6;
+  background: #eaf4ff;
+}
+.hub-badge:is([data-status="conflicting"], [data-status="prohibited"], [data-status="cancelled"]) {
+  color: #a22c2c;
+  background: #fff0ef;
+}
+.hub-register[data-section="adventure-articole"] .queue-filter > div:last-of-type {
+  grid-column: span 2;
+}
+.hub-register[data-section="adventure-articole"] .queue-filter > label:nth-of-type(2) {
+  grid-column: span 3;
+}
+.hub-register[data-section="adventure-sfaturi"] .queue-filter.km0-filter-toolbar {
+  grid-template-columns: 2fr 1fr auto;
+}
+.hub-register[data-section="adventure-organizatori"] .queue-filter.km0-filter-toolbar {
+  grid-template-columns: 2fr 1fr 1fr auto;
+}
+.hub-register[data-section="adventure-solicitari"] .queue-filter.km0-filter-toolbar {
+  grid-template-columns: minmax(0, 2fr) repeat(5, minmax(0, 1fr)) auto;
+}
+.hub-register .hub-badge {
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+.hub-register .data-table :is(td, th) {
+  overflow-wrap: normal;
+}
+.hub-register .queue-id {
+  overflow-wrap: anywhere;
+}
+@container queue (max-width:1190px) {
+  .hub-register[data-section="adventure-solicitari"] .queue-filter.km0-filter-toolbar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hub-register[data-section="adventure-solicitari"] .queue-filter > div {
+    grid-column: span 2;
+  }
+}
+@container queue (max-width:900px) {
+  .hub-register .queue-filter.km0-filter-toolbar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hub-register:not([data-section="adventure-sfaturi"], [data-section="adventure-organizatori"])
+    .queue-filter
+    > div:first-of-type {
+    grid-column: span 2;
+  }
+  .hub-register[data-section="adventure-articole"] .queue-filter.km0-filter-toolbar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hub-register[data-section="adventure-articole"] .queue-filter > label:nth-of-type(2),
+  .hub-register[data-section="adventure-articole"] .queue-filter > * {
+    grid-column: auto;
+  }
+  .hub-register[data-section="adventure-articole"] .queue-filter > div {
+    grid-column: span 2;
+  }
+  .hub-register .data-table :is(th, td) {
+    padding: 10px 7px;
+    font-size: 13px;
+  }
+}
+@container queue (max-width:1080px) {
+  .hub-register .data-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .hub-register .data-table,
+  .hub-register .data-table tbody {
+    display: block;
+  }
+  .hub-register .data-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    position: relative;
+    padding: 16px;
+    border-top: 1px solid var(--stroke);
+  }
+  .hub-register .data-table tr :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+    width: auto;
+    text-align: left;
+  }
+  .hub-register .data-table tr th:first-child {
+    grid-column: 1/-1;
+    padding: 0 48px 0 0;
+    width: auto;
+  }
+  .hub-register .data-table tr td:last-child {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    width: auto;
+    padding: 0;
+  }
+  .hub-register td:not(:last-child)::before {
+    content: attr(data-column);
+    font-size: 12px;
+    color: #59626e;
+    display: block;
+    font-weight: 560;
+    margin-bottom: 5px;
+  }
+}
+@container queue (max-width:760px) {
+  .queue-head:has(.km0-action) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .work-queue .queue-head > .km0-action {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .hub-register[data-section] .queue-filter.km0-filter-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hub-register .queue-filter button,
+  .hub-register .queue-filter > div:first-of-type {
+    grid-column: 1/-1;
+  }
+  .hub-register .data-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hub-register[data-section="adventure-organizatori"] .queue-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

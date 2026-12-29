@@ -62,3 +62,7 @@ Catalogul folosește componentele comune în șase spații de lucru. `DataTable`
 ### Fișe de entitate · EST-169
 
 EditorTabs folosește linkuri, aria-current și navigare cu săgeți, Home și End. EditorCard grupează o decizie. DevicePreview încadrează o rută staff cu rendererul WEB. MutationForm gestionează starea nesalvată și anularea. DataTable furnizează etichete pentru rândurile mobile. Reutilizează CataloguePicker, Repeatable și Pagination. Păstrează transformarea datelor de domeniu în funcții separate precum experienceContent. [Exemple pentru fiecare tab](../design/km0/experiente/README.md).
+
+### Registre Adventure Hub · EST-171 și EST-172
+
+WorkQueue, QueueMetrics, QueueFilters și QueueRegistry compun antetul, filtrele pliabile și lista cu total. Register combină aceste componente cu DataTable și Pagination pentru registrele de entități. Identity păstrează denumirea și contextul împreună, iar Badge afișează starea și prin text. [Referință](../design/km0/verificare-publicare/README.md).

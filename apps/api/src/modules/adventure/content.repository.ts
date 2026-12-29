@@ -59,40 +59,67 @@ const publicFieldsFor = (attribution = false) => `c.id, c.kind, c.slug, c.title,
       'description',CASE WHEN o.verified AND o.relationship='active' THEN o.profile->'description' END,'website',NULL,'contact',NULL) END AS organiser`;
 export const publicFields = publicFieldsFor();
 
-const readinessIssues = (showLegacyCoverWarning: boolean) => `ARRAY_REMOVE(ARRAY[
-  CASE WHEN NOT EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id) THEN 'Adaugă cel puțin un univers.' END,
+type Reason = z.infer<typeof contract.reviewCode>;
+const reasons: Record<Reason, {title:string; message:string}> = {
+  universe: { title:'Univers lipsă', message:'Adaugă cel puțin un univers.' },
+  cover: { title:'Copertă cu drepturi de verificat', message:'Adaugă o fotografie de copertă cu drepturi de utilizare confirmate.' },
+  destination: { title:'Destinație lipsă', message:'Asociază o destinație.' },
+  activity: { title:'Activitate lipsă', message:'Configurează activitatea traseului.' },
+  gpxActivity: { title:'GPX incompatibil cu activitatea', message:'Încarcă o versiune GPX pentru activitatea actuală.' },
+  gpxMissing: { title:'Fișier GPX lipsă', message:'Încarcă o versiune GPX.' },
+  gpxApproval: { title:'Versiune GPX neaprobată', message:'Aprobă versiunea GPX curentă.' },
+  conflict: { title:'Dovezi contradictorii', message:'Rezolvă contradicțiile dintre dovezile de acces.' },
+  access: { title:'Acces și restricții de verificat', message:'Înregistrează accesul permis pentru versiunea curentă și rezolvă restricțiile active.' },
+  organiser: { title:'Asociere cu organizatorul de verificat', message:'Asociază un organizator verificat cu relație activă.' },
+  eligibility: { title:'Eligibilitate neprecizată', message:'Completează condițiile de eligibilitate.' },
+  safety: { title:'Informații de siguranță lipsă', message:'Completează condițiile de siguranță.' },
+  cancellation: { title:'Condiții de anulare lipsă', message:'Completează condițiile de anulare.' },
+  active: { title:'Participare inactivă', message:'Activează experiența pentru cereri de participare.' },
+  contact: { title:'Contact public lipsă', message:'Adaugă o cale publică de contact pentru organizator.' },
+  rights: { title:'Drepturi media neconfirmate', message:'Rezolvă drepturile de utilizare ale materialelor editoriale.' },
+  expired: { title:'Dovadă de acces expirată', message:'Dovada de acces a expirat.' },
+  expiry: { title:'Dovadă de acces în curs de expirare', message:'Dovada de acces expiră în următoarele 30 de zile.' },
+};
+
+// Review uses stable codes. Existing record validation and publication keep their message arrays.
+const readinessIssues = (showLegacyCoverWarning: boolean, codes=false) => {
+  const reason=(key:Reason)=>codes?key:reasons[key].message.replaceAll("'","''");
+  return `ARRAY_REMOVE(ARRAY[
+  CASE WHEN NOT EXISTS (SELECT 1 FROM adventure_universes WHERE content_id=c.id) THEN '${reason('universe')}' END,
   CASE WHEN c.kind='destination' AND NOT c.is_demo AND (${showLegacyCoverWarning} OR c.published_at IS NULL)
     AND NOT EXISTS (SELECT 1 FROM adventure_media m WHERE m.content_id=c.id AND m.role='hero' AND ${publicEditorialImage('m')})
-    THEN 'Adaugă o fotografie de copertă cu drepturi de utilizare confirmate.' END,
+    THEN '${reason('cover')}' END,
   CASE WHEN c.kind IN ('route','experience') AND NOT EXISTS
     (SELECT 1 FROM adventure_links l JOIN adventure_content d ON d.id=l.target_id
      WHERE l.source_id=c.id AND l.role='destination' AND (c.is_demo OR NOT d.is_demo))
-    THEN 'Asociază o destinație.' END,
-  CASE WHEN c.kind='route' AND c.details->>'activity' IS NULL THEN 'Configurează activitatea traseului.' END,
-  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.version_id IS NOT NULL AND NOT a.activity_matches THEN 'Încarcă o versiune GPX pentru activitatea actuală.' END,
-  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.version_id IS NULL THEN 'Încarcă o versiune GPX.' END,
-  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.version_id IS NOT NULL AND a.approved_at IS NULL THEN 'Aprobă versiunea GPX curentă.' END,
-  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.verification='conflicting' THEN 'Rezolvă contradicțiile dintre dovezile de acces.' END,
-  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.access IS DISTINCT FROM 'permitted' THEN 'Înregistrează accesul permis pentru versiunea curentă și rezolvă restricțiile active.' END,
+    THEN '${reason('destination')}' END,
+  CASE WHEN c.kind='route' AND c.details->>'activity' IS NULL THEN '${reason('activity')}' END,
+  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.version_id IS NOT NULL AND NOT a.activity_matches THEN '${reason('gpxActivity')}' END,
+  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.version_id IS NULL THEN '${reason('gpxMissing')}' END,
+  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.version_id IS NOT NULL AND a.approved_at IS NULL THEN '${reason('gpxApproval')}' END,
+  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.verification='conflicting' THEN '${reason('conflict')}' END,
+  CASE WHEN c.kind='route' AND NOT c.editorial_concept AND a.access IS DISTINCT FROM 'permitted' THEN '${reason('access')}' END,
   CASE WHEN c.kind='experience' AND NOT c.editorial_concept AND NOT coalesce(o.verified AND o.relationship='active' AND (c.is_demo OR NOT o.is_demo),false)
-    THEN 'Asociază un organizator verificat cu relație activă.' END,
+    THEN '${reason('organiser')}' END,
   CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'eligibility' IS NULL
-    THEN 'Completează condițiile de eligibilitate.' END,
+    THEN '${reason('eligibility')}' END,
   CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'safety' IS NULL
-    THEN 'Completează condițiile de siguranță.' END,
+    THEN '${reason('safety')}' END,
   CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'cancellation' IS NULL
-    THEN 'Completează condițiile de anulare.' END,
+    THEN '${reason('cancellation')}' END,
   CASE WHEN c.kind='experience' AND c.details->>'mode'='participation' AND c.details->>'operationalStatus' IS DISTINCT FROM 'active'
-    THEN 'Activează experiența pentru cereri de participare.' END,
+    THEN '${reason('active')}' END,
   CASE WHEN c.kind='experience' AND c.details->>'mode'='external' AND o.profile->>'website' IS NULL AND o.profile->>'publicContact' IS NULL
-    THEN 'Adaugă o cale publică de contact pentru organizator.' END,
+    THEN '${reason('contact')}' END,
   CASE WHEN EXISTS(SELECT 1 FROM adventure_media m WHERE m.content_id=c.id AND m.role IN ('hero','gallery','video') AND m.rights<>'cleared' AND m.detached_at IS NULL)
-    THEN 'Rezolvă drepturile de utilizare ale materialelor editoriale.' END
+    THEN '${reason('rights')}' END
 ], NULL)`;
+};
 const issueSelect = readinessIssues(true);
 export const upcomingSession = `c.kind='experience' AND NOT c.editorial_concept AND c.publication<>'archived'
   AND s.starts_at>now() AND s.status IN ('scheduled','open')`;
 const queues = {
+  published: "publication='published' AND cardinality(issues)>0",
   attention: 'cardinality(issues)>0',
   verification: "kind='route' AND NOT editorial_concept AND (access IS DISTINCT FROM 'permitted' OR verification IS DISTINCT FROM 'verified')",
   expiry: "kind='route' AND expires_at <= now()+interval '30 days'",
@@ -100,7 +127,7 @@ const queues = {
 };
 const dashboardHero = `(SELECT jsonb_build_object('id',m.id,'reference',m.reference,'alt',m.alt)
   FROM adventure_media m WHERE m.content_id=c.id AND m.role='hero' AND m.rights='cleared' AND m.detached_at IS NULL)`;
-const reviewFields = `c.id,c.kind,c.title,c.publication,c.editorial_concept,a.access,a.verification,a.expires_at,${issueSelect} AS issues`;
+const reviewFields = (issues=issueSelect) => `c.id,c.kind,c.title,c.publication,c.editorial_concept,a.access,a.verification,a.expires_at,${issues} AS issues`;
 
 export const guideProjection = `jsonb_build_object('id',a.id,'slug',a.slug,'title',r.document->>'title',
   'summary',r.document->>'summary','minutes',r.minutes,'hero',${publicArticleHero})`;
@@ -487,24 +514,60 @@ export class AdventureContent {
     });
   }
 
-  review(filters: z.infer<typeof contract.reviewQuery>) {
-    return paged<z.infer<typeof contract.reviewRow>>(this.db.pool, `
-      SELECT * FROM (SELECT id,kind,title,publication,issues ||
-        CASE WHEN expires_at<=now() THEN ARRAY['Dovada de acces a expirat.']
-          WHEN ${queues.expiry} THEN ARRAY['Dovada de acces expiră în următoarele 30 de zile.'] ELSE ARRAY[]::text[] END AS issues
-      FROM (SELECT ${reviewFields}
-      FROM adventure_content c ${joins} WHERE (NOT c.is_demo OR $1) AND c.kind IN ('destination','route','experience') AND c.publication <> 'archived'
-      AND ($2::text IS NULL OR c.kind=$2) AND ($3::text IS NULL OR c.publication=$3)
-      AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
-      AND ($5::text IS NULL OR strpos(lower(c.title),lower($5))>0)) queue
-      WHERE (${filters.queue ? queues[filters.queue] : `publication IN ('draft','review') OR cardinality(issues)>0 OR (${queues.expiry})`})
-      ) reviewed WHERE ($6::text IS NULL OR strpos(lower(array_to_string(issues,' ')),lower($6))>0)`,
-    [demoContentEnabled(), filters.kind ?? null, filters.publication ?? null, filters.universe ?? null, filters.q ?? null, filters.issue ?? null], filters, 'title');
+  async review(filters: z.infer<typeof contract.reviewQuery>):Promise<z.infer<typeof contract.reviewPage>> {
+    const {limit,offset,queue,issue}=filters;
+    const search=issue?.toLocaleLowerCase('ro');
+    const matching=search?contract.reviewCode.options.filter(key=>
+      [reasons[key].title,reasons[key].message].some(text=>text.toLocaleLowerCase('ro').includes(search))):null;
+    const topics={
+      access:['gpxActivity','gpxMissing','gpxApproval','conflict','access'],
+      organisers:['organiser','contact'],
+      media:['cover','rights'],
+    } satisfies Record<string,Reason[]>;
+    const group=queue && queue in topics ? topics[queue as keyof typeof topics] : null;
+    const condition=queue && queue in queues ? queues[queue as keyof typeof queues] :
+      `publication IN ('draft','review') OR cardinality(issues)>0 OR (${queues.expiry})`;
+    type Page=z.infer<typeof contract.reviewPage>;
+    type Item=Omit<Page['items'][number],'issues'|'problems'> & {codes:Reason[]};
+    const {rows:[row]}=await this.db.pool.query<{items:Item[]; total:number; counts:Page['counts']}>(`
+      WITH records AS (
+        SELECT ${reviewFields(readinessIssues(true,true))}
+        FROM adventure_content c ${joins}
+        WHERE (NOT c.is_demo OR $1) AND c.kind IN ('destination','route','experience') AND c.publication<>'archived'
+          AND ($2::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$2))
+      ), scoped AS (
+        SELECT id,kind,title,publication,issues ||
+          CASE WHEN expires_at<=now() THEN ARRAY['expired']
+          WHEN ${queues.expiry} THEN ARRAY['expiry'] ELSE ARRAY[]::text[] END AS codes
+        FROM records WHERE (${condition}) AND ($7::text[] IS NULL OR issues && $7)
+          AND ($3::text IS NULL OR kind=$3) AND ($4::text IS NULL OR publication=$4)
+          AND ($5::text IS NULL OR strpos(lower(title),lower($5))>0)
+      ), filtered AS (
+        SELECT * FROM scoped WHERE ($6::text[] IS NULL OR codes && $6)
+      ), selected AS (
+        SELECT c.*, ${dashboardHero} AS hero,
+          ARRAY(SELECT universe FROM adventure_universes WHERE content_id=c.id ORDER BY universe) AS universes
+        FROM (SELECT * FROM filtered ORDER BY title,id LIMIT $8 OFFSET $9) c
+      )
+      SELECT coalesce((SELECT jsonb_agg(to_jsonb(selected) ORDER BY title,id) FROM selected),'[]') AS items,
+        (SELECT count(*)::int FROM filtered) AS total,
+        jsonb_build_object(
+          'attention',count(*) FILTER(WHERE ${queues.attention}),
+          'published',count(*) FILTER(WHERE ${queues.published}),
+          'verification',count(*) FILTER(WHERE ${queues.verification}),
+          'incomplete',count(*) FILTER(WHERE ${queues.incomplete}),
+          'expiry',count(*) FILTER(WHERE ${queues.expiry})
+        ) AS counts FROM records`,
+      [demoContentEnabled(), filters.universe??null,filters.kind??null,filters.publication??null,filters.q??null,matching,group,limit,offset]);
+    const items=row.items.map(({codes,...item})=>({
+      ...item,issues:codes.map(code=>reasons[code].message),problems:codes.map(code=>({code,...reasons[code]})),
+    }));
+    return {...row,items,limit,offset,hasMore:offset+items.length<row.total};
   }
 
   async dashboard(universe: string | undefined, enquiries: boolean) {
     const { rows: [row] } = await this.db.pool.query(`WITH items AS (
-      SELECT ${reviewFields},c.updated_at
+      SELECT ${reviewFields()},c.updated_at
       FROM adventure_content c ${joins} WHERE ($1 OR NOT c.is_demo) AND c.publication<>'archived'
         AND ($2::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$2))
     ), upcoming AS (

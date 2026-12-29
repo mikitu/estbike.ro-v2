@@ -20651,7 +20651,7 @@ export interface operations {
                 featured?: "true" | "false";
                 kind?: "destination" | "route" | "experience";
                 issue?: string;
-                queue?: "attention" | "verification" | "expiry" | "incomplete";
+                queue?: "attention" | "verification" | "expiry" | "incomplete" | "published" | "access" | "organisers" | "media";
             };
             header?: never;
             path?: never;
@@ -20675,11 +20675,31 @@ export interface operations {
                             /** @enum {string} */
                             publication: "draft" | "review" | "published" | "archived";
                             issues: string[];
+                            problems: {
+                                /** @enum {string} */
+                                code: "universe" | "cover" | "destination" | "activity" | "gpxActivity" | "gpxMissing" | "gpxApproval" | "conflict" | "access" | "organiser" | "eligibility" | "safety" | "cancellation" | "active" | "contact" | "rights" | "expired" | "expiry";
+                                title: string;
+                                message: string;
+                            }[];
+                            universes: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                            hero: {
+                                /** Format: uuid */
+                                id: string;
+                                reference: string | null;
+                                alt: string | null;
+                            } | null;
                         }[];
                         total: number;
                         limit: number;
                         offset: number;
                         hasMore: boolean;
+                        counts: {
+                            attention: number;
+                            published: number;
+                            verification: number;
+                            incomplete: number;
+                            expiry: number;
+                        };
                     };
                 };
             };
@@ -20727,6 +20747,8 @@ export interface operations {
                 limit?: number;
                 offset?: number;
                 q?: string;
+                verified?: "true" | "false";
+                relationship?: "prospective" | "active" | "inactive";
             };
             header?: never;
             path?: never;

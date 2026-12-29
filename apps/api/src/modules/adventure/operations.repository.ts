@@ -29,8 +29,9 @@ export class AdventureOperations {
 
   organisers(filters: z.infer<typeof contract.organiserQuery>) {
     return paged<z.infer<typeof contract.organiserRow>>(this.db.pool,`SELECT id,name,kind,verified,relationship,revision
-      FROM adventure_organisers WHERE ($1 OR NOT is_demo) AND ($2::text IS NULL OR strpos(lower(name),lower($2))>0)`,
-    [demoContentEnabled(),filters.q ?? null],filters,'name');
+      FROM adventure_organisers WHERE ($1 OR NOT is_demo) AND ($2::text IS NULL OR strpos(lower(name),lower($2))>0)
+      AND ($3::boolean IS NULL OR verified=$3) AND ($4::text IS NULL OR relationship=$4)`,
+    [demoContentEnabled(),filters.q ?? null,filters.verified ?? null,filters.relationship ?? null],filters,'name');
   }
 
   async organiser(id: string) {

@@ -1,7 +1,8 @@
+import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { ActionLink, IconAction } from "../../components/actions";
-import { DataTable, Feedback, PageHeader, Pagination } from "../../components/management";
-import { FilterToolbar } from "../../components/filter-toolbar";
+import { Feedback, PageHeader } from "../../components/management";
+import { Register, Identity, Badge, editorialStates } from "../adventure/register";
 import { MutationForm } from "../../components/mutation-form";
 import { SearchInput } from "../../components/search-input";
 import type { requireSession } from "../../lib/session";
@@ -11,7 +12,7 @@ import { EditorialEditor } from "./editor";
 import "./studio.css";
 
 type Props = Awaited<ReturnType<typeof requireSession>> & {path:string;id?:string;query:Record<string,string|undefined>};
-const assetOrigin = process.env.KM0_EDITORIAL_WEB_ORIGIN ?? (process.env.NODE_ENV==="development"?"http://127.0.0.1:3002":"https://web-1ntd.vercel.app");
+const assetOrigin = process.env.KM0_EDITORIAL_WEB_ORIGIN ?? process.env.ESTBIKE_SITE_BASE_URL ?? (process.env.NODE_ENV==="development"?"http://127.0.0.1:3002":"https://web-1ntd.vercel.app");
 const select = (name:string,label:string,options:Record<string,string>,value?:string,required=false)=>
   <label>{label}<select name={name} aria-label={label} defaultValue={value??""} required={required}>
     <option value="">{required?"Alege…":"Toate"}</option>{Object.entries(options).map(([id,text])=><option key={id} value={id}>{text}</option>)}
@@ -48,39 +49,35 @@ export async function EditorialWorkspace({api,principal,path,id,query}:Props) {
   const publication = Object.keys(publicationLabels).find(key=>key===query.publication) as keyof typeof publicationLabels|undefined;
   const template = contract.templates.find(option=>option.id===query.template)?.id;
   const season = (["primavara","vara","toamna","iarna"] as const).find(key=>key===query.season);
-  const boolean = (value:string|undefined) => value==="true"||value==="false"?value:undefined;
-  const result = await api.get("/v1/staff/adventure/editorial/registry",{query:{
+  const boolean = (value:string|undefined):"true"|"false"|undefined => value==="true"||value==="false"?value:undefined;
+  const filters = {
     limit,offset,universe,publication,template,season,featured:boolean(query.featured),demo:boolean(query.demo),
     q:query.q?.trim().slice(0,200)||undefined,author:query.author?.trim().slice(0,200)||undefined,
-  }});
+  };
+  const result = await api.get("/v1/staff/adventure/editorial/registry",{query:filters});
   const date = (value:string|null)=>value?new Date(value).toLocaleDateString("ro-RO",{timeZone:"Europe/Bucharest"}):"—";
-  return <div className="edkm-workspace">
-    <PageHeader title="Articole & Ghiduri" description="Adventure Hub · Registrul editorial" icon={<BookOpen/>}
-      actions={canManage && <ActionLink href={path+"/nou"} primary>Creează articol</ActionLink>}/>
-    <FilterToolbar path={path} label="Filtre articole" resetHref={path} automatic>
-      <SearchInput name="q" label="Caută articole" defaultValue={query.q} placeholder="Titlu sau cuvânt-cheie"/>
+  return <Register section="adventure-articole" path={path} page={result} query={query} choices={editorialStates}
+    count={value=>api.get("/v1/staff/adventure/editorial/registry",{query:{...filters,publication:value,limit:1,offset:0}})}
+    actions={canManage && <ActionLink href={path+"/nou"} primary>Creează articol</ActionLink>}
+    filters={<>
+      <div>Articol<SearchInput name="q" label="Caută articole" defaultValue={query.q} placeholder="Titlu sau cuvânt-cheie"/></div>
       {select("universe","Univers",universeLabels,universe)}
       {select("template","Șablon",templates,template)}
       {select("publication","Stare",publicationLabels,publication)}
       {select("season","Sezon",{primavara:"Primăvară",vara:"Vară",toamna:"Toamnă",iarna:"Iarnă"},season)}
       {select("featured","Recomandat",{true:"Da",false:"Nu"},query.featured)}
       {select("demo","Clasificare",{true:"Demo",false:"Editorial"},query.demo)}
-      <SearchInput name="author" label="Autor" defaultValue={query.author} placeholder="Semnătură editorială"/>
-    </FilterToolbar>
-    <div className="table-card">
-      <DataTable columns={["Articol","Șablon","Univers","Autor","Publicare","Ciornă","Recomandat","Actualizat","Publicat la","Acțiuni"]}
-        emptyTitle="Niciun articol" emptyHint="Schimbă filtrele sau creează un articol."
-        rows={result.items.map(item=>({key:item.id,cells:[
-          <span key="article" className="edkm-registry-title">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Media can use the staff asset proxy. */}
-            {item.hero && <img src={item.hero.href.startsWith("/assets/")?assetOrigin+item.hero.href:item.hero.href} alt="" loading="lazy"/>}
-            <span><strong>{item.title}</strong>{item.isDemo && <small>Demo</small>}</span>
-          </span>,
-          templates[item.template],universeLabels[item.primaryUniverse],item.author??"—",publicationLabels[item.publication],
-          item.workingState?publicationLabels[item.workingState]:"—",item.featured?"Da":"—",date(item.updatedAt),date(item.publishedAt),
-          <IconAction key="open" href={path+"/"+item.id} label={"Deschide "+item.title}><ChevronRight size={17}/></IconAction>,
-        ]}))}/>
-      <Pagination base={path} state={query} page={result} resize/>
-    </div>
-  </div>;
+      <div>Autor<SearchInput name="author" label="Autor" defaultValue={query.author} placeholder="Semnătură editorială"/></div>
+    </>}
+    columns={["Articol","Univers","Autor","Publicare","Recomandat","Actualizat","Publicat la","Acțiuni"]}
+    emptyHint="Schimbă filtrele sau creează un articol."
+    rows={result.items.map(item=>({key:item.id,cells:[
+      <Identity key="title" name={item.title} detail={<>{templates[item.template]}{item.isDemo && " · Demo"}</>}
+        media={<DashboardThumbnail src={item.hero?.href.startsWith("/assets/")?assetOrigin+item.hero.href:item.hero?.href}/>}/>,
+      universeLabels[item.primaryUniverse],item.author??"—",
+      <span key="publication"><Badge value={item.publication}>{publicationLabels[item.publication]}</Badge>
+        {item.workingState&&<small>În lucru · {publicationLabels[item.workingState]}</small>}</span>,
+      item.featured?<Badge key="featured" value="featured">Da</Badge>:"—",date(item.updatedAt),date(item.publishedAt),
+      <IconAction key="open" href={path+"/"+item.id} label={"Deschide "+item.title}><ChevronRight size={17}/></IconAction>,
+    ]}))}/>;
 }
