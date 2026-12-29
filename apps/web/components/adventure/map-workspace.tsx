@@ -43,7 +43,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const map = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({width: 996, height: 646});
-  const [selection, setSelection] = useState(initial ?? showcaseMarker ?? (contextual ? markers.find(marker => marker.pointIndex)?.id ?? markers[0]?.id : undefined));
+  const [selection, setSelection] = useState(initial ?? showcaseMarker ?? (contextual && !(planning && context?.kind === "experience") ? markers.find(marker => marker.pointIndex)?.id ?? markers[0]?.id : undefined));
   const initialMarker = !contextual ? markers.find(marker => marker.id === initial) : undefined;
   const [zoom, setZoom] = useState(showcase && !initialMarker ? 1.6 : 1);
   const [focus, setFocus] = useState<XY | undefined>(initialMarker ? positionOf(initialMarker) : showcase ? carpathianOverview : undefined);
@@ -78,7 +78,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const planningSegments = planning ? planning.segments ?? [planning.coordinates] : [];
   const hasPlanningLine = planningSegments.length > 0;
   // Fit the planned circuit itself, even when the linked town lies outside it.
-  const fitMarkers = hasPlanningLine ? markers.filter(marker => marker.pointIndex) : markers;
+  const fitMarkers = hasPlanningLine && context?.kind !== "experience" ? markers.filter(marker => marker.pointIndex) : markers;
   const coordinates = [...fitMarkers.map(positionOf), ...lines.flat(), ...planningSegments.flat()];
   const { west, south, east, north } = nationalRelief.bounds;
   const latKm = 111.32;
@@ -92,7 +92,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const points = [...coordinates, ...area].map(project);
   const [x0, y0, x1, y1] = points.reduce(([x0, y0, x1, y1], [x, y]) =>
     [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)], [Infinity, Infinity, -Infinity, -Infinity]);
-  const minimum = hasPlanningLine ? (planning?.relief?.maxScale ? 4 : 10) : contextual ? context?.kind === "destination" ? 34 : 50 : 180;
+  const minimum = hasPlanningLine ? (planning?.relief?.maxScale && context?.kind !== "experience" ? 4 : 10) : contextual ? context?.kind === "destination" ? 34 : 50 : 180;
   const fit = points.length
     ? Math.min(width * .83 / Math.max(minimum, x1 - x0), height * .83 / Math.max(minimum, y1 - y0))
     : Math.min(width / layerWidth, height / layerHeight);
@@ -257,7 +257,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   if (baseLayer === "terrain") {
     sources.push("copernicus90");
     if (visibleRegions.length) sources.push("copernicus");
-    if (visibleRegions.some(region => regionalReliefs.includes(region))) sources.push("worldCover");
+    if (visibleRegions.some(region => regionalReliefs.includes(region) || region.showContext)) sources.push("worldCover");
   }
   if (labels.some(label => label.openStreetMap) || (showMarkers && markers.some(marker => marker.openStreetMap))
     || (showTrack && hasPlanningLine)) sources.push("openStreetMap");

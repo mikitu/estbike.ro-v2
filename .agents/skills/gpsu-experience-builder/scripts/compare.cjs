@@ -80,6 +80,22 @@ async function scan() {
   );
   expect(count(".xp-map > a") === 1 && count(".xp-map svg a") > 0, "hartă");
   const rect = (el) => el.getBoundingClientRect();
+  const card = get(".xp-body > section > .xp-cards .xp-card:only-child");
+  if (card && innerWidth >= 901)
+    expect(rect(card).width <= rect(card.parentElement).width * .62, "card unic prea lat");
+  const map = get(".xp-map");
+  const expected = { "tura-cu-cortul-retezat": 1, "bikepacking-prin-transilvania": 2 }[map?.dataset.experience];
+  const segments = all(".xp-map [data-planning-line]");
+  if (expected) expect(segments.length === expected, "segmente orientative lipsă");
+  if (segments.length) {
+    expect(visible(get(".xp-plan")) && map.textContent.includes("OpenStreetMap"), "legendă sau credit lipsă");
+    const box = rect(map);
+    for (const segment of segments) {
+      const r = rect(segment);
+      expect(r.width > 0 && r.height > 0 && r.left >= box.left && r.right <= box.right &&
+        r.top >= box.top && r.bottom <= box.bottom, "itinerar decupat");
+    }
+  }
   for (const pin of all(".xp-map svg a")) {
     const a = rect(pin),
       map = rect(get(".xp-map"));
@@ -91,7 +107,7 @@ async function scan() {
       "reper decupat " + pin.textContent,
     );
     for (const c of all(
-      ".xp-map > a, .xp-map .rf-map-zoom button, .xp-map .rf-map-attribution",
+      ".xp-map > a, .xp-map .rf-map-zoom button, .xp-map .rf-map-attribution, .xp-map .xp-plan",
     )) {
       const b = rect(c);
       expect(

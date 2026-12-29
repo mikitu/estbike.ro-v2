@@ -139,3 +139,15 @@ test("Saxon villages links to the gravel pressure guide and the VELO parts categ
   assert.equal(category.url, new URL(parts, base).href);
   assert.match(await category.text(), /<title>Piese &amp; Consumabile/);
 });
+
+for (const [slug, count] of [["tura-cu-cortul-retezat", 1], ["bikepacking-prin-transilvania", 2]]) {
+  test(`${slug} keeps separate editorial segments on both maps without a navigable track`, {skip:!base}, async () => {
+    const detail = await (await get("/adventure-hub/experiente/" + slug)).text();
+    const map = await (await get("/adventure-map?experienta=" + slug)).text();
+    assert.equal(detail.match(/<g [^>]*data-planning-line/g)?.length, count);
+    assert.match(detail, /Itinerar orientativ/);
+    assert.equal(map.match(/<polyline class="am-planning-track"/g)?.length, count);
+    assert.match(map, /Traseu orientativ/);
+    assert.doesNotMatch(map, /<polyline class="am-track"|href="[^"]*\.gpx/i);
+  });
+}

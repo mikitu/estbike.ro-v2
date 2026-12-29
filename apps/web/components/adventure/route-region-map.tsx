@@ -22,7 +22,7 @@ export function PlanningMapLines({ segments, project }: { segments?: number[][][
   });
 }
 
-function fitPlanningMap(points: number[][], width: number, height: number) {
+function fitPlanningMap(points: number[][], width: number, height: number, context = false) {
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   const west = Math.min(...xs);
@@ -30,10 +30,10 @@ function fitPlanningMap(points: number[][], width: number, height: number) {
   const north = Math.min(...ys);
   const south = Math.max(...ys);
   // Keep the line in the common visible area of landscape and portrait map cards.
-  const frameWidth = Math.min(width, Math.max(80, (east - west) * 1.30, (south - north) * 2.40));
-  const frameHeight = Math.min(height, Math.max(68, (south - north) * 1.55, (east - west) * 1.08));
+  const frameWidth = Math.min(width, Math.max(80, (east - west) * 1.30, (south - north) * (context ? 2.85 : 2.40)));
+  const frameHeight = Math.min(height, Math.max(68, (south - north) * (context ? 1.85 : 1.55), (east - west) * 1.08));
   const frameX = Math.max(0, Math.min(width - frameWidth, (west + east - frameWidth) / 2));
-  const frameY = Math.max(0, Math.min(height - frameHeight, (north + south - frameHeight) / 2 + frameHeight * .05));
+  const frameY = Math.max(0, Math.min(height - frameHeight, (north + south - frameHeight) / 2 + frameHeight * (context ? .10 : .05)));
   return [frameX, frameY, frameWidth, frameHeight];
 }
 
@@ -50,9 +50,9 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
   ];
   const focus = planningSegments?.length ? planningSegments.flat()
     : !region.showContext && !lines.length && markers.length > 1 ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
-  const frame = focus.length ? fitPlanningMap(focus.map(project), width, height) : [0, 0, width, height];
+  const frame = focus.length ? fitPlanningMap(focus.map(project), width, height, region.showContext) : [0, 0, width, height];
   // Keep the start label clear of the zoom controls on short routes.
-  const startOnRight = Boolean(planningSegments?.length && region.maxScale && markers[0]?.point &&
+  const startOnRight = Boolean(planningSegments?.length && !region.showContext && region.maxScale && markers[0]?.point &&
     project(markers[0].point)[0] >= frame[0] + frame[2] / 2);
   const labelScale = focus.length ? Math.max(frame[2] / width, frame[3] / height) : 1;
   const scale = Math.round(2 / longitudinalKilometres * width);
@@ -63,7 +63,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     <PlanningMapLines segments={planningSegments} project={project}/>
     {region.places?.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain, kind }) => {
       const [x, y] = project(point);
-      return <g key={title} transform={`translate(${x},${y}) scale(${labelScale})`} aria-hidden="true">
+      return <g key={title} data-place={title} transform={`translate(${x},${y}) scale(${labelScale})`} aria-hidden="true">
         {terrain
           ? <path d="m-9 0 5-8 4 5 3-3 5 6z" fill="none" stroke="#f8f6eb" strokeWidth="1.5"/>
           : kind !== "water" && <circle r="2.6" fill="#ddd8c4"/>}
@@ -100,6 +100,6 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
 
 export function RouteMapAttribution({ markers, tracks, planningSegments, planningRelief }: { markers: MapMarker[]; tracks: boolean; planningSegments?: number[][][]; planningRelief?: ReliefRegion }) {
   const region = findReliefRegion(markers, planningSegments ?? (tracks ? markers.flatMap(marker => marker.route?.geometry.coordinates ?? []) : []), planningRelief);
-  return <MapAttribution className="rf-map-attribution" layers={region ? (region === planningRelief || region.image.endsWith("/albac-relief.webp") ? ["copernicus", "openStreetMap"] : ["copernicus", "worldCover", "openStreetMap"])
+  return <MapAttribution className="rf-map-attribution" layers={region ? ((region === planningRelief && !region.showContext) || region.image.endsWith("/albac-relief.webp") ? ["copernicus", "openStreetMap"] : ["copernicus", "worldCover", "openStreetMap"])
     : planningSegments ? ["naturalEarth", "copernicus90", "openStreetMap"] : ["naturalEarth", "copernicus90"]}/>;
 }
