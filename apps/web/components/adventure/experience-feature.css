@@ -696,3 +696,54 @@
     font-size: 13px;
   }
 }
+.xp-scene.xp-cover-gravel {
+  background-position: 68% 34%;
+}
+.xp-hero:has(.xp-cover-gravel) h1 {
+  max-width: 5.6em;
+}
+.xp[data-single-day] .xp-trip article {
+  min-height: 16.7em;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.xp[data-single-day] .xp-trip article:before { display: none; }
+.xp[data-single-day] .xp-trip article img {
+  object-position: 33% 27%;
+}
+@media (min-width: 681px) {
+  .xp[data-single-day] .xp-trip article img { width: 35%; }
+}
+.xp[data-single-day] .xp-trip article summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+  padding: .5em .8em;
+  margin-top: .8em;
+  border: 1px solid #8b9799;
+  border-radius: .42em;
+  cursor: pointer;
+}
+.xp[data-single-day] .xp-trip article details[open] summary svg { transform: rotate(90deg); }
+@media (min-width: 901px) {
+  .xp[data-single-day] .xp-body > section > .xp-cards:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="DF Vulturul"] text {
+  text-anchor: end;
+  transform: translateX(-26px);
+}
+@media (max-width: 400px) {
+  .xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="Pe culme"] text {
+    text-anchor: end;
+    transform: translateX(-26px);
+  }
+}
+@media (min-width: 701px) {
+  .xp-map[data-experience="o-zi-de-gravel-in-apuseni"] [data-pin="Gârda de Sus"] text {
+    text-anchor: end;
+    transform: translate(-26px, 12px);
+  }
+}

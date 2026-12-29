@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowDownToLine, ArrowRight, Bike, ChevronDown, Flag, Focus, Layers, MapPin, Maximize2, Minus, Motorbike, Mountain, Plus, Route, SlidersHorizontal, Snowflake, Truck, Waves, X } from "lucide-react";
 import type { GeoBounds, MapContext, MapEntry, MapKind } from "../../lib/adventure-map-types";
+import { PlanningArrows } from "./planning-arrows";
 import { MapAttribution } from "./map-attribution";
 import { mapPaths, mapPlaces, nationalOverviewImage, nationalRelief, regionalReliefs, type ReliefRegion } from "./map-geography";
 import type { VeloPlanningLine } from "./velo-planning-lines";
@@ -38,7 +39,7 @@ function scaleDistance(pixelsPerKm: number) {
 
 export function MapWorkspace({ context, markers, lines, planning, profile, initial, contextual, emptyMessage, bounds, kind, filters, search, suggestions, showcase, showcaseMarker }: {
   context?: MapContext; bounds?: GeoBounds; filters?: ReactNode; search?: ReactNode; suggestions?: ReactNode; showcase?: boolean; showcaseMarker?: string; markers: MapEntry[]; lines: number[][][]; profile?: ReactNode; initial?: string;
-  planning?: Pick<VeloPlanningLine, "coordinates" | "segments"> & { relief?: ReliefRegion }; contextual: boolean; emptyMessage: string; kind?: MapKind;
+  planning?: Pick<VeloPlanningLine, "coordinates" | "segments"> & { relief?: ReliefRegion; pointsOnly?: boolean }; contextual: boolean; emptyMessage: string; kind?: MapKind;
 }) {
   const map = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -93,11 +94,15 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   const [x0, y0, x1, y1] = points.reduce(([x0, y0, x1, y1], [x, y]) =>
     [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)], [Infinity, Infinity, -Infinity, -Infinity]);
   const minimum = hasPlanningLine ? (planning?.relief?.maxScale && context?.kind !== "experience" ? 4 : 10) : contextual ? context?.kind === "destination" ? 34 : 50 : 180;
+  // Leave room for the legend, pins and attribution on tall, narrow itineraries.
+  const fitHeight = planning?.pointsOnly ? Math.max(1, height - 164) : height * .83;
   const fit = points.length
-    ? Math.min(width * .83 / Math.max(minimum, x1 - x0), height * .83 / Math.max(minimum, y1 - y0))
+    ? Math.min(width * .83 / Math.max(minimum, x1 - x0), fitHeight / Math.max(minimum, y1 - y0))
     : Math.min(width / layerWidth, height / layerHeight);
   const target = focus ? project(focus) : points.length ? [(x0 + x1) / 2, (y0 + y1) / 2] : project(romania);
-  const regions = [...regionalReliefs, ...(planning?.relief ? [planning.relief] : [])];
+  const regions = planning?.relief
+    ? [...regionalReliefs.filter(region => region.image !== planning.relief?.image), planning.relief]
+    : regionalReliefs;
   const localRelief = (planning?.relief ? [planning.relief, ...regionalReliefs] : regionalReliefs).find(({ bounds }) => {
     const [x, y] = project([bounds.west, bounds.north]);
     const [right, bottom] = project([bounds.east, bounds.south]);
@@ -257,7 +262,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
   if (baseLayer === "terrain") {
     sources.push("copernicus90");
     if (visibleRegions.length) sources.push("copernicus");
-    if (visibleRegions.some(region => regionalReliefs.includes(region) || region.showContext)) sources.push("worldCover");
+    if (visibleRegions.some(region => !region.image.endsWith("/albac-relief.webp") && (regionalReliefs.includes(region) || region.showContext))) sources.push("worldCover");
   }
   if (labels.some(label => label.openStreetMap) || (showMarkers && markers.some(marker => marker.openStreetMap))
     || (showTrack && hasPlanningLine)) sources.push("openStreetMap");
@@ -293,12 +298,13 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
             points={line.map(point => screen(point).join(",")).join(" ")}/>)}
           {showTrack && planningSegments.map((segment,index) => <polyline key={index} className="am-planning-track"
             points={segment.map(point => screen(point).join(",")).join(" ")}/>)}
+          {showTrack && <PlanningArrows line={planningSegments[0]} indices={planning?.relief?.directionIndices} project={screen}/>}
         </svg>
         {labels.map(({ title, kind, x, y }) =>
           <span key={title} className="am-place" data-kind={kind} style={{ left: x, top: y }}>{title}</span>)}
         {showMarkers && pinGroups.map(({ x, y, entries }) => {
           const marker = entries[0];
-          const MarkerIcon = iconFor(marker);
+          const MarkerIcon = planning?.relief?.directionIndices && marker.pointIndex === 1 ? Flag : iconFor(marker);
           const grouped = entries.length > 1;
           const label = grouped ? `${entries.length} repere${selected?.id === marker.id ? " · " + marker.title : ""}` : marker.title;
           return <button type="button" key={marker.id} className="am-pin" data-cluster={grouped}
@@ -396,7 +402,7 @@ export function MapWorkspace({ context, markers, lines, planning, profile, initi
           <div className="am-landmarks">
             <h3>{heading}</h3>
             {!!listedMarkers.length ? <ul>{listedMarkers.map(marker => {
-              const MarkerIcon = iconFor(marker);
+              const MarkerIcon = planning?.relief?.directionIndices && marker.pointIndex === 1 ? Flag : iconFor(marker);
               return <li key={marker.id} id={`am-result-${marker.id}`}>
                 <button type="button" aria-pressed={selected?.id === marker.id} onClick={() => select(marker, true)}>
                   <span className="am-row-icon">

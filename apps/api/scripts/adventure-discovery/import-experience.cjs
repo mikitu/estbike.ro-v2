@@ -311,18 +311,21 @@ async function inspect(db, m, apply = false, approved = false, storage) {
   };
 }
 async function main(args) {
+  const apuseni = args.includes("--apuseni");
   const ohaba = args.includes("--ohaba");
   const transilvania = args.includes("--transilvania");
   const approved = args.includes("--approved"),
     remote = args.includes("--aws");
   const [mode = "--dry-run", path, ...rest] = args.filter(
-    (a) => !["--approved", "--aws", "--transilvania", "--ohaba"].includes(a),
+    (a) => !["--approved", "--aws", "--transilvania", "--ohaba", "--apuseni"].includes(a),
   );
-  if ((ohaba && transilvania) || ((approved || transilvania || ohaba) && path) || (remote && !approved))
+  const selected = [ohaba, transilvania, apuseni].filter(Boolean).length;
+  if (selected > 1 || ((approved || selected) && path) || (remote && !approved))
     throw Error("Aprobarea se aplică exclusiv manifestului inclus.");
   if (!["--validate", "--dry-run", "--apply"].includes(mode) || rest.length)
     throw Error("Mod invalid.");
   const manifest = await validate(
+    apuseni ? join(__dirname, "apuseni-experience-v1.json") :
     ohaba ? join(__dirname, "retezat-experience-ohaba.json") :
     transilvania ? join(__dirname, "transilvania-experience-v1.json") : path,
   );
@@ -336,6 +339,9 @@ async function main(args) {
     );
   if (ohaba && (manifest.target.id !== "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea" || manifest.draftTip))
     throw Error("Returul prin Ohaba necesită fișa Retezat și sfatul publicat.");
+  if (apuseni && (manifest.target.id !== "02a42559-b532-5fce-867a-1f2308960f28" ||
+      manifest.tipId !== "9cb4268c-53eb-553e-b795-10079ea37497" || !manifest.draftTip))
+    throw Error("Identitatea experienței Apuseni sau a sfatului aprobat diferă.");
   if (mode === "--validate") return { mode, version: manifest.version };
   if (!remote) assertLocalDatabase();
   const aws = remote ? await awsTarget(process.env, mode === "--apply") : null;

@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "target": {
+    "id": "02a42559-b532-5fce-867a-1f2308960f28",
+    "slug": "o-zi-de-gravel-in-apuseni",
+    "baselineRevision": 1
+  },
+  "input": {
+    "title": "O zi de gravel în Apuseni",
+    "kind": "experience",
+    "slug": "o-zi-de-gravel-in-apuseni",
+    "universes": [
+      "velo"
+    ],
+    "disciplines": [
+      {
+        "universe": "velo",
+        "discipline": "Gravel"
+      }
+    ],
+    "editorialConcept": true,
+    "summary": "Un circuit din Gârda de Sus. Urci pe Valea Vulturului și cobori prin Cheile Ordâncușei, până la locul de plecare.",
+    "expectedRevision": 1,
+    "links": [
+      {
+        "id": "a07e98ad-aff1-5709-846a-009c461de9b5",
+        "role": "destination"
+      },
+      {
+        "id": "376edd7c-6b9c-5bd6-8aa2-bdd0e40ab883",
+        "role": "destination"
+      },
+      {
+        "id": "de413ef0-66a2-527d-8987-9aaadfef8e4e",
+        "role": "route"
+      },
+      {
+        "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+        "role": "related"
+      },
+      {
+        "id": "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea",
+        "role": "related"
+      },
+      {
+        "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+        "role": "related"
+      }
+    ],
+    "guideIds": [
+      "849507d4-4839-4afb-82f9-c4e96afbd6b7",
+      "cf1fd703-3fbb-4453-9596-90902c56e581"
+    ],
+    "details": {
+      "mode": "information",
+      "type": "Tură de explorare",
+      "pricing": "unannounced",
+      "seasons": [
+        "vara",
+        "toamna"
+      ],
+      "durationMinutes": 300,
+      "operationalStatus": "planning",
+      "activity": "Gravel",
+      "difficulty": "Solicitant",
+      "assessmentSource": "Buclă de 28,4 km cu sector forestier abrupt, posibil de parcurs pe jos. Acces neconfirmat.",
+      "audience": "Individual / Grup",
+      "featuredMediaId": "b1c99601-b861-5f5d-88fb-6828c941de0f",
+      "kitMediaId": "32e03b48-278b-5065-a451-3378017686dc",
+      "itinerary": [
+        {
+          "title": "Circuitul celor două văi",
+          "start": "Gârda de Sus",
+          "finish": "Gârda de Sus",
+          "mediaId": "0533cf18-8bd8-50a8-bb0d-70afc2a25057",
+          "description": "Pleci pe valea Gârdei Seci. Înainte de Casa de Piatră urci pe drumul forestier Vulturul. Sus, întorci spre sud și cobori prin Cheile Ordâncușei.",
+          "stages": [
+            {
+              "title": "Gârda de Sus – DF Vulturul",
+              "description": "10,4 km. De la bifurcație urmezi DC 132 și apoi valea Gârdei Seci. Virezi spre drumul forestier înainte de Casa de Piatră.",
+              "activity": "Gravel"
+            },
+            {
+              "title": "DF Vulturul – drumul spre Călineasa",
+              "description": "5,2 km pe drumuri forestiere. Bariera este la aproximativ 40 m de intrare. Dacă trecerea nu este permisă, revino pe vale. Pe porțiunile abrupte poate fi nevoie să împingi bicicleta.",
+              "activity": "Gravel"
+            },
+            {
+              "title": "Drumul spre Călineasa – Gârda de Sus",
+              "description": "12,8 km. La întâlnirea cu asfaltul mergi spre sud, apoi cobori pe DJ 750 prin Cheile Ordâncușei până la bifurcația de la plecare.",
+              "activity": "Gravel"
+            }
+          ],
+          "distanceMeters": 28379,
+          "durationMinutes": 210,
+          "evidence": "https://www.openstreetmap.org/way/502670815",
+          "preparation": "Pe uscat, estimează între 2 h 45 min și 4 h 15 min în mișcare. Adaugă pauzele. Verifică accesul și starea drumului forestier înainte de plecare. Nu ocoli bariera."
+        }
+      ],
+      "points": [
+        {
+          "name": "Gârda de Sus",
+          "position": {
+            "latitude": 46.4609259,
+            "longitude": 22.8269236
+          },
+          "description": "Plecare și sosire la bifurcația dintre DC 132 și DJ 750."
+        },
+        {
+          "name": "DF Vulturul",
+          "position": {
+            "latitude": 46.5254688,
+            "longitude": 22.7911227
+          },
+          "description": "Joncțiunea cu drumul forestier. Barieră după aproximativ 40 m. Verifică accesul înainte de plecare."
+        },
+        {
+          "name": "Pe culme",
+          "position": {
+            "latitude": 46.5470018,
+            "longitude": 22.8316357
+          },
+          "description": "La întâlnirea cu drumul spre Călineasa, continuă spre sud, către Cheile Ordâncușei."
+        }
+      ],
+      "discoveryRank": 190,
+      "schedule": "Gârda de Sus – Gârda Seacă – Valea Vulturului – drumul spre Călineasa – Cheile Ordâncușei – Gârda de Sus",
+      "verification": {
+        "notes": "Circuit orientativ, 28 378,59 m pe 1086 de poziții OSM. Barieră la nodul 3463457256, acces de confirmat prin EST-157. Vezi docs/design/adventure-experience/apuseni.md."
+      }
+    },
+    "blocks": [
+      {
+        "type": "introduction",
+        "heading": "Despre experiență",
+        "text": "La bifurcația din Gârda de Sus lași Cheile Ordâncușei pentru întoarcere. O iei pe lângă apă, spre Gârda Seacă. Pietrișul vine treptat, iar pe Valea Vulturului începe urcarea grea. Când ajungi din nou pe asfalt, ai în față coborârea printre pereții de calcar."
+      },
+      {
+        "type": "highlights",
+        "heading": "Repere",
+        "text": "Plecare și sosire la aceeași bifurcație\nDrum de piatră pe valea Gârdei Seci\nUrcare abruptă pe Valea Vulturului\nCoborâre prin Cheile Ordâncușei"
+      },
+      {
+        "type": "practical",
+        "heading": "Acces și informații utile",
+        "text": "Start la bifurcația DC 132 cu DJ 750, în Gârda de Sus.\nIa apă și provizii din sat.\nAcces neconfirmat pe DF Vulturul. Verifică bariera înainte de tură.\nPe pantele abrupte poți avea de împins bicicleta."
+      },
+      {
+        "type": "equipment",
+        "heading": "Ce iei cu tine",
+        "text": "Ia două bidoane, o pompă, o cameră de rezervă, leviere și o jachetă pentru coborâre. Descarcă harta înainte de plecare."
+      }
+    ]
+  },
+  "relations": [
+    {
+      "id": "a07e98ad-aff1-5709-846a-009c461de9b5",
+      "slug": "albac",
+      "kind": "destination",
+      "role": "destination"
+    },
+    {
+      "id": "376edd7c-6b9c-5bd6-8aa2-bdd0e40ab883",
+      "slug": "garda-de-sus",
+      "kind": "destination",
+      "role": "destination"
+    },
+    {
+      "id": "de413ef0-66a2-527d-8987-9aaadfef8e4e",
+      "slug": "drumurile-de-piatra-ale-apusenilor",
+      "kind": "route",
+      "role": "route"
+    },
+    {
+      "id": "6b389d3e-2213-5499-8803-c76a57d231b5",
+      "slug": "bikepacking-prin-transilvania",
+      "kind": "experience",
+      "role": "related"
+    },
+    {
+      "id": "3b2cc91c-63e7-5c8c-8e84-e3c0fa8e88ea",
+      "slug": "tura-cu-cortul-retezat",
+      "kind": "experience",
+      "role": "related"
+    },
+    {
+      "id": "b5b6b351-2a1c-5dc9-8f81-9622cc178766",
+      "slug": "descopera-mtb-ul-in-bucovina",
+      "kind": "experience",
+      "role": "related"
+    }
+  ],
+  "media": [
+    {
+      "id": "478a8164-c419-574b-855f-95cdf749c693",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-0.webp",
+      "caption": "Ciclist pe un drum de piatră între fânețe",
+      "alt": "Ciclist pe un drum de piatră între fânețe",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "b1c99601-b861-5f5d-88fb-6828c941de0f",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-1.webp",
+      "caption": "Șuri și căpițe pe o culme împădurită",
+      "alt": "Șuri și căpițe pe o culme împădurită",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "0533cf18-8bd8-50a8-bb0d-70afc2a25057",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-2.webp",
+      "caption": "Ciclistă pe drumul îngust dintre stânci și apă",
+      "alt": "Ciclistă pe drumul îngust dintre stânci și apă",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "32e03b48-278b-5065-a451-3378017686dc",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-3.webp",
+      "caption": "Bicicletă gravel, cască și trusă de pană",
+      "alt": "Bicicletă gravel, cască și trusă de pană",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "1cb12412-c9d0-5e9c-ae2e-98000d8a37df",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-4.webp",
+      "caption": "Doi cicliști pe un drum de pădure lângă pârâu",
+      "alt": "Doi cicliști pe un drum de pădure lângă pârâu",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "0660fbfe-838d-5de9-8e57-750523602309",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-5.webp",
+      "caption": "Primele raze de soare peste culmile Apusenilor",
+      "alt": "Primele raze de soare peste culmile Apusenilor",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "3f88c254-24d0-5aed-aa35-8c130219286a",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-6.webp",
+      "caption": "Pârâu între pereți de calcar",
+      "alt": "Pârâu între pereți de calcar",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    },
+    {
+      "id": "36a29c34-334d-55b5-a3c6-7dee32ddbf7f",
+      "role": "gallery",
+      "reference": "/assets/adventure/velo/apuseni-gravel-7.webp",
+      "caption": "Pe bicicletă pe lângă o gospodărie din munți",
+      "alt": "Pe bicicletă pe lângă o gospodărie din munți",
+      "illustrative": true,
+      "credit": "EST BIKE · OpenAI ImageGen",
+      "provenance": "https://openai.com/index/image-generation-api/",
+      "rights": "cleared"
+    }
+  ],
+  "tipId": "9cb4268c-53eb-553e-b795-10079ea37497",
+  "draftTip": {
+    "headline": "Manometrul bate degetul mare",
+    "content": "Eu îmi notez acasă presiunea din fiecare roată. Pe pietriș, dacă vreau să schimb ceva, scot manometrul. Cu degetul mare, toate cauciucurile par tari.",
+    "category": "preparation",
+    "universe": "velo"
+  },
+  "unavailable": [
+    "Acces local confirmat și versiune GPX eligibilă",
+    "Urcare cumulată verificată"
+  ]
+}

@@ -122,6 +122,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const candidate = record?.kind === "route" && record.editorialConcept && record.universes.includes("velo")
     ? getVeloPlanningLine(record.slug) : undefined;
   const experiencePlan = record && !lines.length ? experiencePlanning(record, day) : undefined;
+  const visiblePoints = experiencePlan?.pointsOnly ? points.filter(point => point.pointIndex) : points;
   const planning = candidate && record ? {
     coordinates: candidate.coordinates, segments: candidate.segments, relief: getVeloPlanningRelief(record.slug),
   } : experiencePlan;
@@ -130,7 +131,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
   const regionValue = record?.details.region;
   const region = linked?.region ?? (typeof regionValue === "string" ? regionValue : undefined);
   const stage = queryText(query.reper);
-  const selectedPoint = stage ? points.find(point => point.id === stage || point.pointSlug === stage
+  const selectedPoint = stage ? visiblePoints.find(point => point.id === stage || point.pointSlug === stage
     || (/^[1-9]\d{0,2}$/.test(stage) && point.pointIndex === Number(stage))) : undefined;
   const explorerSelection = !key ? queryText(query.selectie) : undefined;
   const initial = selectedPoint?.id ?? destinationRecord?.id
@@ -175,7 +176,7 @@ export default async function AdventureMapEntry({ searchParams }: { searchParams
       {filters}
     </> : <MapExplorerHero/>}
     <MapWorkspace key={record ? `${record.id}:${initial ?? ""}` : destinationFilter ? destinationMapHref(destinationFilter) : `${universe}:${filterKind}:${discipline}:${electric}:${mapQuery}`}
-      context={context} markers={points} lines={lines} planning={planning} showcase={showcase} showcaseMarker={showcaseMarker}
+      context={context} markers={visiblePoints} lines={lines} planning={planning} showcase={showcase} showcaseMarker={showcaseMarker}
       filters={key ? undefined : filters}
       search={!key && !destinationFilter && filterKind !== "event" ? <MapExplorerSearch query={mapQuery}
         filters={{ univers:universe, tip:filterKind, discipline, electric }}/> : undefined}

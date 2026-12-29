@@ -1,4 +1,5 @@
 import type { MapMarker } from "./collection";
+import { PlanningArrows } from "./planning-arrows";
 import { MapAttribution } from "./map-attribution";
 
 import { colineRelief, reliefForPoints, type ReliefRegion } from "./map-geography";
@@ -22,7 +23,7 @@ export function PlanningMapLines({ segments, project }: { segments?: number[][][
   });
 }
 
-function fitPlanningMap(points: number[][], width: number, height: number, context = false) {
+function fitPlanningMap(points: number[][], width: number, height: number, context = false, loop = false) {
   const xs = points.map(([x]) => x);
   const ys = points.map(([, y]) => y);
   const west = Math.min(...xs);
@@ -33,7 +34,7 @@ function fitPlanningMap(points: number[][], width: number, height: number, conte
   const frameWidth = Math.min(width, Math.max(80, (east - west) * 1.30, (south - north) * (context ? 2.85 : 2.40)));
   const frameHeight = Math.min(height, Math.max(68, (south - north) * (context ? 1.85 : 1.55), (east - west) * 1.08));
   const frameX = Math.max(0, Math.min(width - frameWidth, (west + east - frameWidth) / 2));
-  const frameY = Math.max(0, Math.min(height - frameHeight, (north + south - frameHeight) / 2 + frameHeight * (context ? .10 : .05)));
+  const frameY = Math.max(0, Math.min(height - frameHeight, (north + south - frameHeight) / 2 + frameHeight * (loop ? .045 : context ? .10 : .05)));
   return [frameX, frameY, frameWidth, frameHeight];
 }
 
@@ -50,7 +51,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
   ];
   const focus = planningSegments?.length ? planningSegments.flat()
     : !region.showContext && !lines.length && markers.length > 1 ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
-  const frame = focus.length ? fitPlanningMap(focus.map(project), width, height, region.showContext) : [0, 0, width, height];
+  const frame = focus.length ? fitPlanningMap(focus.map(project), width, height, region.showContext, !!region.directionIndices) : [0, 0, width, height];
   // Keep the start label clear of the zoom controls on short routes.
   const startOnRight = Boolean(planningSegments?.length && !region.showContext && region.maxScale && markers[0]?.point &&
     project(markers[0].point)[0] >= frame[0] + frame[2] / 2);
@@ -61,6 +62,7 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     role="group" aria-label={label} data-regional-relief>
     <image href={region.image} width={width} height={height} preserveAspectRatio="none"/>
     <PlanningMapLines segments={planningSegments} project={project}/>
+    <PlanningArrows line={planningSegments?.[0]} indices={region.directionIndices} project={project} scale={labelScale}/>
     {region.places?.filter(place => !markers.some(marker => marker.title === place.title)).map(({ title, point, terrain, kind }) => {
       const [x, y] = project(point);
       return <g key={title} data-place={title} transform={`translate(${x},${y}) scale(${labelScale})`} aria-hidden="true">
@@ -77,12 +79,12 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
     {markers.map(({ point, href, id, title }, index) => {
       if (!point) return null;
       const [x, y] = project(point);
-      return <a key={id} href={href} aria-label={`Vezi pe hartă ${title}`}>
+      return <a key={id} data-pin={title} href={href} aria-label={`Vezi pe hartă ${title}`}>
         <title>{title}</title>
         <g transform={`translate(${x},${y}) scale(${labelScale})`}>
           <path d="M0 0Q-8-6-8-12a8 8 0 0 1 16 0Q8-6 0 0Z" fill="#ad161e" stroke="#fff" strokeWidth="1.9"/>
           <circle cy="-12" r="2.4" fill="#fff"/>
-          {(index === 0 || (region.showContext && markers.length === 2)) && <text x={startOnRight ? -12 : 13} textAnchor={startOnRight ? "end" : "start"} y="-9" fill="white" fontSize={startOnRight ? 12 : 15} fontWeight="750" {...halo}>{title}</text>}
+          {(index === 0 || (region.showContext && (markers.length === 2 || !!planningSegments?.length))) && <text x={startOnRight ? -12 : 13} textAnchor={startOnRight ? "end" : "start"} y="-9" fill="white" fontSize={startOnRight ? 12 : 15} fontWeight="750" {...halo}>{title}</text>}
         </g>
       </a>;
     })}

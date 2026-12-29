@@ -84,9 +84,11 @@ async function scan() {
   if (card && innerWidth >= 901)
     expect(rect(card).width <= rect(card.parentElement).width * .62, "card unic prea lat");
   const map = get(".xp-map");
-  const expected = { "tura-cu-cortul-retezat": 1, "bikepacking-prin-transilvania": 2 }[map?.dataset.experience];
+  const expected = { "tura-cu-cortul-retezat": 1, "bikepacking-prin-transilvania": 2, "o-zi-de-gravel-in-apuseni": 1 }[map?.dataset.experience];
   const segments = all(".xp-map [data-planning-line]");
   if (expected) expect(segments.length === expected, "segmente orientative lipsă");
+  if (map?.dataset.experience === "o-zi-de-gravel-in-apuseni")
+    expect(count(".xp-map [data-planning-arrows] path") === 5, "săgeți de sens lipsă");
   if (segments.length) {
     expect(visible(get(".xp-plan")) && map.textContent.includes("OpenStreetMap"), "legendă sau credit lipsă");
     const box = rect(map);

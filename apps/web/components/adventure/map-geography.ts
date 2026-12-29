@@ -14,6 +14,7 @@ export type MapPlace = {
 
 export interface ReliefRegion {
   showContext?: boolean;
+  directionIndices?: number[];
   bounds: GeoBounds;
   image: string;
   maxScale?: number;
