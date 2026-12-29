@@ -626,3 +626,10 @@
     height: 8em;
   }
 }
+
+/* The single-column map must keep its approved height even if route styles load last. */
+@media (700px < width <= 900px) {
+  .xp-map[data-experience="bikepacking-prin-transilvania"] {
+    min-height: max(19em, 36vw);
+  }
+}
