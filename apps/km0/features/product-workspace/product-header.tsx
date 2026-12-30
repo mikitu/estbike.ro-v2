@@ -8,12 +8,14 @@ export function ProductEditorHeader({
   product,
   data,
   site,
+  convert,
   publish,
   busy,
 }: {
   product: Product;
   data: Workspace;
   site: string;
+  convert?: () => void;
   publish?: () => void;
   busy: boolean;
 }) {
@@ -38,6 +40,12 @@ export function ProductEditorHeader({
             >
               Previzualizare pe website <ArrowUpRight size={15} />
             </a>
+          )}
+          {convert && (
+            <button className="pim-button" type="button" disabled={busy} onClick={convert}
+              title={busy ? "Salvează sau anulează modificările înainte de conversie." : undefined}>
+              Transformă în produs real
+            </button>
           )}
           {publish && <button className="pim-button" type="button" disabled={busy} onClick={publish}>Publică</button>}
         </div>
