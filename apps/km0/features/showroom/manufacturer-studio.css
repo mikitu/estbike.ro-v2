@@ -113,3 +113,8 @@ a.studio-metric:hover {border-color:#d45a16}
 .manufacturer-studio .studio-form>footer span {font-size:13px;margin-right:auto}
 .manufacturer-studio .editor-tabs a:focus-visible {outline-offset:-3px}
 .manufacturer-studio .studio-form label input[readonly] {background:#f6f7f8;color:#51555b}
+.maker-fields .brand-edit {border-top:1px solid #ddd;padding-block:10px}
+.maker-fields .brand-edit summary {font-weight:600;font-size:15px;padding:6px 0}
+.brand-edit details,.brand-edit fieldset {padding:12px;margin:12px 0;border:1px solid #ddd;border-radius:8px;min-width:0}
+.brand-edit select {max-width:100%}
+.brand-edit button {margin:10px 8px 0 0}

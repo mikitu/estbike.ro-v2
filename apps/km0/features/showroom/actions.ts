@@ -86,7 +86,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
       switch(kind) {
         case "manufacturers": await api.patch("/v1/staff/showroom-manager/manufacturers/{id}",{params,body:{
           ...manufacturer(),expectedRevision,slug:required("slug"),website:text("website"),displayName:text("displayName"),
-          country:text("country"),description:field("description"),extendedDescription:field("extendedDescription")}});break;
+          experience:form.has("experience")?JSON.parse(field("experience")):undefined,country:text("country"),description:field("description"),extendedDescription:field("extendedDescription")}});break;
         case "models": await api.patch("/v1/staff/showroom-manager/models/{id}",{params,body:{
           ...model(),expectedRevision,slug:required("slug"),discipline:text("discipline"),description:field("description"),
           extendedDescription:field("extendedDescription"),publicVideo:text("publicVideo")}});break;

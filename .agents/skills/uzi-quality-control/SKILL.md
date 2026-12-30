@@ -113,3 +113,7 @@ Compară cu [referința de verificare](../../../docs/design/km0/verificare-publi
 ## KM0 Showroom Entity Management Standard
 
 Compară fiecare fișă Showroom cu [standardul specific](../../../docs/design/km0/producatori/README.md) și [referința](../../../docs/design/km0/producatori/reference.png). Verifică în Chromium la 1920, 1440, 1280, 1024, 768 și 390 px toate taburile, antetul compact, câmpurile dimensionate după conținut, descrierile în fontul KM0, focusul, salvarea, anularea și navigarea cu modificări nesalvate. Verifică vizibilitatea integrală, proporțiile și transparența siglelor late, pătrate și verticale, precum și stările lipsă și inaccesibilă. Urmează fiecare legătură și confirmă filtrul de producător. Testează separat demo și real, permisiunile, conversia unică, confirmarea, dependențele, auditul și independența relației comerciale față de publicare. Folosește date izolate la mutații. Prezintă capturile desktop pe fiecare tab și exemple mobile lui Mihai pentru acceptare.
+
+## Brand Experience Center
+
+Verifică toate lățimile, filtrele, stările goale, retragerea și drepturile media, conform [standardului Brand Experience Center](../../../docs/design/brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.

@@ -51,7 +51,8 @@ export function parseVehicleQuery(params:VehicleSearchParams, brand?:VehicleBran
   const currency=only(params.moneda);
   return { universe, currency:currency==="RON"||currency==="EUR"?currency:universe==="velo"?"RON":"EUR",
     search,brands:brand?[]:multi(params.marca,entries.map(item=>item.brand.slug)),
-    types:multi(params.tip,vehicleTypes[universe].map(([id])=>id)),segments:multi(params.segment,vehicleSegments[universe].map(([id])=>id)),
+    types:multi(params.tip,vehicleTypes[universe].map(([id])=>id)),segments:multi(params.segment,brand && typeof params.segment==="string"
+      ? params.segment.split(",").filter(s=>/^[a-z0-9 -]{1,80}$/i.test(s)) : vehicleSegments[universe].map(([id])=>id)),
     statuses:multi(params.stoc,vehicleStatuses.map(([id])=>id)),locations:multi(params.locatie,vehicleLocations.map(([id])=>id)),years:multi(params.an,entries.map(item=>item.definition.year)),
     technical:attributes,min:min!==undefined&&max!==undefined?Math.min(min,max):min,max:min!==undefined&&max!==undefined?Math.max(min,max):max,
     sort:usableSort&&vehicleSort.some(([id])=>id===requestedSort)?requestedSort:"relevanta",

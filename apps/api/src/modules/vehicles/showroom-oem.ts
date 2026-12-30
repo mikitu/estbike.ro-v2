@@ -14,7 +14,7 @@ const write=['vehicles.manage','products.manage'];
 type Staff=SessionRequest['staff'];
 const parse=(raw:unknown)=>validate(canonicalId,raw);
 const state=`coalesce(r.oem_status,CASE WHEN r.active THEN 'legacy' ELSE 'archived' END)`;
-const sql=`SELECT r.id,r.revision,${state} AS status,r.title,r.oem_reference AS reference,r.evidence,
+const sql=`SELECT r.id,r.revision,${state} AS status,r.oem_published_at AS "publicSince",r.title,r.oem_reference AS reference,r.evidence,
   p.id AS "productId",s.id AS "productVariantId",p.name AS product,c.name AS category,s.sku,NULL::uuid AS "assetId",
   w.id AS "variantId",w.label AS variant,v.id AS "modelId",v.model,m.id AS "manufacturerId",m.name AS manufacturer,v.universe,
   w.model_year AS "modelYear",g.name AS generation,r.oem_verdict AS verdict,r.source_type AS "sourceType",r.evidence_locator AS locator,
@@ -102,6 +102,19 @@ export class ShowroomOemController {
     return commercialWrite(this.db,staff.id,'showroom.oem.'+input.status,id,async db=>{
       const current=await lockOem(db,id,input.expectedRevision);
       const from=current.oem_status??(current.active?'legacy':'archived');
+      if(input.status==='publish'||input.status==='withdraw'){
+        requirePermission(staff,'vehicles.publish');
+        if(from!=='verified'||!current.active||!current.reviewed_at||!current.oem_reference||
+          Boolean(current.oem_published_at)===(input.status==='publish'))throw new ConflictException('Review and publish separately');
+        if(input.status==='publish'){
+          await db.query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))",[current.vehicle_variant_id,current.product_variant_id]);
+          const duplicate=await db.query(`SELECT 1 FROM showroom_references WHERE kind='oem' AND active AND oem_published_at IS NOT NULL
+            AND vehicle_variant_id=$1 AND product_variant_id=$2`,[current.vehicle_variant_id,current.product_variant_id]);
+          if(duplicate.rowCount)throw new ConflictException('Already published');
+        }
+        await db.query('UPDATE showroom_references SET oem_published_at=CASE WHEN $2 THEN clock_timestamp() END WHERE id=$1',[id,input.status==='publish']);
+        return touch(db,id);
+      }
       const allowed:Record<string,string[]>={legacy:['archived'],draft:['review','archived'],review:['verified','conflict','rejected','draft','archived'],
         conflict:['review','rejected','archived'],rejected:['draft','archived'],verified:['archived'],archived:[]};
       if (!allowed[from]?.includes(input.status)) throw new ConflictException('Invalid OEM transition');
@@ -125,11 +138,11 @@ export class ShowroomOemController {
         if (differing.rowCount || (rule&&(rule.verdict!==current.oem_verdict||rule.conditions!==current.oem_conditions))) status='conflict';
         else if (rule&&(!current.oem_conditions||rule.conditions===current.oem_conditions)) ruleId=rule.id;
       }
-      await db.query(`UPDATE showroom_references SET oem_status=$2,oem_reason=$3,
+      await db.query(`UPDATE showroom_references SET oem_status=$2,oem_reason=$3,oem_published_at=NULL,
         reviewed_by=CASE WHEN $4 THEN $5 ELSE reviewed_by END,reviewed_at=CASE WHEN $4 THEN clock_timestamp() ELSE reviewed_at END,
         active=$2<>'archived',compatibility_rule_id=coalesce($6,compatibility_rule_id) WHERE id=$1`,
       [id,status,input.reason,['verified','conflict','rejected'].includes(status),staff.id,ruleId]);
-      if (status==='verified'&&current.supersedes_id) await db.query(`UPDATE showroom_references SET oem_status='archived',active=false,
+      if (status==='verified'&&current.supersedes_id) await db.query(`UPDATE showroom_references SET oem_status='archived',active=false,oem_published_at=NULL,
         revision=revision+1,updated_at=clock_timestamp() WHERE id=$1 AND kind='oem'`,[current.supersedes_id]);
       return touch(db,id);
     });

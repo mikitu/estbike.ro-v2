@@ -5885,6 +5885,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             revision: number;
+            publicSince: string | null;
             /** @enum {string} */
             status: "draft" | "review" | "verified" | "conflict" | "rejected" | "archived" | "legacy";
             title: string;
@@ -6024,7 +6025,94 @@ export interface components {
                 metaDescription?: string;
                 publicDescription?: string;
                 socialImageId?: string | null;
+                experience?: {
+                    ownership?: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        /** @enum {string} */
+                        state: "draft" | "verified" | "published";
+                        source: string | null;
+                        market: string;
+                        summary: string;
+                        warranty: string;
+                        workshop: string | null;
+                        warrantyPhoto: string | null;
+                        maintenance: string[];
+                        faq: {
+                            question: string;
+                            answer: string;
+                        }[];
+                    };
+                    history: string;
+                    historyUrl: string | null;
+                    philosophy: string;
+                    philosophyUrl: string | null;
+                    photo: string | null;
+                    historyPhoto: string | null;
+                    crop: boolean;
+                    cards: {
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        segment: string;
+                        /** Format: uuid */
+                        photo: string;
+                    }[];
+                    articles: string[];
+                    intro: string;
+                    technologies: {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        category: string;
+                        /** @enum {string} */
+                        universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                        position: number;
+                        summary: string;
+                        explanation: string;
+                        principle: string;
+                        benefits: string;
+                        limitations: string;
+                        source: string | null;
+                        edition: string;
+                        checked: string | null;
+                        /** @enum {string} */
+                        state: "draft" | "verified" | "published";
+                        photo: string | null;
+                        alt: string;
+                        /** @enum {string} */
+                        focus: "frame" | "front" | "middle" | "full";
+                        diagram: string | null;
+                        caption: string;
+                        links: {
+                            /** Format: uuid */
+                            modelId: string;
+                            year: number | null;
+                            variantId: string | null;
+                            evidence: string | null;
+                            condition: string;
+                            /** @enum {string} */
+                            state: "draft" | "verified" | "published";
+                        }[];
+                    }[];
+                };
             };
+            experienceOptions?: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                slug: string;
+                /** @enum {string} */
+                universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                discipline: string | null;
+                photo: string | null;
+                variants: {
+                    /** Format: uuid */
+                    id: string;
+                    year: number | null;
+                    label: string;
+                }[];
+                years: number[];
+            }[];
             readiness: {
                 eligible: boolean;
                 blocking: string[];
@@ -29627,6 +29715,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    experience?: {
+                        ownership?: {
+                            /** @enum {string} */
+                            universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                            /** @enum {string} */
+                            state: "draft" | "verified" | "published";
+                            source: string | null;
+                            market: string;
+                            summary: string;
+                            warranty: string;
+                            workshop: string | null;
+                            warrantyPhoto: string | null;
+                            maintenance: string[];
+                            faq: {
+                                question: string;
+                                answer: string;
+                            }[];
+                        };
+                        history: string;
+                        historyUrl: string | null;
+                        philosophy: string;
+                        philosophyUrl: string | null;
+                        photo: string | null;
+                        historyPhoto: string | null;
+                        crop: boolean;
+                        cards: {
+                            /** @enum {string} */
+                            universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                            segment: string;
+                            /** Format: uuid */
+                            photo: string;
+                        }[];
+                        articles: string[];
+                        intro: string;
+                        technologies: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            category: string;
+                            /** @enum {string} */
+                            universe: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
+                            position: number;
+                            summary: string;
+                            explanation: string;
+                            principle: string;
+                            benefits: string;
+                            limitations: string;
+                            source: string | null;
+                            edition: string;
+                            checked: string | null;
+                            /** @enum {string} */
+                            state: "draft" | "verified" | "published";
+                            photo: string | null;
+                            alt: string;
+                            /** @enum {string} */
+                            focus: "frame" | "front" | "middle" | "full";
+                            diagram: string | null;
+                            caption: string;
+                            links: {
+                                /** Format: uuid */
+                                modelId: string;
+                                year: number | null;
+                                variantId: string | null;
+                                evidence: string | null;
+                                condition: string;
+                                /** @enum {string} */
+                                state: "draft" | "verified" | "published";
+                            }[];
+                        }[];
+                    };
                     expectedRevision: number;
                     name: string;
                     slug: string;
@@ -34634,8 +34792,7 @@ export interface operations {
             content: {
                 "application/json": {
                     expectedRevision: number;
-                    /** @enum {string} */
-                    status: "draft" | "review" | "verified" | "conflict" | "rejected" | "archived";
+                    status: ("draft" | "review" | "verified" | "conflict" | "rejected" | "archived") | ("publish" | "withdraw");
                     reason: string;
                 };
             };

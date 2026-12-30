@@ -198,7 +198,7 @@ async function deliver(db:Database,id:string,res:FileResponse,staff:SessionReque
     FROM showroom_assets a ${assetOwners}
     WHERE a.id=$1 AND a.completed_at IS NOT NULL AND a.object_key IS NOT NULL`,[id]);
   if (!file || (file.is_demo&&(!staff||!demoContentEnabled())) ||
-      (staff===null&&(!file.published||file.visibility!=='public'||file.archived_at||file.superseded_at||(file.kind==='document'&&file.publication_state!=='published'))))
+      (staff===null&&(!file.published||file.visibility!=='public'||file.archived_at||file.superseded_at||(file.kind==='document'&&(file.publication_state!=='published'||!file.rights_reference?.trim()||file.document_type==='agreement'||file.document_type==='price_list')))))
     throw new NotFoundException();
   if (staff) {
     const kind=variantPermissions(file);

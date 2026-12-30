@@ -1,3 +1,6 @@
+import {manufacturerDocuments} from './manufacturer-documents';
+import {finderModels,manufacturerOem} from './manufacturer-oem';
+import {publishedExperience} from '../vehicles/manufacturer-experience';
 import { publishedCatalogue } from './published-catalogue';
 import { publishedManufacturer, publishedShowroomSummary, publishedShowroom, showroomCandidates } from './published-showroom';
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
@@ -184,10 +187,21 @@ class Website {
     const byId = new Map(details.map(item => [item.definition.id,item]));
     // A model unpublished between reads must disappear, never fall back to a partial candidate.
     listing.items = ids.flatMap(id => byId.get(id) ?? []);
+    const experience=slug&&['despre','tehnologii','service'].includes(first(params,'tab')??'')
+      ? await publishedExperience(this.database.pool,slug,listing.query.universe) : undefined;
+    const documents=slug&&['documente','service'].includes(first(params,'tab')??'')?{
+      models:await finderModels(this.database.pool,all.filter(e=>e.definition.universe===listing.query.universe)),
+      items:await manufacturerDocuments(this.database.pool,slug,listing.query.universe)
+    }:undefined;
+    const oem=slug&&first(params,'tab')==='accesorii'?await manufacturerOem(this.database.pool,
+      all.filter(e=>e.definition.universe===listing.query.universe)):undefined;
+    const counts=brand?Object.fromEntries(universes.map(({slug})=>[slug,all.filter(e=>e.definition.universe===slug).length])):undefined;
+    const ranges=brand?[...new Map(all.filter(e=>e.definition.universe===listing.query.universe&&e.definition.segment)
+      .map(({definition:d})=>[d.segment,{segment:d.segment,photo:d.image!==brand.logo?d.image:undefined}])).values()]:undefined;
     return {path,template:slug?'app/vehicule/marca/[brandSlug]/page.tsx':'app/vehicule/page.tsx',
       kind:'showroom',redirectTo:null,data:{},
       sections:brand?[{section:'manufacturer',collection:'manufacturers',key:brand.id,payload:brand}]:[],
-      listing:{...listing,universeCounts:Object.fromEntries(universes.map(({slug}) => [
+      listing:{...listing,documents,oem,experience,manufacturerCounts:counts,ranges,universeCounts:Object.fromEntries(universes.map(({slug}) => [
         slug,summary.reduce((total,item) => total + (item.universe === slug ? item.count : 0),0),
       ]))},isDemo:false};
   }

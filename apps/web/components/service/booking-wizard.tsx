@@ -88,15 +88,15 @@ function ReviewItem({ icon, title, onEdit, children }: { icon: ReactNode; title:
 }
 
 export function BookingWizard({ initial, today, captchaKey, localBooking, profile }: {
-  initial: { universe: UniverseId; type?: ServiceVehicleType; variantId?: string; date?: string; category?: Category };
+  initial: { manufacturer?:string;model?:string;year?:string;version?:string;universe: UniverseId; type?: ServiceVehicleType; variantId?: string; date?: string; category?: Category };
   today: string; captchaKey: string; localBooking: boolean; profile?: { email?: string; phone?: string; name?: string };
 }) {
   const [step, setStep] = useState(0);
   const [completed, setCompleted] = useState(0);
   const [universe, setUniverse] = useState(initial.universe);
-  const [method, setMethod] = useState<"catalogue" | "manual">("catalogue");
+  const [method, setMethod] = useState<"catalogue" | "manual">(initial.manufacturer&&!initial.variantId?"manual":"catalogue");
   const [type, setType] = useState(initial.type ?? serviceUniverses[initial.universe].vehicle);
-  const [manual, setManual] = useState({ manufacturer: "", model: "", year: "", version: "" });
+  const [manual, setManual] = useState({ manufacturer: initial.manufacturer??"", model: initial.model??"", year: initial.year??"", version: initial.version??"" });
   const [selection, setSelection] = useState({ manufacturer: "", model: "", year: "", variant: initial.variantId ?? "" });
   const [category, setCategory] = useState<Category | "">(
     initial.category && categoryOrder[initial.universe].includes(initial.category) ? initial.category : "",

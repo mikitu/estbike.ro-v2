@@ -378,7 +378,7 @@ async function OemDetail({api,principal,query,id,write}:Context&{id:string;write
   const editing=canEdit&&query.edit==="1",version=write&&item.status==="verified"&&query.version==="1";
   const states:Record<string,readonly Tab[]>={legacy:[["archived","Arhivează"]],draft:[["review","Trimite la verificare"],["archived","Arhivează"]],
     review:[...(review?[["verified","Verifică"],["rejected","Respinge"],["conflict","Marchează conflict"]]:[]) as Tab[],["draft","Cere completări"]],
-    conflict:[["review","Retrimite la verificare"]],verified:[["archived","Arhivează"]],rejected:[["draft","Redeschide"]]};
+    conflict:[["review","Retrimite la verificare"]],verified:[...(hasAllPermissions(principal,["vehicles.publish"])?[item.publicSince?["withdraw","Retrage din WEB"]:["publish","Publică în WEB"]]:[]) as Tab[],["archived","Arhivează"]],rejected:[["draft","Redeschide"]]};
   return <div className="taxonomy showroom-workspace operation-stack">
     <ActionLink href={paths.oem}>Înapoi la asocieri OEM</ActionLink>
     <PageHeader title={item.title} description={[item.manufacturer,item.model,item.variant,item.modelYear].join(" · ")} icon={<Tag size={23}/>}
@@ -389,7 +389,7 @@ async function OemDetail({api,principal,query,id,write}:Context&{id:string;write
     {showAudit?await LibraryAudit({api,query,id,kind:"oem"}):<>
       <div className="showroom-panels"><Panel title="Asociere canonică"><ValueList fields={[
         ["Accesoriu",<ActionLink key="product" href={"/operatiuni/produse/"+item.productId}>{item.product}</ActionLink>],["SKU",item.sku],
-        ["Referință OEM",item.reference],["Configurație",<ActionLink key="variant" href={routes.configurations+"/"+item.variantId}>{item.variant}</ActionLink>],
+        ["Categorie",item.category],["Publicare WEB",item.publicSince?dateTime(item.publicSince):"Nepublicată"],["Referință OEM",item.reference],["Configurație",<ActionLink key="variant" href={routes.configurations+"/"+item.variantId}>{item.variant}</ActionLink>],
         ["Generație / an model",[item.generation,item.modelYear].filter(Boolean).join(" · ")],["Verdict propus",item.verdict?verdicts[item.verdict]:"—"],
         ["Motor de compatibilitate",item.engineVerdict?verdicts[item.engineVerdict as keyof typeof verdicts]:"Fără regulă aplicată"],["Condiții",item.conditions],
         ...(hasAllPermissions(principal,["compatibility.review"])?[["Registru",<ActionLink key="fitment" href={link(routes.models+"/"+item.modelId,{
