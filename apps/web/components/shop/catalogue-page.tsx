@@ -177,7 +177,7 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
         {universe && <p className="catalogue-hero-universe">Universul {universe.name}</p>}
       </div>
     </section>
-    {!serviceCatalogue && <ShoppingBenefits />}
+    {!serviceCatalogue && !previewWithoutPrices && <ShoppingBenefits />}
     <div className="catalogue-shell">
       <nav className="catalogue-breadcrumbs" aria-label="Navigare contextuală">
         <Link href="/">Acasă</Link><ChevronRight aria-hidden="true" />
@@ -191,7 +191,7 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
           <div className="catalogue-results-top">
             <div className="catalogue-results-heading">
               <h2 id="catalogue-results-title">{heading}</h2>
-              <p>{total} {total === 1 ? "produs" : "produse"} <span>· {previewWithoutPrices ? "Catalog importat, previzualizare locală" : "Date demonstrative"}</span></p>
+              <p>{total} {total === 1 ? "produs" : "produse"} <span>· {previewWithoutPrices ? "Catalog VELO" : "Date demonstrative"}</span></p>
             </div>
             {serviceCatalogue && <ArrowLink href={serviceHref("cerere-produs")}>Nu găsești piesa?</ArrowLink>}
             <CatalogueToolbar query={{ ...query, page }} route={route} />

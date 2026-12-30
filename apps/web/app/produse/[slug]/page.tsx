@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = sectionPayload<ShopProduct>(remote, "detail") ?? catalogueRepository.getBySlug(slug);
   if (!product) notFound();
   return {
-    title: product.name + (product.catalogueOnly ? " · Previzualizare catalog" : " · Produs demonstrativ"),
+    title: product.name + (product.catalogueOnly ? " · Catalog VELO" : " · Produs demonstrativ"),
     description: product.shortDescription,
     alternates: { canonical: productHref(product.slug) },
     robots: { index: false, follow: false },
