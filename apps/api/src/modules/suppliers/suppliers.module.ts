@@ -1,3 +1,4 @@
+import { SupplierNewsController } from './news';
 import { randomUUID } from 'node:crypto';
 import { Body, ConflictException, Controller, Get, Injectable, Module, NotFoundException, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import type { PoolClient, QueryResultRow } from 'pg';
@@ -138,5 +139,5 @@ class SupplierController {
   }
 }
 
-@Module({ imports: [IdentityModule], providers: [SupplierImports, ImportApplication], controllers: [SupplierController, ImportApplicationController, AppliedSupplierOffersController] })
+@Module({ imports: [IdentityModule], providers: [SupplierImports, ImportApplication], controllers: [SupplierNewsController, SupplierController, ImportApplicationController, AppliedSupplierOffersController] })
 export class SuppliersModule {}

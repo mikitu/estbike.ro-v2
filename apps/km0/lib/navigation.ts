@@ -26,6 +26,7 @@ export const navigation: ReadonlyArray<{ id: string; label: string; entries: rea
     section("produse", "Catalog produse", ["products.read"], true), section("categorii", "Categorii și atribute", ["products.read"], true),
     section("marci-produse", "Mărci de produse", ["products.read"]), section("compatibilitate", "Compatibilitate", ["compatibility.review"], true),
     section("furnizori", "Furnizori", ["suppliers.manage"], true),
+    section("noutati-furnizori", "Noutăți furnizori", ["suppliers.manage", "imports.read", "pricing.cost.read"]),
     section("importuri", "Importuri cataloage", ["imports.read", "pricing.cost.read"], true),
     section("stocuri", "Stocuri și locații", ["inventory.read", "locations.read"], true),
     section("miscari", "Istoricul mișcărilor de stoc", ["inventory.read", "locations.read"]),

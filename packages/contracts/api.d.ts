@@ -1562,6 +1562,40 @@ export interface paths {
         patch: operations["renameProductBrand"];
         trace?: never;
     };
+    "/v1/staff/supplier-news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Requires suppliers.manage, imports.read and pricing.cost.read. */
+        get: operations["supplierNews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/supplier-news/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Requires configured owner and imports.review, suppliers.manage, imports.read, pricing.cost.read. */
+        post: operations["decideSupplierNews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/staff/suppliers/{id}": {
         parameters: {
             query?: never;
@@ -26321,6 +26355,189 @@ export interface operations {
             };
             /** @description Request rejected */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    supplierNews: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                q?: string;
+                supplier?: string;
+                kind?: string;
+                state?: string;
+                period?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Supplier news */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canDecide: boolean;
+                        total: number;
+                        offset: number;
+                        limit: number;
+                        sources: {
+                            code: string;
+                            name: string;
+                            checked: string | null;
+                            observed: string | null;
+                            scope: string | null;
+                            status: string | null;
+                            issue: string | null;
+                            lines: number;
+                            pending: number;
+                            changes: number;
+                            stale: boolean;
+                        }[];
+                        items: {
+                            id: string;
+                            supplier: string;
+                            sku: string;
+                            initial: boolean;
+                            /** @enum {string} */
+                            kind: "model" | "product" | "variant" | "duplicate" | "changed" | "missing";
+                            /** @enum {string} */
+                            state: "pending" | "approved" | "rejected" | "history";
+                            recorded: string;
+                            previous: {
+                                sku: string;
+                                name: string;
+                                /** @enum {string} */
+                                type: "bike" | "product";
+                                gtin?: string;
+                                model?: string;
+                                price?: string;
+                                stock?: string;
+                                photo?: string;
+                                specs?: string;
+                            } | null;
+                            proposed: {
+                                sku: string;
+                                name: string;
+                                /** @enum {string} */
+                                type: "bike" | "product";
+                                gtin?: string;
+                                model?: string;
+                                price?: string;
+                                stock?: string;
+                                photo?: string;
+                                specs?: string;
+                            } | null;
+                            decided: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    decideSupplierNews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approved" | "rejected";
+                };
+            };
+        };
+        responses: {
+            /** @description Mutation result */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Identifier"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

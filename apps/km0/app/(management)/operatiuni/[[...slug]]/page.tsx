@@ -1,3 +1,4 @@
+import { SupplierNews } from "../../../../features/supplier-hub/news";
 import { AdventureWorkspace } from "../../../../features/adventure/workspace";
 import { sections as adventureSections, type AdventureSection } from "../../../../features/adventure/config";
 import { TechnicalTeam } from "../../../../features/workshop/team";
@@ -29,7 +30,7 @@ import { ReferencesConfig } from "../../../../features/references-config";
 import { StaffOperations } from "../../../../features/staff-operations";
 import { Requests } from "../../../../features/requests";
 import { canOpen, findEntry, routeFor } from "../../../../lib/navigation";
-import { requireSession } from "../../../../lib/session";
+import { developmentAutoLogin, readSession, requireSession } from "../../../../lib/session";
 
 type PageProps = {
   params: Promise<{ slug?: string[] }>;
@@ -41,6 +42,9 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   const [section = "dashboard", id] = slug;
   const context = findEntry(section);
   if (!context || slug.length > 2) notFound();
+  if (section === "noutati-furnizori" && await developmentAutoLogin() && !await readSession()) {
+    redirect("/acces/dezvoltare?next=noutati-furnizori");
+  }
   const session = await requireSession();
   const path = routeFor(section);
   const query = Object.fromEntries(Object.entries(await searchParams).map(([key, value]) => [key, typeof value === "string" ? value : undefined]));
@@ -131,6 +135,9 @@ export default async function ManagementPage({ params, searchParams }: PageProps
       case "compatibilitate":
         content = await GlobalCompatibility(options);
         break;
+      case "noutati-furnizori":
+        content = await SupplierNews(options);
+        break;
       case "furnizori":
         content = await SupplierHub(options);
         break;
@@ -162,6 +169,6 @@ export default async function ManagementPage({ params, searchParams }: PageProps
   };
   const subHeadings: Record<string, string> = { "regula-noua": "Regulă de preț nouă", ajustare: "Ajustare de stoc", "depozit-nou": "Depozit nou" };
   const heading = id === "nou" ? createHeadings[section] : id ? subHeadings[id] : undefined;
-  const directory = section in adventureSections || ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
+  const directory = section === "noutati-furnizori" || section in adventureSections || ["ordine","devize","consumabile","istoric","echipa"].includes(section) || section==="service" || section==="calendar" || section==="programari" || section==="oem" || section==="documente" || Boolean(showroomKind) || inventory || section === "categorii" || section === "marci-produse" || section === "compatibilitate" || section === "furnizori" || section === "promotii";
   return <Shell principal={session.principal} active={section} heading={heading} customHeading={directory || section === "produse"}>{!directory && query.salvat === "1" && <p className="notice" role="status">Modificarea a fost salvată.</p>}{content}</Shell>;
 }

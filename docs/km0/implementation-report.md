@@ -128,3 +128,7 @@ Migrarea 060 normalizează la scriere valorile cunoscute în vehicles.discipline
 ### EST-181 · Fișe demo
 
 Mărcile și categoriile demo au etichetă în listă și în fișă, cu acțiune de conversie pentru operatorii autorizați. Verificări Chrome la 1440, 768 și 390 px pe date izolate, inclusiv anulare, acces la părinte, conversie, păstrarea selecției și reîncărcare. Testele HTTP acoperă concurența, autorizarea, auditul și izolarea produselor legate.
+
+## EST-183 · Noutăți furnizori
+
+[Registru și aprobări](supplier-news.md) implementate local. Comparație, filtrare, paginare, istoric, aprobări și respingeri auditate. Sursele parțiale și exporturile vechi sunt semnalate. Automatizare locală Codex. Publicarea rămâne separată.
