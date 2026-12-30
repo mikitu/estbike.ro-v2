@@ -18,7 +18,8 @@ export async function websiteApiBase() {
   return base;
 }
 
-export async function websitePage<T = unknown>(path: string, params: Query = {}): Promise<WebsitePage<T> | undefined> {
+/** Load public page data, distinguishing a confirmed missing manufacturer from temporary failures. */
+export async function websitePage<T = unknown>(path: string, params: Query = {}, onMissingManufacturer?: () => void): Promise<WebsitePage<T> | undefined> {
   const base=await websiteApiBase();
   if (!base) return;
   const url = new URL("/v1/public/website/page", base);
@@ -29,6 +30,9 @@ export async function websitePage<T = unknown>(path: string, params: Query = {})
   try {
     const result = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(3000) });
     if (result.ok) return await result.json();
+    if (onMissingManufacturer && result.status === 404 && (await result.json()).message === "Manufacturer not found") {
+      onMissingManufacturer();
+    }
   } catch {
     // The existing demo remains browseable while the development API is offline.
   }

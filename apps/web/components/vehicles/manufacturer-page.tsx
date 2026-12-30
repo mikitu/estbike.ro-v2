@@ -16,7 +16,7 @@ import { ArrowLink, Photo } from "../visuals";
 import { ManufacturerAccessories, ManufacturerDocuments } from "./manufacturer-library";
 import { ManufacturerEnquiry, ManufacturerGarage, ManufacturerNavigation } from "./manufacturer-navigation";
 import { ManufacturerUniverseSelector } from "./manufacturer-universe-selector";
-import { VehicleCatalogue } from "./showroom";
+import { VehicleCatalogue, type ApiShowroom } from "./showroom";
 import { ShowroomClosing } from "./showroom-closing";
 import "./manufacturer.css";
 
@@ -38,15 +38,14 @@ function switchCatalogueUniverse(query: VehicleQuery, universe: UniverseId, entr
   return parseVehicleQuery(Object.fromEntries(requested), brand);
 }
 
-export async function ManufacturerPage({brand,params}:{brand:VehicleBrand;params:VehicleSearchParams}){
+/** Render the selected tab using the same catalogue as the route metadata. */
+export async function ManufacturerPage({brand,params,query,listing}:{
+  brand: VehicleBrand;
+  params: VehicleSearchParams;
+  query: VehicleQuery;
+  listing?: ApiShowroom;
+}){
   const active=manufacturerTab(params.tab);
-  const savedFilters=typeof params.catalog==="string"?new URLSearchParams(params.catalog.slice(0,1200)):undefined;
-  const catalogueParams=savedFilters?Object.fromEntries(savedFilters):params;
-  const query=parseVehicleQuery({
-    ...catalogueParams,
-    an: active === "modele" || savedFilters ? catalogueParams.an : undefined,
-    univers:params.univers??catalogueParams.univers,
-  },brand);
   const path=vehicleBrandPath(brand.slug);
   const catalogue = vehicleRepository.all();
   const brandEntries = catalogue.filter(item => item.brand.id === brand.id);
@@ -61,7 +60,10 @@ export async function ManufacturerPage({brand,params}:{brand:VehicleBrand;params
   const introduction=content?.introduction??brand.description;
   const heritage=content?.heritage??brand.description;
   const highlights=content?.highlights??[{icon:"range",label:displayUniverse??"Vehicule"},{icon:"equipment",label:"Modele și variante"}] as const;
-  const findArticles=(await loadArticles({ universe:query.universe,limit:8 }))?.items.filter(article=>content?.editorialSlugs?.includes(article.slug)) ?? [];
+  const slugs = content?.editorialSlugs;
+  const findArticles = active === "despre" && slugs?.length
+    ? (await loadArticles({ universe: query.universe, limit: 8 }))?.items.filter(article => slugs.includes(article.slug)) ?? []
+    : [];
   const catalogueSearch=serializeVehicleQuery(query);
   const savedCatalogue = (search: URLSearchParams, selection: VehicleQuery) =>
     search.size > 2 || selection.currency !== parseVehicleQuery({ univers: selection.universe }, brand).currency
@@ -134,7 +136,7 @@ export async function ManufacturerPage({brand,params}:{brand:VehicleBrand;params
       <ManufacturerNavigation brand={brand} active={active} links={links} source={source} />
       {active==="accesorii"&&<ManufacturerGarage brand={brand} entries={entries} />}
       <div className="manufacturer-tab-content" id="manufacturer-informations" key={active}>
-        {active==="modele"&&<VehicleCatalogue query={query} brand={brand} />}
+        {active==="modele"&&<VehicleCatalogue query={query} brand={brand} supplied={listing} />}
         {active==="despre"&&<section className="manufacturer-information">
           <h2 className="vehicle-title">Despre {brand.name}</h2><p>{heritage}</p>
           {brand.relationship!=="confirmed"&&<p className="vehicle-note">Prezentare demonstrativă. Statutul relației comerciale și condițiile de vânzare se confirmă separat.</p>}
