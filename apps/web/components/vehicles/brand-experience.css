@@ -233,3 +233,13 @@
 .owner-warranty .brand-shot {min-height:135px}
 .manufacturer-page .vehicle-closing .vehicle-wrap {gap:14px;padding:20px 0}
 }
+.brand-resources {display:flex;align-items:stretch;justify-content:space-between;gap:18px}
+.brand-resources>div:first-child {display:grid;align-content:center;justify-items:start;gap:9px}
+.brand-resources a {display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#ff565a}
+.brand-resources small {color:#ccd3d7}
+.brand-resource-photo {position:relative;flex:0 0 26%;min-height:124px;background:linear-gradient(130deg,#c9d1d5,#f8fafb);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.brand-resource-photo .photo,.brand-scene .brand-shot[data-focus=full] .photo[src*="showroom"] {object-fit:contain;padding:6px 10%}
+.brand-scene .brand-shot[data-focus=full]:has(.photo[src*="showroom"]) {background:linear-gradient(135deg,#bdc7cd,#f5f7f8)}
+.technology[data-focus=full] .photo {object-fit:contain;object-position:right center}
+.technology[data-focus=full] span {max-width:52ch}
+@media(max-width:680px){.brand-resources {flex-direction:column}.brand-resource-photo {flex-basis:130px}}

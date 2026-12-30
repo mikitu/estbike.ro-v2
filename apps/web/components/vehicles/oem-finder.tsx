@@ -1,4 +1,5 @@
 "use client";
+import {BrandResources} from "./brand-resources";
 import Link from "next/link";
 import {ArrowRight,Backpack,Bike,Car,Ship,Snowflake,Layers,Glasses,Package,Lightbulb,ShieldCheck,Headphones,Search,Settings,Hand} from "lucide-react";
 import {shopCategories,categoryImages} from "../../lib/shop/catalogue-data";
@@ -10,7 +11,7 @@ import {useFinder} from "./finder-controls";
 
 const hints=[[Settings,"Referința OEM","Indicii pentru identificare"],[Layers,"Configurația","Model, an și echipare"],[ShieldCheck,"Compatibilitate","Condiții de montaj"],[Headphones,"Întrebări","Informații înainte de comandă"]] as const;
 const icons:Record<string,typeof Bike>={iluminare:Lightbulb,rucsacuri:Backpack,ochelari:Glasses,manusi:Hand,"piese-consumabile":Settings,protectie:ShieldCheck};
-export function OemFinder({brand,universe,data}:BrandProps&{data?:OemCatalogue}){
+export function OemFinder({brand,universe,data,resourcePhoto,catalogues}:BrandProps&{resourcePhoto:{photo?:string;alt:string};catalogues?:{title:string;external?:string}[];data?:OemCatalogue}){
   const f=useFinder(data?.models??[],brand.name);
   const [category,searched]=[f.get("categorie"),!!f.get("cautat")];
   const Icon={velo:Bike,moto:Bike,"atv-ssv":Car,marine:Ship,snow:Snowflake}[universe];
@@ -23,8 +24,10 @@ export function OemFinder({brand,universe,data}:BrandProps&{data?:OemCatalogue})
   const context={brand,universe,definitionId:f.model?.id,variantId:f.variant?.id,topic:"accesorii" as const};
   const missing=!f.model?"Alege un model.":f.years.length&&!f.year?"Alege anul modelului.":!f.variant?"Alege configurația exactă sau solicită o verificare.":"";
   return <section className="brand-section finder">
+    <BrandResources {...resourcePhoto} links={catalogues}>
     <h2 className="vehicle-title">Accesorii OEM {brand.name}</h2>
     <p className="brand-summary">Selectează modelul și configurația pentru a căuta accesoriile originale documentate sau cere ajutorul echipei EST BIKE ADVENTURE.</p>
+    </BrandResources>
     {!data?<p role="alert">Catalogul nu a putut fi încărcat. <button onClick={()=>location.reload()}>Reîncearcă</button></p>:<>
     {f.garage}
     <form className="finder-bar" onSubmit={e=>{e.preventDefault();f.set({cautat:"1"})}}>

@@ -1,3 +1,4 @@
+import {websiteListing} from "../../lib/website-api";
 import Image from "next/image";
 import Link from "next/link";
 import { Cog, House, Mountain, Shield, Award } from "lucide-react";
@@ -102,6 +103,14 @@ export async function ManufacturerPage({brand,params,query,listing}:{
   });
   const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?modelLabel:id==="despre"?"Despre "+brand.name:label}));
   const equipment=kitHref({univers:query.universe,marca:brand.slug,sursa:"manufacturer"});
+  // Only published, manufacturer-wide catalogue links belong here. They never imply fitment.
+  const resources=active==="accesorii"&&listing?.oem
+    ? await websiteListing<ApiShowroom>(path,{univers:query.universe,tab:"documente"}) : undefined;
+  const catalogues=resources?.documents?.items.filter(d=>d.type==="oem_catalogue"&&d.external&&
+    d.scopes.some(scope=>!scope.model&&!scope.variant&&!scope.year&&!scope.generation))
+    .map(({external,title})=>({external,title}));
+  const sample=listing?.items.find(({definition:d})=>d.image?.startsWith("showroom/")&&d.image!==brand.logo);
+  const resourcePhoto={photo:sample?.definition.image??brand.logo,alt:[brand.name,sample?.definition.model].filter(Boolean).join(" ")};
   const experience={brand,universe:query.universe,content:listing?.experience,
     models:vehicleLink({univers:query.universe},path),illustration:manufacturerUniverseImages[query.universe]};
 
@@ -139,8 +148,8 @@ export async function ManufacturerPage({brand,params,query,listing}:{
         {active==="modele"&&<VehicleCatalogue query={query} brand={brand} supplied={listing} />}
         {active==="despre"&&<BrandAbout {...experience} ranges={listing?.ranges??[]} equipment={equipment} articles={content?.editorialSlugs}/>}
         {active==="tehnologii"&&<TechnologyExplorer {...experience}/>}
-        {active==="accesorii"&&<OemFinder {...experience} data={listing?.oem}/>}
-        {active==="documente"&&<ManufacturerDocuments {...experience} data={listing?.documents}/>}
+        {active==="accesorii"&&<OemFinder resourcePhoto={resourcePhoto} catalogues={catalogues} {...experience} data={listing?.oem}/>}
+        {active==="documente"&&<ManufacturerDocuments resourcePhoto={resourcePhoto} {...experience} data={listing?.documents}/>}
         {active==="service"&&<OwnershipCenter {...experience} data={listing?.documents}/>}
       </div>
       {active==="modele"&&heritage&&<section className="manufacturer-heritage vehicle-panel" aria-labelledby="manufacturer-heritage-title">
