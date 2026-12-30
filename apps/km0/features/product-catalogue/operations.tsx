@@ -51,13 +51,15 @@ export const bulkLabels = {
 } as const;
 
 export function CatalogueBulkDialog({ targets, options, convert, close, completed }: {
-  targets: BulkInput["targets"]; options: BulkOptions; convert?: { category: boolean; brand: boolean }; close: () => void; completed: (count: number) => void;
+  targets: BulkInput["targets"]; options: BulkOptions; convert?: { category: boolean; brand: boolean; productName?: string }; close: () => void; completed: (count: number) => void;
 }) {
   const [type, pick] = useState<BulkChange["type"]>(convert ? "convertDemo" : options.manage ? "category" : "publish");
   const [review, setReview] = useState<{ input: BulkInput & { requestId: string }; items: { id: string; name: string; issue: string | null }[]; eligible: boolean }>();
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
-  return <VariantDialog title={convert ? "Transformă în produse reale" : "Operațiune în masă"} close={() => { if (!pending) close(); }}>
+  const single = convert?.productName;
+  const title = single ? "Transformă în produs real" : convert ? "Transformă în produse reale" : "Operațiune în masă";
+  return <VariantDialog title={title} close={() => { if (!pending) close(); }}>
     <form className="catalogue-dialog" onChange={() => { setReview(undefined); setMessage(""); }} onSubmit={event => {
       event.preventDefault();
       if (pending) return;
@@ -80,10 +82,11 @@ export function CatalogueBulkDialog({ targets, options, convert, close, complete
         }
       });
     }}>
-      <p>{targets.length === 1 ? "Un produs selectat." : targets.length + " produse selectate."}</p>
+      {single ? <strong>{single}</strong> : <p>{targets.length === 1 ? "Un produs selectat." : targets.length + " produse selectate."}</p>}
       {convert ? <>
-        <p>Produsele și variantele devin reale. Se păstrează codurile SKU și se elimină prețurile și stocurile demo. Produsele rămân nepublicate. Conversia este definitivă.</p>
-        {(convert.category || convert.brand) && <p>Înlocuirile se aplică doar mărcilor și categoriilor demo din selecție.</p>}
+        {single ? <p>Produsul și variantele sale devin reale. Codurile SKU se păstrează. Prețurile și stocurile demo se elimină, iar produsul va fi nepublicat. Conversia este definitivă.</p>
+          : <p>Produsele și variantele devin reale. Se păstrează codurile SKU și se elimină prețurile și stocurile demo. Produsele rămân nepublicate. Conversia este definitivă.</p>}
+        {!single && (convert.category || convert.brand) && <p>Înlocuirile se aplică doar mărcilor și categoriilor demo din selecție.</p>}
         {convert.category && <label>Categorie reală<select required name="categoryId" disabled={pending} defaultValue="">
           <option value="" disabled>Alege categoria</option>
           {options.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -105,7 +108,7 @@ export function CatalogueBulkDialog({ targets, options, convert, close, complete
       </fieldset>}
       {type === "category" && <p className="taxonomy-soft">Specificațiile existente se păstrează. Verifică atributele aplicabile noii categorii după schimbare.</p>}
       {review && <section className="catalogue-preview"><h3>Impact verificat de API</h3>
-        <p>{review.eligible ? "Toate produsele sunt eligibile. Confirmarea aplică schimbarea într-o singură tranzacție." : "Selecția conține produse care blochează operațiunea."}</p>
+        {!single && <p>{review.eligible ? "Toate produsele sunt eligibile. Confirmarea aplică schimbarea într-o singură tranzacție." : "Selecția conține produse care blochează operațiunea."}</p>}
         <ul>{review.items.map(item => <li key={item.id}>{item.name} · {item.issue ?? "Eligibil"}</li>)}</ul>
       </section>}
       {message && <p role="alert">{message}</p>}

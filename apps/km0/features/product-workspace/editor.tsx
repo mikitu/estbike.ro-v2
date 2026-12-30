@@ -2,9 +2,11 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import type { Principal } from "../../lib/access";
+import { hasAllPermissions, type Principal } from "../../lib/access";
 import { saveSection, type Change } from "./actions";
 import { SpecificationsWorkspace, type SpecificationDraft } from "./specifications";
+import { CatalogueBulkDialog } from "../product-catalogue/operations";
+import { categoryHierarchy, type Category } from "../catalogue-taxonomy/model";
 import { ProductEditorHeader } from "./product-header";
 import { ProductNavigation } from "./product-navigation";
 import { ProductCommandCentre } from "./command-centre";
@@ -32,8 +34,8 @@ import "./workspace.css";
 type Props = {
   p: Product;
   data: Workspace;
-  brands: Directory[];
-  categories: Directory[];
+  brands: (Directory & { isDemo: boolean })[];
+  categories: Category[];
   principal: Principal;
   site: string;
   tab: Tab;
@@ -75,6 +77,7 @@ function ProductWorkspaceForm({
   const router = useRouter(),
     [dirty, mark] = useState(false),
     [pending, transition] = useTransition(),
+    [converting, setConverting] = useState(false),
     [editing, setEditing] = useState(edit),
     [publicationAction, setPublicationAction] = useState<PublicationAction>();
   const [specs, setSpecs] = useState<SpecificationDraft[]>(data.specifications),
@@ -84,6 +87,7 @@ function ProductWorkspaceForm({
   const enabled = (perm: string) => principal.permissions.includes(perm);
   const can = enabled("products.manage");
   const visible = canOpenProductWorkspace(principal, tab);
+  const canConvert = p.isDemo && hasAllPermissions(principal, ["products.read", "products.manage", "catalogue.bulk"]);
   const publish = enabled("products.publish") && data.publication
     ? () => setPublicationAction("publish") : undefined;
   useEffect(() => {
@@ -232,6 +236,7 @@ function ProductWorkspaceForm({
         data={data}
         site={site}
         publish={data.publication?.status !== "published" ? publish : undefined}
+        convert={canConvert ? () => setConverting(true) : undefined}
         busy={dirty}
       />
       <ProductNavigation product={p} data={data} tab={tab} principal={principal}
@@ -344,6 +349,15 @@ function ProductWorkspaceForm({
               router.refresh();
             }} />
         : <section className="pim-card"><h2>SEO și publicare</h2><p>Actualizează API-ul pentru a încărca această secțiune.</p></section>)}
+      {canConvert && converting && !dirty && (
+        <ProductConversion p={p} brands={brands} categories={categories}
+          close={() => setConverting(false)}
+          completed={() => {
+            setConverting(false);
+            setFeedback({ kind: "success", message: "Produsul și variantele sale sunt acum reale. Produsul nu este publicat." });
+            router.refresh();
+          }} />
+      )}
       {publicationAction && <PublicationDialog product={p} data={data} action={publicationAction}
         close={() => setPublicationAction(undefined)} saved={message => {
           setFeedback({ kind: "success", message });
@@ -352,4 +366,24 @@ function ProductWorkspaceForm({
       {visible && tab === "istoric" && <ProductAudit history={data.history} productId={p.id} canView={can} />}
     </div>
   );
+}
+
+function ProductConversion({ p, categories, brands, close, completed }: Pick<Props, "p" | "categories" | "brands"> & {
+  close: () => void; completed: () => void;
+}) {
+  const category = categories.some(item => item.id === p.categoryId && item.isDemo);
+  const brand = brands.some(item => item.id === p.brandId && item.isDemo);
+  const hierarchy = category ? categoryHierarchy(categories) : undefined;
+  return <CatalogueBulkDialog
+    targets={[{ id: p.id, version: p.version }]}
+    convert={{ category, brand, productName: p.name }}
+    options={{
+      manage: true, publish: false,
+      brands: brand ? brands.filter(item => !item.isDemo) : [],
+      categories: hierarchy ? categories.filter(item => !item.isDemo).map(item => ({
+        id: item.id, name: [...(hierarchy.ancestors.get(item.id) ?? []), item].map(entry => entry.name).join(" / "),
+      })) : [],
+    }}
+    close={close} completed={completed}
+  />;
 }
