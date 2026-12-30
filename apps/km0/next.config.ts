@@ -10,6 +10,8 @@ const config: NextConfig = {
   turbopack: { root: repository },
   outputFileTracingRoot: repository,
   agentRules: false,
+  // Serve originals even when the Vercel Image Optimization quota is exhausted.
+  images: { unoptimized: true },
   experimental: { agentUpgrade: false },
 };
 
