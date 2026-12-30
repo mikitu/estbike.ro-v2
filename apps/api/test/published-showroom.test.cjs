@@ -29,3 +29,9 @@ test('separate model years keep their own media and specifications',async()=>{
     ['2026',{putere:12},'showroom/photo'],['2025',{putere:11},'showroom/cover'],
   ]);
 });
+
+test('a manufacturer logo is identified as such on models without photos',async()=>{
+  const [entry]=await publishedShowroom(fixture([{...model,universe:'velo',logo_only:true,image:'logo'}]));
+  assert.equal(entry.definition.image,'showroom/logo');
+  assert.match(entry.definition.description,/sigla producătorului/);
+});
