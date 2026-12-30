@@ -1,3 +1,4 @@
+import {checkExperience,experienceOptions} from './manufacturer-experience';
 import { randomUUID } from 'node:crypto';
 import { BadRequestException, Body, ConflictException, Controller, Get, Injectable, NotFoundException, Param,
   Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
@@ -115,7 +116,8 @@ export class ShowroomManagement {
       ]);
       const blocking=identityBlockers(record.officialName,record.slug,record.isDemo,record.status==='archived');
       return { ...publicRow(kind,record),officialName:record.officialName,configuredUniverses:record.configuredUniverses,
-        slugLocked:record.slugLocked||record.isDemo,profile:record.profile,relationship:record.relationship,locations,
+        experienceOptions:access&&!record.isDemo?await experienceOptions(this.database.pool,id):undefined,
+        slugLocked:record.slugLocked||record.isDemo,profile:access?record.profile:{...record.profile,experience:undefined},relationship:record.relationship,locations,
         readiness:{eligible:!blocking.length,blocking,hasPublishedModels:models.hasPublishedModels} };
     }
     if (kind==='models') {
@@ -199,9 +201,16 @@ export class ShowroomManagement {
       if (row.showroom_demo&&(universes.length!==row.universes.length||!universes.every(universe=>row.universes.includes(universe))))
         throw new ConflictException('The demo manufacturer universes are preserved');
       if (row.name!==input.name) await uniqueName(db,'manufacturers',input.name,id);
-      const {displayName,website,country,extendedDescription}=input;
+      const {displayName,website,country,extendedDescription,experience}=input;
+      if(experience){
+        if(row.showroom_demo)throw new BadRequestException('Operational manufacturer required');
+        checkExperience(experience,await experienceOptions(db,id),universes);
+        const prior=contract.manufacturerIdentity.shape.experience.parse(row.profile.experience);
+        const live=(value:typeof prior)=>({service:value?.ownership?.state==='published'?value.ownership:null,technologies:value?.technologies.filter(t=>t.state==='published')??[]});
+        if(JSON.stringify(live(prior))!==JSON.stringify(live(experience)))requirePermission(staff,'vehicles.publish');
+      }
       await db.query(`UPDATE manufacturers SET name=$2,slug=$3,universes=$4,description=$5,profile=profile||$6::jsonb WHERE id=$1`,
-        [id,input.name,input.slug,row.showroom_demo?row.universes:universes,input.description||null,{displayName,website,country,extendedDescription}]);
+        [id,input.name,input.slug,row.showroom_demo?row.universes:universes,input.description||null,{displayName,website,country,extendedDescription,experience}]);
       return touchShowroom(db,'manufacturers',id);
     });
   }

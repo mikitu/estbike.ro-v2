@@ -1,3 +1,4 @@
+import type {BrandContent,DocumentCatalogue,OemCatalogue,Range} from "./brand-content";
 import Link from "next/link";
 import { WebPagination } from "../pagination";
 import { Bike,CarFront,Ship,Snowflake } from "lucide-react";
@@ -45,6 +46,11 @@ export function FeaturedVehicles(){
 }
 
 export type ApiShowroom = {
+  manufacturerCounts?: Record<string,number>;
+  ranges?:Range[];
+  experience?:BrandContent;
+  documents?:DocumentCatalogue;
+  oem?:OemCatalogue;
   query: ReturnType<typeof parseVehicleQuery>;
   items: VehicleEntry[];
   facets: Facet[];

@@ -294,3 +294,7 @@ Keep buying guides, vehicle reviews and geographical collections in the shared v
 ## Experiențe Adventure Hub
 
 Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
+
+## Brand Experience Center
+
+Pentru pagini și fișe de producător din Web și KM0, conform [standardului Brand Experience Center](docs/design/brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.

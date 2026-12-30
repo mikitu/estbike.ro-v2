@@ -1,0 +1,235 @@
+/* The shared shell keeps the mark in its original colours. */
+.vehicle-page.manufacturer-page {background:#0d1115;--edge:#454c52;--hot:#ff393e;--surface:#161e25;--line:1px solid var(--edge)}
+.manufacturer-page .manufacturer-main,.manufacturer-page .manufacturer-hero-inner {width:min(90%,1710px)}
+.manufacturer-page .manufacturer-hero-inner {min-height:clamp(225px,15vw,292px);padding:48px 0 44px;row-gap:17px}
+.manufacturer-page .manufacturer-hero>.photo {object-position:60% 34%}
+.manufacturer-page .manufacturer-intro {grid-template-columns:21% 46%}
+.manufacturer-page .manufacturer-heading h1 {font-size:clamp(38px,3.1vw,59px)}
+.manufacturer-page .manufacturer-heading .vehicle-brush {width:38%;height:16px}
+.manufacturer-page .manufacturer-logo {height:clamp(60px,5.3vw,102px);object-fit:contain;max-width:100%}
+.manufacturer-logo[data-managed] {background:#f2f4f6;border-radius:5px;padding:0 2%;width:90%}
+.manufacturer-page .manufacturer-highlights {font-size:16px}
+.manufacturer-page .manufacturer-highlights svg {width:23px}
+.manufacturer-page .manufacturer-main {margin-top:-31px;padding-bottom:6px}
+.manufacturer-page .manufacturer-tabs a {font-size:17px;font-style:italic}
+.manufacturer-page .manufacturer-tab-content {margin-block:18px 14px}
+.manufacturer-page .vehicle-closing .vehicle-wrap {width:min(90%,1660px);min-height:clamp(125px,8.5vw,176px);padding:14px 2%;grid-template-columns:1fr .8fr .72fr;gap:3%}
+.manufacturer-page .vehicle-closing h2 {font-size:clamp(29px,2.35vw,46px)}
+.manufacturer-page .vehicle-closing p {font-size:clamp(16px,1.12vw,21px)}
+.manufacturer-page .vehicle-closing .vehicle-button,.manufacturer-page .vehicle-closing .button {width:fit-content;font-size:17px;padding:10px 18px;border:2px solid var(--primary);background:#0b1019aa}
+.manufacturer-page .vehicle-closing>.photo {object-position:center 48%}
+.brand-section {display:grid;gap:clamp(12px,1vw,20px);font-size:clamp(16px,1.08vw,20px);line-height:1.25;overflow-wrap:anywhere}
+.brand-section * {min-width:0}
+.brand-section svg {width:1.25em;height:1.25em;flex:none}
+.brand-section h2.vehicle-title {font-size:clamp(31px,2.55vw,50px);gap:.33em}
+.brand-section .vehicle-title::before {width:.38em}
+.brand-section h3 {font:italic 700 clamp(21px,1.65vw,32px)/1.02 var(--display)}
+.brand-section h3.vehicle-title {font-size:clamp(22px,1.7vw,34px)}
+.brand-section p {margin:0}
+.brand-section .brand-summary {max-width:76ch;margin-top:-6px}
+.brand-section .vehicle-button {min-height:40px;padding:8px 16px;font-size:clamp(15px,1vw,19px);border-radius:6px;gap:10px}
+.brand-section .vehicle-button.primary,.finder-info>.vehicle-button.outline {color:white;background:var(--primary);border:1px solid #ff5b60}
+.brand-section .vehicle-button:hover {border-color:white;filter:brightness(1.17)}
+.brand-section :is(a,button,summary,select):focus-visible {outline:2px solid white;outline-offset:2px}
+.brand-section :is(button,summary) {cursor:pointer}
+.brand-lead {display:grid;grid-template-columns:39% 61%;align-items:stretch}
+.brand-lead>div:first-child {display:grid;align-content:center;justify-items:start;gap:9px}
+.brand-lead p {max-width:60ch}
+.brand-intro {font-weight:600;font-size:1.1em}
+.brand-country {color:#c9d0d5}
+.brand-actions,.brand-context,.brand-sub,.brand-stories a,.brand-context>a,.tech-support a,.brand-section .vehicle-text,.technology b {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand-actions {margin-top:3px}
+.brand-scene {position:relative;min-height:205px;margin-left:1%;background:var(--primary);clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+.brand-shot,.brand-tile,.brand-history {position:relative;overflow:hidden;isolation:isolate;background:#27343b}
+.brand-scene .brand-shot {position:absolute;inset:0 0 0 4px;clip-path:inherit}
+.brand-shot[data-focus=frame]::before,.brand-tile.technology::before {content:"";position:absolute;inset:-22px;background:linear-gradient(110deg,#080e19a1,#20170e30),url(/assets/disciplines/velo-mtb.webp) center/cover;filter:blur(14px);z-index:-2}
+.brand-shot[data-focus=frame]>.photo {object-position:64% 37%;transform:scale(2.05);transform-origin:72% 38%}
+.brand-stories {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));border:var(--line);border-radius:9px;background:#ffffff04;padding:11px 0}
+.brand-stories article {display:flex;align-items:center;gap:4%;padding:0 2.5%}
+.brand-stories article+article {border-left:1px solid #b8bec1}
+.brand-history {flex:0 0 39%;align-self:stretch;min-height:90px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%);background:var(--primary)}
+.brand-history .photo {filter:grayscale(1);clip-path:polygon(0 0,99% 0,91% 100%,0 100%)}
+.brand-mountain {flex:0 0 24%;height:62px;background:url(/assets/brand/munte.svg) center/contain no-repeat}
+.brand-stories p {margin:5px 0 7px;line-height:1.17}
+.brand-stories a,.brand-sub a,.brand-section .vehicle-text,.technology b,.tech-detail button,.owner-warranty a:not(.vehicle-button){color:var(--hot);font-weight:700;font-size:.96em}
+.brand-sub {justify-content:space-between}
+.brand-sub h3.vehicle-title,.owner-panels h3.vehicle-title {text-transform:none}
+.brand-disciplines,.tech-grid,.tech-models,.finder-categories,.owner-links,.owner-panels,.oem-results {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.brand-tile {display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:15px;min-height:clamp(150px,11.1vw,230px);border:var(--line);border-radius:8px;color:white;text-align:left}
+.brand-tile>.photo {z-index:-1;object-position:center 41%;transition:transform .3s}
+.brand-tile::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080b0ef7,#080b0e92 38%,#080b0e05 95%)}
+.brand-tile strong {font:italic 750 clamp(22px,1.65vw,32px)/1 var(--display);margin:5px 0}
+.brand-tile>span {font-size:.94em;padding-right:28px}
+.brand-tile:hover,.brand-tile[aria-pressed=true],.brand-tile[aria-expanded=true]{border-color:var(--hot)}
+.brand-tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--hot)}
+.brand-tile>.brand-go {position:absolute;bottom:14px;right:12px;border:1px solid var(--hot);padding:5px;width:29px;height:29px;border-radius:6px}
+.brand-disciplines .brand-tile>svg:first-of-type {width:33px;height:27px}
+.brand-tile[data-product=true],.tech-models .brand-tile {background:linear-gradient(105deg,#344149,#8f958f)}
+.brand-context {border-top:var(--line);padding-top:9px;gap:1.5em;font-weight:650}
+.brand-context .vehicle-button.outline {padding:0;background:none;border:0;font-size:inherit}
+.brand-context>a:last-child {margin-left:auto}
+.tech-grid {grid-template-columns:repeat(3,1fr);gap:1.4vw}
+.tech-grid:not(:has(>:nth-child(3))) {grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.brand-tile.technology {padding:clamp(14px,1.35vw,25px);min-height:clamp(210px,14vw,280px);gap:8px}
+.brand-tile.technology::before {background:linear-gradient(120deg,#0d1015,#352d26 50%,#506069)}
+.technology::after {background:linear-gradient(45deg,#08090bf5 4%,#090b0fbc 44%,#0e101344 82%)}
+.technology>svg {width:42px;height:42px;padding:7px;border:2px solid currentColor;border-radius:10px;color:#ff252d;margin-bottom:auto}
+.technology strong {font-size:clamp(26px,2.3vw,49px);text-transform:uppercase;margin-bottom:0}
+.technology span {font-size:1em}
+.technology[data-focus=frame] .photo {transform:scale(2.8);transform-origin:54% 39%}
+.technology[data-focus=front] .photo {transform:scale(2.75);transform-origin:65% 15%}
+.technology[data-focus=middle] .photo {transform:scale(3.3);transform-origin:39% 34%}
+.tech-detail,.tech-support>div,.tech-support>.vehicle-button.outline,.oem-results article,.finder-bar,.finder-info,.docs-empty,.owner-links>a,.owner-panels article {border:var(--line);background:linear-gradient(115deg,#1a222b,#10161c);border-radius:9px;padding:16px 20px}
+.tech-detail>div,.tech-support,.tech-support>div {display:flex;align-items:center;gap:20px}
+.tech-detail>div {align-items:flex-start;margin:14px 0}
+.tech-detail section {flex:1}
+.tech-detail p {margin:6px 0}
+.tech-detail figure div {position:relative;height:260px}
+.tech-detail figure .photo,.tech-support .photo {object-fit:contain}
+.tech-models {grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
+.tech-models .brand-tile {min-height:clamp(115px,8vw,165px)}
+.tech-models .photo {object-fit:contain;object-position:70% 50%}
+.tech-models .brand-go {background:var(--primary)}
+.tech-support {align-items:stretch}
+.tech-support>div {flex:1}
+.tech-support>div>div:first-child:has(.photo) {position:relative;width:30%;min-height:64px;background:#ddd}
+.tech-support>.vehicle-button.outline {width:38%;border-style:dashed;font-size:1.25em}
+.tech-support a {margin-top:5px}
+.finder :is(input,select),.docs-toolbar button {border:var(--line);background:#19212b;color:white;border-radius:5px;min-height:39px;width:100%;font:inherit;padding:6px 10px}
+.finder select:disabled {opacity:.7}
+.finder label {display:grid;gap:4px;font-size:16px;font-weight:600}
+.finder-bar,.finder-info,.finder-tips,.finder-tips>div,.finder-bar h3,.docs-toolbar button,.owner-links a {display:flex;gap:1vw;align-items:center}
+.finder-bar {gap:2%;padding:10px 22px}
+.finder-bar h3 {flex:1;border-right:1px solid #b9c3c8;font-size:20px;font-style:normal}
+.finder-bar h3 svg,.finder-info>svg {width:42px;height:42px}
+.finder-bar label {flex:1.1}
+.finder-bar .vehicle-button {align-self:flex-end;min-width:15%}
+.finder-garage {max-width:360px}
+.finder-categories .brand-tile {min-height:clamp(116px,8.5vw,170px);flex-direction:row;align-items:flex-end;justify-content:center;gap:6px;font-weight:700;font-size:17px;padding:10px}
+.finder-categories .brand-tile>svg:first-of-type,.finder-tips svg,.owner-links svg {color:var(--hot);width:29px;height:29px}
+.finder-info {padding:13px 3%;gap:2vw}
+.finder-info>div {flex:1;padding-left:2vw;border-left:1px solid #a6aaad}
+.finder h3 {font-style:normal;font-size:clamp(20px,1.46vw,29px)}
+.finder-info p,.finder-tips p,.owner-links p {margin-top:5px;font-size:.94em}
+.finder-tips {justify-content:space-evenly}
+.finder-tips>div+div {padding-left:3%;border-left:var(--line)}
+.oem-results article>div {position:relative;height:170px}
+.oem-results article>* {margin-bottom:8px}
+.docs-center .brand-summary {max-width:none}
+.docs-layout {display:grid;grid-template-columns:20% minmax(0,1fr);gap:2.5%;margin-block:6px 10px}
+.docs-layout nav {display:grid;border:var(--line);border-radius:8px;overflow:hidden;align-self:start}
+.docs-layout nav button {display:flex;align-items:center;gap:10px;padding:9px 16px;min-height:45px;text-align:left;font-weight:650;border-bottom:1px solid #ffffff1f}
+.docs-layout nav button span {margin-left:auto}
+.docs-layout nav button[aria-pressed=true]{background:var(--primary)}
+.docs-main {display:flex;flex-direction:column;gap:16px}
+.docs-toolbar {display:grid;grid-template-columns:2.4fr 1.1fr .95fr 1.12fr auto;gap:1vw}
+.docs-toolbar label {font-size:0;position:relative;display:block}
+.docs-toolbar label :is(input,select) {font-size:16px}
+.docs-toolbar input {padding-left:38px}
+.docs-toolbar label svg {position:absolute;font-size:16px;top:9px;left:10px}
+.docs-toolbar button {gap:6px}
+.docs-more {display:flex;gap:12px;flex-wrap:wrap}
+.docs-more label {max-width:100%}
+.docs-results {display:grid;flex:1;gap:8px}
+.docs-empty,.docs-results article {display:flex;align-items:center;gap:4%;padding:18px 5%;background:linear-gradient(60deg,#141c24,#0d131a)}
+.docs-empty>div:first-child {flex:0 0 37%;height:128px;position:relative;display:grid;place-items:center;isolation:isolate}
+.docs-empty>div:first-child::before {content:"";position:absolute;inset:0;z-index:-1;background:url(/assets/brand/munte.svg) center/contain no-repeat;filter:grayscale(1);opacity:.35}
+.docs-empty svg:first-child {width:120px;height:120px;color:#b9c3cc;stroke-width:1}
+.docs-empty>div:first-child svg+svg {position:absolute;width:52px;height:52px;color:var(--primary);background:#10171c;border-radius:50%;bottom:0;left:52%}
+.docs-empty h3 {font-size:clamp(24px,1.7vw,34px)}
+.docs-empty p {margin:10px 0 14px;max-width:46ch}
+.docs-empty .vehicle-button svg:first-child {width:20px;height:20px}
+.docs-results article {border:var(--line);border-radius:7px;padding:14px;gap:14px}
+.docs-results article>div {flex:1}
+.docs-results article>svg {color:var(--hot);width:36px;height:36px}
+.docs-results article a {color:var(--hot);font-weight:700}
+.ownership-cover {position:relative;isolation:isolate;padding:24px 0 12px;margin-top:-18px}
+.ownership-cover>.photo {z-index:-2;object-position:80% 50%;width:75%!important;left:auto!important}
+.ownership-cover::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d1115 25%,#0d1115dc 36%,transparent 74%),linear-gradient(0deg,#0d1115,transparent 36%)}
+.ownership-cover p {max-width:50ch;margin:12px 0 16px}
+.ownership-cover>div {display:grid;width:fit-content;gap:7px}
+.owner-selection summary {font-weight:650;width:fit-content}
+.owner-selection .docs-more {padding-top:10px}
+.owner-links {grid-template-columns:repeat(4,1fr)}
+.owner-links a {padding:14px 16px;align-items:start}
+.owner-links a:hover {border-color:var(--primary)}
+.owner-links svg:last-child {width:18px;align-self:end;margin-left:auto}
+.owner-panels {grid-template-columns:1.25fr 1fr 1.05fr;align-items:stretch}
+.owner-panels article {padding:12px 15px;scroll-margin-top:110px}
+.owner-panels h3 {margin-bottom:10px}
+.owner-warranty {display:flex;gap:14px}
+.owner-warranty .brand-shot {flex:0 0 40%;min-height:124px}
+.owner-warranty a {margin-top:10px;display:inline-flex;font-size:15px}
+.owner-panels ul {padding:0;margin:0 0 6px}
+.owner-panels li,.owner-panels summary {display:flex;align-items:center;gap:10px;padding:6px 9px;background:#ffffff07;border:1px solid #ffffff16;border-radius:5px;list-style:none}
+.owner-panels li svg {color:var(--hot);width:17px}
+.owner-panels summary {justify-content:space-between;font-weight:600;min-height:37px}
+.owner-panels details+details {margin-top:5px}
+.owner-panels details p {padding:9px}
+.owner-panels details[open] svg {transform:rotate(180deg)}
+@media(min-width:1150px) and (max-width:1340px){
+.brand-disciplines,.finder-categories {grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+.brand-tile {padding:12px}
+}
+@media(max-width:1149px){
+.brand-disciplines,.finder-categories,.tech-models {grid-template-columns:repeat(auto-fit,minmax(27%,1fr))}
+.finder-bar,.finder-tips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.finder-bar h3 {grid-column:1/-1;border:0}
+.finder-bar br {display:none}
+.finder-info {flex-wrap:wrap}
+.finder-info>div {flex-basis:68%}
+.owner-links,.owner-panels {grid-template-columns:repeat(2,minmax(0,1fr))}
+.owner-panels article:first-child {grid-column:1/-1}
+.docs-layout {grid-template-columns:1fr;gap:12px}
+.docs-layout nav {grid-template-columns:repeat(3,1fr)}
+.tech-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.manufacturer-page .vehicle-closing .vehicle-wrap {grid-template-columns:1fr 1fr}
+.brand-stories article+article {border:0}
+}
+@media(max-width:940px){
+.brand-lead {grid-template-columns:1fr}
+.brand-shot[data-focus=frame]>.photo {transform:scale(1.85)}
+.brand-scene {margin:0;min-height:clamp(180px,31vw,255px)}
+.brand-lead {gap:12px}
+.brand-stories {gap:15px}
+.docs-toolbar {grid-template-columns:repeat(2,1fr)}
+.docs-toolbar label:first-child {grid-column:1/-1}
+.ownership-cover::before {background:linear-gradient(90deg,#0d1115 25%,#0d1115bc 68%,#0d11154a)}
+}
+@media(max-width:670px){
+.manufacturer-page .manufacturer-hero-inner {min-height:300px;padding:54px 0 20px;gap:9px}
+.manufacturer-page .manufacturer-hero>.photo {object-position:77% center}
+.manufacturer-page .manufacturer-intro {grid-template-columns:1fr}
+.manufacturer-page .manufacturer-main {margin-top:0}
+.manufacturer-page .manufacturer-tabs {gap:0}
+.manufacturer-page .manufacturer-tabs a {font-size:16px;padding-inline:9px}
+.manufacturer-page .manufacturer-logo {height:50px}
+.manufacturer-page .manufacturer-heading h1 {font-size:36px}
+.manufacturer-page .manufacturer-highlights {font-size:14px}
+.brand-stories article {padding:6px 12px;flex-direction:column;align-items:stretch;gap:10px}
+.brand-stories article+article {border-top:var(--line);padding-top:12px}
+.brand-stories .brand-mountain {display:none}
+.brand-actions,.brand-actions>a {width:100%}
+.brand-context {gap:7px}
+.brand-context>a:last-child {margin:0}
+.brand-disciplines,.finder-categories {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.brand-tile {padding:10px}
+.brand-tile>span {font-size:14px}
+.brand-tile>.brand-go {width:23px;height:23px;right:7px;bottom:10px}
+.tech-models,.owner-links,.owner-panels,.finder-bar,.manufacturer-page .vehicle-closing .vehicle-wrap {grid-template-columns:1fr}
+.tech-detail>div,.tech-support,.owner-warranty,.docs-empty,.docs-results article {flex-direction:column;gap:14px;align-items:stretch}
+.tech-support>.vehicle-button.outline {width:100%}
+.finder-info>svg {width:30px}
+.finder-categories .brand-tile {font-size:15px;padding:9px 5px}
+.finder-categories .brand-tile>svg:first-of-type {width:21px}
+.finder-tips>div {border:0!important;align-items:start}
+.finder-tips p {font-size:14px}
+.docs-layout nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-layout nav button {font-size:15px;gap:5px;padding:7px}
+.docs-empty>div:first-child {flex:auto}
+.ownership-cover {padding-top:120px}
+.ownership-cover>.photo {width:100%!important;object-position:60% center}
+.ownership-cover::before {background:linear-gradient(0deg,#0d1115 43%,#0d111598 67%,transparent)}
+.owner-warranty .brand-shot {min-height:135px}
+.manufacturer-page .vehicle-closing .vehicle-wrap {gap:14px;padding:20px 0}
+}

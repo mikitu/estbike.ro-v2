@@ -38,3 +38,7 @@ Poziționează acțiunea Build Your Kit lângă selecția de echipament pe care 
 ## Verificare și rezultat
 
 Livrează lista fără dubluri, cu grupuri și articole stabile, categorii și kitSlot doar unde corespund. Verifică întreținerea cu Samu și selecția cu Creangă. Omite produsele nerezolvate.
+
+## Brand Experience Center
+
+Verifică limitele de întreținere, programarea și piața garanției, conform [standardului Brand Experience Center](../../../docs/design/brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.

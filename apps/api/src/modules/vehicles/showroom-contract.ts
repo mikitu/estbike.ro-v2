@@ -1,3 +1,4 @@
+import { experience,catalogueOption } from './manufacturer-experience';
 import { z } from 'zod';
 import { storedVehicleSaleMode, vehicleLeadMode } from './sale-mode';
 import { attributes, canonicalId, label, pageQuery, slug } from '../../core/commercial';
@@ -48,7 +49,7 @@ export const modelCreate = z.strictObject({
   discipline:label.optional(),description:text.optional(),
 });
 export const manufacturerIdentity = z.strictObject({
-  expectedRevision:revision,name:label,slug,universes:z.array(universe).max(5),
+  experience:experience.optional(),expectedRevision:revision,name:label,slug,universes:z.array(universe).max(5),
   displayName:nullableLabel,website:https.nullable(),country:nullableLabel,description:text,extendedDescription:text,
 });
 export const modelIdentity = z.strictObject({
@@ -139,7 +140,7 @@ const profile = z.object({
 });
 const readiness = z.object({ eligible:z.boolean(),blocking:z.array(z.string()),hasPublishedModels:z.boolean() });
 export const manufacturerDetail = manufacturerRow.extend({
-  officialName:z.string(),slugLocked:z.boolean(),configuredUniverses:z.array(universe),profile,readiness,
+  officialName:z.string(),slugLocked:z.boolean(),configuredUniverses:z.array(universe),profile:profile.extend({experience:experience.optional()}),experienceOptions:z.array(catalogueOption).optional(),readiness,
   relationship:z.object(relationshipFields).nullable(),
   locations:z.array(z.object({ id:canonicalId,name:z.string(),capabilities:z.array(capabilities) })),
 });
@@ -267,7 +268,7 @@ const oemFields={
 };
 export const oemCreate=z.strictObject(oemFields);
 export const oemUpdate=z.strictObject({...oemFields,expectedRevision:revision});
-export const oemLifecycle=z.strictObject({expectedRevision:revision,status:oemState.exclude(['legacy']),reason:z.string().trim().min(1).max(400)});
+export const oemLifecycle=z.strictObject({expectedRevision:revision,status:z.union([oemState.exclude(['legacy']),z.enum(['publish','withdraw'])]),reason:z.string().trim().min(1).max(400)});
 export const oemFilters=pageQuery.extend({
   q:q.optional(),status:oemState.optional(),universe:universe.optional(),manufacturerId:canonicalId.optional(),
   modelId:canonicalId.optional(),variantId:canonicalId.optional(),productId:canonicalId.optional(),year:z.string().regex(/^\d{4}$/).optional(),
@@ -275,7 +276,7 @@ export const oemFilters=pageQuery.extend({
   verdict:z.enum(['compatible','incompatible','unknown']).optional(),
 });
 export const oemRow=z.object({
-  id:canonicalId,revision,status:oemState,title:z.string(),reference:z.string().nullable(),evidence:z.string(),
+  id:canonicalId,revision,publicSince:ts,status:oemState,title:z.string(),reference:z.string().nullable(),evidence:z.string(),
   productId:canonicalId,productVariantId:canonicalId,product:z.string(),category:z.string(),sku:z.string(),assetId:canonicalId.nullable(),
   variantId:canonicalId,variant:z.string(),modelId:canonicalId,model:z.string(),manufacturerId:canonicalId,manufacturer:z.string(),
   universe,modelYear:year,generation:z.string().nullable(),verdict:oemFields.verdict.nullable(),sourceType:oemSource.nullable(),

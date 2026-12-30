@@ -43,12 +43,15 @@ async function resolveBrand({params, searchParams}: Props) {
     univers: filters.univers ?? catalogue.univers,
   };
   const local = vehicleRepository.brand(brandSlug);
-  const search = models && local ? serializeVehicleQuery(parseVehicleQuery(input, local)).toString() : "";
+  const tab=manufacturerTab(filters.tab);
+  const section=["despre","tehnologii","accesorii","documente","service"].includes(tab)
+    ? new URLSearchParams({tab,...(typeof input.univers==="string"?{univers:input.univers}:{})}).toString() : "";
+  const search = models && local ? serializeVehicleQuery(parseVehicleQuery(input, local)).toString() : section;
   const {brand, listing} = await loadBrand(brandSlug, search);
   if (!brand) notFound();
   // A remote-only brand can have a different default universe and different valid filters.
   const query = parseVehicleQuery(input, brand);
-  const canonical = models ? serializeVehicleQuery(query).toString() : "";
+  const canonical = models ? serializeVehicleQuery(query).toString() : section;
   const result = canonical === search ? listing : (await loadBrand(brandSlug, canonical)).listing;
   return {brand, query, listing: result, params: filters};
 }

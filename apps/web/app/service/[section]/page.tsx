@@ -49,7 +49,7 @@ export default async function ServiceSectionPage({ params, searchParams }: Props
     const { localBooking } = await serviceBookingApi();
     return <BookingWizard today={todayInRomania()} localBooking={localBooking} captchaKey={process.env.RECAPTCHA_SITE_KEY ?? process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? ""}
       profile={account.status === "signed-in" ? account.profile : undefined}
-      initial={{ universe: bookingUniverse, type: serviceVehicles.some(item => item.value === vehicle && item.universe === bookingUniverse) ? vehicle : undefined,
+      initial={{ manufacturer:get("marca").slice(0,120),model:get("model").slice(0,120),year:get("an").slice(0,4),version:get("versiune").slice(0,120),universe: bookingUniverse, type: serviceVehicles.some(item => item.value === vehicle && item.universe === bookingUniverse) ? vehicle : undefined,
         variantId: get("varianta").slice(0, 128), date: validPreferredDate(date) ? date : undefined,
         category: category === "alta" ? category : serviceCategories.find(item => item.id === category)?.id }}/>;
   }

@@ -29,3 +29,7 @@ Pentru hărțile WEB, folosește compoziția, paleta verde–măsliniu–gri, ie
 Pentru crearea, verificarea sau completarea unei experiențe, deschide împreună cu GPS-u’ `.agents/skills/gpsu-experience-builder/SKILL.md` și `docs/design/adventure-experience/README.md` din rădăcina checkoutului. Compară integral randarea cu `reference.png` și verifică separarea propunerilor de sesiunile organizate.
 
 Referința canonică este [Retezat, revizia 3](adventure-experience/README.md). Păstrează ordinea secțiunilor, cronologia, echipamentul și sfatul din registru. Cardul unic are lățime limitată și fotografie laterală. Galeria prioritizează cadrele încă neafișate. Harta folosește numai geometrie eligibilă.
+
+## Brand Experience Center
+
+Pentru cele cinci taburi de producător, conform [standardului Brand Experience Center](brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.

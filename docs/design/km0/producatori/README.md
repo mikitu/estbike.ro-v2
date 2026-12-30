@@ -29,3 +29,7 @@ Afișează o singură acțiune „Transformă în date reale” în antet pentru
 3. Descrierea este text simplu de maximum 4.000 de caractere conform contractului actual. Evită bara de formatare până când API și WEB acceptă același format. Păstrează identificatorul existent și validează HTTPS.
 4. Date comerciale separă clasificarea și capabilitățile locațiilor. „Neclasificată” indică absența unei clasificări în KM0. SEO și publicare folosește metadatele salvate, blocajele și tranzițiile reale. Starea de validare se calculează automat.
 5. Documente separă biblioteca de fișierele încărcate direct. Istoric și audit rămâne doar pentru citire, cu evenimente traduse și detalii tehnice la cerere. Explică restricțiile demo în taburile afectate.
+
+## Brand Experience Center
+
+Pentru administrarea conținutului de producător, conform [standardului Brand Experience Center](../../brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.

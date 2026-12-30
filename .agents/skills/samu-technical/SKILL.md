@@ -24,3 +24,7 @@ Pentru curbe și grafice, aplică [standardul comun de ilustrații tehnice](../.
 Recalculează fiecare unitate din rezultatul nerotunjit al aceleiași metode, apoi rotunjește independent conform afișajului ales. Controlează cel puțin un caz în care conversia valorii deja rotunjite ar schimba ultima cifră și păstrează datele brute pentru reproducere.
 
 Predă lui Uzi explicația și sursele pe afirmații, cu câmpuri verificate pentru Codi. Lasă deoparte măsurătorile sau potrivirile nedovedite și semnalează contradicțiile.
+
+## Brand Experience Center
+
+Verifică aplicabilitatea tehnică, configurația exactă și sursele OEM, conform [standardului Brand Experience Center](../../../docs/design/brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.
