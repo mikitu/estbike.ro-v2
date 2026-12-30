@@ -73,6 +73,17 @@ class Website {
       Array.isArray(value) ? value.length > 40 || value.some(item => typeof item !== 'string' || item.length > 1800) :
         typeof value !== 'string' || value.length > 1800)) throw new BadRequestException('Invalid website filters');
 
+    const retired = /^\/produse\/((?:cube|orbea)-[a-z0-9-]+)$/.exec(path);
+    if (retired) {
+      const {rows:[target]} = await this.database.pool.query<{brand:string;model:string}>(`
+        SELECT m.slug AS brand,v.slug AS model FROM showroom_product_redirects r
+        JOIN vehicles v ON v.id=r.vehicle_id JOIN manufacturers m ON m.id=v.manufacturer_id
+        WHERE r.product_slug=$1 AND NOT EXISTS (SELECT FROM products WHERE slug=$1)`,[retired[1]]);
+      if (target && (await publishedShowroom(this.database,[target.brand,target.model])).length) {
+        return {path,template:'app/produse/[slug]/page.tsx',kind:'showroom',
+          redirectTo:'/vehicule/'+target.brand+'/'+target.model,sections:[],listing:null,data:{},isDemo:false};
+      }
+    }
     const match = /^\/vehicule\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(path);
     if (match && match[1] !== 'marca') {
       const [model] = await publishedShowroom(this.database, [match[1],match[2]]);

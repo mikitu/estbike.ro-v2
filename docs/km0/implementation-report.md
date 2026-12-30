@@ -112,6 +112,8 @@ EST-178 · Verificat local prin API pe toate cele 62 de modele. ATV 40, SSV 9 ș
 
 Validare pe schemă izolată în PostgreSQL, inclusiv autorizare, confirmări simultane, audit și eliminarea valorilor simulate. Chrome a verificat filtrarea, selecția, înlocuirea mărcii și categoriei și confirmarea, cu dialogul la 1440 și 390 px. Testele de catalog KM0 au rulat cu tsx pentru rezolvarea importurilor TypeScript.
 
+Din antetul fișei unui produs demo, „Transformă în produs real” deschide aceeași previzualizare pentru ID-ul și versiunea curentă. Acțiunea cere aceleași permisiuni ca în catalog și se dezactivează la modificări nesalvate. Chrome a verificat antetul la 1440, 768 și 390 px, anularea, confirmarea izolată și persistența după reîncărcare.
+
 EST-178 · Verificat în Chromium că opțiunea Copii apare o dată și selectează 15 modele. Ambarcațiuni oferă Recreational, Sport și Utility. Cele șase teste API Showroom au trecut.
 
 ### EST-178 · Discipline în baza locală
