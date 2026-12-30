@@ -71,12 +71,16 @@ function Overview({entry,variant}:{entry:VehicleEntry;variant:VehicleVariant}){
   </>;
 }
 
+/** Select a model year independently from the configurations offered in that year. */
 export function ModelDetails({entry,criteria,initialTab,initialSelection,displayCurrency,brandHref,listHref,requestQuote}:{entry:VehicleEntry;requestQuote?:boolean;displayCurrency?:VehicleCurrency;brandHref:string;listHref:string;criteria?:{id?:string;year?:string;colour?:string};initialTab?:string;initialSelection?:string}){
   const {definition,listing,brand}=entry;
   const owned=useGarageVehicles().find(item=>item.definitionId===definition.id);
   const [id,setId]=useState(()=>pickVehicleVariant(listing.variants,listing.primaryVariantId,criteria).id);
   const [tab,setTab]=useState<TabId>(tabId(initialTab));
   const variant=pickVehicleVariant(listing.variants,listing.primaryVariantId,{id});
+  const years = [...new Set(listing.variants.map(item => item.year))];
+  const configurations = listing.isDemo ? listing.variants : listing.variants.filter(item => item.year === variant.year);
+  const configurationLabel = listing.isDemo ? "Variantă și culoare" : "Configurație";
   const spec={...definition.specs,...variant.specs};
   const situation={definitie:definition.id,varianta:variant.id,garaj:owned?.id,vehicul:definition.type};
   const testRide=Boolean(definition.testRideLocationIds?.length);
@@ -91,6 +95,7 @@ export function ModelDetails({entry,criteria,initialTab,initialSelection,display
     return ()=>window.removeEventListener("hashchange",onHash);
   },[definition.id,definition.universe]);
 
+  /** Keep the chosen ID and year in sync for deep links, documents and quote requests. */
   function selectVariant(selected: VehicleVariant){
     setId(selected.id);
     trackVehicle("variant",{model:definition.id,universe:definition.universe});
@@ -131,9 +136,24 @@ export function ModelDetails({entry,criteria,initialTab,initialSelection,display
               <span>{option.colour}</span>
             </button>)}
           </div></fieldset>}
-          {!listing.variants.every(item=>item.year===listing.variants[0].year&&item.version===listing.variants[0].version)&&
-            <label className="vd-variant-select">{listing.isDemo?"Variantă și culoare":"An model"}<select aria-label={listing.isDemo?"Variantă și culoare":"An model"} value={variant.id} onChange={event=>{const chosen=listing.variants.find(item=>item.id===event.target.value);if(chosen)selectVariant(chosen);}}>
-              {listing.variants.map(item=><option key={item.id} value={item.id}>{listing.isDemo?[item.version,item.colour,item.year].join(" · "):item.year}</option>)}</select></label>}
+          {!listing.isDemo && years.length > 1 && <label className="vd-variant-select">An model
+            <select aria-label="An model" value={variant.year} onChange={event=>{
+              const chosen = listing.variants.find(item => item.year === event.target.value);
+              if (chosen) selectVariant(chosen);
+            }}>
+              {years.map(year => <option key={year} value={year}>{year}</option>)}
+            </select>
+          </label>}
+          {configurations.length > 1 && <label className="vd-variant-select">{configurationLabel}
+            <select aria-label={configurationLabel} value={variant.id} onChange={event=>{
+              const chosen = configurations.find(item => item.id === event.target.value);
+              if (chosen) selectVariant(chosen);
+            }}>
+              {configurations.map(item => <option key={item.id} value={item.id}>
+                {(listing.isDemo ? [item.version,item.colour,item.year] : [item.version,item.colour]).filter(Boolean).join(" · ")}
+              </option>)}
+            </select>
+          </label>}
           <div className="vd-actions">
             <CommercialAction entry={entry} variant={variant} detailed requestQuote={requestQuote} />
             <Link className="vehicle-button outline" href={kit} onClick={()=>trackVehicle("kit",{model:definition.id})}><Layers aria-hidden="true" />Configurează echipamentul</Link>

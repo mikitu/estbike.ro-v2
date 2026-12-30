@@ -86,9 +86,12 @@ export async function ManufacturerPage({brand,params,query,listing}:{
       if (item !== undefined) currentSearch.append(key, item);
     }
   }
+  // Match the visible catalogue across pages, including filtered totals of zero.
+  const modelCount = listing?.total ?? listing?.manufacturerCounts?.[query.universe];
+  const modelLabel = modelCount === undefined ? "Modele" : `Modele (${modelCount})`;
   const universeOptions = universes.flatMap(({ slug }) => {
     const models = brandEntries.filter(item => item.definition.universe === slug);
-    const count=listing?.manufacturerCounts?.[slug]??models.length;
+    const count=listing?.manufacturerCounts?.[slug] ?? (slug === query.universe ? modelCount : undefined);
     if (!count) return [];
     const representative = models.find(({ definition }) => catalogue.every(item =>
       item.definition.image !== definition.image || item.brand.id === brand.id));
@@ -97,7 +100,7 @@ export async function ManufacturerPage({brand,params,query,listing}:{
       : tabLink(active, switchCatalogueUniverse(query, slug, models, brand));
     return [{ universe: slug, count, href, representative }];
   });
-  const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?`Modele (${listing?.manufacturerCounts?.[query.universe]??0})`:id==="despre"?"Despre "+brand.name:label}));
+  const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?modelLabel:id==="despre"?"Despre "+brand.name:label}));
   const equipment=kitHref({univers:query.universe,marca:brand.slug,sursa:"manufacturer"});
   const experience={brand,universe:query.universe,content:listing?.experience,
     models:vehicleLink({univers:query.universe},path),illustration:manufacturerUniverseImages[query.universe]};
