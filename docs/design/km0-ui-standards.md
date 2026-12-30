@@ -64,3 +64,7 @@ Pe ecrane înguste redistribuie cardurile și panourile. Folosește date autoriz
 ## Registre operaționale
 
 [Verificare și publicare](km0/verificare-publicare/README.md) este referința pentru registre cu probleme de remediat. Aplică standardul Picasso pentru cozi operaționale și verificările Uzi. Indicatorii de grup și totalul selecției au roluri distincte. Păstrează starea editorială separată de constatări și fiecare remediere accesibilă din rând.
+
+## KM0 Showroom Entity Management Standard
+
+Pentru fișele Showroom aplică [regulile specifice de identitate, resurse, relații și conversie](km0/producatori/README.md) și [compoziția aprobată](km0/producatori/reference.png). Acestea extind standardul comun al fișelor de entitate.

@@ -1,3 +1,4 @@
+import { newsDecision, newsPage } from '../modules/suppliers/news';
 import { preparationRequest, preparationResponse } from '../modules/identity/website-preparations';
 import * as editorial from '../modules/adventure/editorial.contract';
 import * as tips from '../modules/adventure/daily-tips.contract';
@@ -491,6 +492,12 @@ export const openapi = {
     '/v1/staff/product-brands/{id}/convert-demo': { patch: renameEntry('convertDemoBrand', 'products.read and products.manage', convertBrandInput) },
     '/v1/staff/categories/{id}': { patch: renameEntry('renameCategory', 'products.manage') },
     '/v1/staff/product-brands/{id}': { patch: renameEntry('renameProductBrand', 'products.manage', brandUpdate) },
+    '/v1/staff/supplier-news': { get: {
+      operationId:'supplierNews',security:session,description:'Requires suppliers.manage, imports.read and pricing.cost.read.',
+      parameters:[...searchParams,query('supplier',string),query('kind',string),query('state',string),query('period',string)],
+      responses:{200:response(schema(newsPage),'Supplier news'),400:error,401:error,403:error},
+    }},
+    '/v1/staff/supplier-news/{id}/decision': {post:mutation('decideSupplierNews','Identifier','configured owner and imports.review, suppliers.manage, imports.read, pricing.cost.read',newsDecision,true)},
     '/v1/staff/suppliers/{id}': { patch: renameEntry('renameSupplier', 'suppliers.manage', supplierUpdate) },
     '/v1/staff/suppliers': {
       get: searchable('supplierDirectory', 'SupplierDirectoryRow', 'suppliers.manage'), post: mutation('addSupplier', 'SupplierSource', 'suppliers.manage', supplierInput) },

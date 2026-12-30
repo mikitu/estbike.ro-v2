@@ -4,7 +4,7 @@ import { ApiError } from "../../../../../packages/api-client";
 import { developmentAutoLogin, readSession, setSession } from "../../../lib/session";
 import { createKm0Api } from "../../../lib/staff-api";
 
-export async function GET() {
+export async function GET(req: Request) {
   const config = await developmentAutoLogin();
   const request = await headers();
   if (!config || request.has("purpose") || request.has("sec-purpose") || request.has("next-router-prefetch")) {
@@ -25,7 +25,8 @@ export async function GET() {
   } catch (error) {
     failure = error instanceof ApiError && error.status === 401 ? "expired" : "unavailable";
   }
-  redirect(failure ? "/?access=" + failure : "/operatiuni");
+  const next = new URL(req.url).searchParams.get("next");
+  redirect(failure ? "/?access=" + failure : next === "noutati-furnizori" ? "/operatiuni/noutati-furnizori" : "/operatiuni");
 }
 
 export function HEAD() {

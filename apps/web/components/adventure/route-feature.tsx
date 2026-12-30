@@ -125,10 +125,10 @@ export async function RouteFeature({ item, fallbackImage, children }: {
   const level = (value: unknown) => typeof value === "string" ? routeLevels[value] ?? value : undefined;
   const elevation = (value: unknown) => finite(value) ? `${metres.format(value)} m` : undefined;
   const geometry = item.editorialConcept || item.isDemo ? null : item.geometry;
-  const planned = item.editorialConcept && !item.isDemo && item.universes.includes("velo")
-    ? getVeloPlanningLine(item.slug) : undefined;
+  const previewVelo = item.editorialConcept && !item.isDemo && item.universes.includes("velo");
+  const planned = previewVelo ? getVeloPlanningLine(item.slug) : undefined;
   const planningSegments = planned ? planned.segments ?? [planned.coordinates] : undefined;
-  const planningRelief = planned ? getVeloPlanningRelief(item.slug) : undefined;
+  const planningRelief = previewVelo ? getVeloPlanningRelief(item.slug) : undefined;
   const itinerary = planned?.stops?.map(stop => stop.name).join(" – ");
   const itineraryNotes = details.type ? [] : planned?.notes ?? [];
   const routeAccess = planned && !details.type && item.routeAccess?.status === "confirmed" ? undefined : item.routeAccess;
