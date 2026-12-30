@@ -224,6 +224,41 @@ test('catalogue projections, canonical GTIN, and safe operations over HTTP', asy
     const row = (await request(path + '/products?scope=demo')).items[0];
     assert.match((await preview({ targets: [{ id: product, version: row.version }], change })).items[0].issue, /stocul/);
   });
+  await t.test('brand and category conversions preserve linked demo records and require one current confirmation', async () => {
+    const { id: brand } = await create('product-brands', { name: 'Marcă demo izolată', description: 'Profil' });
+    const { id: root } = await create('categories', { name: 'Ramură demo' });
+    const { id: child } = await create('categories', { name: 'Categorie demo izolată', parentId: root });
+    await pool.query(`UPDATE ${schema}.product_brands SET is_demo=true WHERE id=$1`, [brand]);
+    await pool.query(`UPDATE ${schema}.product_categories SET is_demo=true WHERE id IN ($1,$2)`, [root, child]);
+    await pool.query(`UPDATE ${schema}.products SET brand_id=$2,category_id=$3 WHERE id=$1`, [product, brand, child]);
+    const brandPath = '/v1/staff/product-brands/' + brand + '/convert-demo';
+    const categoryPath = id => '/v1/staff/categories/' + id + '/convert-demo';
+    const convertBrand = { expectedVersion: 1, confirm: true };
+    const convertRoot = { expectedName: 'Ramură demo', expectedParentId: null, confirm: true };
+    const convertChild = { expectedName: 'Categorie demo izolată', expectedParentId: root, confirm: true };
+    await request(brandPath, 'PATCH', 403, convertBrand, viewer);
+    await request(categoryPath(root), 'PATCH', 403, convertRoot, viewer);
+    await request(brandPath, 'PATCH', 400, { expectedVersion: 1 });
+    await request(brandPath, 'PATCH', 409, { ...convertBrand, expectedVersion: 2 });
+    await request(categoryPath(root), 'PATCH', 409, { ...convertRoot, expectedName: 'Alt nume' });
+    await request(categoryPath(child), 'PATCH', 409, convertChild);
+    await request(categoryPath(root), 'PATCH', 200, convertRoot);
+    await request(categoryPath(root), 'PATCH', 409, convertRoot);
+    await request(categoryPath(child), 'PATCH', 409, { ...convertChild, expectedParentId: null });
+    const compete = token => fetch(base + brandPath, { method: 'PATCH',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(convertBrand) });
+    assert.deepEqual((await Promise.all([compete(admin), compete(peer)])).map(r => r.status).sort(), [200, 409]);
+    const current = (await request('/v1/staff/product-brands')).items.find(item => item.id === brand);
+    assert.ok(!current.isDemo && current.version === 2 && current.description === 'Profil');
+    const linked = async () => (await request(path + '/products?scope=demo&brandId=' + brand + '&categoryId=' + child)).items[0];
+    assert.equal((await linked()).demoCategory, true);
+    await request(categoryPath(child), 'PATCH', 200, convertChild);
+    const item = await linked();
+    assert.ok(item.id === product && !item.demoBrand && !item.demoCategory && item.isDemo);
+    const audit = await pool.query(`SELECT action FROM ${schema}.audit_events WHERE resource_id IN ($1,$2,$3)
+      AND action IN ('catalogue.brand.convertDemo','catalogue.category.convertDemo')`, [brand, root, child]);
+    assert.equal(audit.rowCount, 3);
+  });
 });
 
 test('SmartBill adapter uses the documented exact product code and preserves unknown results', async () => {

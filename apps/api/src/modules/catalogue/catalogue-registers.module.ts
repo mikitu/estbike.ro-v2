@@ -4,7 +4,7 @@ import { canonicalId, label, page, pageQuery } from '../../core/commercial';
 import { validate } from '../../core/validation';
 import { brandUpdate, supplierUpdate } from './directory-profiles';
 import { commercialWrite } from '../audit/commercial-write';
-import { renameDirectoryEntry, renameInput } from './rename-directory-entry';
+import { convertBrandInput, convertCategoryInput, convertDemoEntry, renameDirectoryEntry, renameInput } from './rename-directory-entry';
 import { demoContentEnabled } from '../../core/config';
 import { Database } from '../../core/database';
 import { searchPage } from '../../core/search-page';
@@ -16,6 +16,20 @@ import { requirePermission, SessionGuard, type SessionRequest } from '../identit
 @UseGuards(SessionGuard)
 class CatalogueRegisters {
   constructor(private readonly database: Database) {}
+
+  @Patch('categories/:id/convert-demo')
+  convertCategory(@Req() { staff }: SessionRequest, @Param('id') id: unknown, @Body() body: unknown) {
+    requirePermission(staff, 'products.read');
+    requirePermission(staff, 'products.manage');
+    return convertDemoEntry(this.database, staff.id, validate(canonicalId, id), validate(convertCategoryInput, body));
+  }
+
+  @Patch('product-brands/:id/convert-demo')
+  convertBrand(@Req() { staff }: SessionRequest, @Param('id') id: unknown, @Body() body: unknown) {
+    requirePermission(staff, 'products.read');
+    requirePermission(staff, 'products.manage');
+    return convertDemoEntry(this.database, staff.id, validate(canonicalId, id), validate(convertBrandInput, body));
+  }
 
   @Patch('categories/:id')
   renameCategory(@Req() { staff }: SessionRequest, @Param('id') id: unknown, @Body() body: unknown) {

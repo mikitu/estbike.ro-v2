@@ -1,3 +1,4 @@
+import { DemoConversion } from "../catalogue-taxonomy/demo-conversion";
 import { registerCounts } from "../../lib/register-counts";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
@@ -88,6 +89,7 @@ export async function BrandManager({ api, principal, path, id, query }: {
     <BrandManagerHeading />
     <p className="taxonomy-intro">Gestionează identitatea mărcilor și consultă produsele asociate.</p>
     {query.salvat === "1" && <p className="notice" role="status">Marca a fost salvată.</p>}
+    {query.convertit === brand?.id && brand && !brand.isDemo && <p className="notice" role="status">Marca „{brand.name}” este acum reală.</p>}
     <div className="taxonomy-layout">
       <BrandList brands={brands} counts={counts} selected={brand?.id} path={path} initialSearch={brandSearch}
         create={canManage ? brandHref(path + "/nou", state) : undefined} />
@@ -96,10 +98,13 @@ export async function BrandManager({ api, principal, path, id, query }: {
           <section className="table-card taxonomy-category">
             <header className="taxonomy-section-head">
               <div className="taxonomy-heading"><BrandLogo {...brand} variant="header" /><div>
-                <h2>{brand.name}</h2><p>{brand.slug}{count && <> · {count.more ? "peste " : ""}{counted(count.value)} produse</>}</p>
+                <h2>{brand.name} {brand.isDemo && <span className="demo-tag">Demo</span>}</h2><p>{brand.slug}{count && <> · {count.more ? "peste " : ""}{counted(count.value)} {count.value === 1 ? "produs" : "produse"}</>}</p>
               </div></div>
               <div className="taxonomy-tools">
                 <Link className="taxonomy-action" href={catalogueHref!}>Vezi produsele <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                {canManage && brand.isDemo && <DemoConversion key={brand.id}
+                  entry={{ kind: "brand", id: brand.id, name: brand.name, version: brand.version }}
+                  destination={back + "&convertit=" + brand.id} />}
                 {canManage && <Link className="taxonomy-action action-button" href={brandHref(path, {
                   ...productState, offset: filters.offset ? String(filters.offset) : undefined, edit: "1",
                 })} scroll={false} prefetch={false}><Pencil size={15} aria-hidden="true" />Editează</Link>}

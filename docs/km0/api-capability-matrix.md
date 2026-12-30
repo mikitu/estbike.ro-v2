@@ -328,3 +328,7 @@ EST-178 · Filtrul de disciplină pentru modele folosește egalitate fără dife
 ## EST-180 · Numărul de rezultate pentru fiecare opțiune
 
 KM0 folosește operațiunile GET ale registrelor cu sesiunea curentă. Serverul fixează ruta, parametrii și lista de filtre permise. Pentru fiecare alternativă păstrează căutarea și celelalte criterii, elimină paginarea curentă și citește `total`. La operațiunile vechi cu `hasMore`, identifică ultima pagină prin căutare exponențială și apoi binară, până la offset 100.000. Erorile și totalurile nedeterminate lasă opțiunea disponibilă fără număr. În registrul de modele, API-ul calculează numărul de documente doar pentru rândurile paginii returnate.
+
+### EST-181 · Conversia din fișele de marcă și categorie
+
+[Operațiunile de conversie](catalogue-api.md#est-181--mărci-și-categorii-demo) necesită citirea și gestionarea produselor. Se confirmă individual. Dacă un strămoș este demo, fișa oferă acces la primul strămoș de convertit. După conversie, filtrul exclusiv demo trece la date reale și păstrează categoria selectată.

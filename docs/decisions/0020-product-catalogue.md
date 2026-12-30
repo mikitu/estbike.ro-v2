@@ -11,3 +11,7 @@ Salvarea datelor descriptive verifică versiunea produsului în tranzacție și 
 Operatorii trebuie să poată păstra produsul și SKU-urile după verificare. KM0 folosește selecția explicită, iar NestJS extinde operațiunile existente cu `convertDemo`. Nu este necesară o migrare. Cererile vechi rămân valabile.
 
 Confirmarea este legată de operator, selecție, versiuni și referințele alese. Conversia păstrează UUID-urile și istoricul publicării, retrage produsul de la publicare și elimină valorile comerciale simulate. Soldurile înregistrate și istoricul prețurilor blochează conversia. Marca și categoria demo necesită înlocuitori reali, fără modificarea entităților partajate. Auditul pe produs și variantă permite reîncărcarea datelor demo fără rescrierea fișelor convertite.
+
+## EST-181 · Conversia referințelor de catalog
+
+Operatorii pot valida separat o marcă ori o categorie înaintea produsului. KM0 solicită confirmare individuală. NestJS folosește identificatorul și starea existentă, fără migrare și fără modificarea rutelor anterioare. Conversia pornește de la rădăcina ierarhiei, evitând introducerea unei categorii reale sub un părinte demo. Numai gestionarii de produse cu acces la demo pot confirma. Bootstrap-ul recunoaște conversia auditată și păstrează editările operaționale.

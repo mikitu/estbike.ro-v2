@@ -136,3 +136,7 @@
   .taxonomy-tabs a, .taxonomy-subtabs a { padding-inline: 8px; }
   .taxonomy-tools { align-self: start; }
 }
+
+.taxonomy-conversion { overflow-wrap: anywhere; }
+.taxonomy-conversion footer { flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.taxonomy-conversion p { margin: 0; line-height: 1.5; }

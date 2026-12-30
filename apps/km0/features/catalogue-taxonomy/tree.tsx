@@ -51,6 +51,7 @@ export function CategoryTree({ allCategories, demo, categories, counts, selected
           <Link href={categoryHref(path, category.id, pane, term.trim(), demo)} scroll={false} prefetch={false}
             aria-current={isSelected ? "page" : undefined} onClick={() => setMobileOpen(false)}>
             <FolderIcon size={17} aria-hidden="true" /><span>{category.name}</span>
+              {category.isDemo && <small className="demo-tag">Demo</small>}
             {count && <small className="taxonomy-count" title="Produse atribuite direct categoriei"
               aria-label={`${count.more ? "Peste " : ""}${count.value} produse atribuite direct`}>{countLabel(count)}</small>}
           </Link>
