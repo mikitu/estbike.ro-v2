@@ -157,8 +157,9 @@ export async function CataloguePage({ params, route, category, discovery }: { pa
     Math.floor(Math.min(...priceSamples, query.min ?? Infinity, query.max ?? Infinity)),
     Math.ceil(Math.max(...priceSamples, query.min ?? 0, query.max ?? 0)),
   ] as const;
-  const previewWithoutPrices = bounds[0] === 0 && bounds[1] === 0 &&
-    !!remote?.items.length && remote.items.every((product) => product.catalogueOnly);
+  const previewWithoutPrices = !!remote && (remote.items.length
+    ? remote.items.every((product) => product.catalogueOnly)
+    : params.univers === "velo" || category === "biciclete");
   const displayedGroups = previewWithoutPrices ? groups.map((group) => group.key === "disponibilitate"
     ? { ...group, options: group.options.map((option) => option.value === "unavailable"
       ? { ...option, name: "Stoc necunoscut" }

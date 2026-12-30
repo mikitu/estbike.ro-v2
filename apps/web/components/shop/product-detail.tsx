@@ -129,8 +129,8 @@ export function ProductDetail({ product, brand, variantId }: { product: ShopProd
           {!catalogueOnly && specialist && <p className="shop-detail-demo">Piesa necesită confirmarea unui specialist înainte de cumpărare.</p>}
           <p className="shop-detail-demo"><Link href={serviceHref("cerere-produs", { produs: product.slug })}>Întreabă despre produs</Link></p>
           <dialog className="shop-detail-size-dialog" aria-labelledby="size-guide-title" ref={guide}>
-            <h2 id="size-guide-title">Ghid mărimi demonstrativ</h2>
-            <p>Mărimile din prototip sunt orientative. Pentru o alegere reală, urmează tabelul oficial al producătorului și probează echipamentul.</p>
+            <h2 id="size-guide-title">{catalogueOnly ? "Mărimile modelului" : "Ghid mărimi demonstrativ"}</h2>
+            <p>{catalogueOnly ? "Pentru alegerea mărimii, consultă tabelul producătorului pentru acest model. Lista de mai jos nu indică disponibilitatea în stoc." : "Mărimile din prototip sunt orientative. Pentru o alegere reală, urmează tabelul oficial al producătorului și probează echipamentul."}</p>
             <ul>{sizeOptions.map((value) => <li key={value}>{value}</li>)}</ul>
             <button type="button" onClick={() => guide.current?.close()}>Închide</button>
           </dialog>
@@ -186,6 +186,7 @@ export function ProductInformation({ product }: { product: ShopProduct }) {
         <Link href={garagePath}>My Garage</Link> · <Link href={serviceHref("compatibilitate", { produs: product.slug })}>Solicită verificarea</Link>
         </>}
       </div>
+      {!product.catalogueOnly && <>
       <div role="tabpanel" id="shop-panel-2" aria-labelledby="shop-tab-2" tabIndex={0} hidden={active !== 2}>
         <p>Recenzii, autori și evaluări fictive.</p>
         {product.reviews.map((review) => <article key={review.id}><h3>{review.title}</h3><p>{review.author} · {review.rating}/5</p><p>{review.text}</p></article>)}
@@ -194,6 +195,7 @@ export function ProductInformation({ product }: { product: ShopProduct }) {
       <div role="tabpanel" id="shop-panel-3" aria-labelledby="shop-tab-3" tabIndex={0} hidden={active !== 3}>
         {product.questions.map((question) => <details key={question.id}><summary>{question.question}</summary><p>{question.answer}</p></details>)}
       </div>
+      </>}
     </section>
   );
 }
