@@ -43,6 +43,7 @@ export function BrandList({ brands, counts, selected, create, path, initialSearc
             <Link href={path + "?" + query.toString()} scroll={false} prefetch={false} onClick={() => setOpen(false)}
               aria-current={selected === brand.id ? "page" : undefined}>
               <BrandLogo {...brand} /><span className="brand-list-name">{brand.name}</span>
+              {brand.isDemo && <small className="demo-tag">Demo</small>}
               {count && <small className="taxonomy-count" title="Produse asociate mărcii"
                 aria-label={`${count.more ? "Peste " : ""}${count.value} produse asociate`}>{countLabel(count)}</small>}
             </Link>

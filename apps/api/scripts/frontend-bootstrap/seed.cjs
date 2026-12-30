@@ -52,6 +52,8 @@ async function project(connection, table, row, fields) {
     const kind = { manufacturers: 'manufacturers', vehicles: 'models', vehicle_variants: 'configurations' }[table];
     const action = table === 'products' ? 'catalogue.bulk.convertDemo'
       : table === 'product_variants' ? 'catalogue.variant.convertDemo'
+      : table === 'product_brands' ? 'catalogue.brand.convertDemo'
+      : table === 'product_categories' ? 'catalogue.category.convertDemo'
       : kind && 'showroom.' + kind + '.convert_demo';
     if (!action || !(await connection.query(
       'SELECT 1 FROM audit_events WHERE resource_id=$1 AND action=$2 LIMIT 1',

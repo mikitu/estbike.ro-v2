@@ -55,7 +55,7 @@ import { reserveStock, settleStock, stockReservation } from '../modules/inventor
 import { csvInput, supplierInput } from '../modules/suppliers/suppliers.module';
 import { priceInput, rateInput, ruleInput } from '../modules/pricing/pricing.module';
 import { brandUpdate, supplierUpdate, supplierProfile } from '../modules/catalogue/directory-profiles';
-import { renameInput } from '../modules/catalogue/rename-directory-entry';
+import { convertBrandInput, convertCategoryInput, renameInput } from '../modules/catalogue/rename-directory-entry';
 import { stockAdjustment } from '../modules/inventory/inventory.module';
 
 import { compatibilityInput } from '../modules/compatibility/compatibility.module';
@@ -487,6 +487,8 @@ export const openapi = {
     '/v1/staff/product-brands/{id}/logo': { get: detail('brandLogo', 'BrandLogo', 'products.read') },
     '/v1/staff/product-attributes': { get: { ...searchable('usedProductAttributes', 'UsedAttribute', 'products.read'),
       parameters: [...searchParams, query('categoryId', uuid)] } },
+    '/v1/staff/categories/{id}/convert-demo': { patch: renameEntry('convertDemoCategory', 'products.read and products.manage', convertCategoryInput) },
+    '/v1/staff/product-brands/{id}/convert-demo': { patch: renameEntry('convertDemoBrand', 'products.read and products.manage', convertBrandInput) },
     '/v1/staff/categories/{id}': { patch: renameEntry('renameCategory', 'products.manage') },
     '/v1/staff/product-brands/{id}': { patch: renameEntry('renameProductBrand', 'products.manage', brandUpdate) },
     '/v1/staff/suppliers/{id}': { patch: renameEntry('renameSupplier', 'suppliers.manage', supplierUpdate) },

@@ -124,3 +124,7 @@ Migrarea 060 normalizează la scriere valorile cunoscute în vehicles.discipline
 ## EST-180 · Filtre interdependente
 
 `FilterToolbar` și `RegistryFilterBar` folosesc aceeași sursă ca tabelul. Selectoarele cu căutare în API calculează totalurile la deschiderea listei și la schimbarea paginii de opțiuni. Totalurile pentru registrele locale provin din colecția disponibilă înaintea paginării. Istoricul produsului păstrează fereastra de 100 de evenimente. Cererile pentru opțiuni sunt grupate în loturi de maximum 32 cu maximum patru citiri simultane per lot. Registrele cu multe opțiuni pot genera mai multe citiri până la afișarea tuturor numerelor. Rezultatele vechi sunt ignorate după navigare.
+
+### EST-181 · Fișe demo
+
+Mărcile și categoriile demo au etichetă în listă și în fișă, cu acțiune de conversie pentru operatorii autorizați. Verificări Chrome la 1440, 768 și 390 px pe date izolate, inclusiv anulare, acces la părinte, conversie, păstrarea selecției și reîncărcare. Testele HTTP acoperă concurența, autorizarea, auditul și izolarea produselor legate.

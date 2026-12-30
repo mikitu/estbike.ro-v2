@@ -36,3 +36,12 @@ Execuția în masă presupune aceeași selecție explicită, același payload ș
 `GET /products?scope=demo` acceptă și filtrele de publicare. Câmpurile `demoCategory` și `demoBrand` indică necesitatea înlocuirilor. Lista staff de mărci include `isDemo`.
 
 `POST /bulk-preview` și `POST /bulk` acceptă `change.type=convertDemo` cu `categoryId` și `brandId` pentru referințele demo. Sunt necesare `products.read`, `products.manage` și `catalogue.bulk`. Orice produs real, versiune expirată, referință demo nerezolvată, sold înregistrat sau istoric de preț blochează întreaga selecție. Confirmarea păstrează SKU-urile și istoricul publicării, dezactivează publicarea și elimină valorile demo din produs și variante.
+
+## EST-181 · Mărci și categorii demo
+
+Conversia unei singure fișe necesită sesiune staff, acces la date demo, `products.read` și `products.manage`. Ambele cereri PATCH cer `confirm: true` și întorc ID-ul neschimbat.
+
+- `/v1/staff/product-brands/{id}/convert-demo` verifică `expectedVersion` și incrementează versiunea mărcii.
+- `/v1/staff/categories/{id}/convert-demo` verifică `expectedName` și `expectedParentId` (null la rădăcină). Toți strămoșii trebuie să fie reali.
+
+O confirmare repetată, o revizie neactuală sau o dependență demo întorc 409. Auditul se scrie în aceeași tranzacție. Conversia nu modifică produsele, subcategoriile sau starea de publicare.

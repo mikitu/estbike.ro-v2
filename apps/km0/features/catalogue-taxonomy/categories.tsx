@@ -1,3 +1,4 @@
+import { DemoConversion } from "./demo-conversion";
 import { demoValue } from "../../lib/data-scope";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
@@ -51,10 +52,12 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
   const count = category && counts[category.id];
   const attributeTotal = observed && !observed.hasMore && !observed.offset ? observedGroups(observed.items).length : undefined;
   const brandNames = new Map(brands.map(brand => [brand.id, brand.name]));
-  const parents = category ? hierarchy.ancestors.get(category.id) ?? [] : [];
+  const parents = category ? (demo === undefined ? hierarchy : categoryHierarchy(allCategories)).ancestors.get(category.id) ?? [] : [];
+  const demoAncestor = parents.find(item => item.isDemo);
   const paginationState = { demo, categoryId: category?.id, tree, view: pane === "produse" ? pane : undefined };
   return <>
     <p className="taxonomy-intro">Gestionează ierarhia categoriilor și consultă datele produselor asociate.</p>
+    {query.convertit === category?.id && category && !category.isDemo && <p className="notice" role="status">Categoria „{category.name}” este acum reală.</p>}
     <div className="taxonomy-layout">
       <CategoryTree allCategories={allCategories} demo={demo} categories={categories} counts={counts} selected={category?.id} path={path} pane={pane} initialSearch={tree}
         create={canManage ? withParams(path + "/nou", paginationState) : undefined} />
@@ -63,12 +66,16 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
           <section className="table-card taxonomy-category">
             <header className="taxonomy-section-head">
               <div className="taxonomy-heading"><span className="taxonomy-icon"><FolderOpen size={24} aria-hidden="true" /></span><div>
-                <h2>{category.name}</h2>
+                <h2>{category.name} {category.isDemo && <span className="demo-tag">Demo</span>}</h2>
                 <p>{parents.length ? parents.map(item => item.name).join(" / ") : category.parentId ? "Categorie părinte indisponibilă" : "Categorie principală"}
-                  {count && <> · {count.more ? `peste ${counted(count.value)}` : counted(count.value)} produse atribuite direct</>}</p>
+                  {count && <> · {count.more ? `peste ${counted(count.value)}` : counted(count.value)} {count.value === 1 ? "produs atribuit direct" : "produse atribuite direct"}</>}</p>
               </div></div>
               <div className="taxonomy-tools">
                 <Link className="taxonomy-action" href={productsHref!}>Vezi produsele <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                {canManage && category.isDemo && <DemoConversion key={category.id}
+                  entry={{ kind: "category", id: category.id, name: category.name, parentId: category.parentId }}
+                  ancestor={demoAncestor && { name: demoAncestor.name, href: categoryHref(path, demoAncestor.id) }}
+                  destination={withParams(back, { demo: demo === "true" ? "false" : undefined, convertit: category.id })} />}
                 {canManage && <Link className="taxonomy-action action-button" href={withParams(back, { edit: "1" })} scroll={false} prefetch={false}><Pencil size={15} aria-hidden="true" />Editează</Link>}
               </div>
             </header>
