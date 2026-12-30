@@ -35,3 +35,16 @@ test('a manufacturer logo is identified as such on models without photos',async(
   assert.equal(entry.definition.image,'showroom/logo');
   assert.match(entry.definition.description,/sigla producătorului/);
 });
+
+test('published bicycle options use public model assets and keep undated sizes enquiry only',async()=>{
+  const [entry]=await publishedShowroom(fixture([{...model,universe:'velo',public_description:'Bicicletă pliabilă.',
+    photos:['cover','second'],options:[
+      {id:'one',year:null,image:'second',colour:'Verde',label:'M'},
+      {id:'two',year:null,image:'unavailable',colour:'Roșu',label:'L'},
+    ]}]));
+  assert.equal(entry.definition.description,'Bicicletă pliabilă.');
+  assert.deepEqual(entry.definition.gallery,['showroom/cover','showroom/second']);
+  assert.deepEqual(entry.listing.variants.map(v=>[v.version,v.year,v.image,v.mode]),[
+    ['M','An neconfirmat','showroom/second','enquiry_only'],
+  ]);
+});

@@ -7,6 +7,8 @@ type Row = {
   manufacturer:string; universes:UniverseId[]; logo_only:boolean; image:string; technical_specs:Record<string,unknown>;
   years:number[]; variant:string|null; model_year:number|null; label:string; variant_image:string|null;
   specifications:Record<string,unknown>|null; listing:string|null;
+  public_description?:string; photos?:string[];
+  options?:{id:string;label:string;colour:string;image:string;year:number|null}[];
 };
 
 // Keep operational content independent of the development fixtures and private model profiles.
@@ -14,6 +16,14 @@ export async function publishedShowroom(database: Database, path?: [string,strin
   const {rows} = await database.pool.query<Row>(`
     SELECT v.id,v.model,v.slug,v.universe,v.discipline,v.technical_specs,m.slug AS brand,m.universes,
       coalesce(nullif(m.profile->>'displayName',''),m.name) AS manufacturer,coalesce(a.id,logo.id) AS image,a.id IS NULL AS logo_only,
+      nullif(btrim(v.profile->>'publicDescription'),'') AS public_description,
+      CASE WHEN v.profile ? 'showroomOptions' THEN v.profile->'showroomOptions' END AS options,
+      CASE WHEN v.profile ? 'showroomOptions' THEN ARRAY(
+        SELECT photo.id FROM showroom_assets photo
+        WHERE photo.vehicle_id=v.id AND photo.kind='image' AND photo.visibility='public'
+          AND photo.completed_at IS NOT NULL AND photo.archived_at IS NULL AND photo.superseded_at IS NULL
+        ORDER BY photo.id
+      ) END AS photos,
       ARRAY(SELECT y.model_year FROM vehicle_model_years y WHERE y.vehicle_id=v.id
         AND NOT EXISTS (SELECT 1 FROM vehicle_variants other WHERE other.vehicle_id=v.id)
         ORDER BY y.model_year DESC) AS years,
@@ -59,19 +69,32 @@ function projectModel(rows:Row[]):VehicleEntry {
     universe==='moto'?(discipline==='scuter'?'scuter':'motocicleta'):universe;
   const segment=({naked:'street',scuter:'urban',cross:'off-road',enduro:'off-road'} as Record<string,string>)[discipline]??discipline;
   const image='showroom/'+row.image;
-  // A model without a confirmed year has no commercial configuration.
+  const gallery = [...new Set([image,...(row.photos??[]).map(id=>'showroom/'+id)])];
+  // Only render approved options with an accessible photo belonging to this model.
+  const options = Array.isArray(row.options) ? row.options.filter(option =>
+    option && typeof option.label==='string' && typeof option.colour==='string'
+    && gallery.includes('showroom/'+option.image)) : [];
+  const byVariant = new Map(options.map(option=>[option.id,option]));
   const variants:VehicleVariant[]=rows.map(r=>({
-    id:r.variant??id,version:r.label??model,colour:'',year:r.model_year?.toString()??(r.years.join(' / ')||'An neconfirmat'),
-    image:r.variant_image?'showroom/'+r.variant_image:image,specs:specs(r.specifications),
+    id:r.variant??id,version:r.label??model,colour:byVariant.get(r.variant??'')?.colour??'',year:r.model_year?.toString()??(r.years.join(' / ')||'An neconfirmat'),
+    image:r.variant_image?'showroom/'+r.variant_image:'showroom/'+(byVariant.get(r.variant??'')?.image??row.image),specs:specs(r.specifications),
     mode:'enquiry_only',availability:'confirm',locationIds:[],
   }));
+  // Undated sizes are enquiry-only choices, never sale listings.
+  const undated=options.filter(option=>option.year===null);
+  if (undated.length && !row.variant) variants.length=0;
+  for (const option of undated) variants.push({
+    id:option.id,version:option.label,colour:option.colour,year:'An neconfirmat',
+    image:'showroom/'+option.image,specs:specs(row.technical_specs),
+    mode:'enquiry_only',availability:'confirm',locationIds:[],
+  });
   const brand={id:row.brand,slug:row.brand,name:manufacturer,universeIds:row.universes,description:'',relationship:'pending' as const};
   return {
     brand,
     definition:{id,canonicalId:id,brandId:brand.id,slug:row.slug,universe,typeId,type:typeId==='motocicleta'?'motocicletă':typeId,
-      manufacturer,model,segment,year:variants[0].year,image,gallery:[image],accessoryIds:[],verified:false,
+      manufacturer,model,segment,year:variants[0].year,image,gallery,accessoryIds:[],verified:false,
       description:row.logo_only?'Fotografia modelului nu este disponibilă. Imaginea prezintă sigla producătorului.':
-        'Fotografie ilustrativă. Confirmă echiparea și culoarea cu echipa EST BIKE.',
+        row.public_description || 'Fotografie ilustrativă. Confirmă echiparea și culoarea cu echipa EST BIKE.',
       specs:specs(row.technical_specs)},
     listing:{id:row.listing??id,definitionId:id,mode:'enquiry_only',variants,primaryVariantId:variants[0].id,isDemo:false},
   };
