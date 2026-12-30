@@ -89,17 +89,20 @@ export async function ManufacturerPage({brand,params,query,listing}:{
       if (item !== undefined) currentSearch.append(key, item);
     }
   }
+  // The API total spans every page and may legitimately be zero. Never count local demo cards.
+  const modelCount = listing?.total;
+  const modelLabel = modelCount === undefined ? "Modele" : `Modele (${modelCount})`;
   const universeOptions = universes.flatMap(({ slug }) => {
     const models = brandEntries.filter(item => item.definition.universe === slug);
-    if (!models.length) return [];
+    if (!brand.universeIds.includes(slug)) return [];
     const representative = models.find(({ definition }) => catalogue.every(item =>
       item.definition.image !== definition.image || item.brand.id === brand.id));
     const href = slug === query.universe
       ? path + (currentSearch.size ? "?" + currentSearch : "")
       : tabLink(active, switchCatalogueUniverse(query, slug, models, brand));
-    return [{ universe: slug, count: models.length, href, representative }];
+    return [{ universe: slug, count: slug === query.universe ? modelCount : undefined, href, representative }];
   });
-  const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?`Modele (${entries.length})`:id==="despre"?"Despre "+brand.name:label}));
+  const links=manufacturerTabs.map(([id,label])=>({id,href:tabLink(id),label:id==="modele"?modelLabel:id==="despre"?"Despre "+brand.name:label}));
   const technologies = content?.technologies?.filter(item => !item.universes || item.universes.includes(query.universe));
   const variant=preferred?mainVariant(preferred.listing):undefined;
   const service=preferred?serviceHref("programare",{definitie:preferred.definition.id,varianta:variant?.id,vehicul:preferred.definition.type}):servicePath;
