@@ -1361,7 +1361,7 @@ export const openapi = {
       ProductCategory: object({ id: uuid, slug: string, name: string, parentId: nullableString, isDemo: boolean }),
       ProductRevision: object({ id: uuid, version }),
       Product: product,
-      ProductBrand: object({ id: uuid, slug: string, name: string, description: nullableString, hasLogo: boolean, version }),
+      ProductBrand: object({ id: uuid, isDemo: boolean, slug: string, name: string, description: nullableString, hasLogo: boolean, version }),
       BrandLogo: object({ logo: nullableString }),
       UsedAttribute: object({ level: { enum: ['product', 'sku'] }, key: string, value: string, productCount: { type: 'integer' } }),
       ProductAttributeChoice:schema(attributeChoice), ProductWorkspace:schema(workspace), RelationshipCard:schema(card),

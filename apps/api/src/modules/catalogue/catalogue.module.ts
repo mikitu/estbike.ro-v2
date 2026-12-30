@@ -176,7 +176,7 @@ class ProductCatalogue {
 
   async brands(pagination: PageQuery) {
     const { rows } = await this.database.pool.query<QueryResultRow>(
-      'SELECT id, slug, name, description, logo IS NOT NULL AS "hasLogo", version FROM product_brands WHERE NOT is_demo OR $3::boolean ORDER BY name, id LIMIT $1 OFFSET $2',
+      'SELECT id, slug, name, description, logo IS NOT NULL AS "hasLogo", version, is_demo AS "isDemo" FROM product_brands WHERE NOT is_demo OR $3::boolean ORDER BY name, id LIMIT $1 OFFSET $2',
       [pagination.limit + 1, pagination.offset, demoContentEnabled()],
     );
     return page(rows, pagination);

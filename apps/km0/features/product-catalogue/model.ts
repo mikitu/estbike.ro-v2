@@ -1,8 +1,9 @@
+import { dataScopes } from "../../lib/data-scope";
 export const cataloguePath = "/operatiuni/produse";
 export const catalogueViews = ["produse", "variante", "completitudine", "smartbill", "operatiuni", "rapoarte"] as const;
 export type CatalogueView = typeof catalogueViews[number];
 export const statuses = { published: "Publicate", draft: "Ciorne", unpublished: "Retrase", demo: "Date demonstrative" } as const;
-export const scopes = { all: "Toate înregistrările", operational: "Operaționale", demo: "Demonstrative" } as const;
+export const scopes = dataScopes;
 export type CatalogueStatus = keyof typeof statuses;
 export type CatalogueQuery = Record<string, string | undefined>;
 

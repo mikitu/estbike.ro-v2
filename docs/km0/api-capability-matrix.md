@@ -310,3 +310,7 @@ EST-168 · GET /v1/staff/adventure/dashboard furnizează sumar și liste limitat
 EST-169 · GET /v1/staff/adventure/experiences/{id}/preview și GET /v1/staff/adventure/disciplines necesită adventure.read. Filtrul experienceId leagă solicitările de fișă. Editarea recomandărilor, metadatele media și detașarea folosesc operații staff auditate. Salvarea fișei păstrează controlul reviziei. Previzualizarea versiunii salvate nu schimbă starea publică.
 
 EST-171 și EST-172 · GET /v1/staff/adventure/review returnează counts pentru universul selectat și problems cu cod, titlu și mesaj. Păstrează issues pentru clienții anteriori. GET /v1/staff/adventure/organisers acceptă q, verified și relationship. Cele șapte registre folosesc totalurile listelor filtrate, cu cereri suplimentare de câte un rezultat pentru stările alternative. Permisiunile existente rămân obligatorii.
+
+### EST-179 · Catalog produse
+
+Filtrul „Tip produs” folosește `scope=demo|operational|all`. Conversia definitivă se face prin [previzualizare și confirmare](catalogue-api.md#conversia-demo). Selecția trebuie să conțină exclusiv produse demo de pe pagina curentă. Când sunt necesare înlocuiri diferite pentru aceeași referință, operatorul lucrează în selecții separate.

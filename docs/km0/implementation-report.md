@@ -97,3 +97,9 @@ Cele trei compoziții folosesc registrul și previzualizarea comune. Ciornele de
 ## Sfaturi Nea Gică · EST-116
 
 Registrul KM0 folosește citirea și mutațiile autorizate Adventure. Migrarea 054 pornește fără sfaturi și păstrează versiunile publicate pentru audit. [Flux de lucru și verificare](daily-tips.md).
+
+### EST-179 · Conversia demo
+
+În Catalog produse, alege „Tip produs” → „Demo”, selectează unul sau mai multe produse și apasă „Transformă în produse reale”. Completează referințele cerute, verifică impactul și confirmă conversia. Produsele convertite apar la „Reale”, nepublicate.
+
+Validare pe schemă izolată în PostgreSQL, inclusiv autorizare, confirmări simultane, audit și eliminarea valorilor simulate. Chrome a verificat filtrarea, selecția, înlocuirea mărcii și categoriei și confirmarea, cu dialogul la 1440 și 390 px. Testele de catalog KM0 au rulat cu tsx pentru rezolvarea importurilor TypeScript.

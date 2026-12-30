@@ -30,3 +30,9 @@ OpenAPI SmartBill V3 documentează nomenclatorul `GET /v3/companies/{cif}/produc
 ## Operațiuni și audit
 
 Execuția în masă presupune aceeași selecție explicită, același payload și aceeași versiune ca la previzualizare. Într-o singură tranzacție sunt blocate produsele, sunt validate regulile și se înregistrează operațiunea. Sunt disponibile categoria, marca, universurile, publicarea și retragerea. Publicarea reutilizează fluxul individual și nu include date demo. La schimbarea categoriei, specificațiile rămân asociate. Arhivarea, politica de modificare a prețurilor în masă și operațiunile pe toate rezultatele necesită decizii și contracte distincte.
+
+## Conversia demo
+
+`GET /products?scope=demo` acceptă și filtrele de publicare. Câmpurile `demoCategory` și `demoBrand` indică necesitatea înlocuirilor. Lista staff de mărci include `isDemo`.
+
+`POST /bulk-preview` și `POST /bulk` acceptă `change.type=convertDemo` cu `categoryId` și `brandId` pentru referințele demo. Sunt necesare `products.read`, `products.manage` și `catalogue.bulk`. Orice produs real, versiune expirată, referință demo nerezolvată, sold înregistrat sau istoric de preț blochează întreaga selecție. Confirmarea păstrează SKU-urile și istoricul publicării, dezactivează publicarea și elimină valorile demo din produs și variante.

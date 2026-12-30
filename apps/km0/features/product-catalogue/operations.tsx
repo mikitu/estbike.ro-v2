@@ -50,19 +50,21 @@ export const bulkLabels = {
   publish: "Publică", unpublish: "Retrage de la publicare",
 } as const;
 
-export function CatalogueBulkDialog({ targets, options, close, completed }: {
-  targets: BulkInput["targets"]; options: BulkOptions; close: () => void; completed: (count: number) => void;
+export function CatalogueBulkDialog({ targets, options, convert, close, completed }: {
+  targets: BulkInput["targets"]; options: BulkOptions; convert?: { category: boolean; brand: boolean }; close: () => void; completed: (count: number) => void;
 }) {
-  const [type, pick] = useState<BulkChange["type"]>(options.manage ? "category" : "publish");
+  const [type, pick] = useState<BulkChange["type"]>(convert ? "convertDemo" : options.manage ? "category" : "publish");
   const [review, setReview] = useState<{ input: BulkInput & { requestId: string }; items: { id: string; name: string; issue: string | null }[]; eligible: boolean }>();
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
-  return <VariantDialog title="Operațiune în masă" close={() => { if (!pending) close(); }}>
+  return <VariantDialog title={convert ? "Transformă în produse reale" : "Operațiune în masă"} close={() => { if (!pending) close(); }}>
     <form className="catalogue-dialog" onChange={() => { setReview(undefined); setMessage(""); }} onSubmit={event => {
       event.preventDefault();
       if (pending) return;
       const data = new FormData(event.currentTarget);
-      const change = type === "category" ? { type, categoryId: String(data.get("target")) } as const :
+      const change = type === "convertDemo" ? {
+        type, categoryId: String(data.get("categoryId") ?? "") || undefined, brandId: String(data.get("brandId") ?? "") || undefined,
+      } as const : type === "category" ? { type, categoryId: String(data.get("target")) } as const :
         type === "brand" ? { type, brandId: String(data.get("target")) } as const :
         type === "universes" ? { type, universeIds: (Object.keys(universes) as (keyof typeof universes)[]).filter(id => data.getAll("universes").includes(id)) } as const :
         { type };
@@ -78,11 +80,22 @@ export function CatalogueBulkDialog({ targets, options, close, completed }: {
         }
       });
     }}>
-      <p>{targets.length} produse selectate explicit din pagina curentă.</p>
-      <label>Operațiune<select name="operation" aria-label="Operațiune" disabled={pending} value={type} onChange={event => pick(event.target.value as BulkChange["type"])}>
+      <p>{targets.length === 1 ? "Un produs selectat." : targets.length + " produse selectate."}</p>
+      {convert ? <>
+        <p>Produsele și variantele devin reale. Se păstrează codurile SKU și se elimină prețurile și stocurile demo. Produsele rămân nepublicate. Conversia este definitivă.</p>
+        {(convert.category || convert.brand) && <p>Înlocuirile se aplică doar mărcilor și categoriilor demo din selecție.</p>}
+        {convert.category && <label>Categorie reală<select required name="categoryId" disabled={pending} defaultValue="">
+          <option value="" disabled>Alege categoria</option>
+          {options.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>}
+        {convert.brand && <label>Marcă reală<select required name="brandId" disabled={pending} defaultValue="">
+          <option value="" disabled>Alege marca</option>
+          {options.brands.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label>}
+      </> : <label>Operațiune<select name="operation" aria-label="Operațiune" disabled={pending} value={type} onChange={event => pick(event.target.value as BulkChange["type"])}>
         {Object.entries(bulkLabels).filter(([key]) => key === "publish" || key === "unpublish" ? options.publish : options.manage)
           .map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select></label>
+      </select></label>}
       {(type === "brand" || type === "category") && <label>{type === "brand" ? "Marcă nouă" : "Categorie nouă"}
         <select name="target" key={type} disabled={pending} required defaultValue=""><option value="" disabled>Alege destinația</option>
           {(type === "brand" ? options.brands : options.categories).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -99,7 +112,7 @@ export function CatalogueBulkDialog({ targets, options, close, completed }: {
       <div className="catalogue-dialog-actions">
         <button type="button" className="km0-action" disabled={pending} onClick={close}>Anulează</button>
         <button type="submit" className="km0-action action-button" disabled={pending || Boolean(review && !review.eligible)}>
-          {pending ? "Se verifică…" : review?.eligible ? "Confirmă operațiunea" : "Verifică impactul"}
+          {pending ? "Se verifică…" : review?.eligible ? (convert ? "Confirmă conversia" : "Confirmă operațiunea") : "Verifică impactul"}
         </button>
       </div>
     </form>

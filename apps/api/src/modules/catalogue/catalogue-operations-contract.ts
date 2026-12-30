@@ -33,6 +33,7 @@ export const catalogueBulk = z.strictObject({
     z.strictObject({ type: z.literal('category'), categoryId: canonicalId }),
     z.strictObject({ type: z.literal('brand'), brandId: canonicalId }),
     z.strictObject({ type: z.literal('universes'), universeIds: z.array(catalogueUniverse).max(5).refine(ids => new Set(ids).size === ids.length) }),
+    z.strictObject({ type: z.literal('convertDemo'), categoryId: canonicalId.optional(), brandId: canonicalId.optional() }),
     z.strictObject({ type: z.literal('publish') }),
     z.strictObject({ type: z.literal('unpublish') }),
   ]),
@@ -62,7 +63,7 @@ export const priceProjection = z.object({ currency: z.enum(['RON', 'EUR']), min:
 export const workStatus = z.enum(['draft', 'unpublished', 'published']);
 export const catalogueRecord = z.object({
   id: canonicalId, version: z.number().int(), name: z.string(), slug: z.string(), code: z.string().nullable(),
-  brand: z.string().nullable(), category: z.string(), status: workStatus, isDemo: z.boolean(),
+  brand: z.string().nullable(), category: z.string(), demoBrand: z.boolean(), demoCategory: z.boolean(), status: workStatus, isDemo: z.boolean(),
   skuCount: z.number().int(), matchedVariant: z.object({ id: canonicalId, sku: z.string() }).nullable(), image: z.string().nullable(), prices: z.array(priceProjection).nullable(),
   physical: z.string().nullable(), supplierCount: z.number().int().nullable(), issues: z.array(catalogueIssue), preview: z.boolean(),
 });

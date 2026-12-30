@@ -8204,6 +8204,7 @@ export interface components {
         ProductBrand: {
             /** Format: uuid */
             id: string;
+            isDemo: boolean;
             slug: string;
             name: string;
             description: string | null;
@@ -35579,6 +35580,8 @@ export interface operations {
                             code: string | null;
                             brand: string | null;
                             category: string;
+                            demoBrand: boolean;
+                            demoCategory: boolean;
                             /** @enum {string} */
                             status: "draft" | "unpublished" | "published";
                             isDemo: boolean;
@@ -36276,6 +36279,13 @@ export interface operations {
                         universeIds: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
                     } | {
                         /** @constant */
+                        type: "convertDemo";
+                        /** Format: uuid */
+                        categoryId?: string;
+                        /** Format: uuid */
+                        brandId?: string;
+                    } | {
+                        /** @constant */
                         type: "publish";
                     } | {
                         /** @constant */
@@ -36452,6 +36462,13 @@ export interface operations {
                         /** @constant */
                         type: "universes";
                         universeIds: ("moto" | "velo" | "atv-ssv" | "snow" | "marine")[];
+                    } | {
+                        /** @constant */
+                        type: "convertDemo";
+                        /** Format: uuid */
+                        categoryId?: string;
+                        /** Format: uuid */
+                        brandId?: string;
                     } | {
                         /** @constant */
                         type: "publish";

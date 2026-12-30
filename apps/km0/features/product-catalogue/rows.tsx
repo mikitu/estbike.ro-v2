@@ -47,7 +47,8 @@ export function productRow(item: ProductRowData, canEdit: boolean): CatalogueRow
   const href = productWorkspaceHref(item.id, "general");
   const price = prices(item.prices);
   const preview = item.preview ? site + "/produse/" + encodeURIComponent(item.slug) : undefined;
-  return { id: item.id, version: item.version, name: item.name, href, cells: {
+  return { id: item.id, version: item.version, name: item.name, href,
+    demo: item.isDemo ? { category: item.demoCategory, brand: item.demoBrand } : undefined, cells: {
     identity: <><CatalogueIdentity name={item.name} href={href} image={item.image} />
       {item.matchedVariant && <Link className="catalogue-match" href={productWorkspaceHref(item.id, "sku") + "&varianta=" + encodeURIComponent(item.matchedVariant.id)}>
         SKU găsit · {item.matchedVariant.sku}

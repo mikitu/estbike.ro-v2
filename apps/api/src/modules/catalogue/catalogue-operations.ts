@@ -51,12 +51,32 @@ async function bulkItems(connection: Pool | PoolClient, input: Bulk, lock: boole
       : await connection.query<{ name: string }>(`SELECT name FROM product_categories WHERE id=$1 AND NOT is_demo${lock ? ' FOR KEY SHARE' : ''}`, [change.categoryId]);
     targetName = target.rows[0]?.name;
   }
+  const conversionIssues = new Map<string, string>();
+  if (change.type === 'convertDemo') {
+    const checks = await connection.query(`
+      SELECT p.id, CASE
+        WHEN c.id IS NULL THEN 'Alege o categorie reală pentru categoria demo'
+        WHEN p.brand_id IS NOT NULL AND b.id IS NULL THEN 'Alege o marcă reală pentru marca demo'
+        WHEN EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id=p.id AND
+          (EXISTS (SELECT 1 FROM stock_records s WHERE s.variant_id=v.id)
+            OR EXISTS (SELECT 1 FROM product_price_history h WHERE h.variant_id=v.id)))
+          THEN 'Verifică separat stocul sau istoricul de preț existent'
+      END AS issue
+      FROM products p
+      JOIN product_categories original ON original.id=p.category_id
+      LEFT JOIN product_brands brand ON brand.id=p.brand_id
+      LEFT JOIN product_categories c ON c.id=CASE WHEN original.is_demo THEN $2::uuid ELSE p.category_id END AND NOT c.is_demo
+      LEFT JOIN product_brands b ON b.id=CASE WHEN brand.is_demo THEN $3::uuid ELSE p.brand_id END AND NOT b.is_demo
+      WHERE p.id=ANY($1::uuid[]) AND p.is_demo`, [rows.map(row => row.id), change.categoryId, change.brandId]);
+    for (const check of checks.rows) if (check.issue) conversionIssues.set(check.id, check.issue);
+  }
   const found = new Map(rows.map(row => [row.id, row]));
   const items = input.targets.map(target => {
     const row = found.get(target.id);
     let issue: string | null = null;
     if (!row) issue = 'Produs indisponibil';
     else if (row.version !== target.version) issue = 'Versiune modificată';
+    else if (change.type === 'convertDemo') issue = !row.is_demo ? 'Produs deja real' : conversionIssues.get(row.id) ?? null;
     else if (row.is_demo) issue = 'Produs demonstrativ';
     else if (change.type === 'publish' && !row.has_sku) issue = 'Produs fără SKU comercial';
     else if ((change.type === 'brand' || change.type === 'category') && !targetName) issue = 'Destinație indisponibilă';
@@ -68,7 +88,18 @@ async function bulkItems(connection: Pool | PoolClient, input: Bulk, lock: boole
 async function applyBulk(connection: PoolClient, actor: string, input: Bulk) {
   const { change, targets } = input;
   const ids = targets.map(item => item.id);
-  if (change.type === 'brand') {
+  if (change.type === 'convertDemo') {
+    await connection.query(`UPDATE products p SET is_demo=false, published_at=NULL, version=version+1,
+      demo_price_minor=NULL, demo_currency=NULL, demo_stock_quantity=NULL,
+      category_id=CASE WHEN EXISTS (SELECT 1 FROM product_categories c WHERE c.id=p.category_id AND c.is_demo)
+        THEN $2::uuid ELSE p.category_id END,
+      brand_id=CASE WHEN EXISTS (SELECT 1 FROM product_brands b WHERE b.id=p.brand_id AND b.is_demo)
+        THEN $3::uuid ELSE p.brand_id END
+      WHERE p.id=ANY($1::uuid[]) AND p.is_demo`, [ids, change.categoryId, change.brandId]);
+    const variants = await connection.query(`UPDATE product_variants SET is_demo=false,
+      demo_price_minor=NULL, demo_stock_quantity=NULL WHERE product_id=ANY($1::uuid[]) RETURNING id`, [ids]);
+    for (const variant of variants.rows) await writeAudit(connection, actor, 'catalogue.variant.convertDemo', variant.id);
+  } else if (change.type === 'brand') {
     await connection.query('UPDATE products SET brand_id=$2,version=version+1 WHERE id=ANY($1::uuid[])', [ids, change.brandId]);
   } else if (change.type === 'category') {
     await connection.query('UPDATE products SET category_id=$2,version=version+1 WHERE id=ANY($1::uuid[])', [ids, change.categoryId]);
