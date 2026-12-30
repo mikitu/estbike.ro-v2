@@ -62,7 +62,7 @@ function publicWebsite(t, query) {
   return new Website({pool:{query}});
 }
 
-test('missing manufacturers stop after the scoped candidate query', async t => {
+test('missing manufacturers stop after scoped model and profile checks', async t => {
   let calls = 0;
   const website = publicWebsite(t, async (sql, params) => {
     calls++;
@@ -72,7 +72,20 @@ test('missing manufacturers stop after the scoped candidate query', async t => {
     return {rows:[]};
   });
   await assert.rejects(website.content({path:'/vehicule/marca/giant'}), {status:404,message:'Manufacturer not found'});
-  assert.equal(calls,1);
+  assert.equal(calls,2);
+});
+
+test('a published profile remains available before the first model', async t => {
+  const website = publicWebsite(t, async sql => {
+    if (sql.includes('FROM manufacturers m')) {
+      assert.match(sql,/NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL/);
+      return {rows:[{...model,manufacturer_description:'Manufacturer story'}]};
+    }
+    return {rows:[]};
+  });
+  const page = await website.content({path:'/vehicule/marca/example-brand'});
+  assert.equal(page.sections[0].payload.description,'Manufacturer story');
+  assert.equal(page.listing.total,0);
 });
 
 test('manufacturer pagination hydrates only the selected models and preserves global counts and order', async t => {
@@ -92,4 +105,17 @@ test('manufacturer pagination hydrates only the selected models and preserves gl
   assert.equal(listing.universeCounts.velo,5);
   assert.deepEqual(listing.items.map(item=>item.definition.id),['id-6','id-7']);
   assert.deepEqual(listing.items[0].listing.variants.map(item=>item.id),['primary-6','secondary']);
+});
+
+test('manufacturer profiles expose only public fields and never invent a relationship',async()=>{
+  const [entry]=await publishedShowroom(fixture([{...model,manufacturer_description:' Short ',
+    extended:' Long ',country:' Spain ',website:'https://example.com',manufacturer_logo:'logo',
+    relationship:{status:'active'},internalReference:'private'}]));
+  assert.deepEqual(entry.brand,{id:model.brand,slug:model.brand,name:model.manufacturer,universeIds:['moto'],
+    description:'Short',extendedDescription:'Long',country:'Spain',officialWebsite:'https://example.com/',logo:'showroom/logo'});
+  const [incomplete]=await publishedShowroom(fixture([{...model,website:'javascript:alert(1)',extended:' '}]));
+  assert.equal(incomplete.brand.officialWebsite,undefined);
+  assert.equal(incomplete.brand.extendedDescription,undefined);
+  assert.equal(incomplete.brand.description,'');
+  assert.ok(!('relationship' in incomplete.brand));
 });

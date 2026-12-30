@@ -1,5 +1,5 @@
 import { publishedCatalogue } from './published-catalogue';
-import { publishedShowroomSummary, publishedShowroom, showroomCandidates } from './published-showroom';
+import { publishedManufacturer, publishedShowroomSummary, publishedShowroom, showroomCandidates } from './published-showroom';
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
@@ -98,7 +98,9 @@ class Website {
     }
     const catalogue = await publishedCatalogue(this.database, path, params);
     if (catalogue) return catalogue;
-    if (!developmentDemoContentEnabled()) return this.publishedVehicleListing(path,params);
+    if (!developmentDemoContentEnabled() || /^\/vehicule\/marca\/[a-z0-9-]+$/.test(path)) {
+      return this.publishedVehicleListing(path,params);
+    }
     const template = /^\/comanda-confirmata\/[\w-]+$/.test(path) ? '/comanda-confirmata/[orderId]'
       : /^\/my-garage\/vehicule\/[\w-]+\/editare$/.test(path) ? '/my-garage/vehicule/[id]/editare'
         : /^\/my-garage\/vehicule\/[\w-]+$/.test(path) ? '/my-garage/vehicule/[id]' : null;
@@ -149,7 +151,8 @@ class Website {
     if (path !== '/vehicule' && !slug) throw new NotFoundException('Website bootstrap content unavailable');
     const all = await showroomCandidates(this.database, slug);
     const brands = [...new Map(all.map(item => [item.brand.slug,item.brand])).values()];
-    const brand = brands.find(item => item.slug === slug);
+    // A published profile can precede its first public model.
+    const brand = slug ? brands[0] ?? await publishedManufacturer(this.database,slug) : undefined;
     if (slug && !brand) throw new NotFoundException('Manufacturer not found');
     const universes: Universe[] = [
       {slug:'moto', name:'Motociclete', shortName:'Moto'},

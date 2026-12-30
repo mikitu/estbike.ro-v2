@@ -1,10 +1,41 @@
 import type { Database } from '../../core/database';
 import { vehicleSpecifications } from '../vehicles/showroom-specifications';
-import type { VehicleEntry, VehicleVariant, UniverseId } from './models';
+import type { VehicleBrand, VehicleEntry, VehicleVariant, UniverseId } from './models';
 
-type Row = {
-  id:string; model:string; slug:string; universe:UniverseId; discipline:string|null; brand:string;
-  manufacturer:string; universes:UniverseId[]; logo_only:boolean; image:string; technical_specs:Record<string,unknown>;
+type ManufacturerRow = {
+  brand:string; manufacturer:string; universes:UniverseId[]; manufacturer_description?:string|null;
+  extended?:string|null; country?:string|null; website?:string|null; manufacturer_logo?:string|null;
+};
+
+const manufacturerColumns = `m.slug AS brand,m.universes,m.description AS manufacturer_description,
+      coalesce(nullif(btrim(m.profile->>'displayName'),''),m.name) AS manufacturer,
+      m.profile->>'extendedDescription' AS extended,m.profile->>'country' AS country,
+      m.profile->>'website' AS website,logo.id AS manufacturer_logo`;
+const manufacturerLogo = `LEFT JOIN showroom_assets logo ON logo.manufacturer_id=m.id
+      AND logo.id::text=m.profile->>'assetId' AND logo.kind='logo' AND logo.visibility='public'
+      AND logo.completed_at IS NOT NULL AND logo.archived_at IS NULL AND logo.superseded_at IS NULL`;
+
+function publicBrand(row: ManufacturerRow): VehicleBrand {
+  const website=row.website?.trim();
+  const url=website && URL.canParse(website) ? new URL(website) : undefined;
+  return {
+    id:row.brand,slug:row.brand,name:row.manufacturer,universeIds:row.universes,
+    description:row.manufacturer_description?.trim() ?? '',extendedDescription:row.extended?.trim() || undefined,
+    country:row.country?.trim() || undefined,logo:row.manufacturer_logo ? 'showroom/'+row.manufacturer_logo : undefined,
+    officialWebsite:url && ['https:','http:'].includes(url.protocol) && !url.username && !url.password ? url.href : undefined,
+  };
+}
+
+export async function publishedManufacturer(database: Database, slug: string) {
+  const {rows:[row]} = await database.pool.query<ManufacturerRow>(`
+    SELECT ${manufacturerColumns} FROM manufacturers m ${manufacturerLogo}
+    WHERE m.slug=$1 AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL`,[slug]);
+  return row && publicBrand(row);
+}
+
+type Row = ManufacturerRow & {
+  id:string; model:string; slug:string; universe:UniverseId; discipline:string|null;
+  logo_only:boolean; image:string; technical_specs:Record<string,unknown>;
   years:number[]; variant:string|null; model_year:number|null; label:string; variant_image:string|null;
   specifications:Record<string,unknown>|null; listing:string|null;
   public_description?:string; photos?:string[];
@@ -16,12 +47,10 @@ const publicModels = `
     LEFT JOIN showroom_assets a ON a.vehicle_id=v.id AND a.id::text=v.profile->>'assetId'
       AND a.kind='image' AND a.visibility='public' AND a.completed_at IS NOT NULL
       AND a.archived_at IS NULL AND a.superseded_at IS NULL
-    LEFT JOIN showroom_assets logo ON v.universe='velo' AND v.profile->>'assetId' IS NULL
-      AND v.profile->>'allowBrandLogo'='true' AND logo.manufacturer_id=m.id
-      AND logo.id::text=m.profile->>'assetId' AND logo.kind='logo' AND logo.visibility='public'
-      AND logo.completed_at IS NOT NULL AND logo.archived_at IS NULL AND logo.superseded_at IS NULL`;
+    ${manufacturerLogo}`;
 const visibleModels = `
-    WHERE (a.id IS NOT NULL OR logo.id IS NOT NULL) AND NOT v.is_demo AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL
+    WHERE (a.id IS NOT NULL OR (v.universe='velo' AND v.profile->>'assetId' IS NULL
+      AND v.profile->>'allowBrandLogo'='true' AND logo.id IS NOT NULL)) AND NOT v.is_demo AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL
       AND v.published_at IS NOT NULL AND v.archived_at IS NULL`;
 
 /** Keep the filter values identical for detailed models and global counts. */
@@ -44,8 +73,8 @@ export async function publishedShowroomSummary(database: Database) {
 }
 
 const modelColumns = `
-    SELECT v.id,v.model,v.slug,v.universe,v.discipline,v.technical_specs,m.slug AS brand,m.universes,
-      coalesce(nullif(m.profile->>'displayName',''),m.name) AS manufacturer,coalesce(a.id,logo.id) AS image,a.id IS NULL AS logo_only,
+    SELECT v.id,v.model,v.slug,v.universe,v.discipline,v.technical_specs,${manufacturerColumns},
+      coalesce(a.id,logo.id) AS image,a.id IS NULL AS logo_only,
       nullif(btrim(v.profile->>'publicDescription'),'') AS public_description,
       CASE WHEN v.profile ? 'showroomOptions' THEN v.profile->'showroomOptions' END AS options,
       CASE WHEN v.profile ? 'showroomOptions' THEN ARRAY(
@@ -141,7 +170,7 @@ function projectModel(rows:Row[]):VehicleEntry {
     image:'showroom/'+option.image,specs:specs(row.technical_specs),
     mode:'enquiry_only',availability:'confirm',locationIds:[],
   });
-  const brand={id:row.brand,slug:row.brand,name:manufacturer,universeIds:row.universes,description:'',relationship:'pending' as const};
+  const brand=publicBrand(row);
   return {
     brand,
     definition:{id,canonicalId:id,brandId:brand.id,slug:row.slug,universe,typeId,type,
