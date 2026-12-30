@@ -44,7 +44,7 @@ export function FeaturedVehicles(){
   </section>;
 }
 
-type ApiShowroom = {
+export type ApiShowroom = {
   query: ReturnType<typeof parseVehicleQuery>;
   items: VehicleEntry[];
   facets: Facet[];
@@ -72,8 +72,9 @@ export async function Showroom({params}:{params:VehicleSearchParams}){
   </main>;
 }
 
-export async function VehicleCatalogue({query:initialQuery,brand,supplied}:{query:ReturnType<typeof parseVehicleQuery>;brand?:VehicleBrand;supplied?:ApiShowroom}){
-  const remote=supplied??(brand?await websiteListing<ApiShowroom>(vehicleBrandPath(brand.slug),Object.fromEntries(serializeVehicleQuery(initialQuery))):undefined);
+/** Render the listing already requested by the parent, falling back to the local catalogue. */
+export function VehicleCatalogue({query:initialQuery,brand,supplied}:{query:ReturnType<typeof parseVehicleQuery>;brand?:VehicleBrand;supplied?:ApiShowroom}){
+  const remote=supplied;
   const query=remote?.query??initialQuery;
   const all=vehicleRepository.all();
   const entries=all.filter(item=>item.definition.universe===query.universe&&(!brand||item.brand.id===brand.id));
