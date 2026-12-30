@@ -1,5 +1,5 @@
 import { publishedCatalogue } from './published-catalogue';
-import { publishedShowroom } from './published-showroom';
+import { publishedShowroomSummary, publishedShowroom, showroomCandidates } from './published-showroom';
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
@@ -143,10 +143,11 @@ class Website {
     return { ...entry, path, sections, listing: listing ?? null, isDemo: true };
   }
 
+  /** Filter lightweight candidates, then load full details only for the requested page. */
   private async publishedVehicleListing(path: string, params: Params) {
     const slug = /^\/vehicule\/marca\/([a-z0-9-]+)$/.exec(path)?.[1];
     if (path !== '/vehicule' && !slug) throw new NotFoundException('Website bootstrap content unavailable');
-    const all = await publishedShowroom(this.database);
+    const all = await showroomCandidates(this.database, slug);
     const brands = [...new Map(all.map(item => [item.brand.slug,item.brand])).values()];
     const brand = brands.find(item => item.slug === slug);
     if (slug && !brand) throw new NotFoundException('Manufacturer not found');
@@ -157,11 +158,13 @@ class Website {
       {slug:'snow', name:'Snowmobile', shortName:'Snow'},
       {slug:'marine', name:'Ambarcațiuni', shortName:'Marine'},
     ];
-    const choices = (select: (item: VehicleDefinition) => readonly [string,string]): Record<UniverseId,Options> => {
+    const summary = slug ? await publishedShowroomSummary(this.database)
+      : all.map(({definition:{universe,typeId,type,segment}}) => ({universe,typeId,type,segment,count:1}));
+    const choices = (select: (item: Pick<VehicleDefinition,'typeId'|'type'|'segment'>) => readonly [string,string]): Record<UniverseId,Options> => {
       const options: Record<UniverseId,Options> = {moto:[],velo:[],'atv-ssv':[],snow:[],marine:[]};
       for (const {slug} of universes) {
-        options[slug] = [...new Map(all.filter(item => item.definition.universe === slug)
-          .map(item => select(item.definition)).filter(([id]) => id))];
+        options[slug] = [...new Map(summary.filter(item => item.universe === slug)
+          .map(select).filter(([id]) => id))];
       }
       return options;
     };
@@ -173,11 +176,16 @@ class Website {
       vehicleLocations:[],
       rate:{units:1,scale:1},
     },params,brand);
+    const ids = listing.items.map(item => item.definition.id);
+    const details = await publishedShowroom(this.database, undefined, ids);
+    const byId = new Map(details.map(item => [item.definition.id,item]));
+    // A model unpublished between reads must disappear, never fall back to a partial candidate.
+    listing.items = ids.flatMap(id => byId.get(id) ?? []);
     return {path,template:slug?'app/vehicule/marca/[brandSlug]/page.tsx':'app/vehicule/page.tsx',
       kind:'showroom',redirectTo:null,data:{},
       sections:brand?[{section:'manufacturer',collection:'manufacturers',key:brand.id,payload:brand}]:[],
       listing:{...listing,universeCounts:Object.fromEntries(universes.map(({slug}) => [
-        slug,all.filter(item => item.definition.universe===slug).length,
+        slug,summary.reduce((total,item) => total + (item.universe === slug ? item.count : 0),0),
       ]))},isDemo:false};
   }
 

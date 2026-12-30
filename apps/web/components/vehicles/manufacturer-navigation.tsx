@@ -16,6 +16,7 @@ import { useGarageVehicles } from "../service/garage-store";
 const entrySources=new Set(["universe_navigation","universe_page","manufacturer_directory","vehicle_discovery","vehicle_details","homepage","global_search","adventure_hub","my_garage","footer"]);
 const normalizeSource=(value?:string)=>value&&entrySources.has(value)?value:undefined;
 
+/** Load the dynamic manufacturer route on navigation to avoid speculative showroom queries. */
 export function ManufacturerNavigation({brand, active, links, source}:{
   brand:VehicleBrand; active:ManufacturerTab; source?:string;
   links:readonly { id:ManufacturerTab; label:string; href:string }[];
@@ -35,7 +36,7 @@ export function ManufacturerNavigation({brand, active, links, source}:{
   }, [active]);
 
   return <nav ref={tabs} className="manufacturer-tabs" aria-label={"Informații "+brand.name}>
-    {links.map(({id,label,href})=><Link key={id} href={href} aria-current={active===id?"page":undefined} scroll={false}>
+    {links.map(({id,label,href})=><Link key={id} href={href} prefetch={false} aria-current={active===id?"page":undefined} scroll={false}>
       {label}
     </Link>)}
   </nav>;

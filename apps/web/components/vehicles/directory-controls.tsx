@@ -75,8 +75,9 @@ export function DirectoryToolbar({query,count,source}:{query:DirectoryQuery;coun
   </div>;
 }
 
+/** Load the dynamic manufacturer route on navigation to avoid speculative showroom queries. */
 export function DirectoryBrandLink({href,slug,universe,source,children}:{href:string;slug:string;universe?:UniverseId;source:string;children:ReactNode}){
-  return <Link className="directory-card" href={href} onClick={()=>trackVehicle("directory-brand",{entry:slug,universe,source})}>{children}</Link>;
+  return <Link className="directory-card" prefetch={false} href={href} onClick={()=>trackVehicle("directory-brand",{entry:slug,universe,source})}>{children}</Link>;
 }
 
 export function DirectoryConsultation({query}:{query:DirectoryQuery}){
