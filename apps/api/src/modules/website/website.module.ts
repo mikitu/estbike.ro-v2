@@ -1,3 +1,4 @@
+import { publishedCatalogue } from './published-catalogue';
 import { publishedShowroom } from './published-showroom';
 import { publicVehicleSaleMode } from '../vehicles/sale-mode';
 import { BadRequestException, Controller, Get, Injectable, Module, NotFoundException, Query } from '@nestjs/common';
@@ -84,6 +85,8 @@ class Website {
         ],listing:null,isDemo:false,
       };
     }
+    const catalogue = await publishedCatalogue(this.database, path, params);
+    if (catalogue) return catalogue;
     if (!developmentDemoContentEnabled()) return this.publishedVehicleListing(path,params);
     const template = /^\/comanda-confirmata\/[\w-]+$/.test(path) ? '/comanda-confirmata/[orderId]'
       : /^\/my-garage\/vehicule\/[\w-]+\/editare$/.test(path) ? '/my-garage/vehicule/[id]/editare'

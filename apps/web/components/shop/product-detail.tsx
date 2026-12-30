@@ -70,7 +70,7 @@ export function ProductDetail({ product, brand, variantId }: { product: ShopProd
             </div>}
             <span className="shop-detail-availability" data-stock={catalogueOnly ? "unavailable" : availability}><i aria-hidden="true" />{catalogueOnly ? "Stoc necunoscut" : availabilityLabels[availability]}</span>
           </div>
-          <p className="shop-detail-demo">{catalogueOnly ? "Previzualizare locală de catalog" : "Date și imagini demonstrative"}</p>
+          <p className="shop-detail-demo">{catalogueOnly ? "Catalog VELO" : "Date și imagini demonstrative"}</p>
           <ul className="shop-detail-keyfacts">
             {(catalogueOnly ? keyFacts.slice(0, 5) : keyFacts).map(([label, value]) => <li key={label}><Check size={15} aria-hidden="true" /><span>{label + " · " + value}</span></li>)}
           </ul>

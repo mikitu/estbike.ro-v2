@@ -83,8 +83,8 @@ export type ShopProduct = {
   recommendedProductIds: string[];
   createdAt: string;
   updatedAt: string;
-  publicationStatus: "prototype";
-  isDemo: true;
+  publicationStatus: "prototype" | "published";
+  isDemo: boolean;
   catalogueOnly?: boolean;
   requiresFitCheck?: boolean;
 };
