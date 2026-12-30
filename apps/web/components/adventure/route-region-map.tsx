@@ -52,8 +52,9 @@ export function RouteRegionMap({ region, markers, lines, planningSegments, label
   const focus = planningSegments?.length ? planningSegments.flat()
     : !region.showContext && !lines.length && markers.length > 1 ? markers.flatMap(marker => marker.point ? [marker.point] : []) : [];
   const frame = focus.length ? fitPlanningMap(focus.map(project), width, height, region.showContext, !!region.directionIndices) : [0, 0, width, height];
-  // Keep the start label clear of the zoom controls on short routes.
-  const startOnRight = Boolean(planningSegments?.length && !region.showContext && region.maxScale && markers[0]?.point &&
+  // Keep the first label clear of the zoom controls, including maps with only landmarks.
+  const landmarksOnly = !planningSegments?.length && !lines.length;
+  const startOnRight = Boolean(!region.showContext && (landmarksOnly || region.maxScale) && markers[0]?.point &&
     project(markers[0].point)[0] >= frame[0] + frame[2] / 2);
   const labelScale = focus.length ? Math.max(frame[2] / width, frame[3] / height) : 1;
   const scale = Math.round(2 / longitudinalKilometres * width);
