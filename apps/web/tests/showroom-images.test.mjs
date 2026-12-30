@@ -19,3 +19,11 @@ test("Trek gallery loads the public showroom originals without a transformation 
     assert.ok((await image.arrayBuffer()).byteLength>0);
   }
 });
+
+test("Web serves images directly outside the showroom too", { skip: !base }, async () => {
+  const response = await fetch(new URL("/", base));
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<img\b/);
+  assert.doesNotMatch(html, /\/_next\/image\?/i);
+});

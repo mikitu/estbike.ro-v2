@@ -52,7 +52,7 @@ function Gallery({entry,variant,brandHref}:{entry:VehicleEntry;variant:VehicleVa
   const slides=variantImage?[{src:variantImage,alt:titleFor(entry)+" · "+variant.colour},...images.slice(1).filter(image=>image.src!==variantImage)]:images;
   return <div className="vd-gallery">
     <Link className="vd-make" href={brandHref} aria-label={"Vezi modelele "+brand.name}>
-      {brand.logo?<Image unoptimized={brand.logo.startsWith("showroom/")} src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} />:<span>{brand.name}</span>}
+      {brand.logo?<Image src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} />:<span>{brand.name}</span>}
     </Link>
     <ProductGallery key={variant.id} images={slides} name={titleFor(entry)} onImage={()=>trackVehicle("gallery-image",{model:definition.id})} onFullscreen={()=>trackVehicle("gallery-open",{model:definition.id})} />
   </div>;

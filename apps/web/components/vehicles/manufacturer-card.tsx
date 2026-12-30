@@ -20,7 +20,7 @@ export function ManufacturerCard({item,query,source="manufacturer_directory"}:{
         <Photo file={image} alt={representative?"Imagine ilustrativă pentru "+context:"Vehicul "+brand.name+" · imagine ilustrativă"} sizes="(max-width: 680px) 125px, (max-width: 940px) 150px, 12vw" />
       </div>
       <div className="directory-card-info">
-        <h3 data-long={brand.name.length>13||undefined}>{brand.logo?<Image unoptimized={brand.logo.startsWith("showroom/")} src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} sizes="130px" />:brand.name}</h3>
+        <h3 data-long={brand.name.length>13||undefined}>{brand.logo?<Image src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} sizes="130px" />:brand.name}</h3>
         <p>{count} {count===1?"model":"modele"}</p>
         <p className="directory-context">{context}</p>
       </div>

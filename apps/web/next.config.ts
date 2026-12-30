@@ -9,7 +9,8 @@ const config: NextConfig = {
   outputFileTracingRoot: repository,
   agentRules: false,
   devIndicators: false,
-  images: { qualities: [75, 85] },
+  // Serve originals even when the Vercel Image Optimization quota is exhausted.
+  images: { unoptimized: true },
   async headers() {
     return [{
       source: "/assets/adventure/maps/:asset(.*-relief\\.webp)",

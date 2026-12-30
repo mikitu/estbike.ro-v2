@@ -124,7 +124,7 @@ export async function ManufacturerPage({brand,params,query,listing}:{
         <span aria-current="page">{brand.name}</span>
       </nav>
         <div className="manufacturer-intro">
-          {brand.logo?<Image className="manufacturer-logo" data-managed={brand.logo.startsWith("showroom/")||undefined} unoptimized={brand.logo.startsWith("showroom/")} src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} preload />:
+          {brand.logo?<Image className="manufacturer-logo" data-managed={brand.logo.startsWith("showroom/")||undefined} src={"/assets/"+brand.logo} alt={brand.name} width={281} height={60} preload />:
             <div className="manufacturer-wordmark" aria-hidden="true">{brand.name}</div>}
           <div className="manufacturer-heading">
             <h1 id="manufacturer-title" aria-label={content?.headline?brand.name+" · "+content.headline.join(" "):undefined}>
