@@ -28,9 +28,15 @@ test("manufacturer tabs match public counts including zero, pagination and secon
     const listing = await catalogue("/vehicule", {univers});
     const brands = listing.facets.find(facet => facet.key === "marca").choices;
     const expected = new Map(brands.map(({value,count}) => [value,count]));
-    if (univers === "velo" && !expected.has("giant")) {
-      expected.set("giant", (await catalogue("/vehicule/marca/giant", {univers})).total);
+    // The directory also links published profiles that have no models in the facets yet.
+    const directory = await fetch(new URL("/vehicule/marci?univers="+univers, web));
+    assert.equal(directory.status, 200);
+    const links = (await directory.text()).matchAll(/href="\/vehicule\/marca\/([a-z0-9-]+)\?/g);
+    for (const [,slug] of links) {
+      const canonical = slug === "segway-powersports" ? "segway" : slug;
+      if (!expected.has(slug)) expected.set(slug, (await catalogue("/vehicule/marca/"+canonical, {univers})).total);
     }
+    if (expected.has("segway")) expected.set("segway-powersports", expected.get("segway"));
     for (const [brand,total] of expected) {
       const cases = [new URLSearchParams({univers,sursa:"universe_page"})];
       if (brand === "orbea" || brand === "linhai") {

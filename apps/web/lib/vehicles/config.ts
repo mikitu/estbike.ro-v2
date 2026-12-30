@@ -29,7 +29,8 @@ export const vehicleLink=(params:Record<string,string|number|undefined>={},path=
 };
 export const scootersPath = vehicleLink({ univers:"moto", tip:"scuter" });
 export const vehicleModelPath=(brand:string,model:string)=>vehiclesPath+"/"+brand+"/"+model;
-export const vehicleBrandPath=(brand:string)=>vehiclesPath+"/marca/"+brand;
+/** Resolve legacy directory links to the published showroom slug, including API lookups. */
+export const vehicleBrandPath=(brand:string)=>vehiclesPath+"/marca/"+(brand==="segway-powersports"?"segway":brand);
 export function segmentsLabel(universe:UniverseId, id:string){return vehicleSegments[universe].find(([key])=>key===id)?.[1]??id;}
 export function vehicleTypeLabel(universe:UniverseId,id:string){return vehicleTypes[universe].find(([key])=>key===id)?.[1]??id;}
 export const vehicleCommercial={allowAnonymous:false, defaultRouting:"vehicle-desk-demo"} as const;
