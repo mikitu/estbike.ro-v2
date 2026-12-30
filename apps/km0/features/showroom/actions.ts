@@ -9,7 +9,7 @@ import type { MutationResult } from "../../lib/mutation";
 import { reference } from "../../lib/presentation";
 import { availabilityLabels,commercialLabels,configurationListQuery,dealerCapabilities,keys,link,manufacturerListQuery,modelListQuery,routes,leadModeLabels,statusLabels,universeLabels,type Register,type Owner } from "./model";
 
-export type Command = "create"|"identity"|"lifecycle"|"seo"|"relationship"|"location"|"specs"|"equipment"|"support"|"generation"|"year"|"asset";
+export type Command = "convert"|"create"|"identity"|"lifecycle"|"seo"|"relationship"|"location"|"specs"|"equipment"|"support"|"generation"|"year"|"asset";
 class Invalid extends Error {}
 export async function mutate(kind:Register,verb:Command,target:string|undefined,tab:string,configurationId:string|undefined,_:MutationResult,form:FormData):Promise<MutationResult> {
   const {api}=await requireSession();
@@ -69,7 +69,10 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
   const params={id:target??""},expectedRevision=Number(form.get("revision"));
   let saved=target;
   try {
-    if (verb==="create") {
+    if (verb==="convert") {
+      if (kind==="listings"||!target||field("confirm")!=="yes") throw new Invalid("Confirmă conversia fișei.");
+      await api.patch(`/v1/staff/showroom-manager/${kind}/{id}/convert-demo` as const,{params,body:{expectedRevision,confirm:true}});
+    } else if (verb==="create") {
       switch(kind) {
         case "manufacturers": saved=(await api.post("/v1/staff/showroom-manager/manufacturers",{body:{
           ...manufacturer(),slug:text("slug")??undefined,website:text("website")??undefined,country:text("country")??undefined,
@@ -142,7 +145,7 @@ export async function mutate(kind:Register,verb:Command,target:string|undefined,
     kind==="models"?link("",modelListQuery(field("list"))).slice(1):undefined;
   const fromModel=(kind==="configurations"||configurationId)&&field("fromModel")?link("",configurationListQuery(field("fromModel"))).slice(1):undefined;
   if (configurationId) redirect(link(routes.configurations+"/"+configurationId,{tab:"listare",salvat:"1",fromModel}));
-  redirect(link(routes[kind]+(saved?"/"+saved:""),{tab:verb==="create"?undefined:tab,salvat:"1",list,fromModel}));
+  redirect(link(routes[kind]+(saved?"/"+saved:""),{tab:verb==="create"?undefined:tab,salvat:verb==="convert"?"real":"1",list,fromModel}));
 }
 
 export async function configurationModelFields(id:string) {
@@ -156,6 +159,8 @@ function problem(error:unknown) {
   if (error instanceof Invalid) return error.message;
   if (error instanceof ApiError) {
     if (error.status===403) return "Contul tău nu are permisiunea necesară.";
+    if (error.message==="Convert the demo parent first") return "Transformă mai întâi producătorul și apoi modelul în date reale.";
+    if (error.message==="Mixed showroom data") return "Verifică fișele asociate. Conversia ar modifica și alte înregistrări.";
     if (error.status===409) return "Verifică datele, dependențele și revizia curentă înainte de a retrimite.";
     if (error.status===400) {
       if(error.message.startsWith("Există deja o specificație cu denumirea")||

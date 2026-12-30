@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import { randomUUID } from "node:crypto";
 import { ActionLink } from "../../components/actions";
@@ -28,7 +29,7 @@ export async function Reservations({ api, principal, query, warehouse, warehouse
     <div className="taxonomy-section-head"><div><h2>Rezervări de stoc</h2><p>Rezervările active reduc disponibilul din depozit. Consumul se înregistrează în registrul de mișcări.</p></div>
       {canAdjust && <ActionLink primary href={inventoryHref(stockPath,{ ...state, rezervareNoua: "1" })}>Rezervare nouă</ActionLink>}
     </div>
-    <FilterToolbar automatic path={stockPath} label="Filtre rezervări" className="query-tools"
+    <FilterToolbar counts={registerCounts(page,"location status")} automatic path={stockPath} label="Filtre rezervări" className="query-tools"
       resetFields={["status"]} resetHref={inventoryHref(stockPath,{...state,status:undefined})}>
       <input type="hidden" name="view" value="rezervari" />
       {workshopOrderId&&<input type="hidden" name="workshopOrderId" value={workshopOrderId} />}<input type="hidden" name="limit" value={page.limit} />

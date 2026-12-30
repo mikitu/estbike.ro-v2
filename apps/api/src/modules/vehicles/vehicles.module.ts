@@ -49,7 +49,8 @@ class VehicleCatalogue {
   async manufacturer(slug: string) {
     const { rows: [row] } = await this.database.pool.query<QueryResultRow>(
       `SELECT id, slug, name, description, published_at AS "publishedAt", is_demo AS "isDemo" FROM manufacturers
-       WHERE slug = $1 AND ((NOT is_demo AND published_at IS NOT NULL) OR (is_demo AND $2::boolean))`,
+       WHERE (slug = $1 OR (profile->'formerSlugs' ? $1 AND NOT EXISTS
+         (SELECT 1 FROM manufacturers WHERE slug=$1))) AND ((NOT is_demo AND published_at IS NOT NULL) OR (is_demo AND $2::boolean))`,
       [slug, demoContentEnabled()],
     );
     if (!row) throw new NotFoundException('Manufacturer not found');
@@ -77,9 +78,9 @@ class VehicleCatalogue {
          l.currency AS "listingCurrency",l.price_visibility AS "priceVisibility",l.public_title AS "publicTitle",
          l.public_description AS "publicDescription",l.availability
        FROM vehicles v JOIN manufacturers m ON v.manufacturer_id = m.id
-       LEFT JOIN vehicle_variants a ON a.vehicle_id = v.id
+       LEFT JOIN vehicle_variants a ON a.vehicle_id = v.id AND (v.is_demo OR NOT a.is_demo)
          AND ($2=0 OR a.publication_state IS NULL OR a.publication_state='published')
-       LEFT JOIN vehicle_listings l ON l.variant_id = a.id
+       LEFT JOIN vehicle_listings l ON l.variant_id = a.id AND (a.is_demo OR NOT l.is_demo)
          AND ($2=0 OR ((l.publication_state IS NULL OR l.publication_state='published')
            AND (l.valid_until IS NULL OR l.valid_until >= (clock_timestamp() AT TIME ZONE 'Europe/Bucharest')::date)))
        WHERE v.id = $1 AND ((NOT v.is_demo AND NOT m.is_demo AND ($2 = 0 OR (v.published_at IS NOT NULL AND m.published_at IS NOT NULL)))
@@ -154,7 +155,7 @@ class VehicleCatalogue {
     const publishedAt = await commercialWrite(this.database, actor, 'vehicles.publish', id, async connection => {
       const { rows: [vehicle] } = await connection.query<QueryResultRow>(
         `SELECT v.published_at,v.archived_at,(v.is_demo OR m.is_demo) AS is_demo,m.published_at AS manufacturer_published_at,
-           EXISTS(SELECT 1 FROM vehicle_variants a JOIN vehicle_listings l ON l.variant_id = a.id WHERE a.vehicle_id = v.id) AS listed
+           EXISTS(SELECT 1 FROM vehicle_variants a JOIN vehicle_listings l ON l.variant_id = a.id WHERE a.vehicle_id = v.id AND NOT (a.is_demo OR l.is_demo)) AS listed
          FROM vehicles v JOIN manufacturers m ON v.manufacturer_id = m.id WHERE v.id = $1 FOR UPDATE`, [id],
       );
       if (!vehicle) throw new NotFoundException('Vehicle not found');

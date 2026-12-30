@@ -1,3 +1,5 @@
+import { registerCounts } from "../../lib/register-counts";
+import { dataScopes as scopeLabels } from "../../lib/data-scope";
 import Link from "next/link";
 import { Building2,CarFront,CheckCircle2,ClipboardList,Eye,Layers3,ListFilter,Pencil,Plus,Tags } from "lucide-react";
 import type { ReactNode } from "react";
@@ -16,6 +18,8 @@ import { ConfigurationFields,Form,ListingFields,ManufacturerFields,ModelFields }
 import { Swatch } from "../product-workspace/variant-options";
 import { availabilityLabels,commercialLabels,definition,keys,link,money,routes,saleLabels,specificationDisplay,statusLabels,universeLabels,yearRange,
   type Model,type Register } from "./model";
+
+const vehicleTypes={atv:"ATV",ssv:"SSV",utv:"UTV"} as const;
 
 export type Query=Record<string,string|undefined>;
 export type Context={api:Km0Api;principal:Principal;query:Query};
@@ -68,7 +72,7 @@ async function locationsFor(api:Km0Api,principal:Principal) {
   return hasAllPermissions(principal,["locations.read"])?(await api.get("/v1/staff/locations",{})).items:[];
 }
 export function ManufacturerRelationship({value}:{value:keyof typeof commercialLabels}) {
-  return <span className="status" data-status={value==="active"?"completed":value==="inactive"?"draft":"requested"}>
+  return <span className="status" title={value==="unknown"?"Relația comercială cu producătorul nu a fost stabilită în KM0.":undefined} data-status={value==="active"?"completed":value==="inactive"?"draft":"requested"}>
     {commercialLabels[value]}</span>;
 }
 export async function ShowroomDirectory({api,principal,query,kind,model,scope,list}:{kind:Register;model?:Model;list?:string;
@@ -81,8 +85,9 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
   const status=value(query.status,["draft","published","archived"]);
   const search={
     ...pageQuery(query.offset,query.limit),q:query.q?.trim().slice(0,120)||undefined,universe:model?undefined:value(query.universe,keys(universeLabels)),
-    status,listings:value(query.listings,["yes","no"]),scope:model?undefined:value(query.scope,["all","operational","demo"]),
+    status,listings:value(query.listings,["yes","no"]),scope:value(query.scope,["all","operational","demo"]),
   };
+  const vehicleType=kind==="models"&&search.universe==="atv-ssv"?value(query.vehicleType,keys(vehicleTypes)):undefined;
   const modelScope={...search,manufacturerId,discipline:model?undefined:query.discipline?.trim().slice(0,120)||undefined,generation:query.generation?.trim().slice(0,120)||undefined,
     year:query.year&&/^(18[89]\d|19\d{2}|20\d{2}|21\d{2}|2200)$/.test(query.year)?query.year:undefined,
     sort:value(query.sort,["name","manufacturer","updated","year"])};
@@ -94,6 +99,7 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
   const currency=value(query.currency,["EUR","RON"]);
   const attention=value(query.attention,["yes","no"]);
   const state={...Object.fromEntries(Object.entries(kind==="manufacturers"?search:modelScope).filter(([key])=>!["limit","offset"].includes(key))),
+    ...(vehicleType?{vehicleType}:{}),
     ...(manufacturers?{relationship:relation,country,models,sort:manufacturerSort}:{}),...((kind==="configurations"||kind==="listings")?{modelId}:{}),
     ...(kind==="listings"?{status:query.status==="suspended"?"suspended":status,locationId,variantId,saleMode:mode,availability,currency,attention}:{}),
   } as Record<string,string|undefined>;
@@ -139,11 +145,21 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
       ]};
     });
   } else if (kind==="models") {
-    const data=await api.get("/v1/staff/showroom-manager/models",{query:modelScope});
+    const motorcycles=!embedded && search.universe==="moto" && modelScope.discipline?.toLowerCase()!=="scuter";
+    const universeScope={universe:search.universe,vehicleType,excludeDiscipline:motorcycles?"Scuter":undefined};
+    const narrowed=manufacturerId||modelScope.discipline||modelScope.generation||modelScope.year||search.q||status||search.listings||search.scope;
+    const [data,available]=await Promise.all([
+      api.get("/v1/staff/showroom-manager/models",{query:{...modelScope,...universeScope}}),
+      narrowed ? api.get("/v1/staff/showroom-manager/models",{query:{...universeScope,limit:1}}) : undefined,
+    ]);
     const s=data.summary;page=data;
     summary=[["Total modele",s.total],["Publicate",s.published],["În ciornă",s.draft],["Cu listări active",s.listed],["Configurații",s.variants]];
     modelItems=data.items;
-    modelDisciplines=data.summary.disciplines??[];
+    modelDisciplines=(available??data).summary.disciplines??[];
+    if (state.discipline) {
+      const selected=state.discipline.toLocaleLowerCase("ro");
+      state.discipline=modelDisciplines.find(item=>item.toLocaleLowerCase("ro")===selected)??state.discipline;
+    }
     modelGenerations=data.summary.generations??[];
     columns=[];rows=[];
   } else if (kind==="configurations") {
@@ -204,27 +220,27 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
   const candidate=kind==="listings"&&openNew&&variantId ? (await api.get("/v1/staff/showroom-manager/options/{kind}",{
     params:{kind:"configurations"},query:{selectedId:variantId,usage:"listing",limit:1},
   })).selected??undefined : undefined;
-  const scopeLabels={all:"Toate înregistrările",operational:"Operaționale",demo:"Demonstrative"};
   const sortOptions:Record<string,string>=kind==="manufacturers"?{updated:"Ultima modificare",models:"Număr de modele",listings:"Listări active"}:
     {...(!model?{manufacturer:"Producător"}:{}),updated:"Ultima modificare",year:"An model"};
+  const segmentLabel=(name:string)=>name.charAt(0).toLocaleUpperCase("ro")+name.slice(1);
   const activeValues:Record<string,string|undefined>={
+    vehicleType:vehicleType&&vehicleTypes[vehicleType],
     q:search.q,universe:state.universe&&universeLabels[state.universe as keyof typeof universeLabels],
-    status:state.status&&statusLabels[state.status as keyof typeof statusLabels],scope:state.scope&&scopeLabels[state.scope as keyof typeof scopeLabels],
+    status:state.status&&statusLabels[state.status as keyof typeof statusLabels],scope:state.scope&&state.scope!=="all"?scopeLabels[state.scope as keyof typeof scopeLabels]:undefined,
     relationship:relation&&commercialLabels[relation],country:manufacturers?country:undefined,manufacturerId:scope?.manufacturerId?undefined:selectedManufacturer?.label,
-    modelId:model?undefined:selectedModel?.label,discipline:state.discipline,generation:state.generation,year:state.year,
+    modelId:model?undefined:selectedModel?.label,discipline:state.discipline&&segmentLabel(state.discipline),generation:state.generation,year:state.year,
     sort:state.sort&&sortOptions[state.sort],models:models&&(models==="yes"?"Cu modele":"Fără modele"),
     listings:state.listings&&(state.listings==="yes"?"Cu listări":"Fără listări"),saleMode:mode&&saleLabels[mode],
     currency,availability:availability&&availabilityLabels[availability],locationId:locationOptions.find(item=>item.id===locationId)?.name,
     attention:attention&&(attention==="yes"?"Necesită atenție":"Fără blocaje"),
   };
-  const primaryKeys=new Set(["q","universe","status","manufacturerId","relationship",...(kind==="models"?["discipline"]:[])]);
+  const primaryKeys=new Set(["q","scope","universe","status","manufacturerId","relationship",...(kind==="models"?["discipline","vehicleType"]:[])]);
   const active=Object.entries(activeValues).flatMap(([key,label])=>label?[{
-    key,label,href:link(tablePath,{...state,[key]:undefined,limit:String(page.limit)}),
+    key,label,href:link(tablePath,{...state,...(key==="universe"?{vehicleType:undefined}:{}),[key]:undefined,limit:String(page.limit)}),
     advanced:key!=="sort"&&!primaryKeys.has(key),
   }]:[]);
   const options=(values:readonly string[],current:string|undefined,format:(name:string)=>string=(name)=>name)=>
     Object.fromEntries([...new Set([...values,...(current?[current]:[])])].sort((a,b)=>a.localeCompare(b,"ro")).map(name=>[name,format(name)]));
-  const segmentLabel=(name:string)=>name.charAt(0).toLocaleUpperCase("ro")+name.slice(1);
   const segmentOptions=options(modelDisciplines,state.discipline,segmentLabel);
   const generations=options(modelGenerations,state.generation);
   if (kind==="models") {
@@ -261,8 +277,8 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
     {!embedded&&<><Breadcrumb kind={kind}/><DirectoryHeading kind={kind} action={create}/>{kind!=="models"&&<Summary items={summary}/>}</>}
     {embedded&&<SectionHeader title={label} actions={create}/>}
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar path={tablePath} label={"Filtre "+label.toLocaleLowerCase("ro")} resetHref={reset} active={active} total={page.total}
-        clearOnChange={!embedded?{scope:["manufacturerId","modelId"]}:undefined}
+      <RegistryFilterBar counts={registerCounts(page,"universe vehicleType status scope discipline relationship manufacturerId modelId models listings generation saleMode currency availability attention locationId")} key={kind==="models"?JSON.stringify([state.universe,state.discipline,vehicleType]):kind} path={tablePath} label={"Filtre "+label.toLocaleLowerCase("ro")} resetHref={reset} active={active} total={page.total}
+        clearOnChange={kind==="models"?{universe:["vehicleType"]}:undefined}
         search={<SearchInput name="q" label={"Caută "+label.toLocaleLowerCase("ro")} defaultValue={search.q} maxLength={120} placeholder={placeholder}/>}
         sort={<Drop name="sort" label="Sortare" title="Nume (A–Z)" current={state.sort} options={sortOptions}/>}
         context={<>
@@ -274,8 +290,6 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
         advanced={<>
           {modelPicker&&<CataloguePicker key={search.scope+":"+selectedModel?.id} combobox applyOnSelection showroom={{usage:"browse",scope:search.scope}}
             kind="vehicleModel" name="modelId" label="Model vehicul" selected={selectedModel} required={false}/>}
-          {!model&&<Drop name="scope" label="Tipul datelor" title={scopeLabels.all} current={state.scope==="all"?undefined:state.scope}
-            options={{operational:scopeLabels.operational,demo:scopeLabels.demo}}/>}
           {manufacturers?<><label>Țară / regiune<input name="country" defaultValue={state.country} maxLength={120}/></label>
             <Drop name="models" label="Modele" title="Cu sau fără modele" current={state.models} options={{yes:"Cu modele",no:"Fără modele"}}/></>:<>
             {!model&&kind!=="models"&&<label>Disciplină<input name="discipline" defaultValue={state.discipline} maxLength={120}/></label>}
@@ -294,6 +308,9 @@ export async function ShowroomDirectory({api,principal,query,kind,model,scope,li
           </>:<Drop name="listings" label="Listări comerciale" title="Cu sau fără listări" current={state.listings} options={{yes:"Cu listări",no:"Fără listări"}}/>}
         </>}>
         {!model&&<Drop name="universe" label="Univers" title="Toate universurile" current={state.universe} options={universeLabels}/>}
+        {kind==="models"&&search.universe==="atv-ssv"&&<Drop name="vehicleType" label="Tip vehicul" title="Toate tipurile" current={vehicleType} options={vehicleTypes}/>}
+        <Drop name="scope" label="Tipul datelor" title={scopeLabels.all} current={state.scope==="all"?undefined:state.scope}
+            options={{demo:scopeLabels.demo,operational:scopeLabels.operational}}/>
         <Drop name="status" label="Publicare" title="Toate stările" current={state.status}
           options={kind==="listings"?statusLabels:{draft:"Ciornă",published:"Publicat",archived:"Arhivat"}}/>
         {kind==="models"&&<Drop name="discipline" label="Disciplină" title="Toate disciplinele" current={state.discipline} options={segmentOptions}/>}

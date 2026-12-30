@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, Upload } from "lucide-react";
+import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { sendToStorage } from "../../lib/send-to-storage";
@@ -48,8 +48,14 @@ export function ManufacturerLogo({id,revision,assetId,logoId,editable,storageCon
     refresh(()=>router.refresh());
   };
 
+  function identityPending() {
+    if (!input.current?.closest(".manufacturer-studio")?.querySelector(".studio-form[data-dirty]")) return false;
+    setFeedback({text:"Salvează sau anulează modificările înainte de a schimba logo-ul.",error:true});
+    return true;
+  }
+
   async function upload(file:File) {
-    if (lock.current||refreshing) return;
+    if (lock.current||refreshing||identityPending()) return;
     if (!file.size||file.size>limit) {setFeedback({text:"Alege un logo de maximum 5 MB.",error:true});return;}
     lock.current=true;
     setBusy(true);setProgress(0);setFeedback(undefined);
@@ -80,7 +86,7 @@ export function ManufacturerLogo({id,revision,assetId,logoId,editable,storageCon
   }
 
   async function remove() {
-    if (!logoId||lock.current||refreshing||!window.confirm("Elimini logo-ul curent al producătorului?")) return;
+    if (!logoId||lock.current||refreshing||identityPending()||!window.confirm("Elimini logo-ul curent al producătorului?")) return;
     lock.current=true;
     setBusy(true);setFeedback(undefined);
     try {
@@ -96,9 +102,9 @@ export function ManufacturerLogo({id,revision,assetId,logoId,editable,storageCon
   }
 
   return <section className="manufacturer-logo-card table-card" aria-label="Logo producător">
-    <h3>Logo producător</h3>
+    <h2><ImageIcon size={18} aria-hidden/>Identitate vizuală</h2>
     <div className="manufacturer-logo-preview"><ShowroomImage key={assetId} id={assetId} brand/></div>
-    {!assetId&&<small>Niciun logo asociat</small>}
+    {!assetId?<small>Niciun logo asociat</small>:<small className="brand-failure">Logo indisponibil. Verifică fișierul asociat.</small>}
     {editable&&storageConfigured&&<>
       <input type="file" ref={input} accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
         aria-label="Alege fișierul logo" hidden onChange={event=>{
@@ -108,12 +114,12 @@ export function ManufacturerLogo({id,revision,assetId,logoId,editable,storageCon
         }}/>
       <div className="showroom-actions">
         <button type="button" className="km0-action" onClick={()=>input.current?.click()} disabled={busy||refreshing}>
-          <Upload size={16}/>{busy&&progress>0?`Se încarcă ${progress}%`:"Încarcă logo"}
+          <Upload size={16}/>{busy&&progress>0?`Se încarcă ${progress}%`:logoId?"Înlocuiește logo":"Încarcă logo"}
         </button>
         {logoId&&<button type="button" className="km0-action km0-icon-action" data-destructive aria-label="Elimină logo"
           title="Elimină logo" onClick={remove} disabled={busy||refreshing}><Trash2 size={16}/></button>}
       </div>
-      <small>PNG, JPG, WebP, SVG · maximum 5 MB</small>
+      <small>PNG, JPG, WebP, SVG · maximum 5 MB · SVG se salvează ca PNG</small>
     </>}
     {editable&&!storageConfigured&&<p>Stocarea fișierelor este indisponibilă.</p>}
     {!editable&&reason&&<small>{reason}</small>}

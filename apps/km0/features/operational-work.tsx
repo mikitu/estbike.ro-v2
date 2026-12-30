@@ -1,4 +1,6 @@
+import { registerCounts } from "../lib/register-counts";
 import { FilterToolbar } from "../components/filter-toolbar";
+import { StatusLinks } from "../components/status-links";
 import { ActionLink } from "../components/actions";
 import { CataloguePicker } from "../components/catalogue-picker";
 import { DataTable, Feedback, Pagination } from "../components/management";
@@ -31,7 +33,7 @@ export async function WorkshopWork({ api,principal,path,query,section }: Registe
     const state = { locationId,limit:String(page.limit),offset:String(page.offset) };
     const person = page.items.find(item=>item.staffId===query.staffId && item.locationId===query.workshopId);
     return <div className="operation-stack">
-      <FilterToolbar automatic path={path} label="Filtre atelier" className="table-card query-tools" resetHref={link(path,{limit:String(page.limit)})}>
+      <FilterToolbar counts={registerCounts(page,"locationId")} automatic path={path} label="Filtre atelier" className="table-card query-tools" resetHref={link(path,{limit:String(page.limit)})}>
         <input type="hidden" name="limit" value={page.limit}/>
         <label>Atelier<select name="locationId" defaultValue={locationId??""}><option value="">Toate atelierele</option>
           {locations.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
@@ -72,8 +74,7 @@ export async function WorkshopWork({ api,principal,path,query,section }: Registe
   return <Register path={path} query={query} state={{ status,orderId }} page={page}
     hint={section==="istoric"?"Ordinele finalizate, cu programarea și atelierul asociat.":"Ordine de lucru pornite din programări confirmate."}
     search="Caută ordin, vehicul sau atelier"
-    controls={section==="ordine" && <>{Object.entries(states).map(([key,label])=>
-      <ActionLink key={key} href={link(path,{ status:key })}>{label}</ActionLink>)}{(status||orderId)&&<ActionLink href={path}>Toate ordinele</ActionLink>}</>}
+    controls={section==="ordine" && <><StatusLinks page={page} options={states} link={key=>link(path,{status:key,q:query.q,orderId})}/>{(status||orderId)&&<ActionLink href={path}>Toate ordinele</ActionLink>}</>}
     action={section==="ordine"&&canWrite?{ href:"/operatiuni/calendar",label:"Alege o programare" }:undefined}>
     <DataTable columns={["Vehicul","Atelier","Lucrări","Tehnician","Stare","Finalizat","Acțiuni"]}
       rows={page.items.map(item=>({ key:item.id,cells:[item.manufacturer+" "+item.model,item.location,item.summary,item.technician??"—",

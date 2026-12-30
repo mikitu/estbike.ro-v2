@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StatusLinks } from "../components/status-links";
 import { ActionLink } from "../components/actions";
 import { CataloguePicker } from "../components/catalogue-picker";
 import { DataTable, Pagination } from "../components/management";
@@ -134,7 +135,7 @@ async function Tasks({ api,principal,path,query }: RegisterProps) {
   const canAssign = hasAllPermissions(principal,["staff.tasks.assign"]);
   return <Register path={path} query={query} state={state} page={page} hint="Sarcinile create de tine sau atribuite contului tău."
     search="Caută după titlu sau descriere" action={{ href:href(path,{ ...state,nou:"1" }),label:"Sarcină nouă" }}
-    controls={<>{Object.entries(tasks).map(([key,label])=><ActionLink key={key} href={href(path,{ status:key,q:query.q })}>{label}</ActionLink>)}
+    controls={<><StatusLinks page={page} options={tasks} link={key=>href(path,{status:key,q:query.q,taskId:id})}/>
       {(status||id)&&<ActionLink href={path}>Toate sarcinile</ActionLink>}</>}>
     <DataTable emptyTitle="Nicio sarcină în această selecție" columns={["Sarcină","Termen","Responsabil","Creată de","Stare","Acțiuni"]}
       rows={page.items.map(item=>({ key:item.id,cells:[

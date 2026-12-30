@@ -75,7 +75,7 @@ export async function readFitment(db: Database, model: string, query: FitmentQue
     FROM targets GROUP BY "groupId"
   ), heads AS (
     SELECT DISTINCT ON ("groupId") * FROM targets ORDER BY "groupId",sequence DESC
-  ), records AS MATERIALIZED (
+  ), associations AS (
     SELECT t."groupId" AS id,t.revision,t."productId",t."productVariantId",t.product,t.slug,t.sku,t.ean,t.brand,
       t."categoryId",t.category,t.image,(t.demo OR t."vehicleDemo" OR coalesce(t.details ? 'demoScenario',false)) AS demo,
       g.configurations,t.verdict,t.verification,t.conditions,t.evidence,
@@ -98,6 +98,8 @@ export async function readFitment(db: Database, model: string, query: FitmentQue
       ($13::boolean AND t."vehicleDemo" AND coalesce(t.details ? 'demoScenario',false)) AS "demoReview",
       false AS archived,g.configuration_match,g.matches
     FROM groups g JOIN heads t ON t."groupId"=g."groupId"
+  ), records AS MATERIALIZED (
+    SELECT * FROM associations WHERE $14::boolean IS NULL OR demo=$14
   ), filtered AS (
     SELECT * FROM records WHERE matches AND ($4::uuid IS NULL OR configuration_match)
       AND ($5::uuid IS NULL OR "categoryId"=$5) AND ($6::text IS NULL OR verdict=$6)
@@ -118,7 +120,7 @@ export async function readFitment(db: Database, model: string, query: FitmentQue
       FROM (SELECT DISTINCT "categoryId" AS id,category AS name FROM records) category),'[]') AS categories`,
     [model, query.q??'', demo, query.configurationId??null, query.categoryId??null, query.verdict??null,
       query.verification??null, query.view??null, query.limit, privateDocuments, selection??null, query.offset,
-      localDemoDatabaseEnabled() || awsDemoCatalogueEnabled()]);
+      localDemoDatabaseEnabled() || awsDemoCatalogueEnabled(), query.demo??null]);
   return {...data, offset: query.offset, limit: query.limit, hasMore: query.offset+query.limit<data.total};
 }
 

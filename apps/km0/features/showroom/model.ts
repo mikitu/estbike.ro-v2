@@ -48,7 +48,7 @@ export function manufacturerListQuery(query:Record<string,string|undefined>, ser
   const params=serialized?new URLSearchParams(serialized.slice(0,1800)):undefined;
   return Object.fromEntries(manufacturerListKeys.map(key=>[key,params?params.get(key)??undefined:query[key]]));
 }
-const modelListKeys=["q","universe","status","scope","manufacturerId","discipline","generation","year","sort","listings","offset","limit"] as const;
+const modelListKeys=["q","universe","vehicleType","status","scope","manufacturerId","discipline","generation","year","sort","listings","offset","limit"] as const;
 export function modelListQuery(serialized?:string) {
   const params=new URLSearchParams(serialized?.slice(0,1800));
   return Object.fromEntries(modelListKeys.map(key=>[key,params.get(key)??undefined]));

@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { WorkQueue, QueueMetrics } from "../../components/work-queue";
 import { CalendarCheck, Clock3, UserRoundMinus, ListChecks } from "lucide-react";
 import "./service-register.css";
@@ -86,7 +87,7 @@ export async function WorkshopPlanning({api,principal,query,id,variant}:{id?:str
       </nav>}
     </div>
     <section className="table-card showroom-table-card">
-      <FilterToolbar automatic path={path} label="Filtre programări" resetHref={stateUrl({q:undefined,technicianId:undefined,resourceId:undefined,
+      <FilterToolbar counts={registerCounts(page,"locationId technicianId resourceId category universe status")} automatic path={path} label="Filtre programări" resetHref={stateUrl({q:undefined,technicianId:undefined,resourceId:undefined,
         universe:undefined,category:undefined,status:undefined,locationId:undefined,offset:undefined})}
         resetFields={["q","technicianId","resourceId","universe","category","status","locationId"]}>
         <input type="hidden" name="tab" value={tab}/>

@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import Link from "next/link";
 import { Download,ExternalLink,Eye,FileText,Pencil,Plus,Tag } from "lucide-react";
 import type { ReactNode } from "react";
@@ -178,7 +179,7 @@ export async function Library({id,kind,api,principal,query}:Context&{kind:Kind;i
         <button type="submit" className="action-button">Caută asocieri verificate</button>
       </form></Panel>}
       {!(tab==="explorer"&&!selected)&&<section className="table-card showroom-table-card">
-        <LibraryFilters kind={kind} path={path} state={state} limit={page.limit} total={page.total} selectedManufacturer={selectedManufacturer}
+        <LibraryFilters page={page} kind={kind} path={path} state={state} limit={page.limit} total={page.total} selectedManufacturer={selectedManufacturer}
           manufacturers={hasAllPermissions(principal,["manufacturers.read"])}
           options={view==="review"?{review:oemStates.review,conflict:oemStates.conflict}:view==="verified"?{}:oemStates}/>
         <DataTable columns={tab==="referinte"?["Referință OEM","Accesoriu","Producător","Configurație","Dovadă","Stare","Acțiuni"]:
@@ -225,7 +226,7 @@ export async function Library({id,kind,api,principal,query}:Context&{kind:Kind;i
     content=<>
       <Summary items={[["Total documente",s.total],["Publicate",s.published],["În lucru",s.draft],["Folosite ca dovadă",s.evidence],["Ghiduri și manuale",s.manuals]]}/>
       <section className="table-card showroom-table-card">
-        <LibraryFilters kind={kind} path={path} state={sortState} limit={page.limit} total={page.total} options={docStates}
+        <LibraryFilters page={page} kind={kind} path={path} state={sortState} limit={page.limit} total={page.total} options={docStates}
           selectedManufacturer={selectedManufacturer} manufacturers={hasAllPermissions(principal,["manufacturers.read"])}/>
         <DataTable columns={["Document","Aplicabilitate","Tip","Referință",view==="versions"?"Versiune":view==="evidence"?"Asocieri cu dovadă":"Publicare","Actualizat","Acțiuni"]} rows={rows.map(item=>({
           key:item.id,cells:[
@@ -256,8 +257,8 @@ export async function Library({id,kind,api,principal,query}:Context&{kind:Kind;i
     <Tabs path={path} items={allowedTabs} tab={tab} state={{manufacturerId,modelId,variantId}}/>{content}
   </div>;
 }
-function LibraryFilters({kind,path,state,limit,total,options,manufacturers,selectedManufacturer}:{
-  kind:Kind;path:string;state:Record<string,string|undefined>;limit:number;total:number;options:Record<string,string>;
+function LibraryFilters({page,kind,path,state,limit,total,options,manufacturers,selectedManufacturer}:{
+  page:object;kind:Kind;path:string;state:Record<string,string|undefined>;limit:number;total:number;options:Record<string,string>;
   manufacturers:boolean;selectedManufacturer?:CatalogueOption;
 }) {
   const values:Record<string,string|undefined>={q:state.q,manufacturerId:selectedManufacturer?.label,
@@ -268,7 +269,7 @@ function LibraryFilters({kind,path,state,limit,total,options,manufacturers,selec
     key,label,href:link(path,{...state,[key]:undefined,limit:String(limit)}),advanced:["verdict","year","type","visibility"].includes(key),
   }]:[]);
   const contextKeys=["tab","modelId","variantId","productId",...(!manufacturers?["manufacturerId"]:[])];
-  return <RegistryFilterBar path={path} label="Filtre registru" total={total} active={active}
+  return <RegistryFilterBar counts={registerCounts(page,"status manufacturerId universe verdict type visibility")} path={path} label="Filtre registru" total={total} active={active}
     resetHref={link(path,{...Object.fromEntries(contextKeys.map(key=>[key,state[key]])),limit:String(limit)})}
     context={<>{contextKeys.map(name=>state[name]&&<input key={name} name={name} type="hidden" value={state[name]}/>)}<input name="limit" type="hidden" value={limit}/></>}
     search={<SearchInput label={kind==="oem"?"Caută accesorii OEM":"Caută documente"} name="q" maxLength={120} defaultValue={state.q} placeholder="Caută titlu, referință sau model…"/>}
@@ -292,7 +293,7 @@ function FileActions({item,compact=false}:{item:Doc;compact?:boolean}) {
   return <>
     <a className={compact?"km0-action km0-icon-action":"km0-action"} href={href} aria-label="Deschide sursa"
       title="Deschide sursa" target="_blank" rel="noreferrer"><ExternalLink size={16}/>{!compact&&"Deschide sursa"}</a>
-    {!item.externalUrl&&<a className={compact?"km0-action km0-icon-action":"km0-action"} href={href+"?download=1"} aria-label="Descarcă documentul"
+    {item.hasStoredFile&&<a className={compact?"km0-action km0-icon-action":"km0-action"} href={"/showroom-media/"+item.id+"?download=1"} aria-label="Descarcă documentul"
       title="Descarcă documentul"><Download size={16}/>{!compact&&"Descarcă"}</a>}
   </>;
 }
@@ -337,7 +338,7 @@ async function DocumentDetail({api,query,principal,id,write}:Context&{id:string;
     <Panel title="Informații document"><ValueList fields={[["Tip",documentLabels[item.type]],["Referință",item.reference],["Limba",item.language],
       ["Data originală",item.originalDate],["Versiune",item.versionLabel],["Acces",item.visibility==="internal"?"Intern":"Publicabil"],["Descriere",item.description]]}/>
       <div className="showroom-actions"><FileActions item={item}/></div>
-      {item.sourceAvailable&&!item.externalUrl&&<iframe className="showroom-document-preview" title={"Previzualizare "+item.title} src={"/showroom-media/"+id}/>}
+      {item.hasStoredFile&&<iframe className="showroom-document-preview" title={"Previzualizare "+item.title} src={"/showroom-media/"+id}/>}
       {editable&&!item.sourceAvailable&&<DocumentFile id={id} revision={item.revision}/>}
     </Panel>
     {write&&<Panel title="Publicare">
@@ -419,4 +420,27 @@ async function LibraryAudit({api,query,kind,id}:Pick<Context,"api"|"query">&{kin
   return <Panel title="Istoric și audit"><DataTable columns={["Eveniment","Operator","Moment"]} rows={page.items.map(row=>({
     key:row.id,cells:[events[row.action.split(".").at(-1)??""]??"Actualizare",row.actor??"—",dateTime(row.recordedAt)],
   }))}/><Pagination resize base={paths[kind]+"/"+id} state={{tab:"audit"}} page={page}/></Panel>;
+}
+
+export async function ManufacturerDocuments({api,principal,manufacturerId,editable}:Context&{manufacturerId:string;editable:boolean}) {
+  const page=await api.get("/v1/staff/showroom-documents",{query:{manufacturerId,view:"library",offset:0,limit:10}});
+  const write=editable&&hasAllPermissions(principal,["vehicles.manage"]);
+  return <section className="editor-card">
+    <h2><FileText size={18}/>Documente din bibliotecă · {page.total}</h2>
+    {page.items.length?<DataTable columns={["Document","Tip","Limbă","Versiune","Publicare","Actualizat","Acțiuni"]}
+      rows={page.items.map(item=>{
+        const path=paths.documents+"/"+item.id;
+        return {key:item.id,cells:[<Link key="name" href={path}>{item.title}</Link>,documentLabels[item.type],item.language||"—",
+          item.versionLabel||"—",docStates[item.status],item.updatedAt?dateTime(item.updatedAt):"—",
+          <div className="showroom-actions" key="actions">
+            <FileActions item={item} compact/>
+            {write&&!item.sealed&&!item.supersededAt&&item.status!=="archived"&&<ActionLink href={path+"?edit=1"}>Editează</ActionLink>}
+            <ActionLink href={path+"?tab=asocieri"}>Asocieri</ActionLink>
+          </div>]};
+      })}/>:<p>Niciun document din bibliotecă nu este asociat acestui producător.</p>}
+    <div className="studio-links">
+      <ActionLink href={link(paths.documents,{manufacturerId})}>{page.total>page.items.length?"Vezi toate documentele":"Biblioteca de documente"}</ActionLink>
+      {write&&<ActionLink href={link(paths.documents,{manufacturerId,nou:"1"})}><Plus size={16}/>Document nou</ActionLink>}
+    </div>
+  </section>;
 }

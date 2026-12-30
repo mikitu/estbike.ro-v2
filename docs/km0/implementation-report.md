@@ -98,8 +98,27 @@ Cele trei compoziții folosesc registrul și previzualizarea comune. Ciornele de
 
 Registrul KM0 folosește citirea și mutațiile autorizate Adventure. Migrarea 054 pornește fără sfaturi și păstrează versiunile publicate pentru audit. [Flux de lucru și verificare](daily-tips.md).
 
+### EST-178 · 30 decembrie 2026
+
+În mediul local, șapte perechi de producători au fost unificate cu păstrarea modelelor și configurațiilor. Fișele canonice păstrează identificatorii și slugurile anterioare pentru citire. API-ul păstrează sursa externă pentru deduplicarea la import. Din 549 de surse, 527 au copii în S3 local și 22 au răspuns HTTP 403. Paginile HTML au copii PDF text, fără resurse externe. Verificările au acoperit contractul generat, testele API cu S3 local, navigarea în Chromium și descărcarea din KM0. Datele locale nu se propagă prin build.
+
+Corecție EST-178. Verificarea tuturor paginilor MOTO a returnat 274 de modele fără disciplina Scuter și 54 de scutere, fără suprapuneri. Chromium a confirmat selecția Univers, schimbarea disciplinei, paginarea și resetarea.
+
+EST-178 · Verificat local prin API pe toate cele 62 de modele. ATV 40, SSV 9 și UTV 13, fără suprapuneri. Testele Showroom și buildurile au trecut.
+
 ### EST-179 · Conversia demo
 
 În Catalog produse, alege „Tip produs” → „Demo”, selectează unul sau mai multe produse și apasă „Transformă în produse reale”. Completează referințele cerute, verifică impactul și confirmă conversia. Produsele convertite apar la „Reale”, nepublicate.
 
 Validare pe schemă izolată în PostgreSQL, inclusiv autorizare, confirmări simultane, audit și eliminarea valorilor simulate. Chrome a verificat filtrarea, selecția, înlocuirea mărcii și categoriei și confirmarea, cu dialogul la 1440 și 390 px. Testele de catalog KM0 au rulat cu tsx pentru rezolvarea importurilor TypeScript.
+
+EST-178 · Verificat în Chromium că opțiunea Copii apare o dată și selectează 15 modele. Ambarcațiuni oferă Recreational, Sport și Utility. Cele șase teste API Showroom au trecut.
+
+### EST-178 · Discipline în baza locală
+
+Migrarea 060 normalizează la scriere valorile cunoscute în vehicles.discipline. Importul demo copiază segmentul în fișa modelului și păstrează modificările de identitate. Datele sursă rămân intacte. În km0_demo_local, operațiunea auditată a completat 154 de discipline și a corectat două denumiri. Repetarea a produs zero modificări. Migrarea instalează regula pentru scrieri viitoare. Actualizarea celor 156 de fișe existente a fost separată și strict locală.
+
+
+## EST-180 · Filtre interdependente
+
+`FilterToolbar` și `RegistryFilterBar` folosesc aceeași sursă ca tabelul. Selectoarele cu căutare în API calculează totalurile la deschiderea listei și la schimbarea paginii de opțiuni. Totalurile pentru registrele locale provin din colecția disponibilă înaintea paginării. Istoricul produsului păstrează fereastra de 100 de evenimente. Cererile pentru opțiuni sunt grupate în loturi de maximum 32 cu maximum patru citiri simultane per lot. Registrele cu multe opțiuni pot genera mai multe citiri până la afișarea tuturor numerelor. Rezultatele vechi sunt ignorate după navigare.

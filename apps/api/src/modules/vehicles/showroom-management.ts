@@ -98,7 +98,14 @@ export class ShowroomManagement {
   }
 
   async detail(staff:Staff,kind:Register,id:string) {
-    const record=await getShowroomRecord(this.database,kind,id,demoContentEnabled(),readAccess(staff,kind));
+    const access=readAccess(staff,kind);
+    if (kind==='manufacturers') {
+      const {rows:[canonical]}=await this.database.pool.query(
+        `SELECT id FROM manufacturers WHERE profile->'formerIds' ? $1::text
+          AND NOT EXISTS (SELECT 1 FROM manufacturers WHERE id=$1::uuid)`,[id]);
+      if (canonical) id=canonical.id;
+    }
+    const record=await getShowroomRecord(this.database,kind,id,demoContentEnabled(),access);
     if (kind==='manufacturers') {
       const [{rows:locations},{rows:[models]}]=await Promise.all([
         this.database.pool.query(`SELECT l.id,l.name,r.capabilities FROM showroom_dealer_locations r
@@ -139,6 +146,35 @@ export class ShowroomManagement {
     }
     if (kind==='configurations') return {...publicRow(kind,record),specificationDefinitions:definitions(record.universe),years:record.years};
     return publicRow(kind,record);
+  }
+
+  convertDemo(staff:Staff,kind:Owner,id:string,expectedRevision:number) {
+    requirePermission(staff,readGrant(kind));
+    return this.write(staff,kind,id,'convert_demo',async db=>{
+      if (!demoContentEnabled()) throw new NotFoundException('Showroom record not found');
+      // Follow the same child-to-parent lock order as configuration edits.
+      const row=kind==='configurations'?await lockConfigurationContent(db,id,expectedRevision):
+        kind==='models'?await lockModelContent(db,id,expectedRevision):await lockManufacturerContent(db,id,expectedRevision);
+      if (!row.is_demo) throw new ConflictException('Demo record required');
+      if (row.publication_state==='archived') throw new ConflictException('Archived configuration');
+      editable(row);
+      if (kind!=='manufacturers') {
+        const model=kind==='models'?row:await lockModelContent(db,row.vehicle_id);
+        const manufacturer=await lockManufacturerContent(db,model.manufacturer_id);
+        editable(manufacturer);
+        editable(model);
+        if (manufacturer.is_demo || (kind==='configurations' && model.is_demo))
+          throw new ConflictException('Convert the demo parent first');
+      }
+      // A legacy child might only have inherited its demo status. Never promote it implicitly.
+      const children={manufacturers:'vehicles WHERE manufacturer_id',models:'vehicle_variants WHERE vehicle_id',
+        configurations:'vehicle_listings WHERE variant_id'} as const;
+      if ((await db.query(`SELECT 1 FROM ${children[kind]}=$1 AND NOT is_demo LIMIT 1`,[id])).rowCount)
+        throw new ConflictException('Mixed showroom data');
+      const draft=kind==='configurations'?"publication_state='draft'":'published_at=NULL';
+      await db.query(`UPDATE ${table[kind]} SET is_demo=false,${draft} WHERE id=$1`,[id]);
+      return touchShowroom(db,kind,id);
+    });
   }
 
   createManufacturer(staff:Staff,input:z.infer<typeof contract.manufacturerCreate>) {
@@ -484,6 +520,11 @@ export class ShowroomManagementController {
   @Get(':kind/:id')
   detail(@Req() {staff}:SessionRequest,@Param('kind') raw:unknown,@Param('id') id:unknown) {
     return this.manager.detail(staff,validate(allRegisters,raw),validate(canonicalId,id));
+  }
+  @Patch(':kind/:id/convert-demo')
+  convertDemo(@Req() {staff}:SessionRequest,@Param('kind') raw:unknown,@Param('id') id:unknown,@Body() body:unknown) {
+    return this.manager.convertDemo(staff,validate(contract.showroomKind,raw),validate(canonicalId,id),
+      validate(contract.showroomConversion,body).expectedRevision);
   }
   @Post('manufacturers')
   createManufacturer(@Req() {staff}:SessionRequest,@Body() body:unknown) {

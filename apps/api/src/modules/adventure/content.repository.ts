@@ -201,9 +201,9 @@ export class AdventureContent {
       WHERE (NOT c.is_demo OR $1) AND c.kind=$2 AND ($3::text IS NULL OR c.publication=$3)
       AND ($4::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$4))
       AND ($5::text IS NULL OR strpos(lower(c.title || ' ' || c.slug || ' ' || coalesce(c.details->>'region','')),lower($5))>0)
-      AND ($6::boolean IS NULL OR c.featured=$6)`,
+      AND ($6::boolean IS NULL OR c.featured=$6) AND ($7::boolean IS NULL OR c.is_demo=$7)`,
     [publicOnly ? adventureWebDemoEnabled() : demoContentEnabled(), kind, filters.publication ?? null, filters.universe ?? null, filters.q ?? null,
-      filters.featured === undefined ? null : filters.featured === 'true'], filters, order);
+      filters.featured === undefined ? null : filters.featured === 'true', filters.demo ?? null], filters, order);
   }
 
   browse(filters: z.infer<typeof contract.browseQuery>) {
@@ -534,6 +534,7 @@ export class AdventureContent {
         SELECT ${reviewFields(readinessIssues(true,true))}
         FROM adventure_content c ${joins}
         WHERE (NOT c.is_demo OR $1) AND c.kind IN ('destination','route','experience') AND c.publication<>'archived'
+          AND ($10::boolean IS NULL OR c.is_demo=$10)
           AND ($2::text IS NULL OR EXISTS(SELECT 1 FROM adventure_universes WHERE content_id=c.id AND universe=$2))
       ), scoped AS (
         SELECT id,kind,title,publication,issues ||
@@ -558,7 +559,7 @@ export class AdventureContent {
           'incomplete',count(*) FILTER(WHERE ${queues.incomplete}),
           'expiry',count(*) FILTER(WHERE ${queues.expiry})
         ) AS counts FROM records`,
-      [demoContentEnabled(), filters.universe??null,filters.kind??null,filters.publication??null,filters.q??null,matching,group,limit,offset]);
+      [demoContentEnabled(), filters.universe??null,filters.kind??null,filters.publication??null,filters.q??null,matching,group,limit,offset,filters.demo??null]);
     const items=row.items.map(({codes,...item})=>({
       ...item,issues:codes.map(code=>reasons[code].message),problems:codes.map(code=>({code,...reasons[code]})),
     }));

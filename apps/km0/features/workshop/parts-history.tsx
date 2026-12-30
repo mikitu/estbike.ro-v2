@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { QueueMetrics, WorkQueue } from "../../components/work-queue";
 import "./service-register.css";
 import "./service-ledger.css";
@@ -54,7 +55,7 @@ export async function Parts({api,principal,query,id}:WorkContext&{id?:string}) {
     <p className="taxonomy-soft">Necesarul se numără în poziții. Rezervările, eliberările și consumul arată cantitățile pentru atelierul și ordinul selectate.</p>
     <WorkshopTabs base={path} tabs={partTabs} selected={tab} state={{orderId,workshopId}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar total={page.total} path={path} label="Filtre piese atelier" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
+      <RegistryFilterBar counts={registerCounts(page,"workshopId category locationId")} total={page.total} path={path} label="Filtre piese atelier" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
         context={<>
         <input type="hidden" name="tab" value={tab}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
         <input type="hidden" name="limit" value={page.limit}/>
@@ -184,7 +185,7 @@ export async function ServiceHistory({api,principal,query,id}:WorkContext&{id?:s
     ]}/>
     <p className="taxonomy-soft">Indicatorii includ toate intervențiile din atelierul și perioada selectate.</p>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar total={page.total} label="Filtre istoric service" path={path} resetHref={link(path,{subjectId,limit:String(page.limit)})}
+      <RegistryFilterBar counts={registerCounts(page,"workshopId category locationId")} total={page.total} label="Filtre istoric service" path={path} resetHref={link(path,{subjectId,limit:String(page.limit)})}
         context={<>
         {subjectId&&<input name="subjectId" type="hidden" value={subjectId}/>}
         <input type="hidden" name="limit" value={page.limit}/>

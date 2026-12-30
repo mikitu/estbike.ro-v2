@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { WorkQueue, QueueMetrics } from "../../components/work-queue";
 import { Inbox, ClipboardCheck, Clock3, CalendarPlus, CalendarCheck } from "lucide-react";
 import "./service-register.css";
@@ -47,7 +48,7 @@ export async function ServiceIntake({api,principal,id,query}:WorkContext&{id?:st
     ]}/>
     <WorkshopTabs base={intake} tabs={tabs} selected={tab} state={{locationId}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar path={intake} label="Filtre solicitări service" resetHref={reset}
+      <RegistryFilterBar counts={registerCounts(page,"locationId technicianId source priority universe state")} path={intake} label="Filtre solicitări service" resetHref={reset}
         context={<>
         <input type="hidden" name="tab" value={tab}/><input type="hidden" name="limit" value={page.limit}/>
         </>}

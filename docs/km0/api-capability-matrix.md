@@ -311,6 +311,20 @@ EST-169 · GET /v1/staff/adventure/experiences/{id}/preview și GET /v1/staff/ad
 
 EST-171 și EST-172 · GET /v1/staff/adventure/review returnează counts pentru universul selectat și problems cu cod, titlu și mesaj. Păstrează issues pentru clienții anteriori. GET /v1/staff/adventure/organisers acceptă q, verified și relationship. Cele șapte registre folosesc totalurile listelor filtrate, cu cereri suplimentare de câte un rezultat pentru stările alternative. Permisiunile existente rămân obligatorii.
 
+### EST-178 · Showroom
+
+Scurtăturile refolosesc GET `/v1/staff/showroom-manager/models` cu `vehicles.read`, `universe` și, pentru scutere, `discipline=Scuter`. Documentele pot returna concomitent `externalUrl` și `hasStoredFile=true`. Descărcarea copiei interne folosește ruta protejată de media. Identificatorii vechi ai producătorilor unificați se rezolvă doar la citirea fișei.
+
+În registrul de modele, scurtătura Moto aplică și `excludeDiscipline=Scuter` înainte de paginare. Scutere păstrează `discipline=Scuter`. Selecția din Univers se sincronizează la navigare.
+
+EST-178 · Registrul de modele acceptă `vehicleType` cu valorile `atv`, `ssv`, `utv` în universul `atv-ssv`. Filtrul folosește disciplina explicită și, pentru modelele demo fără tip în disciplină, câmpul typeId din sursa demo.
+
 ### EST-179 · Catalog produse
 
 Filtrul „Tip produs” folosește `scope=demo|operational|all`. Conversia definitivă se face prin [previzualizare și confirmare](catalogue-api.md#conversia-demo). Selecția trebuie să conțină exclusiv produse demo de pe pagina curentă. Când sunt necesare înlocuiri diferite pentru aceeași referință, operatorul lucrează în selecții separate.
+
+EST-178 · Filtrul de disciplină pentru modele folosește egalitate fără diferențe de majuscule. Opțiunile provin din rezultatele tuturor celorlalte filtre înainte de paginare.
+
+## EST-180 · Numărul de rezultate pentru fiecare opțiune
+
+KM0 folosește operațiunile GET ale registrelor cu sesiunea curentă. Serverul fixează ruta, parametrii și lista de filtre permise. Pentru fiecare alternativă păstrează căutarea și celelalte criterii, elimină paginarea curentă și citește `total`. La operațiunile vechi cu `hasMore`, identifică ultima pagină prin căutare exponențială și apoi binară, până la offset 100.000. Erorile și totalurile nedeterminate lasă opțiunea disponibilă fără număr. În registrul de modele, API-ul calculează numărul de documente doar pentru rândurile paginii returnate.

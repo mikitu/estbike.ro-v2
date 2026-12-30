@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import Link from "next/link";
 import { Box, Plus } from "lucide-react";
 import type { ReactNode } from "react";
@@ -112,7 +113,7 @@ export async function ProductCatalogue({ api, principal, query, create }: {
       <CatalogueSummary metrics={metrics} />
       <CatalogueTabs active={view} limit={state.limit} />
       {catalogueList && <div className="catalogue-board">
-        <CatalogueFilters view={view} state={state} categories={categoryChoices} brands={brands}
+        <CatalogueFilters page={products??variants} view={view} state={state} categories={categoryChoices} brands={brands}
           suppliers={canSupplier ? supplierChoices : undefined} canStock={canReadStock} smartBill={smartBillActive} />
         <div className="catalogue-content">
           {filters.productId && <div className="catalogue-scope"><span>Variantele produsului selectat</span>
@@ -145,14 +146,15 @@ export async function ProductCatalogue({ api, principal, query, create }: {
 
 const smartBillStates = { matched: "Asociate", not_found: "Negăsite", conflict: "Conflicte", unchecked: "Neverificate" } as const;
 
-function CatalogueFilters({ view, state, categories, brands, suppliers, canStock, smartBill }: {
+function CatalogueFilters({ page, view, state, categories, brands, suppliers, canStock, smartBill }: {
+  page?: object;
   view: CatalogueView; state: CatalogueQuery; categories: Choice[]; brands: Choice[]; suppliers?: Choice[]; canStock: boolean; smartBill: boolean;
 }) {
   const advanced = Boolean(state.descendants || state.gtin || state.issue);
   const active = Object.entries(state).some(([key, value]) => !["view", "limit", "productId"].includes(key) && value);
   const hierarchyKey = [state.categoryId, state.brandId, state.universe, state.status, state.gtin, state.issue, state.scope, state.stock, state.supplierId, state.sort, state.descendants, state.smartBill].join("/");
   return <CatalogueFilterPanel>
-    <FilterToolbar automatic path={cataloguePath} label="Filtre catalog" className="catalogue-filter-form"
+    <FilterToolbar counts={registerCounts(page,"scope universe categoryId brandId supplierId stock status smartBill gtin issue")} automatic path={cataloguePath} label="Filtre catalog" className="catalogue-filter-form"
       resetHref={active ? catalogueHref({ view: state.view, limit: state.limit, productId: state.productId }) : undefined}>
       <input type="hidden" name="view" value={state.view ?? ""} />
       <input type="hidden" name="limit" value={state.limit} />

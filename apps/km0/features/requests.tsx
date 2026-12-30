@@ -1,3 +1,4 @@
+import { registerCounts } from "../lib/register-counts";
 import { CataloguePicker } from "../components/catalogue-picker";
 import { ActionLink } from "../components/actions";
 import Link from "next/link";
@@ -89,7 +90,7 @@ export async function Requests({ api, principal, id, path, query, sales, confirm
   const page = sales ? await api.get("/v1/staff/sales/enquiries", { query: {...filters,assignedTo} })
     : await api.get("/v1/staff/workshop/appointments", { query: filters });
   return <div className="operation-stack">
-    {!confirmed && <FilterToolbar automatic path={path} className="table-card query-tools" label="Filtre solicitări"
+    {!confirmed && <FilterToolbar counts={registerCounts(page,"status assignedTo")} automatic path={path} className="table-card query-tools" label="Filtre solicitări"
       resetHref={status || assignedTo ? path + "?limit=" + page.limit : undefined}>
       <input type="hidden" name="limit" value={page.limit} />
       <label>Stare<select name="status" defaultValue={status ?? ""}>

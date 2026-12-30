@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Monitor, RefreshCw, Smartphone, Tablet } from "lucide-react";
 import "./entity-editor.css";
 
-export function EditorTabs({ tabs, base, active }: { tabs: Record<string, string>; base: string; active: string }) {
+export function EditorTabs({ tabs, base, active }: { tabs: Record<string, ReactNode>; base: string; active: string }) {
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     const current = nav.current?.querySelector("a[aria-current]") as HTMLElement;
@@ -35,7 +35,7 @@ export function EditorTabs({ tabs, base, active }: { tabs: Record<string, string
       }}
     >
       {Object.entries(tabs).map(([id, label]) => (
-        <Link key={id} prefetch={false} href={base + "?tab=" + id} aria-current={active === id ? "page" : undefined}>
+        <Link key={id} prefetch={false} href={base + (base.includes("?") ? "&" : "?") + "tab=" + id} aria-current={active === id ? "page" : undefined}>
           {label}
         </Link>
       ))}
@@ -43,7 +43,7 @@ export function EditorTabs({ tabs, base, active }: { tabs: Record<string, string
   );
 }
 
-export function EditorCard({ title, children }: { title: string; children: ReactNode }) {
+export function EditorCard({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section className="editor-card">
       <h2>{title}</h2>

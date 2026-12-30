@@ -53,8 +53,9 @@ function Dashboard({ email, onExit }: { email: string; onExit: () => void }) {
   const allRecords = records[sectionId].map((item) => ({ ...item, status: updates[item.id] ?? item.status }));
   const filters = [...new Set(allRecords.map(({ status }) => status))];
   const term = query.trim().toLocaleLowerCase("ro");
-  const rows = allRecords.filter((item) => (!filter || item.status === filter) &&
+  const matching = allRecords.filter((item) =>
     (!term || [item.name, item.id, item.context].some((value) => value.toLocaleLowerCase("ro").includes(term))));
+  const rows = matching.filter(item=>!filter||item.status===filter);
   const activeItem = allRecords.find(({ id }) => id === selected);
 
   function navigate(id: SectionId, recordId?: string) {
@@ -110,8 +111,11 @@ function Dashboard({ email, onExit }: { email: string; onExit: () => void }) {
                 <div className="list-tools">
                   <label className="search"><Search size={17} aria-hidden="true" /><input type="search" placeholder="Caută după nume sau cod" aria-label="Caută în secțiune" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
                   <select aria-label="Filtrează după status" value={filter} onChange={(event) => setFilter(event.target.value)}>
-                    <option value="">Toate statusurile</option>
-                    {filters.map((status) => <option key={status}>{status}</option>)}
+                    <option value="">Toate statusurile ({matching.length})</option>
+                    {filters.map(status=>{
+                      const count=matching.filter(item=>item.status===status).length;
+                      return <option key={status} value={status} disabled={!count}>{status} ({count})</option>;
+                    })}
                   </select>
                 </div>
                 {rows.map((item) => <button className="record" aria-pressed={selected === item.id} onClick={() => setSelected(item.id)} key={item.id}>

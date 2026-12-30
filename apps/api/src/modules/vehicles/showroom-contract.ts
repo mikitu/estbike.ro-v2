@@ -25,7 +25,7 @@ export const manufacturerFilters = pageQuery.extend({
   ...filters,relationship:relationStatus.optional(),country:q.optional(),models:presence.optional(),sort:manufacturerSort.optional(),
 });
 export const modelFilters = pageQuery.extend({
-  ...filters,manufacturerId:canonicalId.optional(),discipline:q.optional(),generation:q.optional(),
+  ...filters,manufacturerId:canonicalId.optional(),discipline:q.optional(),excludeDiscipline:q.optional(),vehicleType:z.enum(['atv','ssv','utv']).optional(),generation:q.optional(),
   year:z.enum(['all']).or(z.string().regex(/^(18[89]\d|19\d{2}|20\d{2}|21\d{2}|2200)$/)).optional(),
   sort:z.enum(['name','manufacturer','updated','year']).optional(),
 });
@@ -59,6 +59,7 @@ export const showroomSeo = z.strictObject({
   expectedRevision:revision,publicTitle:z.string().trim().max(120),seoTitle:z.string().trim().max(120),
   metaDescription:z.string().trim().max(320),publicDescription:text,socialImageId:canonicalId.nullable(),
 });
+export const showroomConversion = z.strictObject({ expectedRevision:revision, confirm:z.literal(true) });
 export const showroomLifecycle = z.strictObject({ expectedRevision:revision,status:publication });
 const relationshipFields = {status:relationStatus,authorised:z.boolean().nullable(),
   vehicles:z.boolean().nullable(),oem:z.boolean().nullable(),service:z.boolean().nullable(),
@@ -122,6 +123,7 @@ export const manufacturerRow = z.object({
 });
 export const demoImage = z.string().regex(/^[a-z0-9_-]+(?:\/[a-z0-9_-]+)+\.(?:avif|webp|jpe?g|png)$/i).max(240);
 export const modelRow = z.object({
+  demoParent:z.literal('manufacturers').nullable(),
   ...base,...brief,manufacturerId:canonicalId,manufacturer:z.string(),logoId:canonicalId.nullable(),universe,
   discipline:z.string().nullable(),years:z.array(year),generations:z.array(z.string()),demoImage:demoImage.optional(),
 });
@@ -183,7 +185,7 @@ const listingPriceVisibility = z.enum(['fixed','on_request']);
 const condition = z.enum(['new','demonstration','used']);
 const commercialCurrency = z.enum(['RON','EUR']);
 const minor = z.string().regex(/^(0|[1-9]\d{0,14})$/);
-export const configurationFilters = modelFilters.extend({ modelId:canonicalId.optional() });
+export const configurationFilters = modelFilters.omit({excludeDiscipline:true,vehicleType:true}).extend({ modelId:canonicalId.optional() });
 export const listingFilters = configurationFilters.extend({
   status:publication.or(z.literal("suspended")).optional(),variantId:canonicalId.optional(),saleMode:saleMode.optional(),availability:availability.or(z.literal('unknown')).optional(),
   currency:commercialCurrency.optional(),locationId:canonicalId.optional(),attention:presence.optional(),
@@ -207,6 +209,7 @@ const context = {
   revision,updatedAt:ts,legacy:z.boolean(),
 };
 export const configurationEntry = z.object({
+  demoParent:z.enum(['manufacturers','models']).nullable(),
   ...context,id:canonicalId,listingId:canonicalId.nullable(),colour:z.string().nullable().optional(),demoImage:demoImage.optional(),specifications:attributes,listingStatus:publication.or(z.literal("suspended")).nullable(),modelAssetId:canonicalId.nullable(),
   inheritedSpecifications:attributes,readiness:z.object({eligible:z.boolean(),blocking:z.array(z.string())}),
   specificationDefinitions:z.array(specificationDefinition),
@@ -250,7 +253,7 @@ export const documentFilters=pageQuery.extend({
 });
 export const documentRow=z.object({
   ...docFields,id:canonicalId,revision,status:docState,updatedAt:ts,createdAt:z.iso.datetime(),filename:z.string().nullable(),
-  sourceAvailable:z.boolean(),associationCount:count,evidenceCount:count,versionCount:count,supersedesId:canonicalId.nullable(),supersededAt:ts,
+  sourceAvailable:z.boolean(),hasStoredFile:z.boolean(),associationCount:count,evidenceCount:count,versionCount:count,supersedesId:canonicalId.nullable(),supersededAt:ts,
   applicabilityLabel:z.string().nullable(),sealed:z.boolean(),
 });
 export const documentSummary=z.object({total:count,published:count,draft:count,evidence:count,manuals:count});

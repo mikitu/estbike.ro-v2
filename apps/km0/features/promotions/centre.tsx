@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
 import { ArrowDownRight, ArrowLeft, CalendarClock, ChartNoAxesCombined, CheckCircle2, ClipboardList, FlaskConical,
@@ -141,7 +142,7 @@ async function CampaignDirectory({ api, query, view }: Context & { view: View })
   const status = configuredState(query.status);
   const page = await api.get("/v1/staff/promotions/campaigns", { query: { ...pageQuery(query.offset, query.limit), status } });
   return <Panel title={view === "campanii" ? "Registru de campanii" : "Alege campania"}>
-    <FilterToolbar automatic path={promotionPath} label="Filtre campanii" className="promo-filters"
+    <FilterToolbar counts={registerCounts(page,"status")} automatic path={promotionPath} label="Filtre campanii" className="promo-filters"
       resetHref={promotionHref({view,limit:String(page.limit)})}>
       <input type="hidden" name="view" value={view} />
       {query.limit && <input type="hidden" name="limit" value={query.limit} />}

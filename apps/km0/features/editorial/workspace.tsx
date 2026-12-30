@@ -1,3 +1,4 @@
+import { demoChoices, demoValue } from "../../lib/data-scope";
 import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { ActionLink, IconAction } from "../../components/actions";
@@ -51,7 +52,7 @@ export async function EditorialWorkspace({api,principal,path,id,query}:Props) {
   const season = (["primavara","vara","toamna","iarna"] as const).find(key=>key===query.season);
   const boolean = (value:string|undefined):"true"|"false"|undefined => value==="true"||value==="false"?value:undefined;
   const filters = {
-    limit,offset,universe,publication,template,season,featured:boolean(query.featured),demo:boolean(query.demo),
+    limit,offset,universe,publication,template,season,featured:boolean(query.featured),demo:demoValue(query.demo),
     q:query.q?.trim().slice(0,200)||undefined,author:query.author?.trim().slice(0,200)||undefined,
   };
   const result = await api.get("/v1/staff/adventure/editorial/registry",{query:filters});
@@ -66,7 +67,7 @@ export async function EditorialWorkspace({api,principal,path,id,query}:Props) {
       {select("publication","Stare",publicationLabels,publication)}
       {select("season","Sezon",{primavara:"Primăvară",vara:"Vară",toamna:"Toamnă",iarna:"Iarnă"},season)}
       {select("featured","Recomandat",{true:"Da",false:"Nu"},query.featured)}
-      {select("demo","Clasificare",{true:"Demo",false:"Editorial"},query.demo)}
+      {select("demo","Tipul datelor",demoChoices,demoValue(query.demo))}
       <div>Autor<SearchInput name="author" label="Autor" defaultValue={query.author} placeholder="Semnătură editorială"/></div>
     </>}
     columns={["Articol","Univers","Autor","Publicare","Recomandat","Actualizat","Publicat la","Acțiuni"]}

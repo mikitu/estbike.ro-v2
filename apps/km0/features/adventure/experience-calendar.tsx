@@ -119,7 +119,7 @@ export async function ExperienceCalendar({
   manage: boolean;
   filters: NonNullable<Sessions["parameters"]["query"]>;
   paging: { limit: number; offset: number };
-  toolbar: (view: string, date: string) => ReactNode;
+  toolbar: (view: string, date: string, page:object) => ReactNode;
 }) {
   const view = query.view === "month" ? "month" : query.view === "week" ? "week" : "agenda";
   const today = dayKey(new Date());
@@ -154,9 +154,9 @@ export async function ExperienceCalendar({
       page = await get({ ...range, offset: page.offset + page.limit });
       items.push(...page.items);
     }
-    return items;
+    return {items,page};
   }
-  const [events, agenda] = await Promise.all([
+  const [{items:events,page:periodPage}, agenda] = await Promise.all([
     period(),
     view === "agenda" ? get({ ...paging, from: calendarBoundary(focus) }) : undefined,
   ]);
@@ -264,7 +264,7 @@ export async function ExperienceCalendar({
           </Link>
         )}
       </header>
-      {toolbar(view, selected)}
+      {toolbar(view, selected, agenda??periodPage)}
       <div className="cal-switch">
         <nav aria-label="Afișare calendar">
           {(

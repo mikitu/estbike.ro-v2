@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { useOptionCounts } from "../../components/option-counts";
 import { standardPageSizes } from "../../lib/pagination";
 import { PaginationControls } from "../../components/pagination";
 import {
@@ -19,6 +21,8 @@ export function FitmentRegister({ data, query, loading, filter, inspect, archive
   verification?: boolean;
   compact?: boolean;
 }) {
+  const filters=useRef<HTMLDivElement>(null);
+  useOptionCounts(filters, loading?undefined:data.counts);
   const hasFilters = Boolean(query.q || query.manufacturer || query.year || query.scope || !verification && query.verdict);
   const archive = query.archived === "true";
   const summaries = [
@@ -34,19 +38,19 @@ export function FitmentRegister({ data, query, loading, filter, inspect, archive
       </div>)}
     </div>}
 
-    <div className="fitment-filters">
+    <div ref={filters} className="fitment-filters">
       <label className="fitment-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="Caută o regulă"
         value={query.q ?? ""} maxLength={120} placeholder="Caută după model, marcă sau cod…"
         onChange={event => filter({ q: event.target.value })} /></label>
-      <select aria-label="Marcă vehicul" value={query.manufacturer ?? ""} onChange={event => filter({ manufacturer: event.target.value || undefined })}>
+      <select name="manufacturer" aria-label="Marcă vehicul" value={query.manufacturer ?? ""} onChange={event => filter({ manufacturer: event.target.value || undefined })}>
         <option value="">Toate mărcile</option>{data.manufacturers.map(brand => <option value={brand.id} key={brand.id}>{brand.name}</option>)}</select>
-      {!verification && <select aria-label="Rezultat" value={query.verdict ?? ""} onChange={event => filter({ verdict: (event.target.value || undefined) as FitmentQuery["verdict"] })}>
+      {!verification && <select name="verdict" aria-label="Rezultat" value={query.verdict ?? ""} onChange={event => filter({ verdict: (event.target.value || undefined) as FitmentQuery["verdict"] })}>
         <option value="">Toate rezultatele</option>{Object.entries(verdicts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>}
-      <select aria-label="An de fabricație" value={query.year ?? ""} onChange={event => filter({ year: Number(event.target.value) || undefined })}>
+      <select name="year" aria-label="An de fabricație" value={query.year ?? ""} onChange={event => filter({ year: Number(event.target.value) || undefined })}>
         <option value="">Toți anii</option>{data.years.map(year => <option key={year} value={year}>{year}</option>)}</select>
-      <select aria-label="Aplicabilitate" value={query.scope ?? ""} onChange={event => filter({ scope: (event.target.value || undefined) as FitmentQuery["scope"] })}>
+      <select name="scope" aria-label="Aplicabilitate" value={query.scope ?? ""} onChange={event => filter({ scope: (event.target.value || undefined) as FitmentQuery["scope"] })}>
         <option value="">Orice aplicabilitate</option><option value="product">Toate variantele</option><option value="sku">SKU specific</option></select>
-      {data.hasArchived && !archivedOnly && !verification && <select aria-label="Starea regulii" value={archive ? "true" : "false"}
+      {data.hasArchived && !archivedOnly && !verification && <select name="archived" aria-label="Starea regulii" value={archive ? "true" : "false"}
         onChange={event => filter({ archived: event.target.value === "true" ? "true" : undefined })}>
         <option value="false">Reguli active</option><option value="true">Reguli arhivate</option>
       </select>}

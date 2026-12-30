@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { QueueMetrics, WorkQueue } from "../../components/work-queue";
 import "./service-register.css";
 import "./service-ledger.css";
@@ -53,7 +54,7 @@ export async function Jobs({api,principal,query,id}:WorkContext&{id?:string}) {
     <p className="taxonomy-soft">Totaluri pentru toate atelierele. Ordinele deschise includ diagnoza, iar cele în lucru includ controlul calității.</p>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{locationId}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar total={tab==="flux"?undefined:page.total} path={path} label="Filtre ordine de lucru" resetHref={link(path,{tab,limit:String(page.limit)})}
+      <RegistryFilterBar counts={registerCounts(page,"locationId technicianId stage universe")} total={tab==="flux"?undefined:page.total} path={path} label="Filtre ordine de lucru" resetHref={link(path,{tab,limit:String(page.limit)})}
         context={<>
         <input type="hidden" name="tab" value={tab}/>
         <input type="hidden" name="limit" value={page.limit}/>

@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
 import { ArrowUpRight, Package, Pencil, Search, Tag } from "lucide-react";
@@ -120,7 +121,7 @@ export async function BrandManager({ api, principal, path, id, query }: {
             <header className="taxonomy-section-head"><div><h2>Produsele mărcii</h2></div>
               <Link className="taxonomy-action action-button" href={catalogueHref!}>Vezi toate produsele <ArrowUpRight size={15} aria-hidden="true" /></Link>
             </header>
-            <FilterToolbar automatic path={path} className="taxonomy-filters brand-product-filters" label="Filtre produse"
+            <FilterToolbar counts={registerCounts(products,"categoryId status")} automatic path={path} className="taxonomy-filters brand-product-filters" label="Filtre produse"
               resetHref={brandHref(path,{...state,limit:String(pageLimit)})}>
               <input name="limit" type="hidden" value={pageLimit}/>
               <input type="hidden" name="brandId" value={brand.id} />

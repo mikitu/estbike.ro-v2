@@ -12,7 +12,7 @@ import { documentLabels,keys,type Asset,type Owner } from "./model";
 export function ShowroomImage({id,src,brand=false}:{id?:string|null;src?:string;brand?:boolean}) {
   const [failed,setFailed]=useState(false);
   const image=id?"/showroom-media/"+id:src;
-  return <span className="showroom-image" data-brand={brand||undefined}>
+  return <span className="showroom-image" data-brand={brand||undefined} data-unavailable={failed||undefined} title={failed?"Imagine indisponibilă":undefined}>
     {image&&!failed?<Image unoptimized src={image} alt="" width={96} height={64} onError={()=>setFailed(true)} />:
       brand?<Building2 size={19} aria-hidden/>:<CarFront size={20} aria-hidden/>}
   </span>;

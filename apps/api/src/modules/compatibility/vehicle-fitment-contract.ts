@@ -46,6 +46,7 @@ export const fitmentReview = z.strictObject({
   expectedRevision: canonicalId, status: z.enum(['verified', 'rejected']), reason: limitText(400),
 });
 export const fitmentQuery = pageQuery.extend({
+  demo: z.enum(['true','false']).optional(),
   q: limitText(120).optional(), configurationId: canonicalId.optional(), categoryId: canonicalId.optional(),
   verdict: fitmentVerdict.optional(), verification: verification.optional(),
   view: z.enum(['oem', 'aftermarket', 'consumable', 'review']).optional(),

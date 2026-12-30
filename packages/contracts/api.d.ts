@@ -2184,6 +2184,23 @@ export interface paths {
         patch: operations["showroomUpdateManufacturer"];
         trace?: never;
     };
+    "/v1/staff/showroom-manager/manufacturers/{id}/convert-demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires manufacturers.manage. */
+        patch: operations["showroomConvertManufacturer"];
+        trace?: never;
+    };
     "/v1/staff/showroom-manager/manufacturers/{id}/lifecycle": {
         parameters: {
             query?: never;
@@ -2323,6 +2340,23 @@ export interface paths {
         patch: operations["showroomUpdateModel"];
         trace?: never;
     };
+    "/v1/staff/showroom-manager/models/{id}/convert-demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires vehicles.manage. */
+        patch: operations["showroomConvertModel"];
+        trace?: never;
+    };
     "/v1/staff/showroom-manager/models/{id}/lifecycle": {
         parameters: {
             query?: never;
@@ -2460,6 +2494,23 @@ export interface paths {
         head?: never;
         /** @description Requires vehicles.manage and the current revision. Demo configuration content is editable in development. */
         patch: operations["showroomUpdateConfiguration"];
+        trace?: never;
+    };
+    "/v1/staff/showroom-manager/configurations/{id}/convert-demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Requires vehicles.manage. */
+        patch: operations["showroomConvertConfiguration"];
         trace?: never;
     };
     "/v1/staff/showroom-manager/configurations/{id}/lifecycle": {
@@ -5734,6 +5785,7 @@ export interface components {
             createdAt: string;
             filename: string | null;
             sourceAvailable: boolean;
+            hasStoredFile: boolean;
             associationCount: number;
             evidenceCount: number;
             versionCount: number;
@@ -5940,6 +5992,7 @@ export interface components {
             attention: number;
         };
         ShowroomModelRow: {
+            demoParent: "manufacturers" | null;
             /** Format: uuid */
             id: string;
             name: string;
@@ -5968,6 +6021,7 @@ export interface components {
             demoImage?: string;
         };
         ShowroomModelDetail: {
+            demoParent: "manufacturers" | null;
             /** Format: uuid */
             id: string;
             name: string;
@@ -6103,6 +6157,7 @@ export interface components {
             generations?: string[];
         };
         ShowroomConfigurationRow: {
+            demoParent: ("manufacturers" | "models") | null;
             /** Format: uuid */
             modelId: string;
             model: string;
@@ -6151,6 +6206,7 @@ export interface components {
             }[];
         };
         ShowroomConfigurationDetail: {
+            demoParent: ("manufacturers" | "models") | null;
             /** Format: uuid */
             modelId: string;
             model: string;
@@ -17218,6 +17274,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                demo?: "true" | "false";
                 universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
                 q?: string;
                 publication?: "draft" | "review" | "published" | "archived";
@@ -20645,6 +20702,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                demo?: "true" | "false";
                 universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
                 q?: string;
                 publication?: "draft" | "review" | "published" | "archived";
@@ -20747,6 +20805,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                demo?: "true" | "false";
                 q?: string;
                 verified?: "true" | "false";
                 relationship?: "prospective" | "active" | "inactive";
@@ -21102,6 +21161,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                demo?: "true" | "false";
                 upcoming?: "true";
                 universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
                 organiserId?: string;
@@ -21506,6 +21566,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                demo?: "true" | "false";
                 pending?: "true";
                 experienceId?: string;
                 universe?: "moto" | "velo" | "atv-ssv" | "snow" | "marine";
@@ -29251,6 +29312,81 @@ export interface operations {
             };
         };
     };
+    showroomConvertManufacturer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    /** @constant */
+                    confirm: true;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShowroomRevision"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     showroomStateManufacturer: {
         parameters: {
             query?: never;
@@ -29773,6 +29909,8 @@ export interface operations {
                 year?: string;
                 scope?: "all" | "operational" | "demo";
                 sort?: "name" | "manufacturer" | "updated" | "year";
+                excludeDiscipline?: string;
+                vehicleType?: "atv" | "ssv" | "utv";
             };
             header?: never;
             path?: never;
@@ -29985,6 +30123,81 @@ export interface operations {
                     description: string;
                     extendedDescription: string;
                     publicVideo: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Updated resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShowroomRevision"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    showroomConvertModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    /** @constant */
+                    confirm: true;
                 };
             };
         };
@@ -30784,6 +30997,81 @@ export interface operations {
                     typedValues?: {
                         [key: string]: string | number | null;
                     };
+                };
+            };
+        };
+        responses: {
+            /** @description Updated resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShowroomRevision"];
+                };
+            };
+            /** @description Request rejected */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    showroomConvertConfiguration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                    /** @constant */
+                    confirm: true;
                 };
             };
         };
@@ -32196,6 +32484,7 @@ export interface operations {
                 limit?: number;
                 offset?: number;
                 q?: string;
+                demo?: "true" | "false";
                 configurationId?: string;
                 categoryId?: string;
                 verdict?: "compatible" | "conditional" | "incompatible" | "unknown";

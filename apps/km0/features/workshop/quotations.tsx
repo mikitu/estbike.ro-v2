@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { QueueMetrics, WorkQueue } from "../../components/work-queue";
 import "./service-register.css";
 import "./service-ledger.css";
@@ -52,7 +53,7 @@ export async function Quotations({api,principal,query,id}:WorkContext&{id?:strin
     <p className="taxonomy-soft">Totalurile țin cont de atelier, ordin și monedă. Devizele de revizuit pot apărea și în alte categorii.</p>
     <WorkshopTabs base={path} tabs={tabs} selected={tab==="atentie"||tab==="istoric"?tab:status==="draft"||status==="issued"||status==="accepted"?status:""} state={{orderId,locationId,currency}}/>
     <section className="table-card showroom-table-card">
-      <RegistryFilterBar total={page.total} path={path} label="Filtre devize" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
+      <RegistryFilterBar counts={registerCounts(page,"locationId currency status")} total={page.total} path={path} label="Filtre devize" resetHref={link(path,{tab,orderId,limit:String(page.limit)})}
         context={<>
         <input type="hidden" name="tab" value={tab==="atentie"||tab==="istoric"?tab:""}/>{orderId&&<input type="hidden" name="orderId" value={orderId}/>}
         <input type="hidden" name="limit" value={page.limit}/>

@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import { WorkQueue, QueueMetrics } from "../../components/work-queue";
 import { UserCheck, Clock3, Wrench, Timer } from "lucide-react";
 import "./service-register.css";
@@ -87,7 +88,7 @@ export async function TechnicalTeam({api,principal,query}:WorkContext) {
     <p className="taxonomy-soft">{location??"Toate atelierele"} · {weekDay.format(new Date(page.summary.from))} – {weekDay.format(new Date(page.summary.to))} · Ora României</p>
     <WorkshopTabs base={path} tabs={tabs} selected={tab} state={{day,locationId}}/>
     <section className="table-card showroom-table-card">
-      <FilterToolbar automatic path={path} label="Filtre echipă tehnică" className="technical-team-filters" resetHref={link(path,{tab})}>
+      <FilterToolbar counts={registerCounts(page,"locationId role competencyId active universe certification availability assigned")} automatic path={path} label="Filtre echipă tehnică" className="technical-team-filters" resetHref={link(path,{tab})}>
         <input type="hidden" name="tab" value={tab}/>
         <input type="hidden" name="limit" value={page?.limit ?? 25}/>
         {["","competente"].includes(tab)&&<SearchInput name="q" label="Caută tehnician" defaultValue={q} maxLength={120}
