@@ -48,3 +48,48 @@ test('published bicycle options use public model assets and keep undated sizes e
     ['M','An neconfirmat','showroom/second','enquiry_only'],
   ]);
 });
+
+/** Run the actual public listing service against isolated, ordered query responses. */
+function publicWebsite(t, query) {
+  const { WebsiteModule } = require('../dist/modules/website/website.module');
+  const [Website] = Reflect.getMetadata('providers', WebsiteModule);
+  const environment = process.env.ENVIRONMENT;
+  process.env.ENVIRONMENT = 'production';
+  t.after(() => {
+    if (environment === undefined) delete process.env.ENVIRONMENT;
+    else process.env.ENVIRONMENT = environment;
+  });
+  return new Website({pool:{query}});
+}
+
+test('missing manufacturers stop after the scoped candidate query', async t => {
+  let calls = 0;
+  const website = publicWebsite(t, async (sql, params) => {
+    calls++;
+    assert.deepEqual(params,['giant']);
+    assert.match(sql,/m\.slug=\$1/);
+    assert.doesNotMatch(sql,/vehicle_listings/);
+    return {rows:[]};
+  });
+  await assert.rejects(website.content({path:'/vehicule/marca/giant'}), {status:404,message:'Manufacturer not found'});
+  assert.equal(calls,1);
+});
+
+test('manufacturer pagination hydrates only the selected models and preserves global counts and order', async t => {
+  const candidates = Array.from({length:8},(_,i)=>({...model,id:'id-'+i,model:'Model '+i,model_year:2026,variant:'primary-'+i}));
+  let calls = 0;
+  const website = publicWebsite(t, async (sql, params) => {
+    calls++;
+    if (calls === 1) return {rows:candidates};
+    if (calls === 2) return {rows:[{universe:'moto',discipline:'Scuter',count:12},{universe:'velo',discipline:null,count:5}]};
+    assert.deepEqual(params[2],['id-6','id-7']);
+    return {rows:[candidates[7],candidates[6],{...candidates[6],variant:'secondary',model_year:2026}]};
+  });
+  const {listing} = await website.content({path:'/vehicule/marca/example-brand',pagina:'2',an:'2026'});
+  assert.equal(calls,3);
+  assert.equal(listing.total,8);
+  assert.equal(listing.universeCounts.moto,12);
+  assert.equal(listing.universeCounts.velo,5);
+  assert.deepEqual(listing.items.map(item=>item.definition.id),['id-6','id-7']);
+  assert.deepEqual(listing.items[0].listing.variants.map(item=>item.id),['primary-6','secondary']);
+});

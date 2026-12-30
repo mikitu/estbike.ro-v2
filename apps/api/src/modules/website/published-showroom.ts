@@ -11,9 +11,39 @@ type Row = {
   options?:{id:string;label:string;colour:string;image:string;year:number|null}[];
 };
 
-// Keep operational content independent of the development fixtures and private model profiles.
-export async function publishedShowroom(database: Database, path?: [string,string]) {
-  const {rows} = await database.pool.query<Row>(`
+const publicModels = `
+    FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id
+    LEFT JOIN showroom_assets a ON a.vehicle_id=v.id AND a.id::text=v.profile->>'assetId'
+      AND a.kind='image' AND a.visibility='public' AND a.completed_at IS NOT NULL
+      AND a.archived_at IS NULL AND a.superseded_at IS NULL
+    LEFT JOIN showroom_assets logo ON v.universe='velo' AND v.profile->>'assetId' IS NULL
+      AND v.profile->>'allowBrandLogo'='true' AND logo.manufacturer_id=m.id
+      AND logo.id::text=m.profile->>'assetId' AND logo.kind='logo' AND logo.visibility='public'
+      AND logo.completed_at IS NOT NULL AND logo.archived_at IS NULL AND logo.superseded_at IS NULL`;
+const visibleModels = `
+    WHERE (a.id IS NOT NULL OR logo.id IS NOT NULL) AND NOT v.is_demo AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL
+      AND v.published_at IS NOT NULL AND v.archived_at IS NULL`;
+
+/** Keep the filter values identical for detailed models and global counts. */
+function classify(universe: UniverseId, raw: string | null) {
+  const discipline=raw?.toLowerCase()??'';
+  const typeId=universe==='atv-ssv'?(discipline==='utv'?'utv':'atv'):
+    universe==='moto'?(discipline==='scuter'?'scuter':'motocicleta'):universe;
+  const segment=({naked:'street',scuter:'urban',cross:'off-road',enduro:'off-road'} as Record<string,string>)[discipline]??discipline;
+  return {universe,typeId,type:typeId==='motocicleta'?'motocicletă':typeId,segment};
+}
+
+/** Preserve global filter order and totals without loading other manufacturers' variants. */
+export async function publishedShowroomSummary(database: Database) {
+  const {rows} = await database.pool.query<Pick<Row,'universe'|'discipline'> & {count:number}>(`
+    SELECT v.universe,v.discipline,count(DISTINCT v.id)::int AS count
+    ${publicModels}
+    ${visibleModels}
+    GROUP BY v.universe,v.discipline ORDER BY min(v.id::text COLLATE "C")`);
+  return rows.map(row => ({...classify(row.universe,row.discipline),count:row.count}));
+}
+
+const modelColumns = `
     SELECT v.id,v.model,v.slug,v.universe,v.discipline,v.technical_specs,m.slug AS brand,m.universes,
       coalesce(nullif(m.profile->>'displayName',''),m.name) AS manufacturer,coalesce(a.id,logo.id) AS image,a.id IS NULL AS logo_only,
       nullif(btrim(v.profile->>'publicDescription'),'') AS public_description,
@@ -26,25 +56,50 @@ export async function publishedShowroom(database: Database, path?: [string,strin
       ) END AS photos,
       ARRAY(SELECT y.model_year FROM vehicle_model_years y WHERE y.vehicle_id=v.id
         AND NOT EXISTS (SELECT 1 FROM vehicle_variants other WHERE other.vehicle_id=v.id)
-        ORDER BY y.model_year DESC) AS years,
+        ORDER BY y.model_year DESC) AS years`;
+
+/**
+ * The enquiry-only catalogue filters on model specs and variant years. One published
+ * variant per year suffices until pagination. Never send these partial rows to clients.
+ */
+export async function showroomCandidates(database: Database, brand?: string) {
+  const {rows} = await database.pool.query<Row>(`
+    ${modelColumns},
+      w.id AS variant,w.model_year,NULL AS label,NULL AS specifications,
+      NULL AS variant_image,NULL AS listing
+    ${publicModels}
+    LEFT JOIN LATERAL (
+      SELECT DISTINCT ON (variant.model_year) variant.id,variant.model_year
+      FROM vehicle_variants variant
+      WHERE variant.vehicle_id=v.id AND NOT variant.is_demo AND variant.publication_state='published'
+      ORDER BY variant.model_year DESC,variant.id
+    ) w ON true
+    ${visibleModels} AND ($1::text IS NULL OR m.slug=$1)
+    ORDER BY v.id,w.model_year DESC,w.id`,[brand ?? null]);
+  return groupModels(rows);
+}
+
+/** Load complete published details for a model, a page of model IDs, or the demo overlay. */
+export async function publishedShowroom(database: Database, path?: [string,string], ids?: string[]) {
+  if (ids && !ids.length) return [];
+  const {rows} = await database.pool.query<Row>(`
+    ${modelColumns},
       w.id AS variant,w.model_year,w.label,w.specifications,b.id AS variant_image,l.id AS listing
-    FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id
-    LEFT JOIN showroom_assets a ON a.vehicle_id=v.id AND a.id::text=v.profile->>'assetId'
-      AND a.kind='image' AND a.visibility='public' AND a.completed_at IS NOT NULL
-      AND a.archived_at IS NULL AND a.superseded_at IS NULL
-    LEFT JOIN showroom_assets logo ON v.universe='velo' AND v.profile->>'assetId' IS NULL
-      AND v.profile->>'allowBrandLogo'='true' AND logo.manufacturer_id=m.id
-      AND logo.id::text=m.profile->>'assetId' AND logo.kind='logo' AND logo.visibility='public'
-      AND logo.completed_at IS NOT NULL AND logo.archived_at IS NULL AND logo.superseded_at IS NULL
+    ${publicModels}
     LEFT JOIN vehicle_variants w ON w.vehicle_id=v.id AND NOT w.is_demo AND w.publication_state='published'
     LEFT JOIN showroom_assets b ON b.variant_id=w.id AND b.id=w.asset_id AND b.kind='image'
       AND b.visibility='public' AND b.completed_at IS NOT NULL AND b.archived_at IS NULL AND b.superseded_at IS NULL
     LEFT JOIN vehicle_listings l ON l.variant_id=w.id AND NOT l.is_demo AND l.publication_state='published'
       AND (l.valid_until IS NULL OR l.valid_until >= (now() AT TIME ZONE 'Europe/Bucharest')::date)
-    WHERE (a.id IS NOT NULL OR logo.id IS NOT NULL) AND NOT v.is_demo AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL
-      AND v.published_at IS NOT NULL AND v.archived_at IS NULL
+    ${visibleModels}
       AND ($1::text IS NULL OR (m.slug=$1 AND v.slug=$2))
-    ORDER BY v.id,w.model_year DESC,w.id`,path ?? [null,null]);
+      AND ($3::uuid[] IS NULL OR v.id=ANY($3))
+    ORDER BY v.id,w.model_year DESC,w.id`,[path?.[0] ?? null,path?.[1] ?? null,ids ?? null]);
+  return groupModels(rows);
+}
+
+/** Preserve model and variant ordering when combining joined rows. */
+function groupModels(rows: Row[]) {
   const models = new Map<string,Row[]>();
   for(const row of rows){
     if(!models.has(row.id)) models.set(row.id,[]);
@@ -53,6 +108,7 @@ export async function publishedShowroom(database: Database, path?: [string,strin
   return Array.from(models.values(),projectModel);
 }
 
+/** Expose only public fields and approved media for one model. */
 function projectModel(rows:Row[]):VehicleEntry {
   const row=rows[0];
   const {universe,manufacturer,model,id}=row;
@@ -64,10 +120,7 @@ function projectModel(rows:Row[]):VehicleEntry {
     }
     return result;
   };
-  const discipline=row.discipline?.toLowerCase()??'';
-  const typeId=universe==='atv-ssv'?(discipline==='utv'?'utv':'atv'):
-    universe==='moto'?(discipline==='scuter'?'scuter':'motocicleta'):universe;
-  const segment=({naked:'street',scuter:'urban',cross:'off-road',enduro:'off-road'} as Record<string,string>)[discipline]??discipline;
+  const {typeId,type,segment}=classify(universe,row.discipline);
   const image='showroom/'+row.image;
   const gallery = [...new Set([image,...(row.photos??[]).map(id=>'showroom/'+id)])];
   // Only render approved options with an accessible photo belonging to this model.
@@ -91,7 +144,7 @@ function projectModel(rows:Row[]):VehicleEntry {
   const brand={id:row.brand,slug:row.brand,name:manufacturer,universeIds:row.universes,description:'',relationship:'pending' as const};
   return {
     brand,
-    definition:{id,canonicalId:id,brandId:brand.id,slug:row.slug,universe,typeId,type:typeId==='motocicleta'?'motocicletă':typeId,
+    definition:{id,canonicalId:id,brandId:brand.id,slug:row.slug,universe,typeId,type,
       manufacturer,model,segment,year:variants[0].year,image,gallery,accessoryIds:[],verified:false,
       description:row.logo_only?'Fotografia modelului nu este disponibilă. Imaginea prezintă sigla producătorului.':
         row.public_description || 'Fotografie ilustrativă. Confirmă echiparea și culoarea cu echipa EST BIKE.',
