@@ -23,12 +23,11 @@ const photos: Readonly<Record<string, Partial<Record<UniverseId, { file: string;
 
 type UniverseOption = {
   universe: UniverseId;
-  count?: number;
+  count: number;
   href: string;
   representative?: VehicleEntry;
 };
 
-/** Only display a count for a universe with a known public listing total. */
 export function ManufacturerUniverseSelector({ brand, brandId, active, options }: {
   brand: string;
   brandId: string;
@@ -57,7 +56,7 @@ export function ManufacturerUniverseSelector({ brand, brandId, active, options }
                 </span>
                 <span className="manufacturer-universe-copy" id={"manufacturer-universe-" + universe}>
                   <strong>{file && <Icon aria-hidden="true" />}{name}</strong>
-                  {count !== undefined && <span>{count} {count === 1 ? "model" : "modele"}</span>}
+                  <span>{count} {count === 1 ? "model" : "modele"}</span>
                 </span>
                 <span className="manufacturer-universe-action" aria-hidden="true">
                   {current && <Check className="manufacturer-universe-check" />}

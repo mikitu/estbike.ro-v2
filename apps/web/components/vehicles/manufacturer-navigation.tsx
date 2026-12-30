@@ -10,7 +10,7 @@ import type { VehicleBrand, VehicleEntry } from "../../lib/vehicles/types";
 import { vehicleBrandPath, vehicleLink } from "../../lib/vehicles/config";
 import { garagePath } from "../../lib/service/config";
 import { ModalFrame } from "../modal-frame";
-import { VehicleEnquiryForm } from "./actions";
+import { RecommendationFields, VehicleEnquiryForm } from "./actions";
 import { useGarageVehicles } from "../service/garage-store";
 
 const entrySources=new Set(["universe_navigation","universe_page","manufacturer_directory","vehicle_discovery","vehicle_details","homepage","global_search","adventure_hub","my_garage","footer"]);
@@ -56,18 +56,19 @@ export function ManufacturerGarage({brand, entries}:{brand:VehicleBrand;entries:
 }
 
 
-export function ManufacturerEnquiry({brand,universe,topic,definitionId,variantId}:{
-  brand:VehicleBrand; universe:VehicleEntry["definition"]["universe"]; topic:"gamă"|"accesorii"|"service";
+export function ManufacturerEnquiry({brand,universe,topic,definitionId,variantId,details,action,recommendation}:{
+  brand:VehicleBrand; universe:VehicleEntry["definition"]["universe"]; topic:"gamă"|"accesorii"|"service"|"tehnologii"|"documente"; details?:Record<string,string|undefined>;action?:string;recommendation?:boolean;
   definitionId?:string; variantId?:string;
 }){
   const [open,setOpen]=useState(false);
-  const label=topic==="gamă"?"Solicită informații despre "+brand.name:topic==="accesorii"?"Întreabă despre accesorii":"Întreabă despre întreținere";
+  const label=action??(topic==="tehnologii"?"Solicită informații tehnice":topic==="gamă"?"Solicită informații despre "+brand.name:topic==="accesorii"?"Întreabă despre accesorii":"Întreabă despre întreținere");
   return <>
     <button type="button" className="vehicle-button outline" onClick={()=>setOpen(true)}><MessageCircle aria-hidden="true" />{label}</button>
     {open&&<ModalFrame title={label} className="vehicle-dialog" close={()=>setOpen(false)}>
-      <VehicleEnquiryForm type="information" context={{
-        manufacturerId:brand.id,manufacturer:brand.name,origin:"manufacturer",entryPath:vehicleBrandPath(brand.slug),topic,universe,definitionId,variantId,
-      }} onSuccess={()=>trackVehicle("manufacturer-enquiry",{entry:brand.id,universe})} />
+      {details&&Object.values(details).some(Boolean)&&<p>{Object.values(details).filter(Boolean).join(" · ")}</p>}
+      <VehicleEnquiryForm type={recommendation?"recommendation":"information"} context={{
+        ...details,manufacturerId:brand.id,manufacturer:brand.name,origin:"manufacturer",entryPath:vehicleBrandPath(brand.slug),topic,universe,definitionId,variantId,
+      }} onSuccess={()=>trackVehicle("manufacturer-enquiry",{entry:brand.id,universe})}>{recommendation&&<RecommendationFields universe={universe} brandName={brand.name}/>}</VehicleEnquiryForm>
     </ModalFrame>}
   </>;
 }

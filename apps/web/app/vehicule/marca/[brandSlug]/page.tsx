@@ -34,7 +34,8 @@ const loadBrand = cache(async (slug: string, search: string) => {
 /** Normalize catalogue filters before fetching, ignoring tracking and navigation parameters. */
 async function resolveBrand({params, searchParams}: Props) {
   const [{brandSlug}, filters] = await Promise.all([params, searchParams]);
-  const models = manufacturerTab(filters.tab) === "modele";
+  const tab = manufacturerTab(filters.tab);
+  const models = tab === "modele";
   const saved = typeof filters.catalog === "string" ? new URLSearchParams(filters.catalog.slice(0,1200)) : undefined;
   const catalogue = saved ? Object.fromEntries(saved) : filters;
   const input = {
@@ -43,16 +44,17 @@ async function resolveBrand({params, searchParams}: Props) {
     univers: filters.univers ?? catalogue.univers,
   };
   const local = vehicleRepository.brand(brandSlug);
-  // Every tab displays the catalogue count. Ignore tab-specific filters unless the catalogue was saved.
+  // Keep the saved catalogue filters when requesting a secondary tab's content and count.
   const countInput = models || saved ? input : {univers: input.univers};
-  const search = local || countInput.univers
-    ? serializeVehicleQuery(parseVehicleQuery(countInput, local)).toString() : "";
-  const {brand, listing} = await loadBrand(brandSlug, search);
+  const search = serializeVehicleQuery(parseVehicleQuery(countInput, local));
+  if (!models) search.set("tab", tab);
+  const {brand, listing} = await loadBrand(brandSlug, search.toString());
   if (!brand) notFound();
   // A remote-only brand can have a different default universe and different valid filters.
   const query = parseVehicleQuery(input, brand);
-  const canonical = serializeVehicleQuery(models || saved ? query : parseVehicleQuery(countInput, brand)).toString();
-  const result = canonical === search ? listing : (await loadBrand(brandSlug, canonical)).listing;
+  const canonical = serializeVehicleQuery(models || saved ? query : parseVehicleQuery(countInput, brand));
+  if (!models) canonical.set("tab", tab);
+  const result = canonical.toString() === search.toString() ? listing : (await loadBrand(brandSlug, canonical.toString())).listing;
   return {brand, query, listing: result, params: filters};
 }
 

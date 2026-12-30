@@ -30,3 +30,7 @@ Aplică [regula pentru linkuri externe](../../../docs/adventure-hub/editorial-cr
 Verifică dacă începutul conduce la aspectul concret promis în titlu. Folosește detalii specifice locului, fraze ritmate și îndrumări practice în context, fără să repete aceeași precauție în mai multe secțiuni. Consultă [criteriile comune](../../../docs/adventure-hub/editorial-crew.md#controlul-paginii-înainte-de-aprobare).
 
 Aplică împreună cu Uzi criteriile narative din protocol. Păstrează titlul canonic dacă nu se cere schimbarea lui. Compară calificările, unitățile, citatele și negațiile cu originalul. Livrează textul revizuit lui Max. Cere lui Samu clarificarea ambiguităților tehnice înainte de simplificare.
+
+## Brand Experience Center
+
+Verifică formulările publice, sursele și lipsa promisiunilor neverificate, conform [standardului Brand Experience Center](../../../docs/design/brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.

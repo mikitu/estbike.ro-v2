@@ -1,5 +1,6 @@
 "use client";
 
+import {ExperienceEditor} from "./experience-editor";
 import { ExternalLink, Globe, Link2 } from "lucide-react";
 import { useState,type ReactNode } from "react";
 import { Field,TextField } from "../../components/operations";
@@ -51,6 +52,7 @@ export function ManufacturerEditor({data}:{data:Manufacturer}) {
       <Field name="displayName" label="Nume afișat" value={data.profile.displayName??undefined} max={120} optional/>
       <TextField name="extendedDescription" label="Descriere extinsă" value={data.profile.extendedDescription??undefined} max={4000} optional/>
     </details>
+    {!data.isDemo&&data.experienceOptions&&<ExperienceEditor data={data}/>}
   </div>;
 }
 

@@ -1,85 +1,73 @@
-import Link from "next/link";
-import { FileText } from "lucide-react";
-import { vehicleBrandPath, vehicleLink } from "../../lib/vehicles/config";
-import { mainVariant, type VehicleSearchParams } from "../../lib/vehicles/query";
-import type { VehicleBrand, VehicleDocument, VehicleEntry } from "../../lib/vehicles/types";
-import { ManufacturerEnquiry } from "./manufacturer-navigation";
-import { DetailAccessories } from "./detail-accessories";
+"use client";
+import {Bike,BookOpen,CircleArrowDown,Files,FileText,Layers,RotateCcw,Search,Settings,ShieldCheck,Wrench} from "lucide-react";
+import {WebPagination} from "../pagination";
+import {normalizeSearch} from "../../lib/shop/types";
+import {ManufacturerEnquiry} from "./manufacturer-navigation";
+import {useFinder} from "./finder-controls";
+import type {BrandProps,DocumentCatalogue,PublicDocument} from "./brand-content";
 import "./vehicle-detail.css";
 
-type LibraryProps = { brand:VehicleBrand; entries:readonly VehicleEntry[]; universe:string; catalogue?:string; params:VehicleSearchParams };
-type LibraryDocument = { document:VehicleDocument; models:{ slug:string; name:string; year:string }[] };
-
-export function ManufacturerAccessories({brand, entries, universe, params, catalogue, preferred}:LibraryProps & {preferred?:VehicleEntry}){
-  const entry=entries.find(({definition})=>definition.slug===params.model)??preferred??entries[0];
-  if(!entry)return <p className="vehicle-panel manufacturer-empty">Catalogul OEM este în pregătire.</p>;
-  const variant=entry.listing.variants.find(item=>item.id===params.varianta)
-    ??entry.listing.variants.find(item=>item.year===params.an)
-    ??mainVariant(entry.listing);
-  const years=[...new Set(entry.listing.variants.map(item=>item.year))];
-
-  return <section aria-label={"Catalog OEM "+brand.name}>
-    <form className="vehicle-form manufacturer-filters" action={vehicleBrandPath(brand.slug)}>
-      <input type="hidden" name="tab" value="accesorii" />
-      <input type="hidden" name="univers" value={universe} />
-      {catalogue&&<input type="hidden" name="catalog" value={catalogue} />}
-      <label>Selectează modelul tău {brand.name}<select key={entry.definition.id} name="model" defaultValue={entry.definition.slug}>
-        {entries.map(({definition})=><option key={definition.id} value={definition.slug}>{definition.model} · {definition.year}</option>)}
-      </select></label>
-      <label>An model<select key={variant.year} name="an" defaultValue={variant.year}>{years.map(year=><option key={year}>{year}</option>)}</select></label>
-      <label>Variantă<select key={variant.id} name="varianta" defaultValue={variant.id}>{entry.listing.variants.map(item=><option value={item.id} key={item.id}>{item.version} · {item.colour} · {item.year}</option>)}</select></label>
-      <button className="vehicle-button primary" type="submit">Aplică selecția</button>
-    </form>
-    {Boolean(entry.definition.oemAccessoryIds?.length)?<DetailAccessories key={variant.id} entry={entry} variant={variant} accessorySlugs={entry.definition.oemAccessoryIds} full initialSelection={typeof params.configuratie==="string"?params.configuratie:""} />:<p className="vehicle-panel manufacturer-empty">Momentan nu avem accesorii OEM documentate pentru această configurație.</p>}
-    <div className="vehicle-detail-links"><ManufacturerEnquiry brand={brand} universe={entry.definition.universe} topic="accesorii" definitionId={entry.definition.id} variantId={variant.id} /></div>
-  </section>;
-}
-
-function approvedDocuments(brand:VehicleBrand, entries:readonly VehicleEntry[]){
-  const documents=new Map<string,LibraryDocument>();
-  const add=(document:VehicleDocument, entry?:VehicleEntry)=>{
-    if(document.publicationStatus!=="verified"||!document.url)return;
-    const row=documents.get(document.url)??{document,models:[]};
-    if(entry&&!row.models.some(model=>model.slug===entry.definition.slug)){
-      row.models.push({slug:entry.definition.slug,name:entry.definition.model,year:entry.definition.year});
-    }
-    documents.set(document.url,row);
-  };
-  brand.documents?.forEach(document=>add(document));
-  entries.forEach(entry=>entry.definition.documents?.forEach(document=>add(document,entry)));
-  return [...documents.values()];
-}
-
-export function ManufacturerDocuments({brand,entries,params,universe,catalogue}:LibraryProps){
-  const documents=approvedDocuments(brand,entries);
-  const values=(read:(item:LibraryDocument)=>readonly string[])=>[...new Set(documents.flatMap(read))].sort((a,b)=>a.localeCompare(b,"ro"));
-  const facets=[
-    {id:"tip-document",label:"Tip document",options:values(({document})=>document.documentType?[document.documentType]:[]),match:({document}:LibraryDocument,value:string)=>document.documentType===value},
-    {id:"limba",label:"Limbă",options:values(({document})=>[document.language]),match:({document}:LibraryDocument,value:string)=>document.language===value},
-    {id:"an",label:"An model",options:values(({document,models})=>document.year?[document.year]:models.map(model=>model.year)),match:({document,models}:LibraryDocument,value:string)=>document.year===value||(!document.year&&models.some(model=>model.year===value))},
-    {id:"versiune",label:"Versiune",options:values(({document})=>document.version?[document.version]:[]),match:({document}:LibraryDocument,value:string)=>document.version===value},
-  ];
-  const matches=documents.filter(item=>(!params.model||item.models.some(model=>model.slug===params.model))&&facets.every(({id,options,match})=>{
-    const value=params[id];
-    return typeof value!=="string"||!options.includes(value)||match(item,value);
-  }));
-  return <section className="manufacturer-library">
+const labels:Record<string,string>={manual:"Manual de utilizare",technical:"Fișă tehnică",installation:"Montaj",catalogue:"Catalog",brochure:"Broșură",oem_catalogue:"Catalog OEM",warranty:"Garanție",service:"Service",certificate:"Certificat",bulletin:"Buletin tehnic",other:"Alte documente"};
+const groups:[string,typeof Bike,string[]][]=[
+  ["Toate documentele",Layers,[]],["Manuale de utilizare",Bike,["manual"]],["Ghiduri tehnice",Settings,["technical","installation","certificate"]],
+  ["Cataloage și broșuri",BookOpen,["catalogue","brochure","oem_catalogue"]],["Garanție",ShieldCheck,["warranty"]],
+  ["Întreținere și service",Wrench,["service","bulletin"]],["Alte documente",Files,["other"]]
+];
+const scopeLabel=(s:PublicDocument["scopes"][number])=>[s.name??"Document general al producătorului",s.generation,s.year,s.label].filter(Boolean).join(" · ");
+export function ManufacturerDocuments({brand,universe,data}:BrandProps&{data?:DocumentCatalogue}){
+  const f=useFinder(data?.models??[],brand.name);
+  const type=f.get("tip-document"),lang=f.get("limba"),q=f.get("cauta"),version=f.get("versiune");
+  const group=groups.find(g=>g[2][0]===f.get("grupa")&&(!type||g[2].includes(type)))??groups[0];
+  const docs=data?.items??[];
+  const matches=docs.filter(d=>(!lang||lang===d.language)&&(!version||version===d.version)&&
+    normalizeSearch([d.title,d.reference,d.description,d.language,d.version,labels[d.type],...d.scopes.map(scopeLabel)].join(" ")).includes(normalizeSearch(q))&&
+    d.scopes.some(s=>(!f.model||s.model===f.model.slug)&&(!f.year||s.year===f.year)&&(!f.variant||s.variant===f.variant.id)));
+  const filtered=matches.filter(d=>(!group[2].length||group[2].includes(d.type))&&(!type||type===d.type));
+  if(f.get("ordine")==="data")filtered.sort((a,b)=>(b.date??"").localeCompare(a.date??""));
+  const page=Math.max(1,Math.min(Math.ceil(filtered.length/8),Number.parseInt(f.get("pagina"))||1));
+  const details={...f.details,documentType:labels[type]??group[0],language:lang,version,search:q.slice(0,120)};
+  return <section className="brand-section finder docs-center">
     <h2 className="vehicle-title">Documente {brand.name}</h2>
-    {documents.length>0&&<form className="vehicle-form manufacturer-filters" action={vehicleBrandPath(brand.slug)}>
-      <input type="hidden" name="tab" value="documente" />
-      <input type="hidden" name="univers" value={universe} />
-      {catalogue&&<input type="hidden" name="catalog" value={catalogue} />}
-      <label>Model<select name="model" defaultValue={typeof params.model==="string"?params.model:""}><option value="">Toate modelele</option>{entries.map(({definition})=><option value={definition.slug} key={definition.id}>{definition.model}</option>)}</select></label>
-      {facets.filter(({options})=>options.length>0).map(({id,label,options})=><label key={id}>{label}<select name={id} defaultValue={typeof params[id]==="string"?params[id]:""}><option value="">Toate</option>{options.map(option=><option key={option}>{option}</option>)}</select></label>)}
-      <button className="vehicle-button primary">Filtrează documentele</button>
-    </form>}
-    {matches.length>0?<ul className="manufacturer-document-grid">{matches.map(({document,models})=><li className="vehicle-panel manufacturer-document" key={document.url}>
-      <FileText aria-hidden="true" /><div><h3>{document.title}</h3>
-        <p>{[brand.name,document.documentType,models.map(model=>model.name).join(", "),document.year,document.language,document.fileSize,document.version].filter(Boolean).join(" · ")}</p>
-        <p>{document.source}</p>
-        <div className="vehicle-detail-links"><a className="vehicle-text" href={document.url}>Vezi documentul</a><a className="vehicle-text" href={document.url} download>Descarcă</a></div>
+    <p className="brand-summary">Documentație, ghiduri și resurse pentru modelele {brand.name}. Selectează categoria sau folosește filtrele pentru a găsi documentele potrivite.</p>
+    {!data?<p role="alert">Documentele nu au putut fi încărcate. <button onClick={()=>location.reload()}>Reîncearcă</button></p>:<>
+    {f.garage}
+    <div className="docs-layout">
+      <nav aria-label="Categorii de documente">{groups.map(g=>{
+        const [name,Icon,types]=g;
+        const count=matches.filter(d=>!types.length||types.includes(d.type)).length;
+        if(types[0]==="other"&&!docs.some(d=>d.type==="other"))return null;
+        return <button key={name} aria-pressed={g===group} onClick={()=>f.set({grupa:types[0],"tip-document":""})}><Icon/>{name}<span>{count}</span></button>;
+      })}</nav>
+      <div className="docs-main">
+        <div className="docs-toolbar"><label><Search/><input type="search" value={q} aria-label="Caută în documente" placeholder="Caută în documente…" maxLength={120} onChange={e=>f.set({cauta:e.target.value},false,true)}/></label>
+          {f.controls.slice(0,2)}
+          <select aria-label="Tip document" value={type} onChange={e=>f.set({"tip-document":e.target.value,grupa:""})}><option value="">Tip document</option>
+            {Object.entries(labels).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select>
+          <button onClick={()=>f.set({},true)}><RotateCcw/>Resetează</button>
+        </div>
+        {(f.model||docs.length>0)&&<div className="docs-more">
+          {f.variants.length>0&&f.controls[2]}
+          {(["language","version"] as const).map(key=>{
+            const choices=Array.from(new Set(docs.map(d=>d[key]).filter(Boolean)));
+            const field=key==="language"?"limba":"versiune";
+            return choices.length>0&&<label key={key}>{key==="language"?"Limbă":"Versiune"}<select value={f.get(field)} onChange={e=>f.set({[field]:e.target.value})}><option value="">Toate</option>{choices.map(v=><option key={v}>{v}</option>)}</select></label>;
+          })}
+          {docs.length>1&&<label>Ordonează<select value={f.get("ordine")} onChange={e=>f.set({ordine:e.target.value})}><option value="">Titlu</option><option value="data">Data documentului</option></select></label>}
+        </div>}
+        <div aria-live="polite" className="docs-results">{filtered.length?<>
+          {filtered.slice((page-1)*8,page*8).map(d=><article key={d.external??d.file}>
+            <FileText/><div><h3>{d.title}</h3><p>{[labels[d.type],d.reference,d.language,d.version,d.date,d.bytes&&Math.ceil(d.bytes/1024)+" KB"].filter(Boolean).join(" · ")}</p>
+              {d.scopes.map(s=><p key={scopeLabel(s)}>{scopeLabel(s)}</p>)}{d.description&&<details><summary>Detalii</summary>{d.description}</details>}</div>
+            {d.external?<a href={d.external} target="_blank" rel="noopener noreferrer">Resursă externă ↗</a>:<a href={"/documente-showroom/"+d.file} download>Descarcă PDF</a>}
+          </article>)}
+          <WebPagination page={page} pageSize={8} total={filtered.length} href={n=>f.url({pagina:String(n)})}/>
+        </>:<div className="docs-empty">
+          <div aria-hidden><Files/><CircleArrowDown/></div>
+          <div><h3>{docs.length?"Niciun document pentru filtrele alese":"Nu există documente disponibile"}</h3>
+            <p>{docs.length?"Încearcă alte filtre sau consultă documentele generale.":"Momentan nu sunt publicate documente pentru "+brand.name+". Spune-ne pentru ce model ai nevoie de informații."}</p>
+            <ManufacturerEnquiry brand={brand} universe={universe} topic="documente" action="Solicită un document" details={details} definitionId={f.model?.id} variantId={f.variant?.id}/>
+          </div></div>}</div>
       </div>
-    </li>)}</ul>:<div className="vehicle-panel manufacturer-empty"><p>{documents.length?"Nu există documente pentru filtrele alese.":"Momentan nu sunt publicate documente verificate pentru acest producător."}</p>
-      {documents.length>0&&<Link className="vehicle-text" href={vehicleLink({univers:universe,tab:"documente"},vehicleBrandPath(brand.slug))}>Resetează filtrele</Link>}</div>}
+    </div></>}
   </section>;
 }

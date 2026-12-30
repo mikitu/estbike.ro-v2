@@ -127,3 +127,7 @@ Alege compoziția după sarcină. [Dashboardul](../../../docs/design/km0-dashboa
 ## KM0 Showroom Entity Management Standard
 
 La orice fișă de producător, model, configurație sau variantă, listare comercială, accesoriu OEM ori document Showroom, aplică standardul comun de editare împreună cu [extensia Showroom](../../../docs/design/km0/producatori/README.md). Deschide [macheta aprobată](../../../docs/design/km0/producatori/reference.png) înainte de implementare. Reia antetul compact, indicatorii cu navigare filtrată și coloana contextuală. Dimensionează câmpurile după conținut. Separă logo-urile integrale de fotografii și documente. Păstrează distincte identitatea, relația, oferta, verificarea și publicarea. Afișează o singură conversie eligibilă, cu confirmare și audit. Aplică toate corecțiile descrise în extensie și cere verificarea Uzi pe randări reale.
+
+## Brand Experience Center
+
+Pentru Web și KM0 aplică toate cele cinci referințe și regulile de administrare, conform [standardului Brand Experience Center](../../../docs/design/brand-experience.md). Consultă secțiunile Despre, Tehnologii, Accesorii OEM, Documente și Service și garanție înainte de modificări.
