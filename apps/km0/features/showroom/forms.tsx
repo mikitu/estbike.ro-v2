@@ -16,37 +16,27 @@ export function Form({kind,verb,id,tab,revision,title,heading,cancelHref,classNa
   kind:Register;verb:Command;id?:string;tab:string;revision?:number;title:string;heading?:string|false;cancelHref?:string;
   className?:string;formId?:string;confirmation?:string;configurationId?:string;children?:ReactNode;
 }) {
-  return <MutationForm title={title} heading={heading} cancelHref={cancelHref} className={className} formId={formId}
+  return <MutationForm title={title} heading={heading} cancelHref={cancelHref} className={className} formId={formId} reloadOnCancel={kind==="manufacturers"&&!!cancelHref}
     action={mutate.bind(null,kind,verb,id,tab,configurationId)} confirmation={confirmation}>
     {revision&&<input type="hidden" name="revision" value={revision}/>}
     {children}
   </MutationForm>;
 }
-export function ManufacturerFields({record,compact=false}:{record?:Manufacturer;compact?:boolean}) {
+export function ManufacturerFields() {
   return <>
     <FormGroup title="Identitate">
-      <Field name="name" label={compact?"Nume producător":"Denumire oficială"} max={120} value={record?.officialName}/>
-      {record&&!compact&&<Field name="displayName" label="Nume afișat" max={120} value={record.profile.displayName??undefined} optional/>}
-      <Slug value={record?.slug} locked={record?.slugLocked||record?.isDemo}/>
-      <Field name="country" label={compact?"Țară / regiune":"Țara de origine"} value={record?.country??undefined} max={120} optional/>
-      <Field name="website" label="Website oficial (HTTPS)" type="url" max={1500} value={record?.website??undefined} optional/>
+      <Field name="name" label="Denumire oficială" max={120}/>
+      <Slug/>
+      <Field name="country" label="Țara de origine" max={120} optional/>
+      <Field name="website" label="Website oficial (HTTPS)" type="url" max={1500} optional/>
     </FormGroup>
-    {record?.isDemo?<>
-      {record.configuredUniverses.map(universe=><input key={universe} type="hidden" name="universes" value={universe}/>)}
-      <p><strong>Universuri asociate</strong> · {record.universes.map(universe=>universeLabels[universe]).join(" · ")||"Nespecificate"}</p>
-    </>:<fieldset className="showroom-checks"><legend>Universuri asociate</legend>
-      {keys(universeLabels).map(value=><label key={value}><input type="checkbox" name="universes" value={value}
-        defaultChecked={record?.configuredUniverses.includes(value)}/>{universeLabels[value]}</label>)}
-    </fieldset>}
-    {compact?<><TextField name="description" label="Descriere" value={record?.profile.description??undefined} max={4000} optional/>
-      <details className="manufacturer-extra-fields">
-        <summary>Nume afișat și descriere extinsă</summary>
-        <Field name="displayName" label="Nume afișat" max={120} value={record?.profile.displayName??undefined} optional/>
-        <TextField name="extendedDescription" label="Descriere extinsă" value={record?.profile.extendedDescription??undefined} max={4000} optional/>
-      </details></>:<FormGroup title="Prezentare">
-        <TextField name="description" label="Descriere scurtă" value={record?.profile.description??undefined} max={4000} optional/>
-        <TextField name="extendedDescription" label="Descriere extinsă" value={record?.profile.extendedDescription??undefined} max={4000} optional/>
-      </FormGroup>}
+    <fieldset className="showroom-checks"><legend>Universuri asociate</legend>
+      {keys(universeLabels).map(value=><label key={value}><input type="checkbox" name="universes" value={value}/>{universeLabels[value]}</label>)}
+    </fieldset>
+    <FormGroup title="Prezentare">
+      <TextField name="description" label="Descriere scurtă" max={4000} optional/>
+      <TextField name="extendedDescription" label="Descriere extinsă" max={4000} optional/>
+    </FormGroup>
   </>;
 }
 function Slug({value,locked}:{value?:string;locked?:boolean}) {

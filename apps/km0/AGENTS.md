@@ -41,6 +41,8 @@ Keep staff credentials server-side, use the actual grants to present navigation 
 
 ## Showroom și Service
 
+- Pentru orice interfață Showroom deschide explicit [Picasso](../../.agents/skills/picasso-visual/SKILL.md) și [Uzi](../../.agents/skills/uzi-quality-control/SKILL.md). Aplică [KM0 Showroom Entity Management Standard](../../docs/design/km0/producatori/README.md) și inspectează referința inclusă înainte de a modifica fișele.
+
 - Reutilizează registrele, paginarea și formularele comune. Folosește referințele operaționale la afișare, iar identificatorii canonici pentru legături și comenzi.
 - Suprapunerile, calificările obligatorii, stocul și calculele de deviz sunt verificate în API. Leagă modulele de Service la aceleași fișe și explică în interfață datele lipsă.
 

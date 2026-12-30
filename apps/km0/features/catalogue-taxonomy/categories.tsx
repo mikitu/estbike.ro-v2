@@ -1,3 +1,4 @@
+import { demoValue } from "../../lib/data-scope";
 import { FilterToolbar } from "../../components/filter-toolbar";
 import Link from "next/link";
 import { ArrowUpRight, Folder, FolderOpen, Pencil, Search } from "lucide-react";
@@ -24,7 +25,9 @@ function withParams(base: string, extra: Record<string, string | undefined>) {
 export async function CategoryWorkspace({ api, principal, path, id, query }: {
   api: Km0Api; principal: Principal; path: string; id?: string; query: RegisterQuery;
 }) {
-  const categories = await loadCategories(api);
+  const allCategories = await loadCategories(api);
+  const demo = demoValue(query.demo);
+  const categories = demo === undefined ? allCategories : allCategories.filter(item => item.isDemo === (demo === "true"));
   const hierarchy = categoryHierarchy(categories);
   const explicit = reference(id === "nou" ? query.categoryId : id ?? query.categoryId);
   const category = explicit ? hierarchy.byId.get(explicit) : hierarchy.roots[0];
@@ -34,7 +37,7 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
   const canManage = hasAllPermissions(principal, grants.category);
   const create = id === "nou";
   const edit = Boolean(!create && category && (query.edit === "1" || reference(id)));
-  const categoryBase = categoryHref(path, category?.id, pane, tree);
+  const categoryBase = categoryHref(path, category?.id, pane, tree, demo);
   const back = withParams(categoryBase, { q: search.q, offset: search.offset ? String(search.offset) : undefined });
   const productsHref = category ? "/operatiuni/produse?categoryId=" + category.id : undefined;
   const [counts, observed, products, brands] = await Promise.all([
@@ -49,11 +52,11 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
   const attributeTotal = observed && !observed.hasMore && !observed.offset ? observedGroups(observed.items).length : undefined;
   const brandNames = new Map(brands.map(brand => [brand.id, brand.name]));
   const parents = category ? hierarchy.ancestors.get(category.id) ?? [] : [];
-  const paginationState = { categoryId: category?.id, tree, view: pane === "produse" ? pane : undefined };
+  const paginationState = { demo, categoryId: category?.id, tree, view: pane === "produse" ? pane : undefined };
   return <>
     <p className="taxonomy-intro">Gestionează ierarhia categoriilor și consultă datele produselor asociate.</p>
     <div className="taxonomy-layout">
-      <CategoryTree categories={categories} counts={counts} selected={category?.id} path={path} pane={pane} initialSearch={tree}
+      <CategoryTree allCategories={allCategories} demo={demo} categories={categories} counts={counts} selected={category?.id} path={path} pane={pane} initialSearch={tree}
         create={canManage ? withParams(path + "/nou", paginationState) : undefined} />
       <div className="taxonomy-detail">
         {category ? <>
@@ -72,9 +75,9 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
             <CategoryInformation category={category} parents={parents} count={count || undefined} />
           </section>
           <nav className="taxonomy-subtabs" aria-label="Secțiunile categoriei">
-            <Link href={categoryHref(path, category.id, "atribute", tree)} scroll={false} prefetch={false}
+            <Link href={categoryHref(path, category.id, "atribute", tree, demo)} scroll={false} prefetch={false}
               aria-current={pane === "atribute" ? "page" : undefined}>Atribute {attributeTotal !== undefined && `(${counted(attributeTotal)})`}</Link>
-            <Link href={categoryHref(path, category.id, "produse", tree)} scroll={false} prefetch={false}
+            <Link href={categoryHref(path, category.id, "produse", tree, demo)} scroll={false} prefetch={false}
               aria-current={pane === "produse" ? "page" : undefined}>Produse {count && `(${countLabel(count)})`}</Link>
           </nav>
           {pane === "atribute" && observed && <section className="table-card taxonomy-table-card">
@@ -93,6 +96,7 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
               resetHref={withParams(categoryBase,{limit:String(products.limit)})}>
               <input type="hidden" name="limit" value={products.limit} />
               <input type="hidden" name="categoryId" value={category.id} /><input type="hidden" name="view" value="produse" />
+              {demo && <input type="hidden" name="demo" value={demo} />}
               {tree && <input type="hidden" name="tree" value={tree} />}
               <label className="taxonomy-search"><Search size={17} aria-hidden="true" /><input type="search" name="q" defaultValue={search.q}
                 placeholder="Caută produs sau SKU…" maxLength={120} aria-label="Caută produs sau SKU" /></label>
@@ -111,7 +115,7 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
           </section>}
         </> : <section className="table-card taxonomy-empty">
           <Folder size={25} aria-hidden="true" /><h2>{categories.length ? "Categoria nu a fost găsită" : "Nicio categorie disponibilă"}</h2>
-          <p>{categories.length ? "Alege o categorie din arbore." : "Categoriile create în catalog vor apărea aici."}</p>
+          <p>{categories.length ? "Alege o categorie din arbore." : demo ? "Schimbă filtrul pentru tipul datelor." : "Categoriile create în catalog vor apărea aici."}</p>
         </section>}
       </div>
     </div>
@@ -121,7 +125,7 @@ export async function CategoryWorkspace({ api, principal, path, id, query }: {
         {!create && <><input type="hidden" name="expectedName" value={category?.name ?? ""} />
           {pane === "produse" && <input type="hidden" name="categoryView" value={pane} />}</>}
         <Field name="name" label="Nume categorie" max={120} value={create ? undefined : category?.name} />
-        {create && <ParentPicker options={categories.map(item => ({
+        {create && <ParentPicker options={allCategories.map(item => ({
           id: item.id, name: [...(hierarchy.ancestors.get(item.id) ?? []).map(parent => parent.name), item.name].join(" / "),
         }))} />}
         <p className="taxonomy-soft">{create ? "Identificatorul URL se generează automat la salvare." : `Identificator URL existent: ${category?.slug ?? "—"}.`}</p>

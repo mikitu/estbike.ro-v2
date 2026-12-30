@@ -27,7 +27,7 @@ const manufacturerRows = `SELECT m.id,coalesce(nullif(m.profile->>'displayName',
   ARRAY(SELECT DISTINCT u FROM unnest(m.universes || ARRAY(SELECT v.universe FROM vehicles v WHERE v.manufacturer_id=m.id AND ($1 OR NOT v.is_demo))) u ORDER BY u) AS universes,
   COALESCE(m.relationship->>'status','unknown') AS "relationshipStatus",
   m.profile->>'website' AS website,m.profile->>'country' AS country,${image('m','manufacturer_id')} AS "assetId",
-  jsonb_build_object('description',m.description)||m.profile AS profile,
+  jsonb_build_object('description',m.description)||(m.profile - 'formerIds' - 'formerSlugs') AS profile,
   CASE WHEN $2 THEN m.relationship ELSE NULL END AS relationship,m.slug_locked AS "slugLocked",
   counts.*, (SELECT count(*)::int FROM showroom_references d JOIN vehicle_variants w ON w.id=d.vehicle_variant_id
     JOIN vehicles v ON v.id=w.vehicle_id WHERE v.manufacturer_id=m.id AND d.kind<>'oem' AND d.active AND ($1 OR NOT(v.is_demo OR w.is_demo)))
@@ -47,21 +47,24 @@ const years = `ARRAY(SELECT DISTINCT year FROM (
   SELECT y.model_year AS year FROM vehicle_model_years y WHERE y.vehicle_id=v.id
   UNION SELECT w.model_year FROM vehicle_variants w WHERE w.vehicle_id=v.id AND ($1 OR NOT w.is_demo)
   ) years ORDER BY year)`;
-const modelRows = `SELECT v.id,v.model AS name,v.slug,v.published_at AS "publishedAt",v.updated_at AS "updatedAt",
+// Document applicability is expensive and never participates in model filters.
+const modelDocuments = (id:"records.id"|"v.id") => `(SELECT count(*)::int FROM showroom_references d JOIN vehicle_variants w ON w.id=d.vehicle_variant_id
+    WHERE w.vehicle_id=${id} AND d.kind<>'oem' AND d.active AND ($1 OR NOT w.is_demo))
+  + ${documentCount(`${id}=coalesce(d.vehicle_id,(SELECT dw.vehicle_id FROM vehicle_variants dw WHERE dw.id=d.variant_id AND ($1 OR NOT dw.is_demo)))`,
+    `cm.id=${id} AND ($1 OR NOT coalesce(cv.is_demo,false))`)}`;
+const modelRows = (documents:boolean) => `SELECT v.id,v.model AS name,v.slug,v.published_at AS "publishedAt",v.updated_at AS "updatedAt",
+  CASE WHEN m.is_demo THEN 'manufacturers' END AS "demoParent",
   (v.is_demo OR m.is_demo) AS "isDemo",v.revision,${modelState} AS status,v.slug_locked AS "slugLocked",
   m.id AS "manufacturerId",coalesce(nullif(m.profile->>'displayName',''),m.name) AS manufacturer,
   v.universe,CASE WHEN $1 AND v.is_demo AND v.discipline IS NULL AND NOT(v.profile ? 'description') THEN (
-    SELECT nullif(btrim(payload->>'segment'),'') FROM frontend_demo_records
+    SELECT canonical_vehicle_discipline(payload->>'segment') FROM frontend_demo_records
     WHERE collection='vehicles' AND canonical_id=v.id AND length(payload->>'segment')<=120 ORDER BY ordinal,source_key LIMIT 1
   ) ELSE v.discipline END AS discipline,${image('v','vehicle_id')} AS "assetId",${image('m','manufacturer_id')} AS "logoId",
   ${years} AS years, ARRAY(SELECT g.name FROM vehicle_generations g WHERE g.vehicle_id=v.id ORDER BY g.production_start NULLS LAST,g.name) AS generations,
   v.profile,v.technical_specs AS specifications,m.published_at IS NOT NULL AND m.archived_at IS NULL AS "manufacturerPublished",
   m.archived_at IS NOT NULL AS "manufacturerArchived",
   1 AS models,counts.*,
-  (SELECT count(*)::int FROM showroom_references d JOIN vehicle_variants w ON w.id=d.vehicle_variant_id
-    WHERE w.vehicle_id=v.id AND d.kind<>'oem' AND d.active AND ($1 OR NOT w.is_demo))
-  + ${documentCount(`v.id=coalesce(d.vehicle_id,(SELECT dw.vehicle_id FROM vehicle_variants dw WHERE dw.id=d.variant_id AND ($1 OR NOT dw.is_demo)))`,
-    'cm.id=v.id AND ($1 OR NOT coalesce(cv.is_demo,false))')} AS "documentCount"
+  ${documents ? modelDocuments("v.id") : "NULL::integer"} AS "documentCount"
   FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id
   CROSS JOIN LATERAL (SELECT (v.profile->>'assetId')::uuid AS v_image,(m.profile->>'assetId')::uuid AS m_image) a_primary
   CROSS JOIN LATERAL (SELECT count(w.id)::int AS variants,count(l.id)::int AS listings,
@@ -82,6 +85,7 @@ const childCommon = `v.id AS "modelId",v.model,m.id AS "manufacturerId",m.name A
 const configStatus = `COALESCE(w.publication_state,CASE WHEN ${visibleModel} THEN 'published' ELSE 'draft' END)`;
 const listingStatus = `COALESCE(l.publication_state,CASE WHEN ${visibleVariant} THEN 'published' ELSE 'draft' END)`;
 const configRows = `SELECT w.id,${childCommon},${configStatus} AS status,(${visibleModel}) AS "parentPublished",
+  CASE WHEN m.is_demo THEN 'manufacturers' WHEN v.is_demo THEN 'models' END AS "demoParent",
   (m.is_demo OR v.is_demo OR w.is_demo) AS "isDemo",w.revision,w.updated_at AS "updatedAt",w.publication_state IS NULL AS legacy,
   w.specifications,v.technical_specs AS "inheritedSpecifications",${years} AS years,
   l.id AS "listingId",CASE WHEN l.id IS NOT NULL THEN ${listingStatus} END AS "listingStatus",
@@ -113,7 +117,7 @@ const listingRows = `SELECT l.id,${childCommon},w.id AS "variantId",${listingSta
 
 type Filters = z.infer<typeof manufacturerFilters> | z.infer<typeof modelFilters> | z.infer<typeof configurationFilters> | z.infer<typeof listingFilters>;
 export type Register = 'manufacturers'|'models'|'configurations'|'listings';
-const rowsByRegister = { manufacturers:manufacturerRows,models:modelRows,configurations:configRows,listings:listingRows };
+const rowsByRegister = { manufacturers:manufacturerRows,models:modelRows(true),configurations:configRows,listings:listingRows };
 const totals = {
   manufacturers:`count(*)::int AS total,count(*) FILTER(WHERE status='published')::int AS published,
     count(*) FILTER(WHERE status='draft')::int AS draft,count(*) FILTER(WHERE "relationshipStatus"='active')::int AS active,
@@ -157,7 +161,13 @@ export async function showroomPage(db:Database,register:Register,filters:Filters
   if ('models' in filters) add("(models>0)=(@='yes')",filters.models);
   if ('manufacturerId' in filters) add('"manufacturerId"=@',filters.manufacturerId);
   if ('modelId' in filters) add('"modelId"=@',filters.modelId);
-  if ('discipline' in filters) add('strpos(lower(coalesce(discipline,\'\')),lower(@))>0',filters.discipline);
+  // Imported models use discipline for the type. Demo models keep the riding segment separately.
+  if ('vehicleType' in filters) add(`universe='atv-ssv' AND
+    CASE WHEN lower(btrim(discipline)) IN ('atv','ssv','utv') THEN lower(btrim(discipline))
+      WHEN "isDemo" THEN (SELECT lower(btrim(payload->>'typeId')) FROM frontend_demo_records
+        WHERE collection='vehicles' AND canonical_id=source.id ORDER BY ordinal,source_key LIMIT 1)
+    END = @`,filters.vehicleType);
+  if ('excludeDiscipline' in filters) add("strpos(lower(coalesce(discipline,'')),lower(@))=0",filters.excludeDiscipline);
   if ('generation' in filters) add(models?'EXISTS(SELECT 1 FROM unnest(generations) g WHERE strpos(lower(g),lower(@))>0)':
     'strpos(lower(coalesce(generation,\'\')),lower(@))>0',filters.generation);
   if ('year' in filters && filters.year && filters.year!=='all') add(models?'@::smallint=ANY(years)':'"modelYear"=@::smallint',filters.year);
@@ -169,22 +179,30 @@ export async function showroomPage(db:Database,register:Register,filters:Filters
   if ('availability' in filters) add("coalesce(availability,'unknown')=@",filters.availability);
   if ('attention' in filters) add("(cardinality(blocking)>0 OR availability IS NULL)=(@='yes')",filters.attention);
 
+  // Offer alternatives from the full result set before applying the selected discipline.
+  const disciplineScope=sqlFilters.join(' AND ');
+  if ('discipline' in filters) add(models
+    ? "lower(btrim(discipline))=lower(btrim(@))"
+    : "strpos(lower(coalesce(discipline,'')),lower(@))>0",filters.discipline);
+
   const sort=filters.sort??'name';
   const order=(manufacturer
     ? manufacturerOrdering[sort as keyof typeof manufacturerOrdering]
     : (models?ordering:childOrdering)[sort as keyof typeof ordering])+',id';
   const {limit,offset}=filters;
   const where=sqlFilters.length?'WHERE '+sqlFilters.join(' AND '):'';
-  const {rows:[data]}=await db.pool.query(`WITH source AS MATERIALIZED (${rowsByRegister[register]}),
+  const {rows:[data]}=await db.pool.query(`WITH source AS MATERIALIZED (${models?modelRows(false):rowsByRegister[register]}),
     filtered AS (SELECT * FROM source ${where}),
     records AS (SELECT * FROM filtered ORDER BY ${order} LIMIT $${values.length+1} OFFSET $${values.length+2})
     SELECT (SELECT to_jsonb(s) FROM (SELECT ${totals[register]} FROM filtered) s)${models?`
-      || jsonb_build_object('disciplines',ARRAY(SELECT DISTINCT discipline FROM source
-        WHERE nullif(btrim(discipline),'') IS NOT NULL${filters.scope==='demo'?' AND "isDemo"':''} ORDER BY discipline),
+      || jsonb_build_object('disciplines',ARRAY(
+        SELECT min(btrim(discipline) COLLATE "C") FROM source
+        WHERE nullif(btrim(discipline),'') IS NOT NULL${disciplineScope?' AND '+disciplineScope:''}
+        GROUP BY lower(btrim(discipline)) ORDER BY lower(btrim(discipline))),
         'generations',ARRAY(SELECT DISTINCT g.name FROM source CROSS JOIN LATERAL unnest(generations) AS g(name)
         ${filters.scope==='demo'?'WHERE "isDemo"':''} ORDER BY g.name))`:''} AS summary,
       (SELECT count(*)::int FROM filtered) AS total,
-      coalesce((SELECT jsonb_agg(to_jsonb(records)${models?` || jsonb_build_object('demoImage',
+      coalesce((SELECT jsonb_agg(to_jsonb(records)${models?` || jsonb_build_object('documentCount',${modelDocuments('records.id')},'demoImage',
         CASE WHEN $1 AND "isDemo" AND "assetId" IS NULL THEN (
           SELECT payload #>> '{gallery,0}' FROM frontend_demo_records
           WHERE collection='vehicles' AND canonical_id=records.id ORDER BY ordinal,source_key LIMIT 1

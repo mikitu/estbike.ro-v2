@@ -1,3 +1,5 @@
+import { registerCounts } from "../../lib/register-counts";
+import { demoChoices, demoValue } from "../../lib/data-scope";
 import { PlaceEditor } from "./place-editor";
 import { Register, Badge, Identity, editorialStates, partnerStates, requestStates } from "./register";
 import { DashboardThumbnail } from "../../components/dashboard-thumbnail";
@@ -39,6 +41,7 @@ const word = (value:string|undefined) => value?.trim().slice(0,200)||undefined;
 const filterSelect = (name:string,label:string,values:Record<string,string>,value?:string) =>
   <label>{label}<select name={name} defaultValue={value??""}><option value="">Toate</option>
     {Object.entries(values).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label>;
+const dataFilter = (query:Query) => filterSelect("demo","Tipul datelor",demoChoices,demoValue(query.demo));
 const universeFilter = (query:Query) => filterSelect("universe","Univers",universeLabels,query.universe);
 const open = (path:string,label:string) => <IconAction href={path} label={label}><ChevronRight size={16}/></IconAction>;
 const state = (value:string|null) => value ? (statusLabels as Record<string,string>)[value]??value : "—";
@@ -66,7 +69,7 @@ export async function AdventureWorkspace(props:Props) {
           organisers={organisers?.items??[]}/>;
       return <PlaceEditor record={record} kind={kind} path={path} tab={query.tab}>{body}</PlaceEditor>;
     } else {
-      const filters:Params<"listAdventureRecords">={...pageQuery(query),q:word(query.q),universe:universe(query),publication:publication(query),
+      const filters:Params<"listAdventureRecords">={...pageQuery(query),demo:demoValue(query.demo),q:word(query.q),universe:universe(query),publication:publication(query),
         sort:query.sort==="title"?"title":query.sort==="featured"?"featured":"updated"};
       const page=await api.get("/v1/staff/adventure/content/{kind}",{params:{kind},query:filters});
       const columns=kind==="destination"?["Destinație","Universuri","Trasee","Experiențe"]:
@@ -77,7 +80,7 @@ export async function AdventureWorkspace(props:Props) {
         actions={canManage&&<ActionLink primary href={path+"/nou"}>Adaugă fișă</ActionLink>}
         filters={<>
         <div>Denumire<SearchInput name="q" label="Caută în registru" defaultValue={query.q} placeholder="Caută după denumire"/></div>
-        {universeFilter(query)}{filterSelect("publication","Publicare",publicationLabels,query.publication)}
+        {universeFilter(query)}{dataFilter(query)}{filterSelect("publication","Publicare",publicationLabels,query.publication)}
         {filterSelect("sort","Sortare",{updated:"Ultima modificare",title:"Denumire",featured:"Recomandate"},query.sort??"updated")}
         </>} columns={[...columns,"Publicare","Actualizat","Acțiuni"]}
         rows={page.items.map(item=>{
@@ -89,7 +92,7 @@ export async function AdventureWorkspace(props:Props) {
               String(d.difficulty??"—"),<Badge key="access" value={item.access}>{state(item.access)}</Badge>,<Badge key="check" value={item.verification}>{state(item.verification)}</Badge>]:
               [item.organiser??"—",<Badge key="op" value={String(d.operationalStatus??"")}>{state(typeof d.operationalStatus==="string"?d.operationalStatus:null)}</Badge>,RomanianDate(item.nextSession),
                 <span key="mode">{state(typeof d.mode==="string"?d.mode:null)}<small>{state(typeof d.pricing==="string"?d.pricing:null)}</small></span>];
-          return {key:item.id,cells:[<Identity key="title" name={item.title} detail={String(detail??"")}
+          return {key:item.id,cells:[<Identity key="title" name={item.title} detail={[detail,item.isDemo?"Demo":null].filter(Boolean).join(" · ")}
             media={<DashboardThumbnail src={item.hero?adventureAsset(item.hero.reference,item.hero.id):undefined}/>}/>,universes||"—",...values,
             <Badge key="status" value={item.publication}>{publicationLabels[item.publication]}</Badge>,RomanianDate(item.updatedAt),open(path+"/"+item.id,"Deschide "+item.title)]};
         })}/>;
@@ -107,12 +110,12 @@ export async function AdventureWorkspace(props:Props) {
       const relationship=(["prospective","active","inactive"] as const).find(v=>v===query.relationship);
       const verified=partnerStates.find(([v])=>v===query.verified)?.[0];
       const q=word(query.q);
-      const page=await api.get("/v1/staff/adventure/organisers",{query:{...pageQuery(query),q,relationship,verified}});
+      const page=await api.get("/v1/staff/adventure/organisers",{query:{...pageQuery(query),q,relationship,demo:demoValue(query.demo),verified}});
       return <Register section={section} path={path} query={query} page={page} field="verified" choices={partnerStates}
-        count={value=>api.get("/v1/staff/adventure/organisers",{query:{q,relationship,verified:value,limit:1}})}
+        count={value=>api.get("/v1/staff/adventure/organisers",{query:{q,relationship,demo:demoValue(query.demo),verified:value,limit:1}})}
         actions={canManage&&<ActionLink primary href={path+"/nou"}>Adaugă organizator</ActionLink>}
         filters={<><div>Organizator<SearchInput name="q" label="Organizator" defaultValue={q} placeholder="Caută după nume"/></div>
-          {filterSelect("verified","Verificare",{true:"Verificat",false:"În evaluare"},verified)}
+          {dataFilter(query)}{filterSelect("verified","Verificare",{true:"Verificat",false:"În evaluare"},verified)}
           {filterSelect("relationship","Relație",{prospective:"În discuție",active:"Activă",inactive:"Inactivă"},relationship)}</>}
         columns={["Organizator","Tip","Verificare","Relație","Acțiuni"]}
         rows={page.items.map(item=>({key:item.id,cells:[<Identity key="name" name={item.name}/>,({estbike:"EST BIKE",guide:"Ghid",club:"Club",provider:"Furnizor"} as Record<string,string>)[item.kind],
@@ -195,14 +198,14 @@ async function Calendar({api,path,id,query,principal}:Props,canManage:boolean) {
   }
   const status=["scheduled","open","cancelled","completed","postponed"].find(value=>value===query.status) as Params<"listAdventureSessions">["status"];
   return <ExperienceCalendar api={api} path={path} manage={canManage} query={query} paging={pageQuery(query)}
-    filters={{universe:universe(query),organiserId:word(query.organiserId),locationId:word(query.locationId),
+    filters={{demo:demoValue(query.demo),universe:universe(query),organiserId:word(query.organiserId),locationId:word(query.locationId),
       experienceId:word(query.experienceId),status,upcoming:query.upcoming==="true"?"true":undefined}}
-    toolbar={(view,selected)=>
-    <FilterToolbar key={JSON.stringify(query)} path={path} label="Filtre calendar" automatic resetHref={path+"?view="+view+"&date="+selected} className="cal-filters">
+    toolbar={(view,selected,page)=>
+    <FilterToolbar counts={registerCounts(page,"universe demo upcoming organiserId locationId status")} key={JSON.stringify(query)} path={path} label="Filtre calendar" automatic resetHref={path+"?view="+view+"&date="+selected} className="cal-filters">
     <input type="hidden" name="view" value={view}/><input type="hidden" name="date" value={selected}/>
     {query.experienceId&&<input type="hidden" name="experienceId" value={query.experienceId}/>}
     {!query.experienceId&&universeFilter(query)}
-    {filterSelect("upcoming","Perioadă",{true:"Sesiuni viitoare"},query.upcoming)}
+    {dataFilter(query)}{filterSelect("upcoming","Perioadă",{true:"Sesiuni viitoare"},query.upcoming)}
     <Options name="organiserId" label="Organizator" items={organisers.items} value={query.organiserId}/>
     {locations.length>0&&<Options name="locationId" label="Locație" items={locations} value={query.locationId}/>}
     {filterSelect("status","Stare",Object.fromEntries(["scheduled","open","cancelled","completed","postponed"].map(value=>[value,state(value)])),query.status)}
@@ -239,7 +242,7 @@ async function Enquiries({api,path,id,query,principal}:Props) {
   const kind=destinationId?undefined:["interest","information","participation"].find(value=>value===query.kind) as Params<"listAdventureEnquiries">["kind"];
   const participation=!destinationId&&(query.participation==="confirmed"||query.participation==="cancelled")?query.participation:undefined;
   const scope=destinationId?`?destinationId=${encodeURIComponent(destinationId)}`:"";
-  const filters:Params<"listAdventureEnquiries">={...pageQuery(query),q:word(query.q),status,kind,participation,
+  const filters:Params<"listAdventureEnquiries">={...pageQuery(query),demo:demoValue(query.demo),q:word(query.q),status,kind,participation,
     experienceId:word(query.experienceId),universe:universe(query),pending:query.pending==="true"?"true":undefined,
     sessionId:destinationId?undefined:word(query.sessionId),destinationId};
   const page=await api.get("/v1/staff/adventure/enquiries",{query:filters});
@@ -253,7 +256,7 @@ async function Enquiries({api,path,id,query,principal}:Props) {
     {destinationId&&<input type="hidden" name="destinationId" value={destinationId}/>}
     <div>Căutare<SearchInput name="q" label="Caută solicitări" defaultValue={query.q} placeholder="Nume, referință, experiență sau sesiune"/></div>
     {!destinationId&&universeFilter(query)}
-    {filterSelect("pending","Flux",{true:"În lucru"},query.pending)}
+    {dataFilter(query)}{filterSelect("pending","Flux",{true:"În lucru"},query.pending)}
     {filterSelect("status","Stare solicitare",{new:"Noi",review:"În evaluare",waiting:"Așteaptă clientul",closed:"Închise"},query.status)}
     {!destinationId&&filterSelect("kind","Tip",{interest:"Interes",information:"Detalii",participation:"Participare"},query.kind)}
     {!destinationId&&filterSelect("participation","Participare",{confirmed:"Confirmată",cancelled:"Anulată"},query.participation)}

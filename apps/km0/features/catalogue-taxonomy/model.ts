@@ -14,8 +14,9 @@ export function normalize(text: string) {
   return text.toLocaleLowerCase("ro").normalize("NFD").replace(/\p{Diacritic}/gu, "").trim();
 }
 
-export function categoryHref(path: string, id?: string, pane?: CategoryPane, query?: string) {
+export function categoryHref(path: string, id?: string, pane?: CategoryPane, query?: string, demo?: string) {
   const params = new URLSearchParams();
+  if (demo) params.set("demo", demo);
   if (id) params.set("categoryId", id);
   if (pane === "produse") params.set("view", "produse");
   if (query) params.set("tree", query);

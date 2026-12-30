@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import type { CountLoader } from "../lib/register-counts";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { FilterToolbar } from "./filter-toolbar";
 
 export type RegistryFilter = { key: string; label: string; href: string; advanced: boolean };
 
-export function RegistryFilterBar({ path, label, resetHref, search, context, children, advanced, active = [], sort, total, clearOnChange, resetFields }: {
+export function RegistryFilterBar({ counts, path, label, resetHref, search, context, children, advanced, active = [], sort, total, clearOnChange, resetFields }: {
+  counts?: CountLoader;
   path: string;
   label: string;
   resetHref: string;
@@ -25,7 +27,7 @@ export function RegistryFilterBar({ path, label, resetHref, search, context, chi
   const id = useId();
   const advancedCount = active.filter(filter => filter.advanced).length;
   const open = expanded ?? advancedCount > 0;
-  return <FilterToolbar path={path} label={label} resetHref={resetHref} showReset={false} automatic
+  return <FilterToolbar counts={counts} path={path} label={label} resetHref={resetHref} showReset={false} automatic
     clearOnChange={clearOnChange} resetFields={resetFields} className="registry-filter-bar">
     {context}
     <div className="registry-filter-grid">

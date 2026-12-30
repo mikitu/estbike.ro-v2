@@ -1,3 +1,4 @@
+import { rememberRegister } from "./register-count-model";
 import { randomUUID } from "node:crypto";
 import { apiTransport } from "../../../packages/api-client";
 import type { paths } from "../../../packages/contracts/api";
@@ -72,7 +73,10 @@ export function createKm0Api(baseUrl: string, token: string) {
       return send<Reply<paths["/v1/public/compatibility"]["get"]>>("/v1/public/compatibility?" + search, {}, { requestId: randomUUID() });
     },
     get<P extends Route<"get">>(path: P, options: Options<paths[P]["get"]>) {
-      return call<Reply<paths[P]["get"]>>("GET", path, options);
+      return call<Reply<paths[P]["get"]>>("GET", path, options).then(page => {
+        rememberRegister(page,path,options.params,options.query);
+        return page;
+      });
     },
     patch<P extends Route<"patch">>(path: P, options: Options<paths[P]["patch"]>) {
       return call<Reply<paths[P]["patch"]>>("PATCH", path, options);

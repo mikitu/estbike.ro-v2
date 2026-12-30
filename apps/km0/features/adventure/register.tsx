@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import {
   Archive,
   BookOpen,
@@ -118,7 +119,7 @@ export async function Register<T extends string>({
       <div className="hub-register" data-section={section}>
         <QueueMetrics items={metrics} label={"Filtre după stare · " + label} />
         <QueueFilters summary={selectedFilters === 1 ? "Un filtru activ" : selectedFilters ? String(selectedFilters) + " active" : "Toate"}>
-          <FilterToolbar
+          <FilterToolbar counts={registerCounts(page,"universe demo publication verified relationship pending status kind participation organiserId experienceId sessionId")}
             key={JSON.stringify([query[field],query.sort,query.sessionId,query.experienceId])}
             automatic
             path={path}

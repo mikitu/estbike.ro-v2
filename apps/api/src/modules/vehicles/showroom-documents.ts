@@ -23,6 +23,7 @@ const projection=`a.id,a.title,a.document_type AS type,a.reference,coalesce(a.de
   coalesce(a.language,'') AS language,to_char(a.original_date,'YYYY-MM-DD') AS "originalDate",coalesce(a.version_label,'') AS "versionLabel",
   coalesce(a.provenance,'') AS provenance,coalesce(a.rights_reference,'') AS "rightsReference",a.visibility,a.external_url AS "externalUrl",
   a.revision,${classification} AS status,a.updated_at AS "updatedAt",a.created_at AS "createdAt",a.filename,a.publication_sealed AS sealed,
+  (a.object_key IS NOT NULL) AS "hasStoredFile",
   (a.object_key IS NOT NULL OR a.external_url IS NOT NULL) AS "sourceAvailable",a.supersedes_id AS "supersedesId",a.superseded_at AS "supersededAt",
   ((SELECT count(*)::int FROM showroom_document_applicability d WHERE d.document_id=a.id)
     + CASE WHEN num_nonnulls(a.manufacturer_id,a.vehicle_id,a.variant_id)>0 THEN 1 ELSE 0 END) AS "associationCount",

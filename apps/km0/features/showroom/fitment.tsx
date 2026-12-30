@@ -1,3 +1,5 @@
+import { registerCounts } from "../../lib/register-counts";
+import { demoChoices, demoValue } from "../../lib/data-scope";
 import Link from "next/link";
 import { CircleHelp, Eye, Layers, Package, Pencil, Plus, ShieldCheck } from "lucide-react";
 import type { operations } from "../../../../packages/contracts/api";
@@ -44,11 +46,11 @@ export async function ModelFitment({api,principal,query,model,list}:{model:Model
   const state={list,tab:"compatibilitate"};
   const base=link(path,state);
   const filters:Filters={
-    ...pageQuery(query.offset,query.limit),q:query.q?.trim().slice(0,120)||undefined,
+    ...pageQuery(query.offset,query.limit),demo:demoValue(query.demo),q:query.q?.trim().slice(0,120)||undefined,
     configurationId:reference(query.configurationId),categoryId:reference(query.categoryId),
     view:option(views,query.view),verdict:option(fitmentVerdicts,query.verdict),verification:option(fitmentStates,query.verification),
   };
-  const retained={...state,q:filters.q,configurationId:filters.configurationId,categoryId:filters.categoryId,view:filters.view,
+  const retained={...state,demo:filters.demo,q:filters.q,configurationId:filters.configurationId,categoryId:filters.categoryId,view:filters.view,
     verdict:filters.verdict,verification:filters.verification,limit:String(filters.limit),offset:filters.offset?String(filters.offset):undefined};
   const back=link(path,retained);
   const mode=query.fitment==="new"?"new":query.fitment==="edit"?"edit":"view";
@@ -81,11 +83,12 @@ export async function ModelFitment({api,principal,query,model,list}:{model:Model
     {query.fitmentSaved==="1"&&<p role="status" className="notice">Asocierea a fost actualizată.</p>}
     {page.configurations.length===0&&<Feedback title="Adaugă întâi o configurație">Aplicabilitatea se stabilește pe configurațiile existente ale modelului.</Feedback>}
     <section className="table-card showroom-table-card" aria-label="Registru compatibilități">
-      <RegistryFilterBar path={path} label="Filtre compatibilități" resetHref={link(path,{...state,limit:retained.limit})} total={page.total}
+      <RegistryFilterBar counts={registerCounts(page,"configurationId categoryId verdict verification demo")} path={path} label="Filtre compatibilități" resetHref={link(path,{...state,limit:retained.limit})} total={page.total}
         context={<><input type="hidden" name="tab" value={state.tab}/><input type="hidden" name="list" value={list}/>
           <input type="hidden" name="limit" value={page.limit}/><input type="hidden" name="view" value={filters.view??""}/></>}
         search={<SearchInput name="q" label="Caută produse compatibile" placeholder="Caută produs, SKU, EAN sau referință OEM…" defaultValue={filters.q} maxLength={120}/>}
         advanced={<Drop name="verification" label="Verificare" title="Toate stările de verificare" current={filters.verification} options={fitmentStates}/>}>
+        <Drop name="demo" label="Tipul datelor" title="Toate" current={filters.demo} options={demoChoices}/>
         <Drop name="configurationId" label="Configurație" title="Toate" current={filters.configurationId}
           options={Object.fromEntries(page.configurations.map(config=>[config.id,config.name+" · "+config.year]))}/>
         <Drop name="categoryId" label="Categorie" title="Toate" current={filters.categoryId}

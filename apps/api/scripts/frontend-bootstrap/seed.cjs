@@ -28,8 +28,8 @@ function assertBootstrapTarget(env = process.env) {
 async function project(connection, table, row, fields) {
   const keys = Object.keys(fields);
   const params = keys.map((_, index) => '$' + (index + 2));
-  const assignments = keys.map(key => table === 'vehicles' && key === 'model'
-    ? "model = CASE WHEN vehicles.profile ? 'description' THEN vehicles.model ELSE EXCLUDED.model END"
+  const assignments = keys.map(key => table === 'vehicles' && ['model', 'discipline'].includes(key)
+    ? `${key} = CASE WHEN vehicles.profile ? 'description' THEN vehicles.${key} ELSE EXCLUDED.${key} END`
     : key + ' = EXCLUDED.' + key);
   const id = fixtureId(row.collection, row.key);
   let result;
@@ -48,11 +48,14 @@ async function project(connection, table, row, fields) {
     throw error;
   }
   if (!result.rowCount) {
-    // Reuse an audited conversion without rewriting its operational fields.
+    // Reuse only the identity of an explicitly converted fixture. Never rewrite its operational fields.
+    const kind = { manufacturers: 'manufacturers', vehicles: 'models', vehicle_variants: 'configurations' }[table];
     const action = table === 'products' ? 'catalogue.bulk.convertDemo'
-      : table === 'product_variants' ? 'catalogue.variant.convertDemo' : null;
+      : table === 'product_variants' ? 'catalogue.variant.convertDemo'
+      : kind && 'showroom.' + kind + '.convert_demo';
     if (!action || !(await connection.query(
-      'SELECT 1 FROM audit_events WHERE resource_id=$1 AND action=$2 LIMIT 1', [id, action],
+      'SELECT 1 FROM audit_events WHERE resource_id=$1 AND action=$2 LIMIT 1',
+      [id, action],
     )).rowCount) throw new Error('Refusing to overwrite a non-demo canonical record in ' + table);
   }
   row.canonicalId = id;
@@ -75,6 +78,7 @@ async function projectCatalogue(connection, index) {
     const item = row.payload;
     await project(connection, 'vehicles', row, {
       manufacturer_id: key('manufacturers', item.brandId), slug: item.slug, model: item.model, universe: item.universe,
+      discipline: typeof item.segment === 'string' && item.segment.length <= 120 ? item.segment : null,
     });
   }
   for (const row of group('vehicle-variants').values()) {

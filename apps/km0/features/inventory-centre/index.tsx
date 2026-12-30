@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import Link from "next/link";
 import { Eye, History, Layers, Plus, SlidersHorizontal } from "lucide-react";
 import { ActionLink, IconAction } from "../../components/actions";
@@ -75,7 +76,7 @@ export async function InventoryCentre({ api, principal, path, id, query }: Regis
     <InventorySummary summary={summary} location={warehouse} active={directory.hasMore ? undefined : directory.items.length} />
     <InventoryTabs tab={tab} location={warehouse?.id} limit={limit} />
     {tab === "stocuri" && <div className="stock-centre-board">
-      <FilterPanel path={stockPath} warehouses={warehouses} state={selection} missing={query.location} />
+      <FilterPanel page={stock} path={stockPath} warehouses={warehouses} state={selection} missing={query.location} />
       {warehouse && stock ? <StockTable rows={rowMetadata} site={site} location={warehouse} page={stock} state={state} canAdjust={canAdjust}
         total={!search.q && summary ? complete?.items.length : stock.offset === 0 && !stock.hasMore ? stock.items.length : undefined} /> : <UnavailableLocation requested={query.location} />}
     </div>}
@@ -102,14 +103,14 @@ export async function InventoryCentre({ api, principal, path, id, query }: Regis
   </div>;
 }
 
-function FilterPanel({ path, warehouses, state, missing, variantId, title = "Filtre stocuri" }: {
-  path: string; warehouses: Location[]; state: InventoryQuery; missing?: string; variantId?: string; title?: string;
+function FilterPanel({ page, path, warehouses, state, missing, variantId, title = "Filtre stocuri" }: {
+  page?: object; path: string; warehouses: Location[]; state: InventoryQuery; missing?: string; variantId?: string; title?: string;
 }) {
   const value = state.location ?? "";
   const lookup = path === movementPath ? "Caută produs, SKU sau motiv" : "Caută produs sau SKU";
   return <aside className="table-card stock-centre-section stock-centre-filters">
     <h2>{title}</h2>
-    <FilterToolbar automatic path={path} label={title} className="stock-centre-filter-form" resetFields={["q"]}
+    <FilterToolbar counts={registerCounts(page,"location")} automatic path={path} label={title} className="stock-centre-filter-form" resetFields={["q"]}
       resetHref={state.q || variantId ? inventoryHref(path, { location: value, limit: state.limit }) : undefined}>
       <input type="hidden" name="limit" value={state.limit} />
       {variantId && <input type="hidden" name="variant" value={variantId} />}
@@ -148,7 +149,7 @@ async function MovementWorkspace({ api, warehouse, warehouses, selection, missin
       .catch((error: unknown) => ({ error })),
   ]);
   return <div className="stock-centre-board">
-    <FilterPanel path={movementPath} warehouses={warehouses} state={selection} missing={missing} variantId={variantId} title="Filtre mișcări" />
+    <FilterPanel page={page} path={movementPath} warehouses={warehouses} state={selection} missing={missing} variantId={variantId} title="Filtre mișcări" />
     {warehouse && page ? <section className="table-card taxonomy-table-card stock-centre-section stock-centre-table">
       <div className="taxonomy-section-head"><div><h2>Mișcări de stoc</h2><p>{warehouse.name} · Istoric în ordinea înregistrării</p></div>
         <ActionLink href={inventoryHref(stockPath, { location: warehouse.id, limit: selection.limit })}>Vezi stocul fizic</ActionLink></div>

@@ -1,3 +1,4 @@
+import { registerCounts } from "../../lib/register-counts";
 import Link from "next/link";
 import { ArrowUpRight, ImageOff } from "lucide-react";
 import type { ReactNode } from "react";
@@ -29,7 +30,7 @@ export function ProductNavigator({ directory, entries, state, selected, site, in
   return <section id={inline ? "centre-product-options" : undefined} className={inline ? "centre-products centre-inline-products" : "table-card taxonomy-tree centre-products"}
     aria-label="Selectează produsul">
     <header className="taxonomy-section-head"><h2>Produse</h2></header>
-    <FilterToolbar automatic path={workspacePath} className="centre-filters" label="Filtre produse" resetHref={hasFilters ? centreUrl(clear) : undefined}>
+    <FilterToolbar counts={registerCounts(page,"categoryId brandId status")} automatic path={workspacePath} className="centre-filters" label="Filtre produse" resetHref={hasFilters ? centreUrl(clear) : undefined}>
       {Object.entries(filterState).map(([name, value]) => value && !["q", "categoryId", "brandId", "status"].includes(name) &&
         <input key={name} type="hidden" name={name} value={value} />)}
       <SearchInput name="q" defaultValue={filters.q} maxLength={120}

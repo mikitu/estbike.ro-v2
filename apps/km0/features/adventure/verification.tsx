@@ -1,3 +1,5 @@
+import { registerCounts } from "../../lib/register-counts";
+import { demoChoices, demoValue } from "../../lib/data-scope";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -224,6 +226,7 @@ async function Registry({ api, path, query, paging }: Props) {
   const universe = choice(universeLabels, query.universe);
   const filters = {
     ...paging,
+    demo: demoValue(query.demo),
     queue: group,
     universe,
     publication: choice(publicationLabels, query.publication),
@@ -240,11 +243,11 @@ async function Registry({ api, path, query, paging }: Props) {
   const link = (queue?: Group, keep = false) =>
     filterHref(
       path,
-      Object.entries({ ...(keep ? query : {}), universe, limit: String(paging.limit), queue: queue ?? "all" }),
+      Object.entries({ ...(keep ? query : {}), universe, demo: filters.demo, limit: String(paging.limit), queue: queue ?? "all" }),
     );
   const reset = link();
   const selected = { ...query, queue: group ?? "all" };
-  const filtered = !!(filters.q || filters.issue || filters.publication || filters.kind);
+  const filtered = !!(filters.demo || filters.q || filters.issue || filters.publication || filters.kind);
   const noIssues = group === "attention" && !filtered && !page.counts.attention;
   return (
     <>
@@ -264,10 +267,10 @@ async function Registry({ api, path, query, paging }: Props) {
           .filter(Boolean)
           .join(" · ")}
       >
-        <FilterToolbar
+        <FilterToolbar counts={registerCounts(page,"universe queue kind demo publication")}
           automatic
-          key={JSON.stringify([group, universe, filters.kind, filters.publication])}
-          resetFields={["universe", "kind", "publication", "issue", "q"]}
+          key={JSON.stringify([group, universe, filters.demo, filters.kind, filters.publication])}
+          resetFields={["universe", "demo", "kind", "publication", "issue", "q"]}
           path={path}
           className="queue-filter"
           label="Filtre de verificare"
@@ -288,6 +291,7 @@ async function Registry({ api, path, query, paging }: Props) {
           {select("universe", "Univers", universeLabels, universe)}
           {select("queue", "Grup", groups, group ?? "all")}
           {select("kind", "Tip", kinds, filters.kind)}
+          {select("demo", "Tipul datelor", demoChoices, filters.demo)}
           {select("publication", "Stare editorială", publicationLabels, filters.publication)}
           <div>
             Problemă

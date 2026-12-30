@@ -405,6 +405,8 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
       WHERE association_id=$1`,[fixture.id,JSON.stringify({demoScenario:{reference:'DEMO-TEST',conflictEvidence:'Conflicting demo evidence'}})]);
     const demoScope=(await get(demoFitmentPath+'?view=oem&q=DEMO-TEST')).items;
     assert.equal(demoScope.length,1);
+    assert.equal((await get(demoFitmentPath+'?demo=true&view=oem&q=DEMO-TEST')).total,1);
+    assert.equal((await get(demoFitmentPath+'?demo=false')).total,0);
     assert.equal(demoScope[0].demo,true);
     assert.equal(demoScope[0].demoReview,false);
     assert.equal(demoScope[0].conflictEvidence,'Conflicting demo evidence');
@@ -430,7 +432,7 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
     assert.ok((await get(manager+'options/manufacturers?scope=operational&q=Fabricant')).items.every(item=>item.id!==demoManufacturer&&!item.demoLogo));
     const demos=await get(make('models')+'?scope=demo&q=vehicle-demo');
     assert.equal(demos.items.find(item=>item.id===demoModel)?.demoImage,picture);
-    assert.equal((await get(make('models')+'?scope=demo&discipline=adventure')).items[0].discipline,'adventure');
+    assert.equal((await get(make('models')+'?scope=demo&discipline=adventure')).items[0].discipline,'Adventure');
     const operationalModels=await get(make('models')+'?scope=operational&limit=1&discipline=Adventure');
     assert.ok(operationalModels.summary.disciplines.includes('Adventure'));
     assert.equal(operationalModels.items[0].demoImage,undefined);
@@ -616,11 +618,100 @@ test('Showroom manages canonical manufacturers, models, configurations, offers, 
     await post('showroom-documents/'+privateDoc.id+'/upload/complete',{expectedRevision:1,uploadId:pending.uploadId});
     const document=(await get('showroom-documents/'+privateDoc.id));
     assert.equal(document.sourceAvailable,true);
+    assert.equal(document.hasStoredFile,true);
     await call('staff/showroom-documents/'+privateDoc.id,{token:viewer,status:403});
     const readOnlyDb=new Pool({connectionString:url.href});
     try { await readOnlyDb.query("INSERT INTO staff_role_permissions(role_code,permission) VALUES('viewer','vehicles.read')"); }
     finally { await readOnlyDb.end(); }
     await call('staff/showroom-documents/'+privateDoc.id,{token:viewer,status:404});
     assert.equal((await fetch(urlBase+'/v1/public/showroom-assets/'+privateDoc.id)).status,404);
+  });
+  await t.test('convert demo records individually, in parent order, with concurrency checks',async()=>{
+    const maker=make('manufacturers')+demoManufacturer, vehicle=make('models')+demoModel;
+    const config=make('configurations')+demoVariant, offer=make('listings')+demoListing;
+    const convert='/convert-demo';
+    const body=async path=>({expectedRevision:(await get(path)).revision,confirm:true});
+    const pdf={filename:'manual.pdf',mime:'application/pdf',title:'Manual',kind:'document',documentType:'manual',visibility:'internal',bytes:100};
+    const relation={status:'prospect',authorised:null,vehicles:null,oem:null,service:null,contact:'',notes:'',evidence:'',startsOn:null,endsOn:null};
+    const seo={publicTitle:'Test',seoTitle:'Test',metaDescription:'',publicDescription:'',socialImageId:null};
+    const original=await get(maker);
+    const expectedRevision=original.revision;
+    if(endpoint) await post(maker+'/assets',{expectedRevision,...pdf},409);
+    await patch(maker+'/relationship',{expectedRevision,...relation},404);
+    await patch(maker+'/seo',{expectedRevision,...seo},404);
+    const input=await body(maker);
+    await call('staff/'+maker+convert,{method:'PATCH',token:viewer,status:403,body:input});
+    await patch(maker+convert,{...input,confirm:false},400);
+    await patch(maker+convert,{...input,expectedRevision:input.expectedRevision+1},409);
+    await patch(vehicle+convert,await body(vehicle),409);
+    await patch(config+convert,await body(config),409);
+    assert.equal((await get(config)).demoParent,'manufacturers');
+    process.env.ENVIRONMENT='test';
+    try {await patch(maker+convert,input,404);} finally {process.env.ENVIRONMENT='development';}
+    assert.deepEqual(await patch(maker+convert,input),{id:demoManufacturer,revision:input.expectedRevision+1});
+    await patch(maker+convert,input,409);
+    await patch(maker+convert,await body(maker),409);
+    assert.equal((await get(maker)).slug,original.slug);
+    const relationship=await patch(maker+'/relationship',{expectedRevision:expectedRevision+1,...relation});
+    const metadata=await patch(maker+'/seo',{expectedRevision:relationship.revision,...seo});
+    if(endpoint) assert.ok((await post(maker+'/assets',{expectedRevision:metadata.revision,...pdf})).uploadId);
+    assert.equal((await get(maker)).relationshipStatus,'prospect');
+    assert.equal((await get(vehicle)).isDemo,true);
+    assert.equal((await get(config)).demoParent,'models');
+    await patch(config+convert,await body(config),409);
+    await patch(vehicle+convert,await body(vehicle));
+    assert.equal((await get(config)).demoParent,null);
+    assert.equal((await get(config)).isDemo,true);
+    await patch(config+convert,await body(config));
+    assert.equal((await get(offer)).isDemo,true);
+    await patch(offer+convert,await body(offer),400);
+    for(const path of [maker,vehicle,config]) {
+      const row=await get(path);
+      assert.equal(row.isDemo,false);
+      assert.equal(row.status,'draft');
+      assert.equal((await get(path+'/audit')).items.filter(x=>x.action.endsWith('.convert_demo')).length,1);
+    }
+  });
+
+  await t.test('separate off-road vehicle types before pagination',async()=>{
+    const maker=await post(manager+'manufacturers',{name:'Offroad fixture',universes:['atv-ssv']});
+    const url=manager+'models?universe=atv-ssv&manufacturerId='+maker.id;
+    for(const discipline of ['ATV','SSV','UTV']) {
+      await post(manager+'models',{manufacturerId:maker.id,model:'Test '+discipline,universe:'atv-ssv',discipline});
+    }
+    for(const type of ['atv','ssv','utv']) {
+      const result=await get(url+'&vehicleType='+type+'&limit=1');
+      assert.equal(result.total,1);
+      assert.equal(result.items[0].discipline,type.toUpperCase());
+    }
+    assert.equal((await get(url)).total,3);
+  });
+
+  await t.test('model disciplines ignore case and respect the universe before pagination',async()=>{
+    const maker=await post(manager+'manufacturers',{name:'Segment fixture',universes:['moto','velo']});
+    const url=manager+'models?manufacturerId='+maker.id;
+    for(const [model,universe,discipline] of [['Bike A','moto','Sport'],['Bike B','moto','sport'],['Bike C','moto','Dual Sport'],['Bike D','velo','Gravel']]) {
+      await post(manager+'models',{manufacturerId:maker.id,model,universe,discipline});
+    }
+    assert.deepEqual((await get(url+'&universe=moto')).items.map(item=>item.discipline),['Sport','Sport','Dual Sport']);
+    const result=await get(url+'&universe=moto&discipline=SPORT&limit=1');
+    assert.equal(result.total,2);
+    assert.deepEqual(result.summary.disciplines,['Dual Sport','Sport']);
+    assert.deepEqual((await get(url+'&universe=velo')).summary.disciplines,['Gravel']);
+  });
+
+  await t.test('filter motorcycles before pagination and keep models without a discipline',async()=>{
+    const maker=await post(manager+'manufacturers',{name:'Test two wheels',universes:['moto']});
+    const url=manager+'models?universe=moto&manufacturerId='+maker.id;
+    for(const [model,discipline] of [['A scooter','Scuter'],['B bike','Sport'],['C bike',undefined]]) {
+      await post(manager+'models',{manufacturerId:maker.id,model,universe:'moto',discipline});
+    }
+    const bikes=await get(url+'&excludeDiscipline=scuter&limit=1');
+    assert.equal(bikes.total,2);
+    assert.equal(bikes.summary.total,2);
+    assert.equal(bikes.items[0].name,'B bike');
+    assert.equal((await get(url+'&excludeDiscipline=Scuter&limit=1&offset=1')).items[0].name,'C bike');
+    assert.equal((await get(url+'&discipline=Scuter')).total,1);
+    assert.equal((await get(url)).total,3);
   });
 });

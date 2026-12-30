@@ -15,8 +15,9 @@ export function BrandList({ brands, counts, selected, create, path, initialSearc
   const [term, setTerm] = useState(initialSearch ?? "");
   const [logo, setLogo] = useState("");
   const [open, setOpen] = useState(false);
-  const visible = brands.filter(brand => normalize(brand.name + " " + brand.slug).includes(normalize(term)) &&
-    (logo === "" || brand.hasLogo === (logo === "present")));
+  const matching = brands.filter(brand => normalize(brand.name + " " + brand.slug).includes(normalize(term)));
+  const withLogo = matching.filter(brand=>brand.hasLogo).length;
+  const visible = matching.filter(brand => (logo === "" || brand.hasLogo === (logo === "present")));
   return <aside className="table-card taxonomy-tree brand-list" data-mobile-open={open || undefined} aria-label="Lista mărcilor">
     <header><h2>Mărci <span>({counted(brands.length)})</span></h2>
       {create && <Link href={create} className="taxonomy-action action-button" scroll={false} prefetch={false}><Plus size={16} aria-hidden="true" />Marcă nouă</Link>}</header>
@@ -27,7 +28,9 @@ export function BrandList({ brands, counts, selected, create, path, initialSearc
         <label className="taxonomy-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Caută marcă"
           placeholder="Caută marcă…" maxLength={120} value={term} onChange={event => setTerm(event.target.value)} /></label>
         <select aria-label="Filtrează după logo" value={logo} onChange={event => setLogo(event.target.value)}>
-          <option value="">Toate</option><option value="present">Cu logo</option><option value="missing">Fără logo</option>
+          <option value="">Toate ({matching.length})</option>
+          <option value="present" disabled={!withLogo}>Cu logo ({withLogo})</option>
+          <option value="missing" disabled={matching.length===withLogo}>Fără logo ({matching.length-withLogo})</option>
         </select>
       </div>
       <nav aria-label="Mărci din catalog">

@@ -125,13 +125,16 @@ export const contentInput = z.discriminatedUnion('kind', [
   }),
 ]);
 export const lifecycleInput = z.strictObject({ expectedRevision: revision, publication });
+const demoFilter = z.enum(['true','false']).optional();
 export const contentQuery = pageQuery.extend({
+  demo: demoFilter,
   universe: universe.optional(), q: short.optional(), publication: publication.optional(),
   sort: z.enum(['updated','title','featured']).default('updated'), featured: z.enum(['true','false']).optional(),
 });
-export const publicQuery = contentQuery.omit({ publication: true });
+export const publicQuery = contentQuery.omit({ demo:true, publication: true });
 export const publicDetailQuery = z.strictObject({ includeConcepts: z.literal('true').optional() });
 export const organiserQuery = pageQuery.extend({
+  demo: demoFilter,
   q: short.optional(), verified: z.enum(['true','false']).optional(),
   relationship: z.enum(['prospective','active','inactive']).optional(),
 });
@@ -149,6 +152,7 @@ export const sessionInput = z.strictObject({
   expectedRevision: revision.optional(),
 });
 export const sessionQuery = pageQuery.extend({
+  demo: demoFilter,
   upcoming: z.literal('true').optional(),
   universe: universe.optional(), organiserId: canonicalId.optional(), locationId: canonicalId.optional(),
   experienceId: canonicalId.optional(), status: sessionStatus.optional(), from: when.optional(), until: when.optional(),
@@ -206,6 +210,7 @@ export const enquiryInput = z.strictObject({
 }).refine(value => value.kind !== 'participation' || (value.contentId && value.sessionId && value.participantCount), 'Select a session and specify the number of participants')
   .refine(value => !value.sessionId || value.contentId, 'Select the experience for this session');
 export const enquiryQuery = pageQuery.extend({
+  demo: demoFilter,
   pending: z.literal('true').optional(), experienceId:canonicalId.optional(),
   universe: universe.optional(),
   q: short.optional(), status: enquiryStatus.optional(), kind: z.enum(['interest','information','participation']).optional(),
@@ -405,4 +410,4 @@ export const browseQuery = publicQuery.extend({
   includeConcepts: z.literal('true').optional(),
 });
 
-export const publicSessionQuery = sessionQuery.omit({upcoming:true}).extend({ events: z.enum(['true']).optional() });
+export const publicSessionQuery = sessionQuery.omit({demo:true,upcoming:true}).extend({ events: z.enum(['true']).optional() });

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Bike, Boxes, ChartNoAxesCombined, ChevronRight, Compass, LayoutDashboard, PanelLeft, Settings, ShoppingBag, Wrench } from "lucide-react";
 import { Wordmark } from "./entry";
 import { routeFor } from "../lib/navigation";
 
-type VisibleEntry = { id: string; label: string; children?: VisibleEntry[] };
+type VisibleEntry = { id: string; label: string; href?: string; children?: VisibleEntry[] };
 export type VisibleGroup = { id: string; label: string; entries: VisibleEntry[] };
 const groupIcons = {
   general: LayoutDashboard, comercial: ShoppingBag, showroom: Bike, catalog: Boxes, atelier: Wrench,
@@ -15,18 +16,48 @@ const groupIcons = {
 
 const searchable = (value: string) => value.toLocaleLowerCase("ro").normalize("NFD").replace(/\p{Diacritic}/gu, "");
 
-export function Sidebar({ groups, active, activeGroup, activeParent }: {
+const vehicleShortcuts = [
+  { label: "Moto", universe: "moto" },
+  { label: "Scutere", universe: "moto", discipline: "Scuter" },
+  { label: "Biciclete", universe: "velo" },
+  { label: "ATV", universe: "atv-ssv", vehicleType: "atv" },
+  { label: "SSV", universe: "atv-ssv", vehicleType: "ssv" },
+  { label: "UTV", universe: "atv-ssv", vehicleType: "utv" },
+  { label: "Snowmobile", universe: "snow" },
+  { label: "Ambarcațiuni", universe: "marine" },
+].map(({ label, universe, discipline, vehicleType }) => {
+  const filters = new URLSearchParams({ universe });
+  if (discipline) filters.set("discipline", discipline);
+  if (vehicleType) filters.set("vehicleType", vehicleType);
+  const href = routeFor("vehicule") + "?" + filters;
+  return { id: href, label, href, universe, discipline, vehicleType };
+});
+
+export function Sidebar({ groups: visibleGroups, active, activeGroup, activeParent }: {
   groups: VisibleGroup[]; active: string; activeGroup?: string; activeParent?: string;
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState("");
+  const params = useSearchParams();
+  const universe = params.get("universe");
+  const discipline = params.get("discipline")?.toLowerCase();
+  const vehicleType = universe === "atv-ssv" ? params.get("vehicleType") : undefined;
+  const selected = active === "vehicule" ? vehicleShortcuts.find((item) =>
+    item.universe === universe && item.vehicleType === vehicleType && item.discipline?.toLowerCase() === discipline
+  ) ?? vehicleShortcuts.find((item) => item.universe === universe && item.vehicleType === vehicleType && !item.discipline) : undefined;
+  const current = selected?.id ?? active;
+  // Expand only the vehicle register already authorised by the server.
+  const groups = visibleGroups.map((group) => group.id !== "showroom" ? group : {
+    ...group, entries: group.entries.flatMap<VisibleEntry>((entry) =>
+      entry.id === "vehicule" ? [entry, ...vehicleShortcuts] : [entry]),
+  });
   const term = searchable(query.trim());
   const matches = term ? groups.flatMap((group) => group.entries.flatMap((entry) => entry.children ?? [entry]))
     .filter((entry) => searchable(entry.label).includes(term)) : [];
 
   function link(item: VisibleEntry) {
-    return <Link prefetch={false} key={item.id} href={routeFor(item.id)} aria-current={item.id === active ? "page" : undefined}
-      className={item.id === active ? "nav-link current" : "nav-link"} onClick={() => setQuery("")}>
+    return <Link prefetch={false} key={item.id} href={item.href ?? routeFor(item.id)} aria-current={item.id === current ? "page" : undefined}
+      className={item.id === current ? "nav-link current" : "nav-link"} onClick={() => setQuery("")}>
       <span>{item.label}</span>
     </Link>;
   }

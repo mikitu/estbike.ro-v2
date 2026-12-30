@@ -43,18 +43,21 @@ function AuditWorkspace({ history, productId }: { history: Workspace["history"];
   const operators = [...new Set(events.map(event => event.actor))].sort((a, b) => a.localeCompare(b, "ro"));
   const q = normalizeMediaSearch(filters.q);
   const today = new Date();
-  const since = filters.period === "today" ? calendarDay(today)
-    : filters.period === "week" ? calendarDay(today, -6)
-    : filters.period === "month" ? calendarDay(today, -29)
-    : filters.period === "quarter" ? calendarDay(today, -89)
-    : filters.period === "custom" ? filters.from : "";
-  const through = filters.period === "custom" ? filters.to : filters.period === "all" ? "" : calendarDay(today);
-  const invalidDates = Boolean(since && through && since > through);
-  const matches = invalidDates ? [] : events.filter(event =>
-    (!since || event.day >= since) && (!through || event.day <= through) &&
-    (!filters.category || event.section === filters.category) &&
-    (!filters.actor || event.actor === filters.actor) &&
-    (!q || normalizeMediaSearch([event.title, event.section, event.actor, event.action, auditDate.format(event.date)].join(" ")).includes(q)));
+  function matching({period,category,actor,from,to}:typeof initialFilters) {
+    const since=period==="today"?calendarDay(today):period==="week"?calendarDay(today,-6):
+      period==="month"?calendarDay(today,-29):period==="quarter"?calendarDay(today,-89):period==="custom"?from:"";
+    const through=period==="custom"?to:period==="all"?"":calendarDay(today);
+    return events.filter(event=>
+      (!since||event.day>=since)&&(!through||event.day<=through)&&
+      (!category||event.section===category)&&(!actor||event.actor===actor)&&
+      (!q||normalizeMediaSearch([event.title,event.section,event.actor,event.action,auditDate.format(event.date)].join(" ")).includes(q)));
+  }
+  const matches=matching(filters);
+  const invalidDates=filters.period==="custom"&&Boolean(filters.from&&filters.to&&filters.from>filters.to);
+  function option(field:"period"|"actor"|"category",value:string,label=value) {
+    const count=matching({...filters,[field]:value}).length;
+    return <option value={value} key={value} disabled={Boolean(value)&&value!=="custom"&&!count}>{label} ({count})</option>;
+  }
   const offset = page * limit;
   const visible = matches.slice(offset, offset + limit);
   const active = visible.find(event => event.position === selected) ?? visible[0];
@@ -77,7 +80,7 @@ function AuditWorkspace({ history, productId }: { history: Workspace["history"];
       </div>)}
       <div className="pim-card audit-period">
         <label>Perioadă<select value={filters.period} onChange={event => filter({ period: event.target.value as Period })}>
-          {Object.entries(periods).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
+          {Object.entries(periods).map(([key, label]) => option("period",key,label))}
         </select></label>
         {filters.period === "custom" && <div className="audit-date-fields">
           <label>De la<input type="date" value={filters.from} onChange={event => filter({ from: event.target.value })} /></label>
@@ -96,9 +99,9 @@ function AuditWorkspace({ history, productId }: { history: Workspace["history"];
           <label className="audit-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label="Caută în istoric"
             placeholder="Caută în istoric după acțiune sau operator…" value={filters.q} onChange={event => filter({ q: event.target.value })} /></label>
           <label className="audit-filter-label">Categorie<select value={filters.category} onChange={event => filter({ category: event.target.value })}>
-            <option value="">Toate categoriile</option>{sections.map(section => <option key={section}>{section}</option>)}</select></label>
+            {option("category","","Toate categoriile")}{sections.map(section=>option("category",section))}</select></label>
           <label className="audit-filter-label">Operator<select value={filters.actor} onChange={event => filter({ actor: event.target.value })}>
-            <option value="">Toți operatorii</option>{operators.map(operator => <option key={operator}>{operator}</option>)}</select></label>
+            {option("actor","","Toți operatorii")}{operators.map(operator=>option("actor",operator))}</select></label>
           {hasFilters && <button className="audit-reset" type="button" onClick={() => { setPage(0); setFilters(initialFilters); }}>Resetează filtrele</button>}
         </div>
         {invalidDates ? <p className="pim-save-feedback" data-kind="error" role="alert">Data finală trebuie să fie egală cu data de început sau ulterioară.</p> :

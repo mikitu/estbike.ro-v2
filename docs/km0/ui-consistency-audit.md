@@ -42,3 +42,13 @@ EST-168 · Dashboard Adventure Hub. Filtru și opt indicatori sincronizați, cin
 EST-169 · [Fișa de experiență](../design/km0/experiente/README.md) folosește antet comun, 11 secțiuni, galerie, navigare internă și previzualizare WEB. Verificarea responsive include lățimi de 390, 768, 1024, 1280, 1440 și 1920 px. Acceptarea vizuală de către proprietar rămâne deschisă.
 
 EST-171 și EST-172 · [Verificare și publicare](../design/km0/verificare-publicare/README.md), articole, sfaturi, destinații, trasee, experiențe, solicitări și organizatori. Verificări Chromium la 320, 390, 768, 1024, 1280, 1440 și 1660 px. Filtre pliabile și rânduri cu etichete pe telefon. Indicatorii păstrează universul și pornesc de la prima pagină.
+
+### EST-178 · Showroom
+
+Meniul folosește aceleași linkuri cu căutare, permisiune și stare activă ca registrul general. Scutere are prioritate la evidențiere față de Moto. În Documente, sursa externă și descărcarea privată sunt accesibile simultan. Verificat în Chromium la 1920, 1440, 1280 și 390 px.
+
+EST-178 · Selectorul Tip vehicul refolosește componenta Drop. Verificat în Chromium la 1920, 1440, 1280 și 390 px, inclusiv navigarea între tipuri și paginarea.
+
+## EST-180 · Alegeri disponibile în registre
+
+Opțiunile afișează totalul între paranteze. O valoare cu zero rezultate este dezactivată. Eliminarea filtrului rămâne accesibilă. Sortarea, paginarea și selectoarele din formularele de editare își păstrează rolul. În Chromium la 1920, 1440, 1280 și 390 px, lista de discipline pentru MOTO și Honda a afișat Sport (4), Clasic (0) și Copii (0), ultimele două dezactivate. Selectarea datelor reale a schimbat totalul disciplinelor de la 42 la 35 și a păstrat selecția Sport. Au fost verificate și căutarea fără rezultate, schimbarea de pe pagina a doua și listele ATV, SSV și Scutere.
