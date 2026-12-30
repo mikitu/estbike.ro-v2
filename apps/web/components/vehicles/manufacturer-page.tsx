@@ -57,8 +57,8 @@ export async function ManufacturerPage({brand,params,query,listing}:{
   const displayUniverse=universes.find(item=>item.slug===query.universe)?.name;
   const hero=content?.hero??featured?.definition.image??manufacturerUniverseImages[query.universe];
   const heritageImage=content?.heritageImage??featured?.definition.image;
-  const introduction=content?.introduction??brand.description;
-  const heritage=content?.heritage??brand.description;
+  const introduction=brand.relationship==="demonstration" ? "" : brand.description;
+  const heritage=brand.extendedDescription || introduction;
   const highlights=content?.highlights??[{icon:"range",label:displayUniverse??"Vehicule"},{icon:"equipment",label:"Modele și variante"}] as const;
   const slugs = content?.editorialSlugs;
   const findArticles = active === "despre" && slugs?.length
@@ -123,7 +123,7 @@ export async function ManufacturerPage({brand,params,query,listing}:{
             </h1>
             <span className="vehicle-brush" aria-hidden="true" />
           </div>
-          <p>{introduction}</p>
+          {introduction&&<p>{introduction}</p>}
         </div>
         <ul className="manufacturer-highlights">{highlights.map(({icon,label})=>{
           const Icon=highlightIcons[icon];
@@ -138,8 +138,10 @@ export async function ManufacturerPage({brand,params,query,listing}:{
       <div className="manufacturer-tab-content" id="manufacturer-informations" key={active}>
         {active==="modele"&&<VehicleCatalogue query={query} brand={brand} supplied={listing} />}
         {active==="despre"&&<section className="manufacturer-information">
-          <h2 className="vehicle-title">Despre {brand.name}</h2><p>{heritage}</p>
-          {brand.relationship!=="confirmed"&&<p className="vehicle-note">Prezentare demonstrativă. Statutul relației comerciale și condițiile de vânzare se confirmă separat.</p>}
+          <h2 className="vehicle-title">Despre {brand.name}</h2>
+          {introduction&&<p>{introduction}</p>}
+          {heritage&&heritage!==introduction&&<p>{heritage}</p>}
+          {brand.country&&<p>Țara de origine: {brand.country}</p>}
           <div className="vehicle-detail-links">
             {brand.officialWebsite&&<a href={brand.officialWebsite} className="vehicle-button outline">Site-ul producătorului <ArrowRight aria-hidden="true" /></a>}
             <Link href={tabLink("modele")} className="vehicle-button outline">Explorează modelele</Link>
@@ -168,7 +170,7 @@ export async function ManufacturerPage({brand,params,query,listing}:{
           <ManufacturerGarage brand={brand} entries={entries} />
         </section>}
       </div>
-      {active==="modele"&&<section className="manufacturer-heritage vehicle-panel" aria-labelledby="manufacturer-heritage-title">
+      {active==="modele"&&heritage&&<section className="manufacturer-heritage vehicle-panel" aria-labelledby="manufacturer-heritage-title">
         {heritageImage&&<div className="manufacturer-heritage-image"><Photo file={heritageImage} sizes="(max-width: 660px) 96vw, 34vw" /></div>}
         <div><h2 id="manufacturer-heritage-title" className="vehicle-title">Despre {brand.name}</h2><p>{heritage}</p></div>
         <ArrowLink href={tabLink("despre")+"#manufacturer-informations"} className="button button-outline">Descoperă povestea {brand.name}</ArrowLink>

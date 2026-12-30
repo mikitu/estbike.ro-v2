@@ -1,7 +1,7 @@
 import type { UniverseId } from "../adventure";
 import type { VehicleSnapshot } from "../service/requests";
 import type { TransactionMode, VehicleStatus } from "./config";
-export type VehicleBrand={id:string;slug:string;name:string;universeIds:readonly UniverseId[];description:string;relationship:"demonstration"|"pending"|"confirmed";logo?:string;officialWebsite?:string;aliases?:readonly string[];documents?:readonly VehicleDocument[]};
+export type VehicleBrand={id:string;slug:string;name:string;universeIds:readonly UniverseId[];description:string;extendedDescription?:string;country?:string;relationship?:"demonstration"|"pending"|"confirmed";logo?:string;officialWebsite?:string;aliases?:readonly string[];documents?:readonly VehicleDocument[]};
 export type VehicleDefinition=VehicleSnapshot&{
   canonicalId?:string;
   id:string; brandId:string; slug:string; universe:UniverseId; typeId:string; year:string; segment:string;

@@ -9,7 +9,7 @@ export type Options = readonly (readonly [string, string])[];
 export type ShopCategory = { id: string; name: string };
 export type ProductBrand = { id: string; name: string };
 export type Facet = { key: string; title: string; choices: { value: string; label: string; count: number }[] };
-export type VehicleBrand={id:string;slug:string;name:string;universeIds:readonly UniverseId[];description:string;relationship:"demonstration"|"pending"|"confirmed";logo?:string;officialWebsite?:string;aliases?:readonly string[];documents?:readonly VehicleDocument[]};
+export type VehicleBrand={id:string;slug:string;name:string;universeIds:readonly UniverseId[];description:string;extendedDescription?:string;country?:string;relationship?:"demonstration"|"pending"|"confirmed";logo?:string;officialWebsite?:string;aliases?:readonly string[];documents?:readonly VehicleDocument[]};
 export type VehicleDefinition=VehicleSnapshot&{
   id:string; canonicalId?:string; brandId:string; slug:string; universe:UniverseId; typeId:string; year:string; segment:string;
   description:string; image:string; gallery:readonly string[]; specs:Record<string,string|number>; verified:false;
