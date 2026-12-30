@@ -4,7 +4,7 @@ import type { VehicleEntry, VehicleVariant, UniverseId } from './models';
 
 type Row = {
   id:string; model:string; slug:string; universe:UniverseId; discipline:string|null; brand:string;
-  manufacturer:string; universes:UniverseId[]; image:string; technical_specs:Record<string,unknown>;
+  manufacturer:string; universes:UniverseId[]; logo_only:boolean; image:string; technical_specs:Record<string,unknown>;
   years:number[]; variant:string|null; model_year:number|null; label:string; variant_image:string|null;
   specifications:Record<string,unknown>|null; listing:string|null;
 };
@@ -13,21 +13,25 @@ type Row = {
 export async function publishedShowroom(database: Database, path?: [string,string]) {
   const {rows} = await database.pool.query<Row>(`
     SELECT v.id,v.model,v.slug,v.universe,v.discipline,v.technical_specs,m.slug AS brand,m.universes,
-      coalesce(nullif(m.profile->>'displayName',''),m.name) AS manufacturer,a.id AS image,
+      coalesce(nullif(m.profile->>'displayName',''),m.name) AS manufacturer,coalesce(a.id,logo.id) AS image,a.id IS NULL AS logo_only,
       ARRAY(SELECT y.model_year FROM vehicle_model_years y WHERE y.vehicle_id=v.id
         AND NOT EXISTS (SELECT 1 FROM vehicle_variants other WHERE other.vehicle_id=v.id)
         ORDER BY y.model_year DESC) AS years,
       w.id AS variant,w.model_year,w.label,w.specifications,b.id AS variant_image,l.id AS listing
     FROM vehicles v JOIN manufacturers m ON m.id=v.manufacturer_id
-    JOIN showroom_assets a ON a.vehicle_id=v.id AND a.id::text=v.profile->>'assetId'
+    LEFT JOIN showroom_assets a ON a.vehicle_id=v.id AND a.id::text=v.profile->>'assetId'
       AND a.kind='image' AND a.visibility='public' AND a.completed_at IS NOT NULL
       AND a.archived_at IS NULL AND a.superseded_at IS NULL
+    LEFT JOIN showroom_assets logo ON v.universe='velo' AND v.profile->>'assetId' IS NULL
+      AND v.profile->>'allowBrandLogo'='true' AND logo.manufacturer_id=m.id
+      AND logo.id::text=m.profile->>'assetId' AND logo.kind='logo' AND logo.visibility='public'
+      AND logo.completed_at IS NOT NULL AND logo.archived_at IS NULL AND logo.superseded_at IS NULL
     LEFT JOIN vehicle_variants w ON w.vehicle_id=v.id AND NOT w.is_demo AND w.publication_state='published'
     LEFT JOIN showroom_assets b ON b.variant_id=w.id AND b.id=w.asset_id AND b.kind='image'
       AND b.visibility='public' AND b.completed_at IS NOT NULL AND b.archived_at IS NULL AND b.superseded_at IS NULL
     LEFT JOIN vehicle_listings l ON l.variant_id=w.id AND NOT l.is_demo AND l.publication_state='published'
       AND (l.valid_until IS NULL OR l.valid_until >= (now() AT TIME ZONE 'Europe/Bucharest')::date)
-    WHERE NOT v.is_demo AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL
+    WHERE (a.id IS NOT NULL OR logo.id IS NOT NULL) AND NOT v.is_demo AND NOT m.is_demo AND m.published_at IS NOT NULL AND m.archived_at IS NULL
       AND v.published_at IS NOT NULL AND v.archived_at IS NULL
       AND ($1::text IS NULL OR (m.slug=$1 AND v.slug=$2))
     ORDER BY v.id,w.model_year DESC,w.id`,path ?? [null,null]);
@@ -66,7 +70,8 @@ function projectModel(rows:Row[]):VehicleEntry {
     brand,
     definition:{id,canonicalId:id,brandId:brand.id,slug:row.slug,universe,typeId,type:typeId==='motocicleta'?'motocicletă':typeId,
       manufacturer,model,segment,year:variants[0].year,image,gallery:[image],accessoryIds:[],verified:false,
-      description:'Fotografie ilustrativă. Confirmă echiparea și culoarea cu echipa EST BIKE.',
+      description:row.logo_only?'Fotografia modelului nu este disponibilă. Imaginea prezintă sigla producătorului.':
+        'Fotografie ilustrativă. Confirmă echiparea și culoarea cu echipa EST BIKE.',
       specs:specs(row.technical_specs)},
     listing:{id:row.listing??id,definitionId:id,mode:'enquiry_only',variants,primaryVariantId:variants[0].id,isDemo:false},
   };
