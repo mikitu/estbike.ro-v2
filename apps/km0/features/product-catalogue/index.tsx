@@ -119,7 +119,7 @@ export async function ProductCatalogue({ api, principal, query, create }: {
             <ActionLink href={catalogueHref({ ...state, productId: undefined })}>Vezi întreg catalogul</ActionLink></div>}
           {products && view === "produse" && <CatalogueTable title="Produse" mode="produse" key={contextKey} filters={filters}
             rows={products.items.map(item => productRow(item, canEdit))} footer={footer} canExport={canExport}
-            bulk={canBulk && (canEdit || canPublish) ? { manage: canEdit, publish: canPublish, categories: operationalCategories, brands } : undefined}
+            bulk={canBulk && (canEdit || canPublish) ? { manage: canEdit, publish: canPublish, categories: operationalCategories, brands: brands.filter(brand => !brand.isDemo) } : undefined}
             columns={productColumns(canPrice, canReadStock, canSupplier)} empty={isFiltered ? "Niciun produs nu corespunde filtrelor." : "Catalogul nu are produse."} />}
           {variants && <CatalogueTable title={smartBillActive ? "Verificare SmartBill" : "Variante comerciale"}
             subtitle={smartBillActive ? "Verificarea caută GTIN în nomenclatorul configurat. Starea stocului se gestionează separat." : undefined} mode="variante" key={contextKey} filters={filters}
@@ -148,7 +148,7 @@ const smartBillStates = { matched: "Asociate", not_found: "Negăsite", conflict:
 function CatalogueFilters({ view, state, categories, brands, suppliers, canStock, smartBill }: {
   view: CatalogueView; state: CatalogueQuery; categories: Choice[]; brands: Choice[]; suppliers?: Choice[]; canStock: boolean; smartBill: boolean;
 }) {
-  const advanced = Boolean(state.descendants || state.gtin || state.issue || state.scope && state.scope !== "all");
+  const advanced = Boolean(state.descendants || state.gtin || state.issue);
   const active = Object.entries(state).some(([key, value]) => !["view", "limit", "productId"].includes(key) && value);
   const hierarchyKey = [state.categoryId, state.brandId, state.universe, state.status, state.gtin, state.issue, state.scope, state.stock, state.supplierId, state.sort, state.descendants, state.smartBill].join("/");
   return <CatalogueFilterPanel>
@@ -159,6 +159,8 @@ function CatalogueFilters({ view, state, categories, brands, suppliers, canStock
       {state.productId && <input type="hidden" name="productId" value={state.productId} />}
       <CatalogueSearch key={view} label={view === "variante" || smartBill ? "Caută variante" : "Caută produse"} query={state.q ?? ""} />
       <div className="catalogue-filter-fields" key={hierarchyKey}>
+        <FilterSelect name="scope" label="Tip produs" value={state.scope === "all" ? undefined : state.scope} empty={scopes.all}
+            values={Object.entries(scopes).filter(([key]) => key !== "all")} />
         <FilterSelect name="universe" label="Univers" value={state.universe} empty="Toate universurile" values={Object.entries(universes)} />
         <FilterSelect name="categoryId" label="Categorie" value={state.categoryId} empty="Toate categoriile" values={categories.map(item => [item.id, item.name])} />
         <FilterSelect name="brandId" label="Marcă" value={state.brandId} empty="Toate mărcile" values={brands.map(item => [item.id, item.name])} />
@@ -170,8 +172,6 @@ function CatalogueFilters({ view, state, categories, brands, suppliers, canStock
         <details open={advanced || undefined} className="catalogue-advanced">
           <summary>Filtre avansate</summary>
           {state.categoryId && <label className="check-field"><input type="checkbox" name="descendants" value="1" defaultChecked={Boolean(state.descendants)} />Include subcategoriile</label>}
-          <FilterSelect name="scope" label="Tip date" value={state.scope === "all" ? undefined : state.scope} empty={scopes.all}
-            values={Object.entries(scopes).filter(([key]) => key !== "all")} />
           <FilterSelect name="gtin" label="Identificare GTIN" value={state.gtin} empty="Toate variantele" values={[["missing", "GTIN necunoscut"], ["present", "GTIN înregistrat"]]} />
           <FilterSelect name="issue" label="Verificare catalog" value={state.issue} empty="Toate produsele" values={Object.entries(issues)} />
           {view !== "variante" && state.gtin && <small className="taxonomy-soft">Include produsele cu cel puțin o variantă care corespunde filtrului.</small>}

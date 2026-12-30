@@ -76,6 +76,12 @@ test('catalogue projections, canonical GTIN, and safe operations over HTTP', asy
     assert.equal(canonical.image, null);
     assert.equal((await request(path + '/variants?productId=' + product)).total, 2);
     assert.equal((await request(path + '/variants?q=CODE-QA')).total, 2);
+    await pool.query(`UPDATE ${schema}.product_variants SET is_demo=true WHERE id=$1`, [first]);
+    const variants = path + '/variants?productId=' + product;
+    assert.deepEqual((await request(variants + '&scope=demo')).items.map(item => item.id), [first]);
+    assert.equal((await request(variants + '&scope=operational')).total, 1);
+    assert.equal((await request(variants + '&scope=all')).total, 2);
+    await pool.query(`UPDATE ${schema}.product_variants SET is_demo=false WHERE id=$1`, [first]);
     const summary = await request(path + '/summary');
     assert.equal(summary.products, 2);
     assert.equal(summary.variants, 2);
@@ -176,6 +182,47 @@ test('catalogue projections, canonical GTIN, and safe operations over HTTP', asy
     assert.equal((await request(path + '/variants?gtin=missing&limit=1')).total, summary.visible.withoutGtin);
     assert.equal((await request(path + '/products?status=published')).total, 0);
     assert.deepEqual((await request(path + '/products?status=published&scope=all')).items.map(x => x.id), [other]);
+  });
+  await t.test('demo conversion requires real references, permission and a current preview', async () => {
+    const { id: demoBrand } = await create('product-brands', { name: 'Demo Brand' });
+    const { id: demoCategory } = await create('categories', { name: 'Demo Category' });
+    await pool.query(`UPDATE ${schema}.product_brands SET is_demo=true WHERE id=$1`, [demoBrand]);
+    await pool.query(`UPDATE ${schema}.product_categories SET is_demo=true WHERE id=$1`, [demoCategory]);
+    await pool.query(`UPDATE ${schema}.products SET category_id=$2,brand_id=$3,demo_currency='RON',
+      demo_price_minor=9900,demo_stock_quantity=3 WHERE id=$1`, [other, demoCategory, demoBrand]);
+    await pool.query(`UPDATE ${schema}.product_variants SET is_demo=true,demo_price_minor=9900,demo_stock_quantity=3 WHERE product_id=$1`, [other]);
+    const { items: [demo], total } = await request(path + '/products?scope=demo&status=published');
+    assert.equal(total, 1);
+    assert.ok(demo.demoCategory && demo.demoBrand);
+    const targets = [{ id: other, version: demo.version }];
+    const change = { type: 'convertDemo', categoryId: category, brandId };
+    const preview = body => request(path + '/bulk-preview', 'POST', 201, body);
+    await request(path + '/bulk-preview', 'POST', 403, { targets, change }, viewer);
+    assert.equal((await preview({ targets, change: { ...change, brandId: demoBrand } })).eligible, false);
+    assert.equal((await preview({ targets, change: { type: 'convertDemo' } })).eligible, false);
+    const { previewId } = await preview({ targets, change });
+    assert.ok(previewId);
+    const body = { targets, change, requestId: previewId };
+    await request(path + '/bulk', 'POST', 409, body, peer);
+    await request(path + '/bulk', 'POST', 403, body, viewer);
+    const execute = () => request(path + '/bulk', 'POST', 201, body);
+    const results = await Promise.all([execute(), execute()]);
+    assert.deepEqual(results[0], results[1]);
+    assert.equal((await request(path + '/products?scope=demo')).total, 0);
+    const real = (await request(path + '/products?scope=operational')).items.find(item => item.id === other);
+    assert.equal(real.version, demo.version + 1);
+    assert.equal(real.status, 'unpublished');
+    assert.equal(real.brand, 'Marcă test');
+    assert.equal(real.category, 'Căști');
+    assert.equal((await preview({ targets: [{ id: other, version: real.version }], change })).eligible, false);
+    const cleared = await pool.query(`SELECT 1 FROM ${schema}.products p JOIN ${schema}.product_variants v ON v.product_id=p.id
+      WHERE p.id=$1 AND NOT v.is_demo AND p.demo_price_minor IS NULL AND p.demo_currency IS NULL AND p.demo_stock_quantity IS NULL
+        AND v.demo_price_minor IS NULL AND v.demo_stock_quantity IS NULL`, [other]);
+    assert.equal(cleared.rowCount, 1);
+    assert.equal((await pool.query(`SELECT 1 FROM ${schema}.audit_events WHERE action='catalogue.bulk.convertDemo' AND resource_id=$1`, [other])).rowCount, 1);
+    await pool.query(`UPDATE ${schema}.products SET is_demo=true WHERE id=$1`, [product]);
+    const row = (await request(path + '/products?scope=demo')).items[0];
+    assert.match((await preview({ targets: [{ id: product, version: row.version }], change })).items[0].issue, /stocul/);
   });
 });
 

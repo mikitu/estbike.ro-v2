@@ -102,7 +102,7 @@ export function QualityTable({ rows, footer }: { rows: ProductRowData[]; footer:
 type BulkRow = operations["catalogueBulkHistory"]["responses"][200]["content"]["application/json"]["items"][number];
 export function BulkHistory({ allowed, rows, footer }: { allowed: boolean; rows?: BulkRow[]; footer?: React.ReactNode }) {
   if (!allowed) return <Feedback title="Acces restricționat">Istoricul operațiunilor în masă este disponibil operatorilor autorizați.</Feedback>;
-  const labels: Record<string, string> = { category: "Schimbare categorie", brand: "Schimbare marcă", universes: "Modificare universuri", publish: "Publicare", unpublish: "Retragere" };
+  const labels: Record<string, string> = { convertDemo: "Conversie demo în produse reale", category: "Schimbare categorie", brand: "Schimbare marcă", universes: "Modificare universuri", publish: "Publicare", unpublish: "Retragere" };
   return <section className="table-card catalogue-section catalogue-table">
     <h2>Operațiunile mele</h2>
     <DataTable label="Istoric operațiuni în masă" columns={["Operațiune", "Operator", "Executată", "Produse", "Referință"]}

@@ -94,7 +94,7 @@ export class CatalogueOperationsRepository {
       WHERE l.active AND l.capabilities @> '["warehouse"]'::jsonb AND (${demo} OR NOT (l.is_demo OR pv.is_demo)) ${allowedLocation} AND ${predicate})`;
     const conditions = [`(${demo}::boolean OR NOT p.is_demo)`];
     if (variantView) conditions.push(`(${demo}::boolean OR NOT v.is_demo)`);
-    if (filters.status === 'demo' || filters.scope === 'demo') conditions.push('p.is_demo');
+    if (filters.status === 'demo' || filters.scope === 'demo') conditions.push(variantView ? '(p.is_demo OR v.is_demo)' : 'p.is_demo');
     if (filters.scope === 'operational') {
       conditions.push('NOT p.is_demo');
       if (variantView) conditions.push('NOT v.is_demo');
@@ -174,7 +174,7 @@ export class CatalogueOperationsRepository {
     const projection = variantView
       ? `i.id,i."productId",p.version,i.name AS product,v.label,v.sku,v.gtin,v.manufacturer_part_number AS mpn,
         v.attributes->>'size' AS size,v.attributes->>'colour' AS colour,i.brand,${variantPhoto} AS image,i.status,(p.is_demo OR v.is_demo) AS "isDemo"`
-      : `i.id,p.version,i.name,p.slug,i.code,i.brand,i.category,i.status,p.is_demo AS "isDemo",stats.count AS "skuCount",media.image,facts.issues,${matchedVariant} AS "matchedVariant",${preview} AS preview`;
+      : `i.id,p.version,i.name,p.slug,i.code,i.brand,i.category,i."demoBrand",i."demoCategory",i.status,p.is_demo AS "isDemo",stats.count AS "skuCount",media.image,facts.issues,${matchedVariant} AS "matchedVariant",${preview} AS preview`;
     const pricing = canPrice ? `coalesce((
       SELECT jsonb_agg(pr) FROM (
         SELECT currency,min(amount)::text AS min,max(amount)::text AS max FROM (
@@ -202,7 +202,7 @@ export class CatalogueOperationsRepository {
       matches AS MATERIALIZED (
         SELECT ${variantView ? 'v.sku' : 'p.source_sku'} AS code,
           ${variantView ? 'v.id' : 'p.id'} AS id,
-          p.id AS "productId",p.name,${publication} AS status,b.name AS brand,c.name AS category
+          p.id AS "productId",p.name,${publication} AS status,b.name AS brand,c.name AS category,coalesce(b.is_demo,false) AS "demoBrand",c.is_demo AS "demoCategory"
         FROM products p ${productVariantJoin} JOIN product_categories c ON c.id=p.category_id
         LEFT JOIN product_brands b ON b.id=p.brand_id
         ${filters.smartBill ? smartBillJoin : ''} ${filters.issue ? metadata + ' ' + quality : ''}

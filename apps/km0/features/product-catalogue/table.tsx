@@ -13,7 +13,7 @@ import { CatalogueBulkDialog, CatalogueExport, type BulkOptions } from "./operat
 import type { Filters } from "./contracts";
 
 export type CatalogueColumn = { id: string; label: string; initial?: boolean };
-export type CatalogueRow = { id: string; version: number; name: string; href: string; cells: Record<string, ReactNode> };
+export type CatalogueRow = { id: string; version: number; name: string; href: string; demo?: { category: boolean; brand: boolean }; cells: Record<string, ReactNode> };
 
 export function CatalogueTable({ title, mode, rows, columns, empty, footer, subtitle, bulk, canExport = false, filters }: {
   title: string; mode: Extract<CatalogueView, "produse" | "variante">; rows: CatalogueRow[];
@@ -31,6 +31,9 @@ export function CatalogueTable({ title, mode, rows, columns, empty, footer, subt
   const keys = rows.map(item => item.id);
   const scoped = visibleSelection(selected, keys);
   const active = new Set(scoped);
+  const selection = rows.filter(item => active.has(item.id));
+  const convert = bulk?.manage && selection.length && selection.every(item => item.demo)
+    ? { category: selection.some(item => item.demo?.category), brand: selection.some(item => item.demo?.brand) } : undefined;
   const all = keys.length > 0 && keys.length === active.size;
   const partial = active.size > 0 && !all;
   useEffect(() => {
@@ -55,7 +58,7 @@ export function CatalogueTable({ title, mode, rows, columns, empty, footer, subt
     {scoped.length > 0 && <div className="catalogue-selection" aria-label="Acțiuni pentru selecție">
       <strong aria-live="polite">{scoped.length} selectate pe pagina curentă</strong>
       <button className="km0-action" type="button" onClick={() => show("selection")}><ListChecks size={15} aria-hidden="true" />Verifică selecția</button>
-      {bulk && mode === "produse" && <button className="km0-action action-button" type="button" onClick={() => show("bulk")}>Operațiune în masă</button>}
+      {bulk && mode === "produse" && <button className="km0-action action-button" type="button" onClick={() => show("bulk")}>{convert ? "Transformă în produse reale" : "Operațiune în masă"}</button>}
       <CatalogueExport compact input={{ view: mode === "produse" ? "products" : "variants", scope: "selection", filters, ids: scoped }} allowed={canExport} />
       <button className="km0-action" type="button" onClick={() => select([])}>Golește selecția</button>
     </div>}
@@ -97,9 +100,9 @@ export function CatalogueTable({ title, mode, rows, columns, empty, footer, subt
         <button className="km0-action" type="button" onClick={() => changeColumns()}>Revino la coloanele implicite</button>
       </div>
     </VariantDialog>}
-    {dialog === "bulk" && bulk && <CatalogueBulkDialog options={bulk} targets={rows.filter(item => active.has(item.id)).map(({ id, version }) => ({ id, version }))}
+    {dialog === "bulk" && bulk && <CatalogueBulkDialog options={bulk} convert={convert} targets={selection.map(({ id, version }) => ({ id, version }))}
       close={() => show(undefined)} completed={count => {
-        setNotice(`${count} produse actualizate. Operațiunea a fost înregistrată în istoric.`);
+        setNotice(`${count === 1 ? "Un produs actualizat" : count + " produse actualizate"}. Operațiunea a fost înregistrată în istoric.`);
         select([]);
         show(undefined);
         router.refresh();
