@@ -23,7 +23,8 @@ export function Photo({ file, src, sizes, preload = false, className = "", alt =
 }) {
   const source = src ?? (file ? asset(file) : undefined);
   if (!source) return null;
-  return <Image unoptimized={Boolean(src)} className={"photo " + className} src={source} alt={alt} fill sizes={sizes} quality={85} preload={preload} />;
+  // Managed showroom media must remain available when image transformations are unavailable.
+  return <Image unoptimized={Boolean(src) || source.startsWith("/assets/showroom/")} className={"photo " + className} src={source} alt={alt} fill sizes={sizes} quality={85} preload={preload} />;
 }
 
 export function ArrowLink({ href, children, className = "" }: {
