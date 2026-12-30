@@ -1,4 +1,5 @@
 "use client";
+import {BrandResources} from "./brand-resources";
 import {Bike,BookOpen,CircleArrowDown,Files,FileText,Layers,RotateCcw,Search,Settings,ShieldCheck,Wrench} from "lucide-react";
 import {WebPagination} from "../pagination";
 import {normalizeSearch} from "../../lib/shop/types";
@@ -14,7 +15,7 @@ const groups:[string,typeof Bike,string[]][]=[
   ["Întreținere și service",Wrench,["service","bulletin"]],["Alte documente",Files,["other"]]
 ];
 const scopeLabel=(s:PublicDocument["scopes"][number])=>[s.name??"Document general al producătorului",s.generation,s.year,s.label].filter(Boolean).join(" · ");
-export function ManufacturerDocuments({brand,universe,data}:BrandProps&{data?:DocumentCatalogue}){
+export function ManufacturerDocuments({brand,universe,data,resourcePhoto}:BrandProps&{resourcePhoto:{photo?:string;alt:string};data?:DocumentCatalogue}){
   const f=useFinder(data?.models??[],brand.name);
   const type=f.get("tip-document"),lang=f.get("limba"),q=f.get("cauta"),version=f.get("versiune");
   const group=groups.find(g=>g[2][0]===f.get("grupa")&&(!type||g[2].includes(type)))??groups[0];
@@ -27,8 +28,10 @@ export function ManufacturerDocuments({brand,universe,data}:BrandProps&{data?:Do
   const page=Math.max(1,Math.min(Math.ceil(filtered.length/8),Number.parseInt(f.get("pagina"))||1));
   const details={...f.details,documentType:labels[type]??group[0],language:lang,version,search:q.slice(0,120)};
   return <section className="brand-section finder docs-center">
+    <BrandResources {...resourcePhoto}>
     <h2 className="vehicle-title">Documente {brand.name}</h2>
     <p className="brand-summary">Documentație, ghiduri și resurse pentru modelele {brand.name}. Selectează categoria sau folosește filtrele pentru a găsi documentele potrivite.</p>
+    </BrandResources>
     {!data?<p role="alert">Documentele nu au putut fi încărcate. <button onClick={()=>location.reload()}>Reîncearcă</button></p>:<>
     {f.garage}
     <div className="docs-layout">
