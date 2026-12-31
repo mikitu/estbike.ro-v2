@@ -44,7 +44,7 @@ function FacetGroup({facet,query,manufacturer=false}:{facet:Facet;query:VehicleQ
     <summary>{facet.title}</summary>
     {facet.key==="marca"&&expanded&&<label className="vehicle-facet-search">Caută producător<input value={search} onChange={event=>setSearch(event.target.value)} type="search" /></label>}
     {choices.map(item=><label className="vehicle-check" key={item.value}><input type="checkbox" key={item.value+":"+active.includes(item.value)} defaultChecked={active.includes(item.value)}
-      onChange={()=>filter(facet.key,updateChoice(query,facet.key,item.value))} /><span>{item.label} ({item.count})</span></label>)}
+      onChange={()=>filter(facet.key,updateChoice(query,facet.key,item.value))} /><span>{item.label} <span className="vehicle-option-count">({item.count})</span></span></label>)}
     {facet.choices.length>collapsedCount&&<button className="vehicle-text" type="button" onClick={()=>{setExpanded(!expanded);if(expanded)setSearch("");}}>{expanded?"Vezi mai puține":"Vezi toate"}</button>}
   </details>;
 }

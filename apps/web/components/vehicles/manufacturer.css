@@ -149,6 +149,24 @@
 
 
 .manufacturer-heritage .vehicle-title::before { display: none; }
+.manufacturer-page .vehicle-filters-title .vehicle-title,
+.manufacturer-page .vehicle-card-info h3 { font-size: var(--catalogue-size-title); }
+.manufacturer-page .vehicle-facet summary { font-size: var(--catalogue-size-facet); }
+.manufacturer-page .vehicle-check { font-size: var(--catalogue-size-option); }
+.manufacturer-page .vehicle-option-count { font-size: .92em; }
+.manufacturer-page .vehicle-facet .vehicle-text { font-size: .86rem; }
+.manufacturer-page :is(.vehicle-price-range-label, .vehicle-price-inputs, .vehicle-currency, .vehicle-price-filter .vehicle-button) { font-size: .85rem; }
+.manufacturer-page .vehicle-toolbar .vehicle-title { font-size: var(--catalogue-size-heading); }
+.manufacturer-page .vehicle-toolbar span { font-size: var(--catalogue-size-count); }
+.manufacturer-page .vehicle-toolbar label,
+.manufacturer-page .vehicle-card-actions .vehicle-button { font-size: var(--catalogue-size-control); }
+.manufacturer-page .vehicle-chips button,
+.manufacturer-page .vehicle-filters .vehicle-reset { font-size: var(--catalogue-size-chip); }
+.manufacturer-page .vehicle-badge { font-size: var(--catalogue-size-badge); }
+.manufacturer-page .vehicle-card-info p { font-size: var(--catalogue-size-detail); }
+.manufacturer-page .vehicle-prices strong { font-size: var(--catalogue-size-price); }
+.manufacturer-page .vehicle-prices small { font-size: var(--catalogue-size-secondary-price); }
+
 .manufacturer-page .vehicle-grid:not([data-view="list"]) .vehicle-card-photo { height: auto; aspect-ratio: 2.02; }
 .manufacturer-page .vehicle-grid:not([data-view="list"]) .vehicle-card-photo::after { background: linear-gradient(0deg, #111a20b3, transparent 20%); }
 @media (min-width: 951px) {
