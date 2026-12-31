@@ -28,6 +28,17 @@
   --body: "Roboto Condensed", Arial, sans-serif;
   --wide-content-max: 1825px;
   --u: clamp(1px, .09765625vw, 1.875px);
+  --catalogue-size-facet: max(15px, calc(12 * var(--u)));
+  --catalogue-size-option: max(13px, calc(10.5 * var(--u)));
+  --catalogue-size-heading: clamp(26px, 3.2vw, 57px);
+  --catalogue-size-count: clamp(13px, 1.2vw, 22px);
+  --catalogue-size-control: max(12px, calc(10.5 * var(--u)));
+  --catalogue-size-chip: max(12px, calc(10 * var(--u)));
+  --catalogue-size-title: clamp(14px, 1.5vw, 25px);
+  --catalogue-size-badge: clamp(10px, .88vw, 16px);
+  --catalogue-size-detail: clamp(10px, 1vw, 18px);
+  --catalogue-size-price: clamp(19px, 1.96vw, 36px);
+  --catalogue-size-secondary-price: clamp(11px, 1.1vw, 19px);
 }
 
 html { scroll-behavior: smooth; }
